@@ -2028,7 +2028,7 @@
     "name": "응원가 · 만능 구급상자 (기본형)",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_만능 구급상자.png",
-    "description": "",
+    "description": "개편 전 만능 구급상자(보존용). 현재 1스킬은 기합이다.",
     "slot": "active",
     "cooldown": 8,
     "castTime": 0.5,
@@ -2106,7 +2106,8 @@
         "fieldMovementStCostMinimum": 0,
         "fieldAuras": []
       }
-    ]
+    ],
+    "internal": true
   },
   {
   "id": "skill_class_serum_drain",
@@ -3285,18 +3286,10 @@
     "name": "마귀 · 아마겟돈",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_아마겟돈.png",
-    "description": "원거리 광역 폭발 공격",
+    "description": "해당 지역에 마법 폭발을 일으킨다.",
     "slot": "active",
+    "castTime": 3,
     "cooldown": 8,
-    "castTime": 1,
-    "castReceivedDamagePercent": 100,
-    "channel": {
-      "duration": 0,
-      "interval": 1,
-      "interruptOnDamage": true,
-      "lockTarget": false,
-      "receivedDamagePercent": 100
-    },
     "resourceCosts": [
       {
         "resource": "MP",
@@ -3308,60 +3301,18 @@
       {
         "type": "deal_damage",
         "target": "enemy",
-        "rangeMode": "custom",
-        "rangeValue": 5,
-        "rangeMultiplier": 100,
-        "minRange": 0,
-        "allowSelfTarget": true,
-        "requiredTargetEffectId": "",
-        "requiredTargetEffectCaster": "any",
-        "targetHpBelow": 100,
-        "targetCooldown": 0,
-        "targetCooldownScope": "caster",
-        "targetCooldownEffectId": "",
-        "targetCooldownEffectName": "",
-        "ownedSummonCondition": "any",
-        "ownedSummonEntityId": "",
-        "targetSummonEntityId": "",
-        "chainCount": 0,
-        "chainRange": 3,
-        "chainOrigin": "previous",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
         "coefficients": [
           {
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 100,
-            "effectId": ""
+            "value": 100
           }
         ],
-        "healResource": "HP",
-        "fullResourceAlternative": "",
-        "drainResource": "MP",
-        "damageType": "magic",
         "area": 3,
-        "areaCenter": "target",
-        "maxTargets": 0,
-        "critical": 0,
-        "penetration": 0,
-        "moveType": "Walk",
-        "movePlacement": "target",
-        "moveSpeed": 1,
-        "distance": 0,
-        "duration": 0,
-        "fieldShape": "circle",
-        "fieldRadius": 0,
-        "fieldWidth": 2,
-        "fieldEffect": "deal_damage",
-        "fieldEffectDuration": 5,
-        "fieldMoveType": "Push",
-        "fieldDistance": 1,
-        "fieldCenter": "target",
-        "fieldInterval": 1,
-        "fieldMovementStCostCenter": 0,
-        "fieldMovementStCostFalloff": 0,
-        "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
+        "areaCenter": "target"
       }
     ]
   },
@@ -7069,7 +7020,7 @@
     "name": "학자 · 뇌근육",
     "className": "학자",
     "icon": "assets/images/skills/학자_뇌근육.png",
-    "description": "마력을 공격력으로, MP를 ST로 완전히 전환하며 적응형 공격 능력치는 항상 공격력에 적용됩니다.",
+    "description": "학자는 똑똑하지 않다. 튼튼하고 강하다. 학자의 모든 마력은 공격력으로 전환된다. 적응형 능력치는 오직 공격력으로만 적용된다. 학자의 mp는 모두 st로 전환된다.",
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -7175,7 +7126,7 @@
     "name": "학자 · 가짜마법화살",
     "className": "학자",
     "icon": "assets/images/skills/학자_가짜마법화살.png",
-    "description": "가짜 마법 화살로 공격력의 200% 물리 피해를 주고 1초간 이동 불가 상태로 만듭니다.",
+    "description": "마법 화살(같은 물리공격으)로 상대를 공격한다.",
     "slot": "active",
     "cooldown": 0,
     "castTime": 3,
@@ -7198,7 +7149,7 @@
       {
         "type": "deal_damage",
         "target": "enemy",
-        "rangeMode": "mainWeapon",
+        "rangeMode": "custom",
         "rangeValue": 0,
         "rangeMultiplier": 100,
         "minRange": 0,
@@ -7221,8 +7172,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 200,
-            "effectId": ""
+            "value": 100
           }
         ],
         "healResource": "HP",
@@ -7251,12 +7201,13 @@
         "fieldMovementStCostCenter": 0,
         "fieldMovementStCostFalloff": 0,
         "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
+        "fieldAuras": [],
+        "contactRange": true
       },
       {
         "type": "add_state",
         "target": "enemy",
-        "rangeMode": "mainWeapon",
+        "rangeMode": "custom",
         "rangeValue": 0,
         "rangeMultiplier": 100,
         "minRange": 0,
@@ -7344,7 +7295,8 @@
         "fieldMovementStCostCenter": 0,
         "fieldMovementStCostFalloff": 0,
         "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
+        "fieldAuras": [],
+        "contactRange": true
       }
     ]
   },
@@ -7353,7 +7305,7 @@
     "name": "학자 · 가짜보호막",
     "className": "학자",
     "icon": "assets/images/skills/학자_가짜보호막.png",
-    "description": "5초간 최대 HP와 현재 HP를 공격력의 80%만큼 높이고 저항력을 20 높입니다.",
+    "description": "보호막(같은걸)을 쓰고 싶은데 신체를 순간 튼튼하게 해준다.",
     "slot": "active",
     "cooldown": 10,
     "castTime": 0,
@@ -7369,7 +7321,7 @@
       {
         "resource": "ST",
         "mode": "fixed",
-        "value": 10
+        "value": 15
       }
     ],
     "actions": [
@@ -7425,101 +7377,8 @@
           "consumeOn": "hit",
           "consumePeriodic": false,
           "maxStacks": 1,
-          "stackMode": "refresh"
-        },
-        "chainCount": 0,
-        "chainRange": 3,
-        "chainOrigin": "previous",
-        "coefficients": [
-          {
-            "type": "fixed",
-            "field": "atk",
-            "calc": "percent",
-            "value": 1,
-            "effectId": ""
-          }
-        ],
-        "healResource": "HP",
-        "fullResourceAlternative": "",
-        "drainResource": "MP",
-        "damageType": "physical",
-        "area": 0,
-        "areaCenter": "target",
-        "maxTargets": 0,
-        "critical": 0,
-        "penetration": 0,
-        "moveType": "Walk",
-        "movePlacement": "target",
-        "moveSpeed": 1,
-        "distance": 0,
-        "duration": 5,
-        "fieldShape": "circle",
-        "fieldRadius": 0,
-        "fieldWidth": 2,
-        "fieldEffect": "deal_damage",
-        "fieldEffectDuration": 5,
-        "fieldMoveType": "Push",
-        "fieldDistance": 1,
-        "fieldCenter": "target",
-        "fieldInterval": 1,
-        "fieldMovementStCostCenter": 0,
-        "fieldMovementStCostFalloff": 0,
-        "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
-      },
-      {
-        "type": "add_buff",
-        "target": "self",
-        "rangeMode": "mainWeapon",
-        "rangeValue": 0,
-        "rangeMultiplier": 100,
-        "minRange": 0,
-        "allowSelfTarget": true,
-        "requiredTargetEffectId": "",
-        "requiredTargetEffectCaster": "any",
-        "targetHpBelow": 100,
-        "targetCooldown": 0,
-        "targetCooldownScope": "caster",
-        "targetCooldownEffectId": "",
-        "targetCooldownEffectName": "",
-        "ownedSummonCondition": "any",
-        "ownedSummonEntityId": "",
-        "targetSummonEntityId": "",
-        "effect": {
-          "id": "scholar_fake_barrier_resistance",
-          "name": "가짜보호막 저항력",
-          "category": "physical",
-          "polarity": "beneficial",
-          "tags": [],
-          "dispellable": true,
-          "dispelMode": "id",
-          "dispelTags": [],
-          "dispelCategory": "general",
-          "dispelPolarity": "any",
-          "stat": "resistance",
-          "sourceStat": "magic",
-          "mode": "flat",
-          "value": 20,
-          "requiredOwnedSummonEntityId": "",
-          "nextCastTimePercent": 100,
-          "nextResourceCostPercent": 100,
-          "nextCooldownPercent": 100,
-          "reflectPercent": 20,
-          "reflectScope": "all",
-          "reflectDamageType": "fixed",
-          "proxyPercent": 20,
-          "proxyPriority": 100,
-          "proxyScope": "all",
-          "counterOnMelee": false,
-          "movementStCostPercent": 100,
-          "movementTriggerDistance": 0,
-          "movementTriggerState": "stun",
-          "movementTriggerDuration": 0,
-          "uses": 0,
-          "consumeOn": "hit",
-          "consumePeriodic": false,
-          "maxStacks": 1,
-          "stackMode": "refresh"
+          "stackMode": "refresh",
+          "snapshotCurrentStat": true
         },
         "chainCount": 0,
         "chainRange": 3,
@@ -7568,7 +7427,7 @@
     "name": "학자 · 가짜마법폭발",
     "className": "학자",
     "icon": "assets/images/skills/학자_가짜마법폭발.png",
-    "description": "자신 주변 5m의 적에게 공격력의 80% 물리 피해를 줍니다.",
+    "description": "마법으로(하고 싶었는데) 자신 주변의 광역 공격.",
     "slot": "active",
     "cooldown": 10,
     "castTime": 1,
@@ -7584,7 +7443,7 @@
       {
         "resource": "ST",
         "mode": "fixed",
-        "value": 10
+        "value": 15
       }
     ],
     "actions": [
@@ -7592,7 +7451,7 @@
         "type": "deal_damage",
         "target": "enemy",
         "rangeMode": "custom",
-        "rangeValue": 5,
+        "rangeValue": 4,
         "rangeMultiplier": 100,
         "minRange": 0,
         "allowSelfTarget": true,
@@ -7622,7 +7481,7 @@
         "fullResourceAlternative": "",
         "drainResource": "MP",
         "damageType": "physical",
-        "area": 5,
+        "area": 4,
         "areaCenter": "self",
         "maxTargets": 0,
         "critical": 0,
@@ -7653,7 +7512,7 @@
     "name": "학자 · 가짜마법강타",
     "className": "학자",
     "icon": "assets/images/skills/학자_가짜마법강타.png",
-    "description": "즉시 적을 강타해 공격력의 100% 물리 피해를 줍니다.",
+    "description": "즉시 상대에게 마법(으로 하고 싶었던) 강한 일격.",
     "slot": "active",
     "cooldown": 10,
     "castTime": 0,
@@ -7669,14 +7528,14 @@
       {
         "resource": "ST",
         "mode": "fixed",
-        "value": 10
+        "value": 15
       }
     ],
     "actions": [
       {
         "type": "deal_damage",
         "target": "enemy",
-        "rangeMode": "mainWeapon",
+        "rangeMode": "custom",
         "rangeValue": 0,
         "rangeMultiplier": 100,
         "minRange": 0,
@@ -7729,7 +7588,8 @@
         "fieldMovementStCostCenter": 0,
         "fieldMovementStCostFalloff": 0,
         "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
+        "fieldAuras": [],
+        "contactRange": true
       }
     ]
   },
@@ -10172,31 +10032,42 @@
     "slot": "passive",
     "castTime": 0,
     "cooldown": 0,
-    "description": "액티브 스킬을 정상 시전 완료하면 실제 소모한 MP의 30%를 환급한다. 중단 시 환급하지 않는다.",
+    "description": "광대의 기본공격은 적을 2초간 침묵시킨다. 광대의 공격속도 20% 감소.",
     "resourceCosts": [],
     "actions": [
       {
-        "type": "heal",
-        "target": "self",
+        "type": "add_state",
+        "target": "enemy",
         "rangeMode": "custom",
-        "rangeValue": 5,
-        "healResource": "MP",
-        "coefficients": [
-          {
-            "type": "calculated",
-            "field": "triggerMpSpent",
-            "calc": "percent",
-            "value": 30
-          }
-        ]
+        "rangeValue": 100000,
+        "duration": 2,
+        "effect": {
+          "id": "jester_light_prank",
+          "name": "가벼운 장난",
+          "state": "silence",
+          "category": "magic",
+          "polarity": "harmful",
+          "dispellable": true,
+          "maxStacks": 1,
+          "stackMode": "refresh"
+        }
       }
     ],
     "passiveTrigger": {
-      "event": "cast_complete",
+      "event": "hit",
       "chance": 100,
-      "skillOnly": true,
+      "basicAttackOnly": true,
       "allowMultiplePerTick": true
-    }
+    },
+    "passiveStatEffects": [
+      {
+        "id": "jester_attack_slow",
+        "name": "가벼운 장난",
+        "stat": "attackSpeed",
+        "mode": "attack_rate_percent",
+        "value": -20
+      }
+    ]
   },
   {
     "icon": "assets/images/skills/광대_공격금지.png",
@@ -10206,7 +10077,7 @@
     "slot": "active",
     "castTime": 1,
     "cooldown": 15,
-    "description": "5초간 나는야 평화주의자를 부여하여 기본 공격을 금지한다. 이동과 스킬 사용은 허용한다.",
+    "description": "대상을 약올리며 공격을 못하게 한다.",
     "resourceCosts": [
       {
         "resource": "MP",
@@ -10218,12 +10089,12 @@
       {
         "type": "add_state",
         "target": "enemy",
-        "rangeMode": "custom",
+        "rangeMode": "mainWeapon",
         "rangeValue": 5,
-        "duration": 5,
+        "duration": 6,
         "effect": {
           "id": "jester_pacifist",
-          "name": "나는야 평화주의자",
+          "name": "공격금지",
           "category": "magic",
           "polarity": "harmful",
           "dispellable": true,
@@ -10241,13 +10112,13 @@
     "className": "광대",
     "slot": "active",
     "castTime": 1.5,
-    "cooldown": 8,
-    "description": "본체 외형과 주요 능력치 5%를 가진 분신 3체를 10초간 소환하고 본체는 분신 뒤로 이동한다.",
+    "cooldown": 20,
+    "description": "내 분신을 소환해서 상대를 기만한다.",
     "resourceCosts": [
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 10
+        "value": 20
       }
     ],
     "actions": [
@@ -10284,21 +10155,21 @@
     "slot": "active",
     "castTime": 0,
     "cooldown": 15,
-    "description": "5초간 근접 직접 피격 시 공격자를 10m 넉백하고 실제 이동 거리에 비례한 마법 피해와 3초간 이동속도 -30% 헥헥을 부여한다.",
+    "description": "광대에게 근접 공격한 적을 멀리 날려보내고 느리게 한다.",
     "resourceCosts": [
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 10
+        "value": 15
       }
     ],
     "actions": [
       {
         "type": "add_buff",
         "target": "self",
-        "rangeMode": "custom",
+        "rangeMode": "mainWeapon",
         "rangeValue": 5,
-        "duration": 5,
+        "duration": 3,
         "effect": {
           "id": "jester_spring",
           "name": "깜짝스프링",
@@ -10318,35 +10189,12 @@
     "id": "skill_class_jester_shepherd_boy",
     "name": "광대 · 양치기소년",
     "className": "광대",
-    "slot": "active",
+    "slot": "ultimate",
     "castTime": 2,
-    "cooldown": 20,
-    "description": "자신 주변 5m 적에게 마력 50% 피해를 주고 3초간 양으로 변이시킨다. 공격·스킬 사용 불가, 이동속도 50% 감소, 도주만 가능하다.",
-    "resourceCosts": [
-      {
-        "resource": "MP",
-        "mode": "fixed",
-        "value": 10
-      }
-    ],
+    "cooldown": 0,
+    "description": "주변 적들을 양으로 만들어버린다.",
+    "resourceCosts": [],
     "actions": [
-      {
-        "type": "deal_damage",
-        "target": "enemy",
-        "rangeMode": "custom",
-        "rangeValue": 5,
-        "area": 5,
-        "areaCenter": "self",
-        "damageType": "magic",
-        "coefficients": [
-          {
-            "type": "calculated",
-            "field": "magic",
-            "calc": "percent",
-            "value": 50
-          }
-        ]
-      },
       {
         "type": "add_state",
         "target": "enemy",
@@ -10357,14 +10205,15 @@
         "duration": 3,
         "effect": {
           "id": "jester_sheep",
-          "name": "음메에에",
+          "name": "양치기소년",
           "category": "magic",
           "polarity": "harmful",
           "dispellable": true,
           "maxStacks": 1,
           "stackMode": "refresh",
           "state": "polymorph",
-          "movementSpeedPercent": 50
+          "movementSpeedPercent": 50,
+          "polymorphFlee": false
         }
       }
     ]
@@ -10377,7 +10226,7 @@
     "slot": "basic",
     "castTime": 0,
     "cooldown": 0,
-    "description": "깜짝스프링 버프의 근접 피격 반응 전용. 실제 넉백 거리 × 마력 × 방어구 배율 피해와 헥헥을 적용한다.",
+    "description": "근접 직접 피격 반응 전용: 공격자의 방어구에 따라 넉백하고 3초간 이동속도 40% 감소. 별도 피해 없음.",
     "resourceCosts": [],
     "actions": [
       {
@@ -10386,27 +10235,12 @@
         "rangeMode": "custom",
         "rangeValue": 30,
         "moveType": "Knockback",
-        "distance": 10
-      },
-      {
-        "type": "deal_damage",
-        "target": "enemy",
-        "rangeMode": "custom",
-        "rangeValue": 30,
-        "damageType": "magic",
-        "coefficients": [
-          {
-            "type": "calculated",
-            "field": "magicPerMovedMeter",
-            "calc": "percent",
-            "value": 100
-          }
-        ],
-        "armorMultipliers": {
-          "plate": 0.25,
-          "chain": 5,
-          "leather": 1,
-          "cloth": 1.5
+        "distance": 3,
+        "distanceByArmor": {
+          "cloth": 3,
+          "leather": 5,
+          "chain": 8,
+          "plate": 10
         }
       },
       {
@@ -10417,7 +10251,7 @@
         "duration": 3,
         "effect": {
           "id": "jester_panting",
-          "name": "헥헥",
+          "name": "깜짝스프링",
           "category": "physical",
           "polarity": "harmful",
           "dispellable": true,
@@ -10425,10 +10259,11 @@
           "stackMode": "refresh",
           "mode": "percent",
           "stat": "speed",
-          "value": -30
+          "value": -40
         }
       }
-    ]
+    ],
+    "internal": true
   },
   {
     "icon": "assets/images/skills/몽마_무한한 꿈.png",
@@ -11114,7 +10949,8 @@
           ]
         }
       }
-    ]
+    ],
+    "internal": true
   },
   {
     "icon": "assets/images/skills/수도승_퇴마공.png",
@@ -11219,7 +11055,8 @@
         }
       ],
       "completionActions": []
-    }
+    },
+    "internal": true
   },
   {
     "id": "skill_class_sniper_solitude",
@@ -11753,41 +11590,48 @@
         "coefficients": [
           {
             "type": "calculated",
-            "field": "atk",
+            "field": "maxHp",
             "calc": "percent",
-            "value": 5
+            "value": 2
           }
         ],
         "target": "ally",
         "rangeMode": "custom",
-        "rangeValue": 6,
-        "area": 6,
+        "rangeValue": 4,
+        "area": 4,
         "areaCenter": "self",
+        "allowSelfTarget": true,
         "maxTargets": 0
       },
       {
-        "type": "heal",
-        "healResource": "ST",
-        "coefficients": [
-          {
-            "type": "fixed",
-            "value": 20
-          }
-        ],
+        "type": "add_buff",
+        "duration": 5,
+        "effect": {
+          "id": "cheer_encourage",
+          "name": "모두 힘내",
+          "stat": "atk",
+          "mode": "percent",
+          "value": 25,
+          "polarity": "beneficial",
+          "dispellable": true,
+          "maxStacks": 1,
+          "stackMode": "refresh"
+        },
         "target": "ally",
         "rangeMode": "custom",
-        "rangeValue": 6,
-        "area": 6,
+        "rangeValue": 4,
+        "area": 4,
         "areaCenter": "self",
+        "allowSelfTarget": true,
         "maxTargets": 0
       }
     ],
-    "description": "한번 힘내보자"
+    "description": "주변을 격려하여 약하게 회복하고 물리 공격력을 증가시킨다."
   },
   {
     "icon": "assets/images/skills/응원가_응원-정열.png",
     "id": "skill_class_cheer_passion",
-    "name": "응원가 · 응원-정열",
+    "name": "응원가 · 정열의 응원",
     "className": "응원가",
     "slot": "active",
     "castTime": 0,
@@ -11796,45 +11640,41 @@
       {
         "resource": "ST",
         "mode": "fixed",
-        "value": 10
+        "value": 30
       }
     ],
-    "actions": [
-      {
-        "type": "add_buff",
-        "duration": 4,
-        "effect": {
-          "id": "cheer_passion",
-          "name": "정열",
-          "stat": "attackSpeed",
-          "mode": "attack_rate_percent",
-          "value": 30,
-          "stackBonuses": [
-            {
-              "stat": "castSpeed",
-              "mode": "cast_time_percent",
-              "value": -30,
-              "minStacks": 1,
-              "perStack": false
-            },
-            {
-              "stat": "speed",
-              "mode": "percent",
-              "value": 20,
-              "minStacks": 1,
-              "perStack": false
-            }
-          ]
-        },
-        "target": "ally",
-        "rangeMode": "custom",
-        "rangeValue": 6,
-        "area": 6,
-        "areaCenter": "self",
-        "maxTargets": 0
-      }
-    ],
-    "description": "주변에 정열을 새겨준다!"
+    "actions": [],
+    "description": "지속시간동안 주변 아군을 응원하여 기본 공격 시 동일한 추가피해를 입힘.",
+    "channel": {
+      "duration": 5,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100,
+      "auraActions": [
+        {
+          "type": "add_buff",
+          "target": "ally",
+          "rangeMode": "custom",
+          "rangeValue": 6,
+          "area": 6,
+          "areaCenter": "self",
+          "duration": 0,
+          "effect": {
+            "id": "cheer_passion_echo",
+            "name": "정열의 응원",
+            "stat": "atk",
+            "mode": "basic_echo",
+            "value": 100,
+            "echoHealPercent": 0,
+            "polarity": "beneficial",
+            "dispellable": true,
+            "maxStacks": 1,
+            "stackMode": "refresh"
+          }
+        }
+      ]
+    }
   },
   {
     "icon": "assets/images/skills/응원가_자 날뛰어봐.png",
@@ -11843,19 +11683,19 @@
     "className": "응원가",
     "slot": "active",
     "castTime": 0,
-    "cooldown": 20,
+    "cooldown": 10,
     "resourceCosts": [
       {
         "resource": "ST",
         "mode": "fixed",
-        "value": 10
+        "value": 15
       }
     ],
     "actions": [
       {
         "type": "delete_state",
         "target": "ally",
-        "rangeMode": "custom",
+        "rangeMode": "mainWeapon",
         "rangeValue": 5,
         "maxTargets": 1,
         "effect": {
@@ -11867,7 +11707,7 @@
       {
         "type": "add_buff",
         "target": "ally",
-        "rangeMode": "custom",
+        "rangeMode": "mainWeapon",
         "rangeValue": 5,
         "maxTargets": 1,
         "duration": 5,
@@ -11883,7 +11723,7 @@
         }
       }
     ],
-    "description": "아군에게 면역 효과를 부여하고 자유롭게 활동 할 수 있게 합니다."
+    "description": "아군에게 지속시간동안 상태이상 면역 효과를 부여하고 자유롭게 활동 할 수 있게 한다."
   },
   {
     "icon": "assets/images/skills/정령술사_강화정령.png",
@@ -18363,5 +18203,1589 @@
       "initialStacks": 30
     },
     "description": "[돌연변이 껍질]이 30스택 주어진 상태로 전투 돌입"
+  },
+  {
+    "id": "skill_class_jester_no_defense",
+    "name": "광대 · 방어도금지",
+    "className": "광대",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "description": "[공격금지]의 대상의 방어력-10, 저항력-5 감소",
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_jester_no_attack"
+      ],
+      "additionalActions": [
+        {
+          "type": "add_buff",
+          "target": "enemy",
+          "rangeMode": "mainWeapon",
+          "duration": 0,
+          "requiredTargetEffectId": "jester_pacifist",
+          "requiredTargetEffectCaster": "self",
+          "effect": {
+            "id": "jester_no_defense",
+            "name": "방어도금지",
+            "stat": "defense",
+            "mode": "flat",
+            "value": -10,
+            "polarity": "harmful",
+            "dispellable": false,
+            "linkedEffectId": "jester_pacifist",
+            "maxStacks": 1,
+            "stackMode": "refresh",
+            "stackBonuses": [
+              {
+                "stat": "resistance",
+                "mode": "flat",
+                "value": -5,
+                "minStacks": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_jester_sheep_ranch",
+    "name": "광대 · 양떼목장",
+    "className": "광대",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "description": "[양치기소년]의 범위-7로 증가",
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_jester_shepherd_boy"
+      ],
+      "areaAdd": 2
+    }
+  },
+  {
+    "id": "skill_class_jester_frugality",
+    "name": "광대 · 절약정신",
+    "className": "광대",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "description": "모든 스킬의 소모mp-3 감소",
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_jester_no_attack",
+        "skill_class_jester_guess_who",
+        "skill_class_jester_surprise_spring",
+        "skill_class_jester_number_prank",
+        "skill_class_jester_shepherd_boy"
+      ],
+      "resourceTypes": [
+        "MP"
+      ],
+      "resourceCostAdd": -3
+    }
+  },
+  {
+    "id": "skill_class_jester_number_prank",
+    "name": "광대 · 숫자 장난",
+    "className": "광대",
+    "slot": "active",
+    "castTime": 1.5,
+    "cooldown": 20,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 20
+      }
+    ],
+    "description": "적군에게 숫자장난을 쳐 해당 대상에게 치유되는 치유량을 피해량으로 전환시켜 버린다.",
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "duration": 5,
+        "effect": {
+          "id": "jester_number_prank",
+          "name": "숫자 장난",
+          "stat": "defense",
+          "mode": "flat",
+          "value": 0,
+          "healToDamage": true,
+          "category": "magic",
+          "polarity": "harmful",
+          "dispellable": true,
+          "maxStacks": 1,
+          "stackMode": "refresh"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_class_jester_endless_number_prank",
+    "name": "광대 · 끝나지 않는 숫자 장난",
+    "className": "광대",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "description": "[숫자 장난]의 지속시간 1초 증가",
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_jester_number_prank"
+      ],
+      "effectDurationAdd": 1
+    }
+  },
+  {
+    "id": "skill_class_jester_strong_clones",
+    "name": "광대 · 만만하지 않은 분신",
+    "className": "광대",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "description": "[분신]의 능력치가 본체의 15%가 된다.",
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_jester_guess_who"
+      ],
+      "inheritStatPercent": 15
+    }
+  },
+  {
+    "id": "skill_class_jester_heavy_prank",
+    "name": "광대 · 무거운 장난",
+    "className": "광대",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "description": "[가벼운 장난] 시 피해량-30% 증가(평타 공격 피해량 증가)",
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_jester_light_prank"
+      ],
+      "basicAttackDamagePercent": 130
+    }
+  },
+  {
+    "id": "skill_class_cheer_shout",
+    "name": "응원가 · 기합",
+    "className": "응원가",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 5,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 15
+      }
+    ],
+    "description": "주변 아군의 st를 회복한다.",
+    "actions": [
+      {
+        "type": "heal",
+        "healResource": "ST",
+        "coefficients": [
+          {
+            "type": "fixed",
+            "value": 5
+          }
+        ],
+        "target": "ally",
+        "rangeMode": "custom",
+        "rangeValue": 6,
+        "area": 6,
+        "areaCenter": "self",
+        "allowSelfTarget": true,
+        "maxTargets": 0
+      }
+    ]
+  },
+  {
+    "id": "skill_class_cheer_real_freedom",
+    "name": "응원가 · 진짜 날뛰기",
+    "className": "응원가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "description": "[자 날뛰어봐]의 대상의 이동속도-30% 증가",
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_cheer_freedom"
+      ],
+      "additionalActions": [
+        {
+          "type": "add_buff",
+          "target": "ally",
+          "rangeMode": "mainWeapon",
+          "duration": 0,
+          "requiredTargetEffectId": "cheer_freedom",
+          "requiredTargetEffectCaster": "self",
+          "effect": {
+            "id": "cheer_real_freedom",
+            "name": "진짜 날뛰기",
+            "stat": "speed",
+            "mode": "percent",
+            "value": 30,
+            "linkedEffectId": "cheer_freedom",
+            "polarity": "beneficial",
+            "dispellable": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_cheer_encourage_myself",
+    "name": "응원가 · 나도 힘낼게",
+    "className": "응원가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "description": "[모두 힘내]의 대상이 마력-15% 증가",
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_cheer_encourage"
+      ],
+      "additionalActions": [
+        {
+          "type": "add_buff",
+          "duration": 5,
+          "effect": {
+            "id": "cheer_encourage_magic",
+            "name": "나도 힘낼게",
+            "stat": "magic",
+            "mode": "percent",
+            "value": 15,
+            "polarity": "beneficial",
+            "dispellable": true
+          },
+          "target": "ally",
+          "rangeMode": "custom",
+          "rangeValue": 4,
+          "area": 4,
+          "areaCenter": "self",
+          "allowSelfTarget": true,
+          "maxTargets": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_cheer_efficient_heal",
+    "name": "응원가 · 알짜 회복",
+    "className": "응원가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "description": "[모두 힘내]의 hp회복량 2배 증가",
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_cheer_encourage"
+      ],
+      "coefficientPercent": 200
+    }
+  },
+  {
+    "id": "skill_class_cheer_positive_energy",
+    "name": "응원가 · 끝없는 긍정의 에너지",
+    "className": "응원가",
+    "slot": "passive",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "duration": 0,
+        "effect": {
+          "id": "cheer_positive_energy",
+          "name": "끝없는 긍정의 에너지",
+          "stat": "maxSt",
+          "mode": "flat",
+          "value": 5,
+          "polarity": "beneficial",
+          "dispellable": false,
+          "maxStacks": 1000,
+          "stackMode": "stack",
+          "stackBonuses": [
+            {
+              "stat": "maxHp",
+              "mode": "flat",
+              "value": 25,
+              "minStacks": 1,
+              "perStack": true
+            }
+          ]
+        }
+      }
+    ],
+    "passiveTrigger": {
+      "event": "battle_entry",
+      "chance": 0
+    },
+    "stConsumptionGrowth": {
+      "threshold": 100,
+      "stRecover": 100,
+      "hpRecoverPercent": 5
+    },
+    "description": "응원가의 체력은 끝이 없다. 실제 ST 100 소비마다 누적값을 0으로 초기화하고 최대 ST +5/최대 HP +25, ST 100과 최대 HP 5% 회복."
+  },
+  {
+    "id": "skill_class_cheer_allies_only_ultimate",
+    "name": "응원가 · 아군만 응원하기",
+    "className": "응원가",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "rangeMode": "custom",
+        "rangeValue": 10,
+        "area": 10,
+        "areaCenter": "self",
+        "duration": 8,
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "maxHp",
+            "calc": "percent",
+            "value": 15
+          }
+        ],
+        "effect": {
+          "id": "cheer_allies_only",
+          "name": "아군만 응원하기",
+          "stat": "defense",
+          "mode": "barrier",
+          "barrierMode": "coefficient",
+          "value": 15,
+          "polarity": "beneficial",
+          "dispellable": true,
+          "maxStacks": 1,
+          "stackMode": "refresh"
+        }
+      },
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "rangeMode": "custom",
+        "rangeValue": 10,
+        "area": 10,
+        "areaCenter": "self",
+        "duration": 3,
+        "interruptOnApply": true,
+        "effect": {
+          "id": "cheer_noise_silence",
+          "name": "아군만 응원하기",
+          "state": "silence",
+          "polarity": "harmful",
+          "dispellable": true,
+          "maxStacks": 1,
+          "stackMode": "refresh"
+        }
+      }
+    ],
+    "description": "큰 소리를 내어 아군은 보호막을 적의 시전은 방해하고 침묵을 시키는 광역 방해를 함. 비용 없음/즉시/10m, 최대 HP 15% 보호막 8초·적 시전 차단/침묵 3초."
+  },
+  {
+    "id": "skill_class_cheer_innate_extrovert",
+    "name": "응원가 · 선천적 외향인",
+    "className": "응원가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_cheer_positive_energy"
+      ],
+      "initialStacks": 5
+    },
+    "description": "[끝없는 긍정의 에너지]가 5 쌓인채 시작"
+  },
+  {
+    "id": "skill_class_cheer_wholehearted_cheer",
+    "name": "응원가 · 혼신의 응원",
+    "className": "응원가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_cheer_passion"
+      ],
+      "resourceTypes": [
+        "ST"
+      ],
+      "resourceCostAdd": 20,
+      "channelAuraActions": [
+        {
+          "type": "add_buff",
+          "target": "ally",
+          "rangeMode": "custom",
+          "rangeValue": 6,
+          "area": 6,
+          "areaCenter": "self",
+          "duration": 0,
+          "effect": {
+            "id": "cheer_passion_rate",
+            "name": "혼신의 응원",
+            "stat": "attackSpeed",
+            "mode": "attack_rate_percent",
+            "value": 20,
+            "polarity": "beneficial",
+            "dispellable": true
+          }
+        }
+      ]
+    },
+    "description": "[정열의 응원]의 대상의 공격속도-20% 증가, [정열의 응원] 소모st-20 증가(총50)"
+  },
+  {
+    "id": "skill_class_cheer_rest_too",
+    "name": "응원가 · 본인도 쉬기",
+    "className": "응원가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_cheer_positive_energy"
+      ],
+      "growthRecoveryPercent": 200
+    },
+    "description": "[끝없는 긍정의 에너지]로 st가 회복되는 양이 2배로 증가(200, 잉여 회복량은 따지지 않음)"
+  },
+  {
+    "id": "skill_class_fiend_destruction",
+    "name": "마귀 · 파괴본능",
+    "className": "마귀",
+    "description": "스킬이 다수의 대상을 공격하면 피해량이 증가한다. 대상 하나당 피해량 3% 증가. 연쇄폭파는 폭발마다 별도 계산하며 메테오는 30% 보정.",
+    "slot": "passive",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 100
+          }
+        ],
+        "duration": 0,
+        "effect": {
+          "id": "fiend_destruction",
+          "name": "파괴본능",
+          "stat": "magic",
+          "mode": "flat",
+          "value": 0
+        }
+      }
+    ],
+    "passiveTrigger": {
+      "event": "battle_entry",
+      "chance": 0
+    },
+    "areaTargetScaling": {
+      "damagePercent": 3,
+      "mpPerTarget": 0
+    }
+  },
+  {
+    "id": "skill_class_fiend_chain_blast",
+    "name": "마귀 · 연쇄폭파",
+    "className": "마귀",
+    "description": "대상을 지정하고 주변에 폭파를 전이하여 피해를 입힌다.",
+    "slot": "active",
+    "castTime": 2.5,
+    "cooldown": 12,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 80
+          }
+        ],
+        "area": 2,
+        "areaCenter": "target",
+        "chainAll": true,
+        "chainExplosions": true,
+        "chainRange": 3,
+        "chainOrigin": "previous"
+      }
+    ]
+  },
+  {
+    "id": "skill_class_fiend_gravity",
+    "name": "마귀 · 중력장",
+    "className": "마귀",
+    "icon": "assets/images/skills/마귀_중력장.png",
+    "description": "범위의 적들의 개체를 한 지점으로 모으고 느리게 한다.",
+    "slot": "active",
+    "castTime": 1,
+    "cooldown": 20,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "create_field",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 100
+          }
+        ],
+        "fieldRadius": 5,
+        "fieldCenter": "target",
+        "duration": 3,
+        "fieldInterval": 1,
+        "fieldEffect": "none",
+        "fieldAuras": [
+          {
+            "target": "enemy",
+            "stat": "speed",
+            "mode": "percent",
+            "value": -30
+          }
+        ]
+      },
+      {
+        "type": "move",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 100
+          }
+        ],
+        "area": 5,
+        "areaCenter": "target",
+        "moveType": "Pull",
+        "pullToCenter": true
+      }
+    ]
+  },
+  {
+    "id": "skill_class_fiend_small_meteor",
+    "name": "마귀 · 작은운석",
+    "className": "마귀",
+    "description": "작은 운석을 즉시 시전하여 적 1체와 주변을 타격한다. 짧게 기절 시킨다.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 15,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 15
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 2,
+        "areaCenter": "target"
+      },
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 100
+          }
+        ],
+        "duration": 0.5,
+        "effect": {
+          "id": "fiend_meteor_stun",
+          "name": "운석 충격",
+          "state": "stun",
+          "polarity": "harmful",
+          "dispellable": true
+        },
+        "area": 2,
+        "areaCenter": "target"
+      }
+    ]
+  },
+  {
+    "id": "skill_class_fiend_meteor_ultimate",
+    "name": "마귀 · 메테오",
+    "className": "마귀",
+    "description": "지속시간동안 운석을 소환하여 모든 적들에게 운석 피해를 입히고 짧게 기절시킨다.",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 3,
+        "areaCenter": "target",
+        "battlefieldArea": true,
+        "eachTargetExplosion": true,
+        "areaCountOverride": 10,
+        "unlimitedRange": true
+      },
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 100
+          }
+        ],
+        "duration": 0.3,
+        "effect": {
+          "id": "fiend_meteor_stun",
+          "name": "운석 충격",
+          "state": "stun",
+          "polarity": "harmful",
+          "dispellable": true
+        },
+        "area": 3,
+        "areaCenter": "target",
+        "battlefieldArea": true,
+        "eachTargetExplosion": true,
+        "unlimitedRange": true
+      }
+    ],
+    "channel": {
+      "duration": 10,
+      "interval": 2.5,
+      "interruptOnDamage": true,
+      "lockTarget": false
+    }
+  },
+  {
+    "id": "skill_class_fiend_hellfire",
+    "name": "마귀 · 지옥불 대지",
+    "className": "마귀",
+    "icon": "assets/images/skills/마귀_지옥불 대지.png",
+    "description": "[아마겟돈] 시전 후 해당 범위에 2초간 매초-마력-30%의 피해를 입히는 지옥불 대지를 설치",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_fiend_armageddon"
+      ],
+      "additionalActions": [
+        {
+          "type": "create_field",
+          "target": "enemy",
+          "rangeMode": "mainWeapon",
+          "damageType": "magic",
+          "coefficients": [
+            {
+              "type": "calculated",
+              "field": "magic",
+              "calc": "percent",
+              "value": 30
+            }
+          ],
+          "fieldRadius": 3,
+          "fieldCenter": "target",
+          "duration": 2,
+          "fieldInterval": 1,
+          "fieldEffect": "deal_damage"
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_fiend_apocalypse",
+    "name": "마귀 · 대운석 종말",
+    "className": "마귀",
+    "description": "[메테오]의 운석 소환이 1회 추가된다. 채널링은 10초로 고정하고 2초당 한번씩 운석을 발사",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_fiend_meteor_ultimate"
+      ],
+      "channelIntervalAdd": -0.5
+    }
+  },
+  {
+    "id": "skill_class_fiend_collector",
+    "name": "마귀 · 운석수집가",
+    "className": "마귀",
+    "description": "[작은운석],[메테오]의 피해가-10% 증가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_fiend_small_meteor",
+        "skill_class_fiend_meteor_ultimate"
+      ],
+      "coefficientPercent": 110
+    }
+  },
+  {
+    "id": "skill_class_fiend_gravity_return",
+    "name": "마귀 · 중력회귀",
+    "className": "마귀",
+    "description": "[중력장]의 이동속도 감소 효과는 없어지지만 중심부를 이탈한 적이 중심부를 5m 벗어나면(범위) 다시 한번 적을 끌어 당긴다.",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_fiend_gravity"
+      ],
+      "fieldAurasReplace": [],
+      "fieldRecallOnce": true
+    }
+  },
+  {
+    "id": "skill_class_fiend_timid",
+    "name": "마귀 · 소심한 파괴자",
+    "className": "마귀",
+    "description": "[파괴본능]의 인식 대상수 1당 mp-1 회복",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_fiend_destruction"
+      ],
+      "recognizedTargetMp": 1
+    }
+  },
+  {
+    "id": "skill_class_fiend_blast_maniac",
+    "name": "마귀 · 폭파광",
+    "className": "마귀",
+    "description": "[연쇄폭파]의 범위-4로 증가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_fiend_chain_blast"
+      ],
+      "areaAdd": 2
+    }
+  },
+  {
+    "id": "skill_class_scholar_great_strength_ultimate",
+    "name": "학자 · 괴력 강화",
+    "className": "학자",
+    "description": "자신을 해방시켜 지속시간동안 주변의 적을 강하게 공격할 수 있는 괴력상태가 된다.",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "self",
+        "duration": 10,
+        "effect": {
+          "id": "scholar_great_strength",
+          "name": "괴력 강화",
+          "stat": "magic",
+          "mode": "percent",
+          "value": 30,
+          "polarity": "beneficial",
+          "dispellable": true,
+          "activeSkillLock": true,
+          "basicHitState": {
+            "state": "stun",
+            "duration": 0.5
+          },
+          "stackBonuses": [
+            {
+              "stat": "attackSpeed",
+              "mode": "attack_rate_percent",
+              "value": 20,
+              "minStacks": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_class_scholar_muscle_pig",
+    "name": "학자 · 근육돼지",
+    "className": "학자",
+    "description": "공격속도-20%,이동속도-10% 감소, 마력-10%, 방어력-10 증가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_scholar_brain_muscle"
+      ],
+      "statEffects": [
+        {
+          "id": "scholar_pig_rate",
+          "name": "근육돼지",
+          "stat": "attackSpeed",
+          "mode": "attack_rate_percent",
+          "value": -20,
+          "polarity": "beneficial",
+          "dispellable": true
+        },
+        {
+          "id": "scholar_pig_speed",
+          "name": "근육돼지",
+          "stat": "speed",
+          "mode": "percent",
+          "value": -10,
+          "polarity": "beneficial",
+          "dispellable": true
+        },
+        {
+          "id": "scholar_pig_magic",
+          "name": "근육돼지",
+          "stat": "magic",
+          "mode": "percent",
+          "value": 10,
+          "polarity": "beneficial",
+          "dispellable": true
+        },
+        {
+          "id": "scholar_pig_defense",
+          "name": "근육돼지",
+          "stat": "defense",
+          "mode": "flat",
+          "value": 10,
+          "polarity": "beneficial",
+          "dispellable": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_scholar_slight_magic",
+    "name": "학자 · 미량의 마법",
+    "className": "학자",
+    "description": "[가짜보호막] 시전 시 증가한 hp-30%만큼의 bp도 회복",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_scholar_fake_barrier"
+      ],
+      "additionalActions": [
+        {
+          "type": "heal",
+          "target": "self",
+          "healResource": "BP",
+          "coefficients": [
+            {
+              "type": "calculated",
+              "field": "atk",
+              "calc": "percent",
+              "value": 24
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_scholar_distant_smite",
+    "name": "학자 · 먼강타",
+    "className": "학자",
+    "description": "[가짜마법강타]의 사정거리-5로 증가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_scholar_fake_smite"
+      ],
+      "castRangeAdd": 5
+    }
+  },
+  {
+    "id": "skill_class_scholar_numbing_echo",
+    "name": "학자 · 얼얼한 울림",
+    "className": "학자",
+    "description": "[가짜마법폭발] 피해 시 대상 2초간 침묵",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_scholar_fake_explosion"
+      ],
+      "additionalActions": [
+        {
+          "type": "add_state",
+          "target": "enemy",
+          "area": 4,
+          "areaCenter": "self",
+          "rangeMode": "custom",
+          "rangeValue": 4,
+          "requirePreviousDamage": true,
+          "targetPreviousDamage": true,
+          "duration": 2,
+          "effect": {
+            "id": "scholar_explosion_silence",
+            "name": "얼얼한 울림",
+            "state": "silence",
+            "polarity": "harmful",
+            "category": "physical"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_scholar_strong_life",
+    "name": "학자 · 괴력같은 생명",
+    "className": "학자",
+    "description": "[괴력 강화] 시 자신의 모든 hp 회복",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_scholar_great_strength_ultimate"
+      ],
+      "additionalActions": [
+        {
+          "type": "heal",
+          "target": "self",
+          "healResource": "HP",
+          "coefficients": [
+            {
+              "type": "calculated",
+              "field": "maxHp",
+              "calc": "percent",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_scholar_memory",
+    "name": "학자 · 암기력",
+    "className": "학자",
+    "description": "[가짜마법화살]의 시전시간-1.5로 감소",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_scholar_fake_arrow"
+      ],
+      "castTimeAdd": -1.5
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_aftershock",
+    "name": "이단심문관 · 후유증",
+    "className": "이단심문관",
+    "description": "고문이 끝난 적에게 이단심문관이 직접 일반 공격을 가하면 대상은 시전한 고문스킬의 채널링 시간만큼을 다시 디버프로 얻고 공격력 2배의 고정피해를 입는다.",
+    "slot": "passive",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "self",
+        "effect": {
+          "id": "inquisitor_aftershock",
+          "name": "후유증",
+          "stat": "atk",
+          "mode": "flat",
+          "value": 0
+        }
+      }
+    ],
+    "tortureAftershock": {
+      "percent": 200
+    },
+    "passiveTrigger": {
+      "event": "battle_entry",
+      "chance": 0
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_tendon",
+    "name": "이단심문관 · 힘줄고문",
+    "className": "이단심문관",
+    "description": "상대방의 근육을 고문해서 물리적 공격능력이 약해지게 만든다.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 12,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [],
+    "torture": {
+      "kind": "tendon",
+      "isolation": false
+    },
+    "channel": {
+      "duration": 3,
+      "interval": 1,
+      "interruptOnDamage": false,
+      "lockTarget": true,
+      "startActions": [
+        {
+          "type": "add_buff",
+          "target": "enemy",
+          "contactRange": true,
+          "duration": 3,
+          "effect": {
+            "id": "inquisitor_tendon",
+            "name": "힘줄고문",
+            "stat": "atk",
+            "mode": "percent",
+            "value": -20,
+            "stackBonuses": [
+              {
+                "stat": "attackSpeed",
+                "mode": "attack_rate_percent",
+                "value": -20,
+                "minStacks": 1
+              }
+            ],
+            "polarity": "harmful",
+            "category": "physical",
+            "dispellable": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_mind",
+    "name": "이단심문관 · 정신고문",
+    "className": "이단심문관",
+    "description": "상대방의 정신을 고문해서 마법관련 능력이 약해지게 만든다.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 15,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 20
+      }
+    ],
+    "actions": [],
+    "torture": {
+      "kind": "mind",
+      "isolation": false
+    },
+    "channel": {
+      "duration": 4,
+      "interval": 1,
+      "interruptOnDamage": false,
+      "lockTarget": true,
+      "startActions": [
+        {
+          "type": "add_buff",
+          "target": "enemy",
+          "contactRange": true,
+          "duration": 4,
+          "effect": {
+            "id": "inquisitor_mind",
+            "name": "정신고문",
+            "stat": "magic",
+            "mode": "percent",
+            "value": -20,
+            "stackBonuses": [
+              {
+                "stat": "castSpeed",
+                "mode": "cast_time_percent",
+                "value": 20,
+                "minStacks": 1
+              }
+            ],
+            "polarity": "harmful",
+            "category": "physical",
+            "dispellable": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_body",
+    "name": "이단심문관 · 육신고문",
+    "className": "이단심문관",
+    "description": "상대의 육신을 괴롭게 고문해서 방어관련 능력이 약해지게 만든다.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 12,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [],
+    "torture": {
+      "kind": "body",
+      "isolation": false
+    },
+    "channel": {
+      "duration": 3,
+      "interval": 1,
+      "interruptOnDamage": false,
+      "lockTarget": true,
+      "startActions": [
+        {
+          "type": "add_buff",
+          "target": "enemy",
+          "contactRange": true,
+          "duration": 3,
+          "effect": {
+            "id": "inquisitor_body",
+            "name": "육신고문",
+            "stat": "defense",
+            "mode": "flat",
+            "value": -10,
+            "stackBonuses": [
+              {
+                "stat": "resistance",
+                "mode": "flat",
+                "value": -10,
+                "minStacks": 1
+              },
+              {
+                "stat": "speed",
+                "mode": "percent",
+                "value": -20,
+                "minStacks": 1
+              }
+            ],
+            "polarity": "harmful",
+            "category": "physical",
+            "dispellable": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_food",
+    "name": "이단심문관 · 식고문",
+    "className": "이단심문관",
+    "description": "상대에게 강제로 음식을 투여해 괴롭게 만든다. 적의 체력이 미량 회복된다.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 20,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 20
+      }
+    ],
+    "actions": [
+      {
+        "type": "heal",
+        "target": "enemy",
+        "healResource": "HP",
+        "contactRange": true,
+        "coefficients": [
+          {
+            "type": "fixed",
+            "value": 30
+          }
+        ]
+      }
+    ],
+    "torture": {
+      "kind": "food",
+      "isolation": false
+    },
+    "channel": {
+      "duration": 4,
+      "interval": 1,
+      "interruptOnDamage": false,
+      "lockTarget": true,
+      "startActions": []
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_truth_room_ultimate",
+    "name": "이단심문관 · 진실의방",
+    "className": "이단심문관",
+    "description": "적 1명을 이단심문관과 격리하여 모든 고문을 겪고 모든 후유증을 맞이한다.",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "heal",
+        "target": "enemy",
+        "healResource": "HP",
+        "rangeMode": "custom",
+        "rangeValue": 3,
+        "coefficients": [
+          {
+            "type": "fixed",
+            "value": 30
+          }
+        ]
+      }
+    ],
+    "torture": {
+      "kind": "truth",
+      "isolation": true
+    },
+    "channel": {
+      "duration": 10,
+      "interval": 1,
+      "interruptOnDamage": false,
+      "lockTarget": true,
+      "startActions": [
+        {
+          "type": "add_buff",
+          "target": "enemy",
+          "contactRange": false,
+          "duration": 3,
+          "effect": {
+            "id": "inquisitor_tendon",
+            "name": "힘줄고문",
+            "stat": "atk",
+            "mode": "percent",
+            "value": -20,
+            "stackBonuses": [
+              {
+                "stat": "attackSpeed",
+                "mode": "attack_rate_percent",
+                "value": -20,
+                "minStacks": 1
+              }
+            ],
+            "polarity": "harmful",
+            "category": "physical",
+            "dispellable": true
+          },
+          "rangeMode": "custom",
+          "rangeValue": 3
+        },
+        {
+          "type": "add_buff",
+          "target": "enemy",
+          "contactRange": false,
+          "duration": 4,
+          "effect": {
+            "id": "inquisitor_mind",
+            "name": "정신고문",
+            "stat": "magic",
+            "mode": "percent",
+            "value": -20,
+            "stackBonuses": [
+              {
+                "stat": "castSpeed",
+                "mode": "cast_time_percent",
+                "value": 20,
+                "minStacks": 1
+              }
+            ],
+            "polarity": "harmful",
+            "category": "physical",
+            "dispellable": true
+          },
+          "rangeMode": "custom",
+          "rangeValue": 3
+        },
+        {
+          "type": "add_buff",
+          "target": "enemy",
+          "contactRange": false,
+          "duration": 3,
+          "effect": {
+            "id": "inquisitor_body",
+            "name": "육신고문",
+            "stat": "defense",
+            "mode": "flat",
+            "value": -10,
+            "stackBonuses": [
+              {
+                "stat": "resistance",
+                "mode": "flat",
+                "value": -10,
+                "minStacks": 1
+              },
+              {
+                "stat": "speed",
+                "mode": "percent",
+                "value": -20,
+                "minStacks": 1
+              }
+            ],
+            "polarity": "harmful",
+            "category": "physical",
+            "dispellable": true
+          },
+          "rangeMode": "custom",
+          "rangeValue": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_torture_path",
+    "name": "이단심문관 · 고문의길",
+    "className": "이단심문관",
+    "description": "고문 스킬들을 채널링 하는 순간에는 받는 피해가 10% 감소",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_inquisitor_tendon",
+        "skill_class_inquisitor_mind",
+        "skill_class_inquisitor_body",
+        "skill_class_inquisitor_food",
+        "skill_class_inquisitor_truth_room_ultimate"
+      ],
+      "channelReceivedDamagePercent": 90
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_burst_belly",
+    "name": "이단심문관 · 배터짐",
+    "className": "이단심문관",
+    "description": "[식고문]의 치유량이 3배가 되지만 [식고문]으로 인한 [후유증] 피해 시 2배의 피해(총4배)",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_inquisitor_food",
+        "skill_class_inquisitor_truth_room_ultimate"
+      ],
+      "coefficientPercent": 300,
+      "tortureFoodDamagePercent": 200
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_swift_torture",
+    "name": "이단심문관 · 신속고문",
+    "className": "이단심문관",
+    "description": "모든 고문의 채널링 시간-0.5초 감소",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_inquisitor_tendon",
+        "skill_class_inquisitor_mind",
+        "skill_class_inquisitor_body",
+        "skill_class_inquisitor_food",
+        "skill_class_inquisitor_truth_room_ultimate"
+      ],
+      "channelDurationAdd": -0.5
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_instant_aftershock",
+    "name": "이단심문관 · 즉결후유증",
+    "className": "이단심문관",
+    "description": "고문 스킬 이후 일반 공격의 시전시간-0 으로 감소(즉시 공격)",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_inquisitor_tendon",
+        "skill_class_inquisitor_mind",
+        "skill_class_inquisitor_body",
+        "skill_class_inquisitor_food",
+        "skill_class_inquisitor_truth_room_ultimate"
+      ],
+      "tortureInstantAttack": true
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_seek_prey",
+    "name": "이단심문관 · 먹잇감을 찾아",
+    "className": "이단심문관",
+    "description": "이동속도-15% 증가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_inquisitor_aftershock"
+      ],
+      "statEffects": [
+        {
+          "id": "inquisitor_seek_prey",
+          "name": "먹잇감을 찾아",
+          "stat": "speed",
+          "mode": "percent",
+          "value": 15
+        }
+      ]
+    }
+  },
+  {
+    "id": "skill_class_inquisitor_masochism",
+    "name": "이단심문관 · 마조히즘",
+    "className": "이단심문관",
+    "description": "고문 스킬 시전후 공격력-1 증가(영구히)",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_inquisitor_tendon",
+        "skill_class_inquisitor_mind",
+        "skill_class_inquisitor_body",
+        "skill_class_inquisitor_food",
+        "skill_class_inquisitor_truth_room_ultimate"
+      ],
+      "tortureAttackGrowth": 1
+    }
   }
 ]

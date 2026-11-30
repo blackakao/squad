@@ -1,8 +1,10 @@
 function resetUnitForBattle(unit) {
+  unit.tortureMarks=new Map();unit.tortureInstantAttack=false;
   endCompanionFusion(unit,{reset:true});
   unit.fusedInto=null;
   unit.reloadCharges={};unit.reloadExtra={};
   unit.damageStorage=null;unit.directAttackers=new Map();unit.guardianRuntimeSignature="";
+  unit.stConsumptionProgress={};
   unit.initialPassiveStacksApplied=new Set();
   unit.killChainWindows=new Map();unit.killChainMarks=new Map();
   unit.delayedSkillActions=[];
@@ -342,13 +344,17 @@ function updateResources() {
 
       unit.st = Math.min(maxSt, (Number(unit.st) || 0) + exhaustedRegenPerSecond * elapsedSeconds);
       if (unit.isMoving) {
+        const beforeSt=unit.st;
         unit.st = Math.max(0, unit.st - (ST_MOVE_COST_PER_SECOND * getMovementStCostPercent(unit) / 100 + getBattleFieldMovementStCostFlat(unit)) * getCombatStMultiplier(unit) * elapsedSeconds);
+        recordStConsumption(unit,beforeSt-unit.st);
       }
       if (unit.st >= exhaustedRecoveryThreshold) {
         unit.exhausted = false;
       }
     } else if (unit.isMoving) {
+      const beforeSt=Number(unit.st) || 0;
       unit.st = Math.max(0, (Number(unit.st) || 0) - (ST_MOVE_COST_PER_SECOND * getMovementStCostPercent(unit) / 100 + getBattleFieldMovementStCostFlat(unit)) * getCombatStMultiplier(unit) * elapsedSeconds);
+      recordStConsumption(unit,beforeSt-unit.st);
       if (unit.st <= 0) {
         unit.exhausted = true;
       }
@@ -395,7 +401,9 @@ function spendStForPhysicalAttack(unit) {
     return;
   }
 
+  const beforeSt=Number(unit.st) || 0;
   unit.st = Math.max(0, (Number(unit.st) || 0) - ST_PHYSICAL_ATTACK_COST * getCombatStMultiplier(unit,true));
+  recordStConsumption(unit,beforeSt-unit.st);
   if (unit.st <= 0) {
     unit.exhausted = true;
   }
@@ -960,6 +968,8 @@ function moveUnit(unit, targets) {
   }
   const contactSupport=!charm && !hasBattleState(unit,"flee") && !supportForm && !(taunt && !taunt.alive) ? getContactSupportApproach(unit) : null;
   if (contactSupport) targets=[contactSupport.target];
+  const marked=!charm && !taunt && !hasBattleState(unit,"flee") ? getPendingTortureTarget(unit) : null;
+  if (marked) targets=[marked];
   const target = targets.find(candidate => candidate.alive || candidate === contactSupport?.target || candidate === taunt);
   if (unit.isSummon) unit.combatFocusTarget=target ?? null;
   if (!target) {
@@ -1165,6 +1175,7 @@ function tickSkillCooldowns(unit) {
 }
 
 function tryUseReadySkill(unit, allies, enemies) {
+  if (getPendingTortureTarget(unit)) return false;
   if ((unit.activeEffects ?? []).some(effect=>effect.mode === "stealth" && effect.holdAttacks)) return false;
   if (hasBattleState(unit,"flee") || hasBattleState(unit,"charm")) return false;
   if (hasBattleState(unit,"stun") || hasBattleState(unit,"silence")) return false;
@@ -1196,8 +1207,16 @@ function showSkillBubble(unit, text, icon = "") {
 
 function resolveSkillTarget(unit, skill, allies, enemies) {
   if (!isSkillExecutable(skill) || !canActivateSkill(unit,skill)) return null;
+  if (skill.torture) {
+    const range=skill.torture.isolation ? 3*ATTACK_RANGE_UNIT : COLLISION_DISTANCE;
+    return (unit.side === "enemy" ? playerSquad : enemySquad).filter(target=>target.alive && canDirectlyTarget(unit,target) && !target.isolationPartner && distance(unit,target)<=range).sort((a,b)=>distance(unit,a)-distance(unit,b))[0] ?? null;
+  }
+  if (skill.slot === "basic") {
+    const marked=getPendingTortureTarget(unit);
+    if (marked) return skill.actions.some(action=>distance(unit,marked)<=getActionRangePixels(unit,action)) ? marked : null;
+  }
   const independentActions=skill.actions.filter(action=>!skillActionUsesExecutionResults(action));
-  const targetActions=independentActions.length ? independentActions : skill.actions;
+  const targetActions=independentActions.length ? independentActions : skill.actions.length ? skill.actions : normalizeSkillChannel(skill.channel).auraActions ?? [];
   for (const action of targetActions) {
     const target = resolveSkillActionTarget(unit, action, null, skill);
     if (target) return target;
@@ -1279,10 +1298,12 @@ function startCast(unit, action) {
   if (!isSkillExecutable(skill)) return;
   if (action.type === "skill" && !canActivateSkill(unit,skill)) return;
   const castTime = normalizeSkillCastTime(unit.isSummon && action.type !== "skill" ? unit.castSpeed : skill?.castTime);
+  const tortureInstant=action.type === "attack" && unit.tortureInstantAttack;
+  if (tortureInstant) unit.tortureInstantAttack=false;
   const instant=getInstantCastPassive(unit);
   const reloadInfo=action.reloadInfo ?? getReloadCastInfo(unit,skill,action.skillModifier);
   action={...action,reloadInfo};
-  const castDuration = instant ? 0 : reloadInfo ? Math.round(reloadInfo.seconds*BASE_ATTACK_COOLDOWN) : Math.round(Math.max(0,(castTime == null ? getCastDuration(unit)/BASE_ATTACK_COOLDOWN : castTime)+(unit.effectCastTimeAdd || 0)) * BASE_ATTACK_COOLDOWN * (action.skillModifier?.castTimePercent ?? 100) / 100 * (unit.effectCastTimeMultiplier ?? 1));
+  const castDuration = instant || tortureInstant ? 0 : reloadInfo ? Math.round(reloadInfo.seconds*BASE_ATTACK_COOLDOWN) : Math.round(Math.max(0,(castTime == null ? getCastDuration(unit)/BASE_ATTACK_COOLDOWN : castTime)+(unit.effectCastTimeAdd || 0)) * BASE_ATTACK_COOLDOWN * (action.skillModifier?.castTimePercent ?? 100) / 100 * (unit.effectCastTimeMultiplier ?? 1));
   if (instant && !payInstantCastHp(unit,getInstantCastHpCost(unit,skill,action.skillModifier),action)) return;
 
   if (action.type === "attack" && getBasicAttackReplacement(unit)?.id === skill.id) showSkillBubble(unit,skill.name,skill.icon);
@@ -1569,7 +1590,9 @@ function spendIndependentWeaponCost(unit,weapon) {
   const control=getWeaponControlPassive(unit)?.weaponControl;if (control) {unit.mp=Math.max(0,(Number(unit.mp)||0)-control.attackMpCost);return;}
   if (weapon.attackType === "magic") unit.mp=Math.max(0,(Number(unit.mp)||0)-MP_ACTION_COST);
   else {
+    const beforeSt=Number(unit.st) || 0;
     unit.st=Math.max(0,(Number(unit.st)||0)-ST_PHYSICAL_ATTACK_COST*getCombatStMultiplier(unit,true));
+    recordStConsumption(unit,beforeSt-unit.st);
     if (unit.st<=0) unit.exhausted=true;
   }
 }
@@ -1610,7 +1633,8 @@ function updateIndependentWeaponAttacks(unit,enemies,startNew=true) {
     state.focusTarget=target;
     state.preparedAttackSkill=prepareAttackOutcome(unit,target,skill);
     state.cooldown=Math.max(1,Math.round(BASE_ATTACK_COOLDOWN*state.weapon.attackSpeed/(unit.effectAttackRateMultiplier ?? 1)));
-    state.castTimer=getInstantCastPassive(unit) ? 0 : Math.max(0,Math.round(BASE_ATTACK_COOLDOWN*Math.max(0,state.weapon.castSpeed+(unit.effectCastTimeAdd || 0))*(unit.effectCastTimeMultiplier ?? 1)));
+    const tortureInstant=unit.tortureInstantAttack;if (tortureInstant) unit.tortureInstantAttack=false;
+    state.castTimer=getInstantCastPassive(unit) || tortureInstant ? 0 : Math.max(0,Math.round(BASE_ATTACK_COOLDOWN*Math.max(0,state.weapon.castSpeed+(unit.effectCastTimeAdd || 0))*(unit.effectCastTimeMultiplier ?? 1)));
     if (state.castTimer<=0) resolving.push(state);
   });
   resolving.forEach(state=>resolveIndependentWeaponAttack(unit,state));
@@ -1686,6 +1710,10 @@ function createBattleField(source,target,action,skill) {
     ...(line ? {startX,startY,endX,endY} : {}),
     remainingTicks:action.duration > 0 ? Math.max(1,Math.ceil(action.duration*BASE_ATTACK_COOLDOWN)) : null,
     nextTick:Math.max(1,Math.ceil(action.fieldInterval*BASE_ATTACK_COOLDOWN))};
+  if (action.fieldRecallOnce) {
+    const enemies=source.side === "enemy" ? playerSquad : enemySquad;
+    field.recallTargets=new Set(enemies.filter(unit=>unit.alive && isUnitBattleTargetable(unit) && isUnitInsideBattleField(unit,field)));
+  }
   battleFields.push(field);
   refreshTrackedBattleFields();
   publishBattleEvents([{type:"field_create",source,target,skill}]);
@@ -1728,7 +1756,7 @@ function isUnitInsideBattleField(unit,field) {
 function getBattleFieldAuraEffects(unit) {
   if (!unit?.alive) return [];
   return battleFields.flatMap((field,index)=>{
-    if (field.source.removed || !isUnitInsideBattleField(unit,field)) return [];
+    if (field.source.removed || !canInteractIsolatedUnits(field.source,unit) || !isUnitInsideBattleField(unit,field)) return [];
     const relation=unit.side === field.source.side ? "ally" : "enemy";
     return (field.action.fieldAuras ?? []).filter(aura=>aura.target === relation).map((aura,auraIndex)=>({
       id:`battle_field_${index}_${auraIndex}`,name:field.skill?.name ?? "필드",kind:"buff",stat:aura.stat,
@@ -1740,7 +1768,7 @@ function getBattleFieldAuraEffects(unit) {
 function getBattleFieldMovementStCostFlat(unit) {
   return battleFields.reduce((total,field)=>{
     const center=Number(field.action.fieldMovementStCostCenter) || 0;
-    if (!center || unit.side === field.source.side || !isUnitInsideBattleField(unit,field)) return total;
+    if (!center || !canInteractIsolatedUnits(field.source,unit) || unit.side === field.source.side || !isUnitInsideBattleField(unit,field)) return total;
     const meters=field.action.fieldShape === "line" ? 0 : distance(unit,field)/ATTACK_RANGE_UNIT;
     const falloff=Math.max(0,Number(field.action.fieldMovementStCostFalloff) || 0);
     const minimum=Math.max(0,Number(field.action.fieldMovementStCostMinimum) || 0);
@@ -1764,6 +1792,13 @@ function updateBattleFields() {
     if (field.anchor && !refreshBattleFieldGeometry(field)) {
       if (--field.nextTick<=0) field.nextTick=Math.max(1,Math.ceil(action.fieldInterval*BASE_ATTACK_COOLDOWN));
       return field.remainingTicks === null || --field.remainingTicks>0;
+    }
+    if (field.recallTargets) for (const target of [...field.recallTargets]) {
+      if (!target.alive || target.removed) {field.recallTargets.delete(target);continue;}
+      if (distance(target,field)>action.fieldRadius*ATTACK_RANGE_UNIT) {
+        field.recallTargets.delete(target);
+        applyActionMove(source,target,{type:"move",moveType:"Pull",pullToCenter:true,_moveOrigin:{x:field.x,y:field.y}});
+      }
     }
     if (action.fieldEntryActions?.length) {
       const enemies=source.side === "enemy" ? playerSquad : enemySquad;
@@ -1792,12 +1827,20 @@ function updateBattleFields() {
         : distance(a,field)-distance(b,field));
       if (action.target === "self") targets=targets.filter(unit=>unit===source);
       if (action.maxTargets > 0) targets=targets.slice(0,action.maxTargets);
-      const applied={...action,type:action.fieldEffect,area:0,chainCount:0,periodic:true,originEntityId:"",_origin:field.anchor ?? undefined,
+      const applied={...action,type:action.fieldEffect,area:0,chainCount:0,_areaTargetCount:targets.filter(target=>isActionTargetEligible(source,target,{...action,type:action.fieldEffect},skill)).length,periodic:true,originEntityId:"",_origin:field.anchor ?? undefined,
         ...(["add_buff","add_state"].includes(action.fieldEffect) ? {duration:action.fieldEffectDuration} : {}),
         ...(action.fieldEffect === "move" ? {moveType:action.fieldMoveType,distance:action.fieldDistance,_moveOrigin:{x:field.x,y:field.y}} : {})};
       if (action.fieldStoreHpPercent>0) field.storedHp+=targets.filter(unit=>isUnitBattleTargetable(unit) && !(unit.suspendedTicks>0)).length*source.maxHp*action.fieldStoreHpPercent/100;
       const execution=createSkillExecutionContext();
-      if (action.fieldEffect !== "none") for(const target of targets) {if (!source.alive && action.fieldSelfHpCostPercent>0) break;applySkillAction(source,target,applied,skill,action.fieldSelfHpCostPercent>0 ? execution : createSkillExecutionContext());}
+      if (action.fieldEffect !== "none") {
+        let recovered=false;
+        for(const target of targets) {
+          if (!source.alive && action.fieldSelfHpCostPercent>0) break;
+          const eligible=isActionTargetEligible(source,target,applied,skill);
+          applySkillAction(source,target,{...applied,_skipAreaRecovery:recovered},skill,action.fieldSelfHpCostPercent>0 ? execution : createSkillExecutionContext());
+          if (eligible) recovered=true;
+        }
+      }
       if (source.alive && action.fieldSelfHpCostPercent>0 && execution.actualDamage>0) {
         const cost=Math.min(source.hp,execution.actualDamage*action.fieldSelfHpCostPercent/100);
         source.hp-=cost;
@@ -1839,7 +1882,7 @@ function dispatchSkillActions(source, preferredTarget, skill, allowProjectiles, 
     const lockTarget=Boolean(channelAction && normalizeSkillChannel(skill.channel).lockTarget && action.target !== "self");
     const target = resolveSkillActionTarget(source, action, preferredTarget, skill, lockTarget);
     if (!target) return;
-    const ranged = allowProjectiles && !hasMovement && !action.contactRange && ["deal_damage", "heal", "drain_resource"].includes(action.type)
+    const ranged = allowProjectiles && !hasMovement && !action.eachTargetExplosion && !action.contactRange && ["deal_damage", "heal", "drain_resource"].includes(action.type)
       && target !== source && (forceProjectile || distance(source, target) > ATTACK_RANGE_UNIT)
       && !(!isChainAction(action) && action.area > 0 && (action.areaCenter === "self" || action.target === "self"));
     if (ranged) {
@@ -1872,7 +1915,7 @@ function dispatchSkillActionSequence(source, preferredTarget, skill, allowProjec
       execution.previousResourceDrained=0;
       continue;
     }
-    const ranged=allowProjectiles && !hasMovement && !action.contactRange && ["deal_damage","heal","drain_resource"].includes(action.type)
+    const ranged=allowProjectiles && !hasMovement && !action.eachTargetExplosion && !action.contactRange && ["deal_damage","heal","drain_resource"].includes(action.type)
       && target !== source && (forceProjectile || distance(source,target)>ATTACK_RANGE_UNIT)
       && !(!isChainAction(action) && action.area>0 && (action.areaCenter === "self" || action.target === "self"));
     if (ranged) {

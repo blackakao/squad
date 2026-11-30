@@ -791,30 +791,29 @@ function cheerEngine() {
  e.cheer=id=>e.getSkillById('skill_class_cheer_'+id);return e;
 }
 
-test('cheer encourage restores attack based HP and twenty ST independently within six metres',()=>{
- const e=cheerEngine(),s=unit(e),ally=unit(e,'player',160),far=unit(e,'player',161);s.atk=100;s.mp=40;s.skillIds=[e.cheer('encourage').id];
- for(const u of [s,ally,far]){u.hp=50;u.st=50;}
- assert.equal(e.tryUseReadySkill(s,[s,ally,far],[]),true);assert.equal(s.mp,40);assert.equal(s.st,60);assert.equal(s.hp,55);assert.equal(ally.hp,55);assert.equal(ally.st,70);assert.equal(far.hp,50);assert.equal(far.st,50);
- assert.equal(s.skillCooldowns[e.cheer('encourage').id],600);
- ally.hp=100;ally.st=10;e.applySkill(s,ally,e.cheer('encourage'));assert.equal(ally.hp,100);assert.equal(ally.st,30);
+test('cheer encourage heals own max HP two percent and buffs physical attack within four metres',()=>{
+ const e=cheerEngine(),s=unit(e),a=unit(e,'player',140),far=unit(e,'player',141);s.hp=s.maxHp=1000;s.atk=100;a.atk=100;s.skillIds=[e.cheer('encourage').id];a.hp=50;far.hp=50;
+ assert(e.tryUseReadySkill(s,[s,a,far],[]));assert.equal(s.st,90);assert.equal(a.hp,70);assert.equal(a.atk,125);assert.equal(far.hp,50);assert.equal(s.atk,125);
+ for(let i=0;i<300;i++)e.updateBattleEffects();assert.equal(a.atk,100);
 });
 
-test('cheer passion bundles attack rate movement and all cast time, restoring every modifier on dispel or expiry',()=>{
- const e=cheerEngine(),s=unit(e),ally=unit(e,'player',110);ally.attackSpeed=2;ally.castSpeed=2;ally.speed=2;
- e.applySkill(s,s,e.cheer('passion'));assert.ok(Math.abs(ally.attackSpeed-2/1.3)<1e-12);assert.equal(ally.speed,2.4);assert.equal(ally.castSpeed,2);assert.equal(ally.effectCastTimeMultiplier,.7);assert.equal(ally.activeEffects.length,1);
- e.applyTimedEffectAction(s,ally,e.normalizeSkillAction({type:'delete_buff',effect:{id:'cheer_passion',dispelMode:'id'}}));assert.equal(ally.attackSpeed,2);assert.equal(ally.speed,2);assert.equal(ally.effectCastTimeMultiplier,1);
- e.applySkill(s,s,e.cheer('passion'));for(let i=0;i<240;i++)e.updateBattleEffects();assert.equal(ally.attackSpeed,2);assert.equal(ally.speed,2);assert.equal(ally.effectCastTimeMultiplier,1);
+test('cheer passion channels five seconds granting equal actual basic damage only inside its aura',()=>{
+ const e=cheerEngine(),s=unit(e),a=unit(e,'player',140),t=unit(e,'enemy',145);s.skillIds=[e.cheer('passion').id];t.hp=t.maxHp=1000;a.hp=50;
+ assert(e.tryUseReadySkill(s,[s,a],[t]));assert(s.channelAction);assert.equal(s.st,70);
+ const attack=skill(e,{type:'deal_damage',target:'enemy',coefficients:[{type:'fixed',value:10}]});attack.slot='basic';e.skillsJson.push(attack);e.applySkill(a,t,attack);assert.equal(t.hp,980);assert.equal(a.hp,50);
+ a.x=170;e.updateBattleChannel(s);e.applySkill(a,t,attack);assert.equal(t.hp,970);
+ a.x=140;e.updateBattleChannel(s);assert(a.activeEffects.some(x=>x.mode==='basic_echo'));for(let i=2;i<300;i++)e.updateBattleChannel(s);assert.equal(s.channelAction,null);assert(!a.activeEffects.some(x=>x.mode==='basic_echo'));assert.equal(s.skillCooldowns[e.cheer('passion').id],900);
 });
 
 test('cheer cast modifier affects explicit skill fallback basic and independent weapon once, without changing an ongoing cast',()=>{
- const e=cheerEngine(),s=unit(e),target=unit(e,'enemy',105);s.castSpeed=.5;s.attackSpeed=2;
- e.applySkill(s,s,e.cheer('passion'));const basic=e.getUnitSkill(s);e.startCast(s,{type:'attack',target,skill:basic});assert.equal(s.castTimer,21);
+ const e=cheerEngine(),s=unit(e),target=unit(e,'enemy',105);s.castSpeed=.5;s.attackSpeed=2;const legacy=skill(e,{type:'add_buff',target:'self',duration:4,effect:{id:'cheer_passion',stat:'attackSpeed',mode:'attack_rate_percent',value:30,stackBonuses:[{stat:'castSpeed',mode:'cast_time_percent',value:-30,minStacks:1}]}});
+ e.applySkill(s,s,legacy);const basic=e.getUnitSkill(s);e.startCast(s,{type:'attack',target,skill:basic});assert.equal(s.castTimer,21);
  for(let i=0;i<21;i++)e.updateCast(s);assert.equal(s.attackCooldown,39);
  const action=e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:1}]});const explicit=skill(e,action,2);
  e.startCast(s,{type:'skill',target,skill:explicit});assert.equal(s.castTimer,84);
  e.applyTimedEffectAction(s,s,e.normalizeSkillAction({type:'delete_buff',effect:{id:'cheer_passion',dispelMode:'id'}}));assert.equal(s.castTimer,84);e.interruptBattleCast(s,'test');
  e.startCast(s,{type:'skill',target,skill:explicit});assert.equal(s.castTimer,120);e.interruptBattleCast(s,'test');
- e.applySkill(s,s,e.cheer('passion'));s.weaponAttackStates=[{weapon:{attackType:'physical',attackRange:1,castSpeed:1,attackSpeed:2,attackSkillId:''},cooldown:0,castTimer:0}];
+ e.applySkill(s,s,legacy);s.weaponAttackStates=[{weapon:{attackType:'physical',attackRange:1,castSpeed:1,attackSpeed:2,attackSkillId:''},cooldown:0,castTimer:0}];
  e.updateIndependentWeaponAttacks(s,[target]);assert.equal(s.weaponAttackStates[0].castTimer,42);assert.equal(s.weaponAttackStates[0].cooldown,92);
 });
 
@@ -835,7 +834,7 @@ test('cheer all cast time mode validates and round trips while legacy cast stat 
  const modifier=e.normalizeSkillAction({type:'add_buff',target:'self',duration:4,effect:{id:'time',stat:'castSpeed',mode:'cast_time_percent',value:-30}});assert.equal(e.isSkillActionSupported(modifier),true);e.applyTimedEffectAction(s,s,modifier);assert.equal(s.effectCastTimeMultiplier,.7);
  assert.equal(e.isSkillActionSupported({...modifier,effect:{...modifier.effect,stat:'atk'}}),false);assert.equal(e.isSkillActionSupported({...modifier,effect:{...modifier.effect,value:-101}}),false);
  for(const id of ['encourage','passion','freedom'])assert.equal(e.isSkillExecutable(e.cheer(id)),true,id);
- const chars=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));const ids=chars.find(c=>c.skillIds?.includes(e.cheer('passion').id)).skillIds;assert.equal(ids.includes('skill_class_cheer_medkit'),false);assert.equal(ids.length,3);assert.ok(e.cheer('medkit'));
+ const chars=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));const ids=chars.find(c=>c.skillIds?.includes(e.cheer('passion').id)).skillIds;assert.equal(ids.includes('skill_class_cheer_medkit'),false);assert.equal(ids.length,6);assert.ok(e.cheer('medkit'));
 });
 
 function runeEngine() {
@@ -1353,6 +1352,8 @@ test('ascetic exorcism executes physical magic physical with per-stage resources
   source.atk=100;source.magic=80;source.attackSpeed=2;source.castSpeed=0;source.skillIds=[e.ascetic('chain').id,e.ascetic('exorcism').id];
   target.hp=target.maxHp=5000;
   const combo=e.ascetic('exorcism');
+  // The retired class is hidden in saved data; explicitly enable its fixture to retain engine coverage.
+  combo.internal=false;
   assert.ok(e.tryUseReadySkill(source,[source],[target]));assert.equal(target.hp,4880);
   assert.equal(source.skillCooldowns[combo.id],30);assert.equal(source.skillComboStages[combo.id],1);
   for(let i=0;i<30;i++)e.tickSkillCooldowns(source);
@@ -1372,8 +1373,9 @@ test('ascetic exorcism executes physical magic physical with per-stage resources
 });
 
 test('ascetic resource failure preserves combo stage and malformed stack bonuses stay unsupported', () => {
-  const e=asceticEngine(),source=unit(e),target=unit(e,'enemy',105);source.skillIds=[e.ascetic('exorcism').id];source.st=9;
+  const e=asceticEngine(),source=unit(e),target=unit(e,'enemy',105);source.skillIds=[e.ascetic('exorcism').id];source.st=9;e.ascetic('exorcism').internal=false;
   assert.equal(e.tryUseReadySkill(source,[source],[target]),false);assert.equal(source.mp,100);assert.equal(source.st,9);assert.equal(source.skillComboStages[e.ascetic('exorcism').id],undefined);
+  e.ascetic('exorcism').internal=true; // Restore saved legacy metadata before roundtrip/data assertions.
   const original=e.ascetic('chain').actions[0];
   for(const bonus of [{stat:'speed',mode:'attack_rate_percent',value:2,minStacks:1},{stat:'speed',mode:'percent',value:20,minStacks:0},{stat:'speed',mode:'percent',value:20,minStacks:2.5}]) {
     const action={...original,effect:{...original.effect,stackBonuses:[bonus]}};
@@ -1383,8 +1385,8 @@ test('ascetic resource failure preserves combo stage and malformed stack bonuses
   source.attackSpeed=2;e.applyTimedEffectAction(source,source,standalone);assert.ok(Math.abs(source.attackSpeed-2/1.2)<1e-12);
   const copy=e.normalizeSkillJson(JSON.parse(JSON.stringify([e.ascetic('chain'),e.ascetic('exorcism')])));
   assert.equal(copy.find(s=>s.id===e.ascetic('chain').id).actions[0].effect.stackBonuses[1].minStacks,10);
-  const character=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8')).find(c=>c.name==='수도승');
-  assert.ok(character.skillIds.includes(e.ascetic('chain').id));assert.ok(character.skillIds.includes(e.ascetic('exorcism').id));
+  const character=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8')).find(c=>c.name==='이단심문관');
+  assert.ok(character.skillIds.includes('skill_class_inquisitor_aftershock'));assert.ok(!character.skillIds.includes(e.ascetic('chain').id));assert.equal(e.ascetic('chain').internal,true);assert.equal(e.ascetic('exorcism').internal,true);
 });
 
 function starEngine() {
@@ -1708,23 +1710,12 @@ function jesterEngine() {
   return e;
 }
 
-test('jester mana refund uses actual completed active cast cost and excludes interrupts and basic attacks', () => {
-  const e=jesterEngine(),source=unit(e),target=unit(e,'enemy',130);
-  source.skillIds=[e.jester('light_prank').id,e.jester('no_attack').id];
-  source.maxMp=source.mp=200;
-  assert.ok(e.tryUseReadySkill(source,[source],[target]));
-  assert.equal(source.mp,190);
-  for(let i=0;i<60;i++) e.updateCast(source);
-  assert.equal(source.mp,193);
-  assert.equal(e.getBattleEvents('cast_complete')[0].resourceSpent.MP,10);
-  source.skillCooldowns[e.jester('no_attack').id]=0;
-  assert.ok(e.tryUseReadySkill(source,[source],[target]));
-  e.interruptBattleCast(source,'test');assert.equal(source.mp,183);
-  e.publishBattleEvents([{type:'cast_complete',source,target,skill:e.jester('spring_reaction'),resourceSpent:{MP:100}}]);
-  assert.equal(source.mp,183);
-  // A modified cost must refund its actual expenditure rather than the stored base cost.
-  e.publishBattleEvents([{type:'cast_complete',source,target,skill:e.jester('no_attack'),resourceSpent:{MP:20}}]);
-  assert.equal(source.mp,189);
+test('jester basic hits silence for two seconds slow own attack rate and never refund mana',()=>{
+ const e=jesterEngine(),s=unit(e),t=unit(e,'enemy',105);s.skillIds=[e.jester('light_prank').id];s.attackSpeed=1;e.recalculateBattleBuffs(s);assert.equal(s.effectAttackRateMultiplier,.8);
+ const basic=skill(e,{type:'deal_damage',target:'enemy',coefficients:[{type:'fixed',value:10}]});basic.slot='basic';e.skillsJson.push(basic);e.applySkill(s,t,basic);
+ assert(e.hasBattleState(t,'silence'));assert.equal(t.activeEffects.find(x=>x.id==='jester_light_prank').remainingTicks,120);
+ s.mp=50;e.publishBattleEvents([{type:'cast_complete',source:s,target:t,skill:e.jester('no_attack'),resourceSpent:{MP:20}}]);assert.equal(s.mp,50);
+ for(let i=0;i<120;i++)e.updateBattleEffects();assert(!e.hasBattleState(t,'silence'));
 });
 
 test('jester disarm cancels basic casts and independent weapons while allowing active skills', () => {
@@ -1739,7 +1730,7 @@ test('jester disarm cancels basic casts and independent weapons while allowing a
   assert.ok(target.activeEffects.some(effect=>effect.id==='jester_spring'));
   e.startCast(target,{type:'attack',target:source,skill:e.getUnitSkill(target)});
   assert.equal(target.pendingAction,null);
-  for(let i=0;i<300;i++) e.updateBattleEffects();
+  for(let i=0;i<360;i++) e.updateBattleEffects();
   assert.equal(e.hasBattleState(target,'disarm'),false);
 });
 
@@ -1761,44 +1752,32 @@ test('jester clones inherit exactly five percent, copy portrait, expire, and lea
   assert.equal(e.getLivingOwnedSummons(source).length,0);
 });
 
-test('jester spring reacts to direct melee only, scales by actual knockback and armor, and cannot loop', () => {
-  for(const [armor,factor] of Object.entries({plate:.25,chain:5,leather:1,cloth:1.5,none:1})) {
-    const e=jesterEngine(),source=unit(e),attacker=unit(e,'enemy',125);
-    source.hp=source.maxHp=10000;attacker.hp=attacker.maxHp=10000;attacker.speed=2;attacker.armorCategory=armor;
-    e.applySkill(source,source,e.jester('surprise_spring'));
-    e.applySkill(attacker,attacker,e.jester('surprise_spring'));
-    const attack=e.normalizeSkillAction({type:'deal_damage',target:'enemy',rangeMode:'custom',rangeValue:1,damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
-    e.applyActionDamage(attacker,source,{...attack,periodic:true});assert.equal(attacker.hp,10000);
-    e.applyActionDamage(attacker,source,{...attack,rangeValue:5});assert.equal(attacker.hp,10000);
-    e.applyActionDamage(attacker,source,attack);
-    assert.equal(attacker.x,225);assert.equal(attacker.hp,10000-source.magic*10*factor);
-    assert.equal(attacker.speed,1.4);assert.ok(attacker.activeEffects.some(effect=>effect.name==='헥헥' && effect.category==='physical'));
-    assert.equal(source.hp,9970);assert.equal(source.x,100);
-  }
+test('jester spring reacts only to direct melee with armor distance slow and no damage loop',()=>{
+ for(const [armor,meters] of Object.entries({plate:10,chain:8,leather:5,cloth:3,none:3})) {
+  const e=jesterEngine(),s=unit(e),t=unit(e,'enemy',125);s.hp=s.maxHp=10000;t.hp=t.maxHp=10000;t.speed=2;t.armorCategory=armor;
+  e.applySkill(s,s,e.jester('surprise_spring'));e.applySkill(t,t,e.jester('surprise_spring'));
+  const hit=e.normalizeSkillAction({type:'deal_damage',rangeMode:'custom',rangeValue:1,damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
+  e.applyActionDamage(t,s,{...hit,periodic:true});e.applyActionDamage(t,s,{...hit,rangeValue:5});assert.equal(t.x,125);
+  e.applyActionDamage(t,s,hit);assert.equal(t.x,125+meters*10);assert.equal(t.hp,10000);assert.equal(t.speed,1.2);assert.equal(s.x,100);assert.equal(s.hp,9970);
+ }
 });
 
-test('jester spring measures collision-limited travel and has no reaction after expiry', () => {
-  const e=jesterEngine(),source=unit(e,'player',900),attacker=unit(e,'enemy',925);
-  attacker.hp=attacker.maxHp=10000;attacker.armorCategory='cloth';
-  e.applySkill(source,source,e.jester('surprise_spring'));
-  const attack=e.normalizeSkillAction({type:'deal_damage',rangeMode:'custom',rangeValue:1,damageType:'fixed',coefficients:[{type:'fixed',value:1}]});
-  e.applyActionDamage(attacker,source,attack);
-  const meters=(attacker.x-925)/10;
-  assert.ok(meters>0 && meters<10);assert.equal(attacker.hp,10000-source.magic*meters*1.5);
-  for(let i=0;i<300;i++) e.updateBattleEffects();
-  const hp=attacker.hp;e.applyActionDamage(attacker,source,attack);assert.equal(attacker.hp,hp);
+test('jester spring respects collision boundary and stops reacting after three second expiry',()=>{
+ const e=jesterEngine(),s=unit(e,'player',950),t=unit(e,'enemy',975);t.armorCategory='plate';e.applySkill(s,s,e.jester('surprise_spring'));
+ const hit=e.normalizeSkillAction({type:'deal_damage',rangeMode:'custom',rangeValue:1,damageType:'fixed',coefficients:[{type:'fixed',value:1}]});e.applyActionDamage(t,s,hit);assert(t.x<1075);assert.equal(t.hp,100);
+ for(let i=0;i<180;i++)e.updateBattleEffects();const x=t.x;e.applyActionDamage(t,s,hit);assert.equal(t.x,x);
 });
 
-test('jester sheep affects enemies in radius, interrupts casts, flees slowly and restores after expiry or dispel', () => {
+test('jester sheep affects enemies in radius blocks attacks without fleeing and restores after expiry or dispel', () => {
   const e=jesterEngine(),source=unit(e),near=unit(e,'enemy',130),far=unit(e,'enemy',160),ally=unit(e,'player',125);
   near.speed=2;near.role='melee';near.skillIds=[e.jester('surprise_spring').id];
   e.startCast(near,{type:'attack',target:source,skill:e.getUnitSkill(near)});
   e.applySkill(source,near,e.jester('shepherd_boy'));
-  assert.equal(near.hp,90);assert.equal(far.hp,100);assert.equal(ally.hp,100);
+  assert.equal(near.hp,100);assert.equal(far.hp,100);assert.equal(ally.hp,100);
   assert.equal(near.pendingAction,null);assert.equal(near.speed,1);
-  for(const state of ['polymorph','silence','disarm','flee']) assert.ok(e.hasBattleState(near,state));
+  for(const state of ['polymorph','silence','disarm']) assert.ok(e.hasBattleState(near,state));assert.equal(e.hasBattleState(near,'flee'),false);
   assert.equal(e.tryUseReadySkill(near,[near],[source]),false);
-  const x=near.x;e.moveUnit(near,[source]);assert.ok(near.x>x);
+  const x=near.x;e.moveUnit(near,[source]);assert.ok(near.x<=x);
   for(let i=0;i<180;i++) e.updateBattleEffects();
   assert.equal(e.hasBattleState(near,'polymorph'),false);assert.equal(near.speed,2);
   assert.ok(e.tryUseReadySkill(near,[near],[source]));
@@ -1810,12 +1789,12 @@ test('jester sheep affects enemies in radius, interrupts casts, flees slowly and
 test('jester registered skills are executable and assigned without equipping reaction helper', () => {
   const e=jesterEngine();
   const skills=e.skillsJson.filter(s=>s.id.startsWith('skill_class_jester_'));
-  assert.equal(skills.length,6);for(const s of skills) assert.ok(e.isSkillExecutable(s),s.name);
+  assert.equal(skills.length,13);for(const s of skills) assert.ok(e.isSkillExecutable(s),s.name);
   const character=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8')).find(c=>c.name==='광대');
-  assert.equal(character.skillIds.length,5);assert.ok(!character.skillIds.includes(e.jester('spring_reaction').id));
+  assert.equal(character.skillIds.length,6);assert.ok(!character.skillIds.includes(e.jester('spring_reaction').id));
   const normalized=e.normalizeSkillJson(JSON.parse(JSON.stringify(skills)));
   assert.ok(normalized.find(s=>s.id===e.jester('guess_who').id).actions[0].copyAppearance);
-  assert.equal(normalized.find(s=>s.id===e.jester('spring_reaction').id).actions[1].armorMultipliers.chain,5);
+  assert.equal(normalized.find(s=>s.id===e.jester('spring_reaction').id).actions[0].distanceByArmor.chain,8);
 });
 
 test('owner contribution survives repeated removal, groups templates and separates identical owners', () => {
@@ -4993,16 +4972,16 @@ test('scholar fake barrier raises current and maximum HP then clips excess HP on
  const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','skills.json'),'utf8')));
  const scholar=unit(e);scholar.resistance=0;scholar.skillIds=['skill_class_scholar_brain_muscle','skill_class_scholar_fake_barrier'];e.resetUnitForBattle(scholar);
  const barrier=e.getSkillById('skill_class_scholar_fake_barrier');scholar.hp=80;e.applySkill(scholar,scholar,barrier);
- assert.deepEqual([scholar.maxHp,scholar.hp,scholar.resistance],[124,104,20]);
+ assert.deepEqual([scholar.maxHp,scholar.hp,scholar.resistance],[124,104,0]);
  scholar.hp=124;for(let tick=0;tick<300;tick++)e.updateBattleEffects();
  assert.deepEqual([scholar.maxHp,scholar.hp,scholar.resistance],[100,100,0]);
 });
 
-test('scholar skill data remains physical and assigned as passive plus four active skills',()=>{
+test('scholar skill data remains physical and assigns passive four actives and ultimate',()=>{
  const e=engine(),skills=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','skills.json'),'utf8')));
  const characters=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));
- const ids=['skill_class_scholar_brain_muscle','skill_class_scholar_fake_arrow','skill_class_scholar_fake_barrier','skill_class_scholar_fake_explosion','skill_class_scholar_fake_smite'];
- assert.deepEqual(characters[24].skillIds,ids);assert.equal(skills.find(item=>item.id===ids[0]).slot,'passive');
+ const ids=['skill_class_scholar_brain_muscle','skill_class_scholar_fake_arrow','skill_class_scholar_fake_barrier','skill_class_scholar_fake_explosion','skill_class_scholar_fake_smite','skill_class_scholar_great_strength_ultimate'];
+ assert.deepEqual(characters.find(c=>c.name==='학자').skillIds,ids);assert.equal(skills.find(item=>item.id===ids[0]).slot,'passive');
  for(const id of ids.slice(1)) assert.ok(skills.find(item=>item.id===id).actions.some(action=>action.type !== 'deal_damage' || action.damageType === 'physical'));
 });
 
@@ -5581,4 +5560,319 @@ test('keratin redesign metamorphosis cleans targeting on interruption and option
  const e=keratinRedesign(['spikes','excess_shell','self_burst','trained_shell']),s=e.owner;e.publishBattleEvents([{type:'battle_entry',source:s,target:s}]);assert.equal(s.activeEffects.length,0);
  const ult=e.runtime('metamorphosis_ultimate');e.startCast(s,{type:'skill',skill:ult,target:s,resourceSpent:{}});e.finishBattleChannel(s,'test');assert.equal(e.isUnitBattleTargetable(s),true);
  assert.equal(JSON.stringify(e.normalizeSkillJson(e.skillsJson)),JSON.stringify(e.skillsJson));
+});
+
+function jesterRedesign(options=[]) {
+ const e=jesterEngine();e.owner=unit(e);e.target=unit(e,'enemy',105);e.owner.skillIds=['light_prank','no_attack','guess_who','surprise_spring','number_prank','shepherd_boy',...options].map(id=>e.jester(id).id);e.runtime=id=>e.getRuntimeSelectionSkill(e.owner,e.jester(id));return e;
+}
+test('jester number prank reverses HP healing at full HP with barrier and excludes other resources',()=>{
+ const e=jesterRedesign(),s=e.owner,t=e.target,healer=unit(e,'enemy',110);t.bp=5;e.applySkill(s,t,e.runtime('number_prank'));
+ const heal={type:'heal',healResource:'HP',coefficients:[{type:'fixed',value:20}]};assert.equal(e.applyActionHeal(healer,t,heal),0);assert.equal(t.hp,100);assert.equal(t.bp,0);
+ t.mp=10;e.applyActionHeal(healer,t,{...heal,healResource:'MP'});assert.equal(t.mp,30);assert.equal(t.hp,100);t.hp=80;
+ e.applyTimedEffectAction(healer,t,e.normalizeSkillAction({type:'delete_buff',effect:{id:'jester_number_prank',dispelMode:'id'}}));e.applyActionHeal(healer,t,heal);assert.equal(t.hp,100);
+});
+test('jester number prank converts self healing to lethal damage and expires without duplicate healing',()=>{
+ const e=jesterRedesign(),s=e.owner,t=e.target;e.applySkill(s,t,e.runtime('number_prank'));t.hp=5;e.applyActionHeal(t,t,{healResource:'HP',coefficients:[{type:'fixed',value:10}]});assert.equal(t.alive,false);assert.equal(t.hp,0);
+ const fresh=unit(e,'enemy',110);e.applySkill(s,fresh,e.runtime('number_prank'));for(let i=0;i<300;i++)e.updateBattleEffects();fresh.hp=50;e.applyActionHeal(fresh,fresh,{healResource:'HP',coefficients:[{type:'fixed',value:10}]});assert.equal(fresh.hp,60);
+});
+test('jester selected options strengthen only basics clone inheritance and linked disarm defenses',()=>{
+ const e=jesterRedesign(['heavy_prank','strong_clones','no_defense']),s=e.owner,t=e.target;s.hp=s.maxHp=1000;t.hp=t.maxHp=1000;t.defense=20;t.resistance=10;
+ const basic=skill(e,{type:'deal_damage',target:'enemy',coefficients:[{type:'fixed',value:10}]});basic.slot='basic';e.skillsJson.push(basic);e.applySkill(s,t,basic);assert.equal(t.hp,987);
+ e.applySkill(s,t,{...basic,slot:'active'});assert.equal(t.hp,977);
+ e.applySkill(s,t,e.runtime('no_attack'));assert.equal(t.defense,10);assert.equal(t.resistance,5);
+ e.applySkill(s,s,e.runtime('guess_who'));assert.equal(s.summons[0].maxHp,150);
+ e.applyTimedEffectAction(t,t,e.normalizeSkillAction({type:'delete_state',effect:{id:'jester_pacifist',dispelMode:'id'}}));assert.equal(t.defense,20);assert.equal(t.resistance,10);
+});
+test('jester duration area savings selection limit and one use ultimate preserve normalization',()=>{
+ const e=jesterRedesign(['endless_number_prank','sheep_ranch','frugality','heavy_prank']);assert.equal(e.runtime('number_prank').actions[0].duration,6);assert.equal(e.runtime('shepherd_boy').actions[0].area,7);
+ assert.equal(e.runtime('guess_who').resourceCosts[0].value,17);assert.equal(e.runtime('number_prank').resourceCosts[0].value,17);
+ assert(!e.runtime('light_prank').basicAttackDamagePercent);const s=e.owner,u=e.runtime('shepherd_boy');vm.runInContext('combatEventTick=1799',e);assert(!e.canActivateSkill(s,u));vm.runInContext('combatEventTick=1800',e);e.resolveSkillCast(s,{type:'skill',skill:u,target:e.target});assert(!e.canActivateSkill(s,u));
+ assert.equal(JSON.stringify(e.normalizeSkillJson(e.skillsJson)),JSON.stringify(e.skillsJson));assert.equal(e.getSkillsForClass('광대').length,12);
+});
+
+function cheerRedesign(options=[]) {
+ const e=cheerEngine();e.owner=unit(e);e.owner.skillIds=['positive_energy','shout','encourage','passion','freedom','allies_only_ultimate',...options].map(id=>e.cheer(id).id);e.runtime=id=>e.getRuntimeSelectionSkill(e.owner,e.cheer(id));e.spend=amount=>e.spendSkillResourceCosts(e.owner,{resourceCosts:[{resource:'ST',mode:'fixed',value:amount}],actions:[]});return e;
+}
+test('cheer growth resets expenditure on proc discards excess and does not count recovery',()=>{
+ const e=cheerRedesign(),s=e.owner;s.maxHp=1000;s.hp=500;s.maxSt=s.st=500;
+ e.spend(60);assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],60);e.applyActionHeal(s,s,{healResource:'ST',coefficients:[{type:'fixed',value:10}]});e.spend(60);
+ assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],0);assert.equal(s.maxSt,505);assert.equal(s.maxHp,1025);assert.equal(s.st,490);assert.equal(s.hp,576.25);
+ e.spend(80);assert.equal(s.activeEffects.find(x=>x.id==='cheer_positive_energy').stacks,1);e.spend(20);assert.equal(s.activeEffects.find(x=>x.id==='cheer_positive_energy').stacks,2);assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],0);
+});
+test('cheer initial stacks apply once and rest selection recovers two hundred without carrying overflow',()=>{
+ const e=cheerRedesign(['innate_extrovert','rest_too']),s=e.owner;e.publishBattleEvents([{type:'battle_entry',source:s,target:s}]);assert.equal(s.maxSt,125);assert.equal(s.maxHp,225);assert.equal(s.activeEffects[0].stacks,5);
+ e.publishBattleEvents([{type:'battle_entry',source:s,target:s}]);assert.equal(s.activeEffects[0].stacks,5);s.st=125;e.spend(100);assert.equal(s.st,130);assert.equal(s.activeEffects[0].stacks,6);assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],0);
+ e.resetUnitForBattle(s);assert.equal(Object.keys(s.stConsumptionProgress).length,0);
+});
+test('cheer ST costs count basic independent and moving expenditure rather than enemy drains',()=>{
+ const e=cheerRedesign(),s=e.owner;s.role='melee';s.attackType='physical';e.isPhysicalAttackUnit=u=>u.attackType==='physical';e.ST_PHYSICAL_ATTACK_COST=10;e.spendStForPhysicalAttack(s);assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],10);
+ e.spendIndependentWeaponCost(s,{attackType:'physical'});assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],20);
+ e.applyActionResourceDrain(unit(e,'enemy',110),s,{drainResource:'ST',coefficients:[{type:'fixed',value:5}]});assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],20);
+ e.ST_MOVE_COST_PER_SECOND=5;e.ST_EXHAUSTED_MIN_RECOVERY_RATIO=.1;e.ST_EXHAUSTED_REGEN_RATIO_PER_SECOND=0;e.ST_EXHAUSTED_REGEN_FLAT_PER_SECOND=0;e.ST_IDLE_REGEN_PER_SECOND=0;e.MP_REGEN_PER_SECOND=0;s.isMoving=true;
+ vm.runInContext('lastResourceUpdateAt=Date.now()-1000',e);e.updateResources();assert(s.stConsumptionProgress[e.cheer('positive_energy').id]>24);
+});
+test('cheer ultimate interrupts active basic and independent casts shields allies and silences enemies once',()=>{
+ const e=cheerRedesign(),s=e.owner,a=unit(e,'player',120),t=unit(e,'enemy',130),far=unit(e,'enemy',201);s.maxHp=s.hp=1000;t.weaponAttackStates=[{castTimer:30,target:s,cooldown:0}];
+ e.startCast(t,{type:'attack',target:s,skill:e.getUnitSkill(t)});const u=e.runtime('allies_only_ultimate');e.resolveSkillCast(s,{type:'skill',skill:u,target:s});assert.equal(e.getUnitBarrierValue(a),150);assert.equal(t.pendingAction,null);assert.equal(t.weaponAttackStates[0].castTimer,0);assert(e.hasBattleState(t,'silence'));assert(!e.hasBattleState(far,'silence'));assert(!e.canActivateSkill(s,u));
+ for(let i=0;i<480;i++)e.updateBattleEffects();assert.equal(e.getUnitBarrierValue(a),0);assert(!e.hasBattleState(t,'silence'));
+});
+test('cheer selections change only intended healing magic speed and channel aura with three choice limit',()=>{
+ const e=cheerRedesign(['efficient_heal','encourage_myself','real_freedom','rest_too']),s=e.owner,a=unit(e,'player',110);s.maxHp=1000;a.hp=50;a.magic=100;a.speed=2;
+ e.applySkill(s,a,e.runtime('encourage'));assert.equal(a.hp,90);assert.equal(a.magic,115);e.applySkill(s,a,e.runtime('freedom'));assert.equal(a.speed,2.6);assert.equal(e.runtime('positive_energy').stConsumptionGrowth.stRecover,100);
+ const f=cheerRedesign(['wholehearted_cheer']),x=f.owner,b=unit(f,'player',120);b.attackSpeed=1;const passion=f.runtime('passion');assert.equal(passion.resourceCosts[0].value,50);f.startCast(x,{type:'skill',skill:passion,target:x});assert(Math.abs(b.attackSpeed-1/1.2)<1e-9);f.finishBattleChannel(x,'test');assert.equal(b.attackSpeed,1);assert(!b.activeEffects.some(effect=>effect.mode==='basic_echo'));
+});
+test('cheer twelve definitions normalize preserve channel aura and growth beyond one thousand stacks',()=>{
+ const e=cheerRedesign(),s=e.owner;assert.equal(e.getSkillsForClass('응원가').length,12,e.skillsJson.filter(x=>x.className==='응원가' && !x.internal && !e.isSkillExecutable(x)).map(x=>x.id).join(','));assert.equal(JSON.stringify(e.normalizeSkillJson(e.skillsJson)),JSON.stringify(e.skillsJson));
+ e.recordStConsumption(s,100);s.activeEffects.find(x=>x.id==='cheer_positive_energy').stacks=1000;e.recordStConsumption(s,100);assert.equal(s.activeEffects.find(x=>x.id==='cheer_positive_energy').stacks,1001);
+});
+
+
+function fiendEngine(options=[]) {
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
+ e.fiend=id=>e.getSkillById('skill_class_fiend_'+id);e.owner=unit(e);e.owner.magic=100;e.owner.mp=0;e.owner.maxMp=1000;
+ e.owner.skillIds=['destruction','armageddon','chain_blast','gravity','small_meteor','meteor_ultimate',...options].map(id=>e.fiend(id).id);
+ e.runtime=id=>e.getRuntimeSelectionSkill(e.owner,e.fiend(id));
+ e.enemy=x=>{const t=unit(e,'enemy',x);t.hp=t.maxHp=10000;return t;};return e;
+}
+
+test('fiend destruction scales each explosion and restores recognized MP only when selected',()=>{
+ for(const options of [[],['timid']]) {
+  const e=fiendEngine(options),a=e.enemy(140),b=e.enemy(150),c=e.enemy(165),far=e.enemy(200);
+  e.applySkill(e.owner,a,e.runtime('armageddon'));
+  for(const t of [a,b,c]) assert(Math.abs(t.hp-9891)<1e-8);
+  assert.equal(far.hp,10000);assert.equal(e.owner.mp,options.length ? 3 : 0);
+  e.owner.skillIds=e.owner.skillIds.filter(id=>id!==e.fiend('destruction').id);
+  e.applySkill(e.owner,a,e.runtime('armageddon'));assert(Math.abs(a.hp-9791)<1e-8);
+ }
+});
+
+test('fiend chain explodes at every hop counts each blast and has no twenty hop cap',()=>{
+ const e=fiendEngine(['timid']),a=e.enemy(140),b=e.enemy(165),c=e.enemy(190),far=e.enemy(250);
+ e.applySkill(e.owner,a,e.runtime('chain_blast'));
+ // Nonoverlapping radius 2, but consecutive centers are within chain range 3.
+ for(const t of [a,b,c])assert(Math.abs(t.hp-(10000-82.4))<1e-8);
+ assert.equal(far.hp,10000);assert.equal(e.owner.mp,3);
+ const f=fiendEngine(['timid']),x=f.enemy(140),y=f.enemy(150),z=f.enemy(175);
+ f.applySkill(f.owner,x,f.runtime('chain_blast'));
+ assert(Math.abs(x.hp-(10000-84.8*2))<1e-8);assert(Math.abs(y.hp-(10000-84.8*2))<1e-8);assert(Math.abs(z.hp-(10000-82.4))<1e-8);assert.equal(f.owner.mp,5);
+ const g=fiendEngine();for(let i=0;i<25;i++)g.enemy(140+i*25);
+ const targets=g.getSkillActionTargets(g.owner,g.enemySquad[0],g.runtime('chain_blast').actions[0],g.runtime('chain_blast'));assert.equal(targets.length,25);
+});
+
+test('fiend meteor pulses four or five times at global targets and overlaps with fixed thirty percent',()=>{
+ for(const options of [[],['apocalypse'],['apocalypse','collector','timid']]) {
+  const e=fiendEngine(options),a=e.enemy(700),b=e.enemy(710),skill=e.runtime('meteor_ultimate');
+  assert.equal(e.resolveSkillTarget(e.owner,skill),a);
+  e.startBattleChannel(e.owner,{type:'skill',skill,target:a},skill);
+  const pulses=options.includes('apocalypse') ? 5 : 4;
+  for(let i=0;i<600;i++)e.updateBattleChannel(e.owner);
+  const damage=70*1.3*(options.includes('collector') ? 1.1 : 1)*2*pulses;
+  for(const t of [a,b])assert(Math.abs(t.hp-(10000-damage))<1e-7);
+  assert.equal(e.projectiles.length,0);assert.equal(e.owner.channelAction,null);
+  assert.equal(e.owner.mp,options.includes('timid') ? 20*pulses : 0);
+  assert.equal(e.owner.skillUseCounts[skill.id],1);assert.equal(e.canActivateSkill(e.owner,skill),false);
+ }
+});
+
+test('fiend gravity pulls to the original center and recall replaces slow once per original target',()=>{
+ for(const recall of [false,true]) {
+  const e=fiendEngine(recall ? ['gravity_return'] : []),a=e.enemy(140),b=e.enemy(180),outsider=e.enemy(230);
+  // Record collision destinations without crowding so this test isolates center and recall rules.
+  e.moveUnitWithCollision=(u,x,y)=>{const d=Math.hypot(u.x-x,u.y-y);u.x=x;u.y=y;return d;};
+  a.speed=b.speed=1;e.applySkill(e.owner,a,e.runtime('gravity'));assert.equal(a.x,140);assert.equal(b.x,140);
+  assert.equal(a.speed,recall ? 1 : .7);
+  b.x=190;e.updateBattleFields();assert.equal(b.x,190); // Exactly 5 m is still inside.
+  b.x=191;outsider.x=191;e.updateBattleFields();assert.equal(b.x,recall ? 140 : 191);assert.equal(outsider.x,191);
+  b.x=210;e.updateBattleFields();assert.equal(b.x,210);
+  for(let i=0;i<177;i++)e.updateBattleFields();assert.equal(a.speed,1);
+ }
+});
+
+test('fiend hellfire ticks twice counts the area once per tick and optional cap prevents fourth enhancement',()=>{
+ const e=fiendEngine(['hellfire','timid']),a=e.enemy(140),b=e.enemy(150);
+ e.applySkill(e.owner,a,e.runtime('armageddon'));assert.equal(e.owner.mp,2);
+ for(let i=0;i<120;i++)e.updateBattleFields();
+ for(const t of [a,b])assert(Math.abs(t.hp-(10000-106-31.8*2))<1e-8);
+ assert.equal(e.owner.mp,6);
+ const f=fiendEngine(['collector','apocalypse','timid','blast_maniac']);assert.equal(f.runtime('chain_blast').actions[0].area,2);
+ f.owner.skillIds=f.owner.skillIds.filter(id=>id!==f.fiend('collector').id);assert.equal(f.runtime('chain_blast').actions[0].area,4);
+});
+
+test('fiend small meteor uses weapon range seventy percent damage and half second stun',()=>{
+ const e=fiendEngine(['collector']),a=e.enemy(140),b=e.enemy(155),far=e.enemy(170),skill=e.runtime('small_meteor');
+ e.applySkill(e.owner,a,skill);for(const t of [a,b]){assert(Math.abs(t.hp-(10000-77*1.06))<1e-8);assert.equal(t.activeEffects.find(x=>x.state==='stun').remainingTicks,30);}
+ assert.equal(far.hp,10000);assert.equal(skill.castTime,0);assert.equal(skill.resourceCosts[0].value,15);assert.equal(e.getActionRangePixels(e.owner,skill.actions[0]),50);
+});
+
+test('fiend data normalizes repeatedly with twelve supported skills and preserves new execution rules',()=>{
+ const e=fiendEngine();e.skillsJson=e.normalizeSkillJson(e.normalizeSkillJson(e.skillsJson));
+ const entries=e.skillsJson.filter(s=>s.className==='마귀');assert.equal(entries.length,12);assert.equal(entries.filter(s=>s.slot==='optional').length,6);
+ for(const s of entries)assert(e.isSkillExecutable(s),s.id);
+ assert.equal(e.fiend('armageddon').castTime,3);assert.equal(e.fiend('chain_blast').actions[0].chainAll,true);
+ assert.equal(e.fiend('gravity').actions[1].pullToCenter,true);assert.equal(e.fiend('meteor_ultimate').actions[0].areaCountOverride,10);
+ const chars=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/characters.json'),'utf8'));assert.equal(chars.find(c=>c.name==='마귀').skillIds.length,6);
+});
+
+
+test('fiend chain retains selected impact centers after earlier blasts kill a later anchor',()=>{
+ const e=fiendEngine(['timid']),a=e.enemy(140),b=e.enemy(155),c=e.enemy(175);b.hp=1;
+ e.applySkill(e.owner,a,e.runtime('chain_blast'));
+ assert.equal(b.alive,false);
+ // First blast sees a/b, second sees a/c, third sees c, despite b dying first.
+ assert(Math.abs(a.hp-(10000-84.8*2))<1e-8);assert(Math.abs(c.hp-(10000-84.8-82.4))<1e-8);assert.equal(e.owner.mp,5);
+});
+
+test('fiend meteor cannot start before thirty seconds and interruption stops remaining pulses',()=>{
+ const e=fiendEngine(),a=e.enemy(140),skill=e.runtime('meteor_ultimate');
+ vm.runInContext('combatEventTick=1799',e);assert.equal(e.canActivateSkill(e.owner,skill),false);
+ vm.runInContext('combatEventTick=1800',e);assert.equal(e.canActivateSkill(e.owner,skill),true);
+ e.startBattleChannel(e.owner,{type:'skill',skill,target:a},skill);
+ for(let i=0;i<150;i++)e.updateBattleChannel(e.owner);const hp=a.hp;assert(Math.abs(hp-9909)<1e-8);
+ e.finishBattleChannel(e.owner,'시전 차단');for(let i=0;i<600;i++)e.updateBattleChannel(e.owner);assert.equal(a.hp,hp);assert.equal(e.canActivateSkill(e.owner,skill),false);
+});
+
+
+function scholarEngine(options=[]) {
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
+ e.scholar=id=>e.getSkillById('skill_class_scholar_'+id);e.owner=unit(e);e.owner.skillIds=['brain_muscle','fake_arrow','fake_barrier','fake_explosion','fake_smite','great_strength_ultimate',...options].map(x=>e.scholar(x).id);
+ e.resetUnitForBattle(e.owner);e.owner.speed=1;e.owner.attackSpeed=1;e.owner.resistance=0;e.owner.defense=0;
+ e.target=unit(e,'enemy',115);e.target.hp=e.target.maxHp=10000;e.runtime=id=>e.getRuntimeSelectionSkill(e.owner,e.scholar(id));return e;
+}
+
+test('scholar redesign applies physical coefficients stamina costs and contact ranges with selected overrides',()=>{
+ const e=scholarEngine(['memory','distant_smite']);assert.equal(e.runtime('fake_arrow').castTime,1.5);
+ for(const [id,cost] of [['fake_arrow',10],['fake_barrier',15],['fake_explosion',15],['fake_smite',15]])assert.equal(e.runtime(id).resourceCosts[0].value,cost);
+ assert.equal(e.getActionRangePixels(e.owner,e.runtime('fake_arrow').actions[0]),20);assert.equal(e.getActionRangePixels(e.owner,e.runtime('fake_smite').actions[0]),50);
+ e.applySkill(e.owner,e.target,e.runtime('fake_arrow'));assert.equal(e.target.hp,9970);assert.equal(e.target.activeEffects.find(x=>x.state==='root').remainingTicks,60);
+ const near=unit(e,'enemy',139),far=unit(e,'enemy',141);near.hp=far.hp=100; e.applySkill(e.owner,e.target,e.runtime('fake_explosion'));assert.equal(near.hp,76);assert.equal(far.hp,100);
+ e.owner.skillIds=e.owner.skillIds.filter(id=>![e.scholar('memory').id,e.scholar('distant_smite').id].includes(id));assert.equal(e.runtime('fake_arrow').castTime,3);assert.equal(e.getActionRangePixels(e.owner,e.runtime('fake_smite').actions[0]),20);
+});
+
+test('scholar slight magic follows current attack including buffs and BP survives HP buff expiry',()=>{
+ const e=scholarEngine(['slight_magic']),s=e.owner;e.applyTimedEffectAction(s,s,e.normalizeSkillAction({type:'add_buff',duration:10,effect:{id:'test_attack',stat:'atk',mode:'flat',value:20}}));assert.equal(s.atk,50);
+ s.hp=50;e.applySkill(s,s,e.runtime('fake_barrier'));assert.equal(s.maxHp,140);assert.equal(s.hp,90);assert.equal(s.bp,12);assert.equal(s.resistance,0);
+ for(let i=0;i<300;i++)e.updateBattleEffects();assert.equal(s.maxHp,100);assert.equal(s.bp,12);
+});
+
+test('scholar ultimate preserves conversions passives and basic attacks while locking actives until expiry',()=>{
+ const e=scholarEngine(),s=e.owner,ult=e.runtime('great_strength_ultimate'),basic=e.getSkillById('skill_basic_weapon_attack');
+ vm.runInContext('combatEventTick=1799',e);assert.equal(e.canActivateSkill(s,ult),false);vm.runInContext('combatEventTick=1800',e);
+ e.startCast(s,{type:'skill',skill:ult,target:s});assert.equal(s.magic,0);assert.equal(s.atk,36);assert.equal(s.effectAttackRateMultiplier,1.2);
+ assert.equal(e.isUnitSkillDisabled(s,e.scholar('brain_muscle')),false);assert.equal(e.isUnitSkillDisabled(s,basic),false);assert.equal(e.isUnitSkillDisabled(s,e.scholar('fake_arrow')),true);
+ e.applySkill(s,e.target,basic);assert.equal(e.target.activeEffects.find(x=>x.state==='stun').remainingTicks,30);
+ for(let i=0;i<600;i++)e.updateBattleEffects();assert.equal(s.atk,30);assert.equal(e.isUnitSkillDisabled(s,e.scholar('fake_arrow')),false);
+ e.applySkill(s,e.target,basic);assert.equal(e.target.activeEffects.some(x=>x.state==='stun'),false);assert.equal(e.canActivateSkill(s,ult),false);assert.equal(s.maxSt,200);assert.equal(s.maxMp,0);
+});
+
+test('scholar ultimate dispel removes proc and lock and never stuns from active or periodic damage',()=>{
+ const e=scholarEngine(),s=e.owner;e.applySkill(s,s,e.runtime('great_strength_ultimate'));
+ e.applySkill(s,e.target,e.runtime('fake_smite'));assert.equal(e.target.activeEffects.some(x=>x.state==='stun'),false);
+ const basic=e.getSkillById('skill_basic_weapon_attack');e.applySkill(s,e.target,{...basic,actions:basic.actions.map(a=>({...a,periodic:true}))});assert.equal(e.target.activeEffects.some(x=>x.state==='stun'),false);
+ e.applySkillAction(e.target,s,e.normalizeSkillAction({type:'delete_buff',target:'enemy',effect:{id:'scholar_great_strength',dispelMode:'id'}}));
+ assert.equal(s.atk,30);assert.equal(e.isUnitSkillDisabled(s,e.scholar('fake_smite')),false);e.applySkill(s,e.target,basic);assert.equal(e.target.activeEffects.some(x=>x.state==='stun'),false);
+});
+
+test('scholar selected stats healing and silence respect option limit and damage recipients',()=>{
+ const e=scholarEngine(['muscle_pig','strong_life','numbing_echo','slight_magic']),s=e.owner;e.recalculateBattleBuffs(s);
+ assert.equal(s.atk,32);assert.equal(s.magic,0);assert.equal(s.defense,10);assert.equal(s.speed,.9);assert.equal(s.effectAttackRateMultiplier,.8);
+ s.hp=1;e.applySkill(s,s,e.runtime('great_strength_ultimate'));assert.equal(s.hp,s.maxHp);assert.equal(s.atk,38);assert.equal(s.effectAttackRateMultiplier,1);
+ e.applySkill(s,s,e.runtime('fake_barrier'));assert.equal(s.bp,0);
+ e.applySkill(s,e.target,e.runtime('fake_explosion'));assert.equal(e.target.activeEffects.find(x=>x.state==='silence').remainingTicks,120);
+ const far=unit(e,'enemy',150);e.applySkill(s,e.target,e.runtime('fake_explosion'));assert.equal(far.activeEffects.some(x=>x.state==='silence'),false);
+});
+
+test('scholar twelve skill definitions survive repeated normalization with temporary buff rules',()=>{
+ const e=scholarEngine();e.skillsJson=e.normalizeSkillJson(e.normalizeSkillJson(e.skillsJson));const all=e.skillsJson.filter(s=>s.className==='학자');assert.equal(all.length,12);
+ for(const skill of all)assert(e.isSkillExecutable(skill),skill.id);
+ const effect=e.scholar('great_strength_ultimate').actions[0].effect;assert.equal(effect.activeSkillLock,true);assert.equal(effect.basicHitState.duration,.5);assert.equal(e.scholar('fake_barrier').actions[0].effect.snapshotCurrentStat,true);
+});
+
+
+function inquisitorEngine(options=[]) {
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
+ e.inq=id=>e.getSkillById('skill_class_inquisitor_'+id);const s=e.owner=unit(e),t=e.target=unit(e,'enemy',115);
+ s.skillIds=['aftershock','tendon','mind','body','food','truth_room_ultimate',...options].map(id=>e.inq(id).id);s.atk=100;s.st=s.maxSt=1000;s.hp=s.maxHp=10000;
+ t.hp=t.maxHp=10000;t.atk=t.magic=100;t.speed=1;t.attackSpeed=1;t.defense=t.resistance=20;
+ e.runtime=id=>e.getRuntimeSelectionSkill(s,e.inq(id));e.start=id=>{const skill=e.runtime(id);e.startBattleChannel(s,{type:'skill',target:t,skill},skill);return skill;};
+ e.finish=()=>{for(let i=0;s.channelAction && i<1000;i++)e.updateBattleChannel(s);};e.basic=()=>e.applySkill(s,t,e.getSkillById('skill_basic_weapon_attack'));return e;
+}
+
+test('inquisitor torture applies debuffs only while channeling then direct basic consumes one aftermath',()=>{
+ const e=inquisitorEngine(),s=e.owner,t=e.target;e.start('tendon');assert.equal(t.atk,80);assert.equal(t.effectAttackRateMultiplier,.8);assert.equal(t.hp,10000);
+ e.finish();assert.equal(t.atk,100);assert.equal(t.effectAttackRateMultiplier,1);assert.equal(t.hp,10000);assert.equal(s.tortureMarks.get(t).length,1);
+ assert.equal(e.tryUseReadySkill(s,[s],[t]),false);assert.equal(e.resolveSkillTarget(s,e.getSkillById('skill_basic_weapon_attack')),t);
+ e.basic();assert.equal(t.hp,9700);assert.equal(t.atk,80);assert.equal(t.activeEffects.find(x=>x.id==='inquisitor_tendon').remainingTicks,180);assert.equal(s.tortureMarks.has(t),false);
+ e.basic();assert.equal(t.hp,9600);
+});
+
+test('inquisitor interrupted torture leaves no mark growth or instant token and restores effects',()=>{
+ const e=inquisitorEngine(['masochism','instant_aftershock']);e.start('mind');assert.equal(e.target.magic,80);assert.equal(e.target.effectCastTimeMultiplier,1.2);
+ e.finishBattleChannel(e.owner,'차단');assert.equal(e.target.magic,100);assert.equal(e.target.effectCastTimeMultiplier,1);assert.equal(e.owner.atk,100);assert.equal(e.owner.tortureInstantAttack,false);assert.equal(e.owner.tortureMarks.size,0);assert.equal(e.owner.skillCooldowns[e.inq('mind').id],900);
+});
+
+test('inquisitor body and food use actual selected duration and food damage only once',()=>{
+ const e=inquisitorEngine(['swift_torture','burst_belly']);e.target.hp=5000;e.start('food');assert.equal(e.owner.channelDuration,210);e.finish();assert.equal(e.target.hp,5270);e.basic();assert.equal(e.target.hp,4770);assert.equal(e.target.activeEffects.length,0);e.basic();assert.equal(e.target.hp,4670);
+ e.start('body');assert.equal(e.target.defense,10);assert.equal(e.target.resistance,10);assert.equal(e.target.speed,.8);e.finish();assert.equal(e.target.defense,20);e.basic();assert.equal(e.target.activeEffects.find(x=>x.id==='inquisitor_body').remainingTicks,150);
+});
+
+test('inquisitor aftermath is caster owned ignores skill summon periodic hits and reduction',()=>{
+ const e=inquisitorEngine(),s=e.owner,t=e.target;e.start('tendon');e.finish();
+ const outsider=unit(e,'player',110);outsider.atk=20;e.applySkill(outsider,t,e.getSkillById('skill_basic_weapon_attack'));assert.equal(s.tortureMarks.has(t),true);
+ const attack=e.normalizeSkillJson([{id:'inq_active_test',name:'test',slot:'active',actions:[{type:'deal_damage',target:'enemy',coefficients:[{type:'fixed',value:1}],damageType:'fixed'}]}])[0];e.applySkill(s,t,attack);assert.equal(s.tortureMarks.has(t),true);
+ e.getReducedDamage=(source,target,type,n)=>n*.1;e.applyTimedEffectAction(t,t,e.normalizeSkillAction({type:'add_buff',duration:10,effect:{id:'reduction',mode:'received_damage_percent',value:10}}));const hp=t.hp;e.basic();assert(Math.abs(t.hp-(hp-201))<1e-7);assert.equal(s.tortureMarks.has(t),false);
+});
+
+test('inquisitor room isolates targeting damage healing AoE and effects while both remain battle entities',()=>{
+ const e=inquisitorEngine(),s=e.owner,t=e.target,ally=unit(e,'player',120),enemy=unit(e,'enemy',130);e.start('truth_room_ultimate');
+ assert.equal(e.canDirectlyTarget(s,t),true);assert.equal(e.canDirectlyTarget(ally,t),false);assert.equal(e.canDirectlyTarget(s,enemy),false);assert.equal(e.canDirectlyTarget(enemy,s),false);
+ assert.equal(e.getActiveBattleEntities(e.playerSquad).includes(s),true);assert.equal(e.getActiveBattleEntities(e.enemySquad).includes(t),true);
+ const hit={type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:50}]};assert.equal(e.applyActionDamage(ally,t,hit),0);assert.equal(e.applyActionDamage(s,enemy,hit),0);
+ t.hp=500;e.applyActionHeal(ally,t,{healResource:'HP',coefficients:[{type:'fixed',value:50}]});assert.equal(t.hp,500);e.applyActionHeal(s,t,{healResource:'HP',coefficients:[{type:'fixed',value:50}]});assert.equal(t.hp,550);
+ e.applyTimedEffectAction(ally,t,e.normalizeSkillAction({type:'add_state',duration:2,effect:{id:'external',state:'stun'}}));assert.equal(t.activeEffects.some(x=>x.id==='external'),false);
+ const area=e.normalizeSkillAction({...hit,target:'enemy',area:10,areaCenter:'self'});e.applySkillAction(ally,t,area,{id:'external_area'});assert.equal(t.hp,550);assert.equal(enemy.hp,50);
+ e.finishBattleChannel(s,'차단');assert.equal(s.isolationPartner,null);assert.equal(t.isolationPartner,null);assert.equal(e.canDirectlyTarget(ally,t),true);assert.equal(t.atk,100);assert.equal(s.tortureMarks.size,0);
+});
+
+test('inquisitor room deals four aftershocks and leaves three debuffs for full ultimate duration',()=>{
+ const e=inquisitorEngine(),s=e.owner,t=e.target;e.start('truth_room_ultimate');
+ for(let i=0;i<149;i++)e.updateBattleChannel(s);assert.equal(t.hp,10000);e.updateBattleChannel(s);assert.equal(t.hp,9800);
+ e.finish();assert.equal(t.hp,9440); // 8 healing ticks after first damage: +240, four hits -800.
+ assert.equal(t.activeEffects.length,3);for(const fx of t.activeEffects)assert.equal(fx.remainingTicks,600);
+ assert.equal(s.isolationPartner,null);assert.equal(s.skillUseCounts[e.inq('truth_room_ultimate').id],1);assert.equal(e.canActivateSkill(s,e.runtime('truth_room_ultimate')),false);
+});
+
+test('inquisitor selected channel reduction instant next basic growth and optional cap apply conditionally',()=>{
+ const e=inquisitorEngine(['torture_path','instant_aftershock','masochism','seek_prey']),s=e.owner;
+ assert.equal(e.runtime('tendon').channel.receivedDamagePercent,90);e.start('tendon');e.finish();assert.equal(s.atk,101);assert.equal(s.tortureInstantAttack,true);assert.equal(e.getSelectedOptionalStatEffects(s).length,0);
+ s.castSpeed=2;e.startCast(s,{type:'attack',target:e.target,skill:e.getSkillById('skill_basic_weapon_attack')});assert.equal(s.castTimer,0);assert.equal(s.tortureInstantAttack,false);
+ e.start('tendon');e.finish();assert.equal(s.atk,102);e.resetUnitForBattle(s);assert.equal(s.atk,100);assert.equal(s.tortureMarks.size,0);
+});
+
+test('inquisitor ultimate swift duration retains four pulses food option and death unlocks isolation',()=>{
+ const e=inquisitorEngine(['swift_torture','burst_belly']),s=e.owner,t=e.target;t.hp=5000;e.start('truth_room_ultimate');e.finish();assert.equal(t.hp,4810); // 9*90 - (200*3+400).
+ for(const fx of t.activeEffects)assert.equal(fx.remainingTicks,570);
+ const f=inquisitorEngine();f.start('truth_room_ultimate');f.target.hp=1;f.owner.atk=100;for(let i=0;i<150;i++)f.updateBattleChannel(f.owner);
+ // Food heals before first pulse, so explicitly kill and publish through normal damage.
+ f.applyActionDamage(f.owner,f.target,{damageType:'fixed',settledDamage:true,coefficients:[{type:'fixed',value:100000}]});assert.equal(f.target.alive,false);assert.equal(f.owner.channelAction,null);assert.equal(f.owner.isolationPartner,null);
+});
+
+test('inquisitor definitions and renamed ascetic character preserve twelve skills and legacy definitions',()=>{
+ const e=inquisitorEngine();e.skillsJson=e.normalizeSkillJson(e.normalizeSkillJson(e.skillsJson));const all=e.skillsJson.filter(s=>s.className==='이단심문관');assert.equal(all.length,12);for(const sk of all)assert(e.isSkillExecutable(sk),sk.id);
+ const chars=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/characters.json'),'utf8'));assert.equal(chars.some(c=>c.name==='수도승'),false);const c=chars.find(c=>c.name==='이단심문관');assert.equal(c.atk,70);assert.equal(c.skillIds.length,6);assert.equal(c.portrait,'assets/images/portraits/신성교단_수도승.png');assert.equal(e.getSkillById('skill_class_ascetic_chain').internal,true);
+ e.target.x=121;assert.equal(e.resolveSkillTarget(e.owner,e.runtime('tendon')),null);e.target.x=129;assert.equal(e.resolveSkillTarget(e.owner,e.runtime('truth_room_ultimate')),e.target);
+ vm.runInContext('combatEventTick=1799',e);assert.equal(e.canActivateSkill(e.owner,e.runtime('truth_room_ultimate')),false);
+});
+
+
+test('inquisitor AI starts food at full HP pays stamina once and prioritizes followup',()=>{
+ const e=inquisitorEngine(),s=e.owner;s.skillIds=[e.inq('aftershock').id,e.inq('food').id];
+ assert.equal(e.tryUseReadySkill(s,[s],[e.target]),true);assert.equal(s.channelDuration,240);assert.equal(s.st,980);e.finish();assert.equal(s.st,980);assert.equal(s.skillCooldowns[e.inq('food').id],1200);assert.equal(e.tryUseReadySkill(s,[s],[e.target]),false);e.basic();assert.equal(s.tortureMarks.size,0);
+});
+
+test('inquisitor isolation blocks preexisting external periodic and field movement costs and restores them',()=>{
+ const e=inquisitorEngine(),s=e.owner,t=e.target,outsider=unit(e,'player',110);e.applyTimedEffectAction(outsider,t,e.normalizeSkillAction({type:'add_state',duration:10,effect:{id:'outside_dot',state:'periodic',mode:'periodic',periodic:{type:'damage',interval:1,damageType:'fixed',coefficient:{type:'fixed',value:100}}}}));
+ e.createBattleField(outsider,t,e.normalizeSkillAction({type:'create_field',target:'enemy',fieldRadius:5,fieldInterval:1,duration:10,fieldEffect:'none',fieldMovementStCostCenter:20}),{id:'outside_field'});
+ const cost=e.getBattleFieldMovementStCostFlat(t);assert(cost>0);e.start('truth_room_ultimate');assert.equal(e.getBattleFieldMovementStCostFlat(t),0);
+ const hp=t.hp;e.applyPeriodicEffect(t,t.activeEffects.find(fx=>fx.id==='outside_dot'));assert.equal(t.hp,hp);
+ e.finishBattleChannel(s,'차단');assert.equal(e.getBattleFieldMovementStCostFlat(t),cost);e.applyPeriodicEffect(t,t.activeEffects.find(fx=>fx.id==='outside_dot'));assert.equal(t.hp,hp-100);
 });

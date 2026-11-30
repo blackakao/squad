@@ -1,5 +1,5 @@
 const TIMED_EFFECT_ACTIONS = ["add_buff", "delete_buff", "add_state", "delete_state"];
-const BUFF_STAT_LABELS = {shieldDefense:"방패 방어력",str:"힘",int:"지능",atk:"공격력", magic:"마력", adaptiveOffense:"적응형 공격 능력치", maxMp:"최대 MP", maxHp:"최대 HP", defense:"방어력", resistance:"저항력", speed:"이동속도", attackRange:"사거리", attackSpeed:"공격 간격(초)", castSpeed:"기본 시전시간(초)"};
+const BUFF_STAT_LABELS = {shieldDefense:"방패 방어력",str:"힘",int:"지능",atk:"공격력", magic:"마력", adaptiveOffense:"적응형 공격 능력치", maxSt:"최대 ST", maxMp:"최대 MP", maxHp:"최대 HP", defense:"방어력", resistance:"저항력", speed:"이동속도", attackRange:"사거리", attackSpeed:"공격 간격(초)", castSpeed:"기본 시전시간(초)"};
 const STATE_LABELS = {stun:"기절", root:"이동 불가", silence:"침묵", disarm:"기본 공격 금지", flee:"도주", polymorph:"양 변이 (공격·스킬 금지·도주)", sleep:"수면", charm:"현혹 (시전자에게 접근)", taunt:"도발 (시전자 공격)", periodic:"주기 효과만 적용"};
 const EFFECT_CATEGORY_LABELS = {general:"일반",physical:"물리",magic:"마법"};
 const EFFECT_CONSUME_LABELS = {hit:"자신이 적중",damaged:"자신이 피격",heal:"자신이 회복",cast_complete:"자신의 시전 완료"};
@@ -77,13 +77,16 @@ function isPeriodicEffectConfigured(periodic) {
 }
 
 function normalizeSkillEffect(effect,type = "add_buff") {
-  return {id:String(effect.id ?? "").trim(), name:String(effect.name || effect.id || "효과").trim(), state:effect.state,
+  return {snapshotCurrentStat:effect.snapshotCurrentStat === true,activeSkillLock:effect.activeSkillLock === true,
+    ...(effect.basicHitState && Object.hasOwn(STATE_LABELS,effect.basicHitState.state) ? {basicHitState:{state:effect.basicHitState.state,duration:Math.max(0,Number(effect.basicHitState.duration) || 0)}} : {}),
+    id:String(effect.id ?? "").trim(), name:String(effect.name || effect.id || "효과").trim(), state:effect.state,
     category:effect.category ?? "general",polarity:effect.polarity ?? (type.endsWith("state") ? "harmful" : "beneficial"),tags:[...new Set((Array.isArray(effect.tags) ? effect.tags : String(effect.tags ?? "").split(",")).map(tag=>String(tag).trim()).filter(Boolean))],dispellable:effect.dispellable !== false,
     dispelLimit:Math.max(0,Math.floor(Number(effect.dispelLimit) || 0)),dispelKinds:(Array.isArray(effect.dispelKinds) ? effect.dispelKinds : []).filter(kind=>["buff","state"].includes(kind)),
     dispelMode:effect.dispelMode ?? "id",dispelTags:[...new Set((Array.isArray(effect.dispelTags) ? effect.dispelTags : String(effect.dispelTags ?? "").split(",")).map(tag=>String(tag).trim()).filter(Boolean))],dispelCategory:effect.dispelCategory ?? "general",dispelPolarity:effect.dispelPolarity ?? "any",
     ...(effect.immunity ? {immunity:{scope:effect.immunity.scope,category:effect.immunity.category,state:effect.immunity.state}} : {}),
     barrierMode:["fixed","coefficient"].includes(effect.barrierMode) ? effect.barrierMode : "maxPercent",
     breakSkillId:String(effect.breakSkillId ?? "").trim(),expireSkillId:String(effect.expireSkillId ?? ""),
+    healToDamage:effect.healToDamage === true,polymorphFlee:effect.polymorphFlee !== false,
     blockExternalTargeting:effect.blockExternalTargeting === true,stackAmount:Math.max(1,Math.floor(Number(effect.stackAmount) || 1)),
     echoHealPercent:Math.max(0,Number(effect.echoHealPercent ?? 100)),
     evadeDirect:effect.evadeDirect === true,holdAttacks:effect.holdAttacks === true,
@@ -279,11 +282,12 @@ function renderTimedEffectFields(action) {
 
 function readSkillEffectFromRow(row) {
   const value = name => row.querySelector(`.skill-effect-${name}`)?.value;
-  return {sourceCasterStat:row.dataset.sourceCasterStat === "true",tauntAfterDeath:row.dataset.tauntAfterDeath === "true",reactionOnce:row.dataset.reactionOnce === "true",reactionInheritRemaining:row.dataset.reactionInherit === "true",requiredWeaponCount:Number(row.dataset.requiredWeaponCount) || 0,repeatDelay:Number(row.dataset.repeatDelay) || 0,repeatDuration:Number(row.dataset.repeatDuration) || 0,weaponReserveCount:Number(row.dataset.weaponReserveCount) || 0,linkedEffectId:row.dataset.linkedEffectId ?? "",skillModifiers:JSON.parse(row.dataset.skillModifiers || "[]"),damageTypeFilter:value("damage-type-filter") ?? row.dataset.damageTypeFilter ?? "",reflectBlockedMagic:row.querySelector(".skill-effect-reflect-blocked-magic")?.checked ?? (row.dataset.reflectBlockedMagic === "true"),markHealingLinkPercent:Number(row.dataset.markHealingLink) || 0,receivedDamagePercent:Number(value("barrier-received") ?? row.dataset.barrierReceived ?? 100),breakRecreatePercent:Number(value("barrier-recreate") ?? row.dataset.barrierRecreate) || 0,refundMpOnExpire:row.querySelector(".skill-effect-refund-mp")?.checked ?? (row.dataset.refundMp === "true"),guardHits:Number(row.dataset.guardHits) || 3,countChoiceSkillId:row.dataset.countChoice ?? "",evadeDirect:row.dataset.evadeDirect === "true",holdAttacks:row.dataset.holdAttacks === "true",requiredOwnedSummonAbsent:row.querySelector('.skill-effect-required-summon-absent')?.checked === true,id:value("id"),name:value("name"),stat:value("stat"),sourceStat:value("source-stat"),state:value("state"),mode:value("mode"),requiredOwnedSummonEntityId:value("required-summon") ?? "",tags:String(value("tags") ?? "").split(",").map(tag=>tag.trim()).filter(Boolean),
+  return {snapshotCurrentStat:row.dataset.snapshotCurrentStat === "true",activeSkillLock:row.dataset.activeSkillLock === "true",basicHitState:JSON.parse(row.dataset.basicHitState || "null"),sourceCasterStat:row.dataset.sourceCasterStat === "true",tauntAfterDeath:row.dataset.tauntAfterDeath === "true",reactionOnce:row.dataset.reactionOnce === "true",reactionInheritRemaining:row.dataset.reactionInherit === "true",requiredWeaponCount:Number(row.dataset.requiredWeaponCount) || 0,repeatDelay:Number(row.dataset.repeatDelay) || 0,repeatDuration:Number(row.dataset.repeatDuration) || 0,weaponReserveCount:Number(row.dataset.weaponReserveCount) || 0,linkedEffectId:row.dataset.linkedEffectId ?? "",skillModifiers:JSON.parse(row.dataset.skillModifiers || "[]"),damageTypeFilter:value("damage-type-filter") ?? row.dataset.damageTypeFilter ?? "",reflectBlockedMagic:row.querySelector(".skill-effect-reflect-blocked-magic")?.checked ?? (row.dataset.reflectBlockedMagic === "true"),markHealingLinkPercent:Number(row.dataset.markHealingLink) || 0,receivedDamagePercent:Number(value("barrier-received") ?? row.dataset.barrierReceived ?? 100),breakRecreatePercent:Number(value("barrier-recreate") ?? row.dataset.barrierRecreate) || 0,refundMpOnExpire:row.querySelector(".skill-effect-refund-mp")?.checked ?? (row.dataset.refundMp === "true"),guardHits:Number(row.dataset.guardHits) || 3,countChoiceSkillId:row.dataset.countChoice ?? "",evadeDirect:row.dataset.evadeDirect === "true",holdAttacks:row.dataset.holdAttacks === "true",requiredOwnedSummonAbsent:row.querySelector('.skill-effect-required-summon-absent')?.checked === true,id:value("id"),name:value("name"),stat:value("stat"),sourceStat:value("source-stat"),state:value("state"),mode:value("mode"),requiredOwnedSummonEntityId:value("required-summon") ?? "",tags:String(value("tags") ?? "").split(",").map(tag=>tag.trim()).filter(Boolean),
     stackBonuses:[...row.querySelectorAll('.skill-effect-stack-bonus')].map(bonus=>({
       stat:bonus.querySelector('.skill-bonus-stat').value,mode:bonus.querySelector('.skill-bonus-mode').value,
       value:Number(bonus.querySelector('.skill-bonus-value').value),minStacks:Number(bonus.querySelector('.skill-bonus-min-stacks').value),perNStacks:Number(bonus.querySelector('.skill-bonus-per-n-stacks')?.value || 0),perStack:bonus.querySelector('.skill-bonus-per-stack').checked
     })),
+    healToDamage:row.dataset.healToDamage === "true",polymorphFlee:row.dataset.polymorphFlee !== "false",
     expireSkillId:value("expire-skill") ?? "",blockExternalTargeting:row.querySelector('.skill-action-row')?.dataset?.blockExternalTargeting === 'true' || row.dataset?.blockExternalTargeting === 'true',
     barrierMode:value("barrier-mode") ?? "maxPercent",breakSkillId:value("break-skill") ?? "",
     reactionSkillId:value("reaction-skill") ?? "",
@@ -345,7 +349,7 @@ function changeSkillFieldEffect(select) {
 
 function hasBattleState(unit, state) {
   return (unit.activeEffects ?? []).some(effect => effect.kind === "state" && (effect.state === state
-    || (effect.state === "polymorph" && ["disarm","silence","flee"].includes(state))
+    || (effect.state === "polymorph" && (["disarm","silence"].includes(state) || (state === "flee" && effect.polymorphFlee !== false)))
     || (effect.state === "sleep" && state === "stun")
     || (effect.state === "charm" && ["disarm","silence"].includes(state))));
 }
@@ -724,8 +728,9 @@ function tryEnterLethalTransformation(unit,context={}) {
 }
 
 function canDirectlyTarget(source,target) {
+  if (!canInteractIsolatedUnits(source,target)) return false;
   if (target.fusedInto) return false;
-  const taunt=source.side !== target.side && getTauntTarget(source);
+  const taunt=!source.isolationPartner?.alive && source.side !== target.side && getTauntTarget(source);
   if (taunt && target!==taunt) return false;
   return source.side === target.side || (isUnitBattleTargetable(target) && !(target.suspendedTicks>0)
     && !(target.activeEffects ?? []).some(effect=>effect.kind === "buff" && ["disguise","stealth"].includes(effect.mode)));
@@ -952,8 +957,8 @@ function updateSummonSynergies() {
 }
 
 function getSelectedOptionalStatEffects(unit) {
-  return limitOptionalSkillIds(unit?.skillIds).map(getSkillById).filter(skill=>skill?.slot === "optional" && !isUnitSkillDisabled(unit,skill))
-    .flatMap(skill=>(skill.selectionModifier?.statEffects ?? []).filter(effect=>(!effect.requiredWeaponCount || (unit.weaponAttacks ?? []).length>=effect.requiredWeaponCount) && (!effect.requiredWeaponCategory ||
+  return limitOptionalSkillIds(unit?.skillIds).map(getSkillById).filter(skill=>["optional","passive"].includes(skill?.slot) && !isUnitSkillDisabled(unit,skill))
+    .flatMap(skill=>(skill.slot === "passive" ? getRuntimeSelectionSkill(unit,skill).passiveStatEffects ?? [] : skill.selectionModifier?.statEffects ?? []).filter(effect=>(!effect.requiredWeaponCount || (unit.weaponAttacks ?? []).length>=effect.requiredWeaponCount) && (!effect.requiredWeaponCategory ||
       (unit.weaponAttacks ?? []).some(weapon=>weapon.weaponCategory === effect.requiredWeaponCategory)) && (!effect.requiredMeleeTwoHand || (unit.weaponAttacks ?? []).some(weapon=>{const category=(typeof categoriesJson !== "undefined" ? categoriesJson.weapons : typeof DEFAULT_CATEGORIES !== "undefined" ? DEFAULT_CATEGORIES.weapons : []).find(c=>c.key===weapon.weaponCategory);return category?.handType === "twoHand" && category.attackRange<=1;})))
       .map(effect=>({...effect,kind:"buff",stacks:effect.countChoiceSkillId ? getSelectedSummonCount(unit,effect.countChoiceSkillId) : 1})));
 }
@@ -964,6 +969,7 @@ function recalculateBattleBuffs(unit) {
   restorePassiveStatConversion(unit);
   updateAttributeBuffs(unit);
   const previousMaxHp=Math.max(0,Number(unit.maxHp) || 0);
+  const previousMaxSt=Math.max(0,Number(unit.maxSt) || 0);
   const previousMaxMp=Math.max(0,Number(unit.maxMp) || 0);
   unit.effectBaseStats ??= {};
   const buffs = [...(unit.activeEffects ?? []), ...getSelectedOptionalStatEffects(unit), ...getSummonSynergyEffects(unit),...getDirectAttackerEffects(unit), ...getBattleFieldAuraEffects(unit)].flatMap(effect => {
@@ -1022,6 +1028,7 @@ function recalculateBattleBuffs(unit) {
   if (unit.maxHp !== previousMaxHp) unit.hp=unit.maxHp > previousMaxHp
     ? Math.min(unit.maxHp,Math.max(0,Number(unit.hp) || 0)+(unit.maxHp-previousMaxHp))
     : Math.min(Math.max(0,Number(unit.hp) || 0),unit.maxHp);
+  if (unit.maxSt !== previousMaxSt) unit.st=Math.min(unit.maxSt,Math.max(0,Number(unit.st) || 0));
   if (unit.maxMp !== previousMaxMp) unit.mp=Math.min(unit.maxMp,Math.max(0,Number(unit.mp) || 0)+Math.max(0,unit.maxMp-previousMaxMp));
   applyPassiveStatConversion(unit);
   if (unit.companionAttackMultiplier != null) {
@@ -1102,6 +1109,7 @@ function getProjectedPeriodicDamage(source,target,action,config,stacks=1) {
 }
 
 function applyTimedEffectAction(source,target,action,skill,execution=null) {
+  if (!canInteractIsolatedUnits(source,target)) return;
   if (action.periodicCopies>1 && !action.type.startsWith("delete_") && action.effect?.periodic?.type === "damage") {
     let first=null,total=0;
     for(let i=0;i<action.periodicCopies;i++) {
@@ -1116,6 +1124,7 @@ function applyTimedEffectAction(source,target,action,skill,execution=null) {
   const kind = action.type.endsWith("state") ? "state" : "buff";
   target.activeEffects ??= [];
   let config = normalizeSkillEffect(action.effect,action.type);
+  if ((skill?.stConsumptionGrowth || skill?.torture) && config.stackMode === "stack") config.maxStacks=Number.MAX_SAFE_INTEGER;
   if (action.type.startsWith("delete_")) {
     const removed=target.activeEffects.filter(effect => matchesEffectDispel(effect,action)).slice(0,config.dispelLimit || Infinity);
     target.activeEffects = target.activeEffects.filter(effect => !removed.includes(effect));
@@ -1156,7 +1165,7 @@ function applyTimedEffectAction(source,target,action,skill,execution=null) {
   if (config.stackMode === "reject" && existingAny) return;
   const existing = target.activeEffects.find(effect => effect.kind === kind && effect.id === config.id && effect.casterId === source.effectCasterId);
   const stacks = config.stackMode === "stack" ? Math.min(config.maxStacks,(existing?.stacks ?? 0)+(config.stackAmount || 1)) : Math.min(config.maxStacks,config.stackAmount || 1);
-  const sourceBase=(target.effectBaseStats?.[config.sourceStat]?.value ?? Number(target[config.sourceStat])) || 0;
+  const sourceBase=(config.snapshotCurrentStat ? Number(target[config.sourceStat]) : target.effectBaseStats?.[config.sourceStat]?.value ?? Number(target[config.sourceStat])) || 0;
   const periodicCoefficient=config.periodic?.coefficient;
   const periodicSourceBase=periodicCoefficient?.type === "calculated" ? getCoefficientBaseValue(periodicCoefficient,source,target) : 0;
   if (action.refreshOwnedDebuffs) for (const old of target.activeEffects) {
@@ -1217,7 +1226,7 @@ function applyMeleeReaction(defender, attacker, action, skill, effects) {
 
 function applyPeriodicEffect(target,effect) {
   const source = [...playerSquad,...enemySquad].find(unit => unit.effectCasterId === effect.casterId);
-  if (!source || !target.alive) return;
+  if (!source || !target.alive || !canInteractIsolatedUnits(source,target)) return;
   const periodic = effect.periodic;
   const coefficient=periodic.coefficient ?? {type:"fixed",value:periodic.value};
   const growthTicks=periodic.growthInterval > 0 ? periodic.growthInterval * BASE_ATTACK_COOLDOWN : 0;
@@ -1538,3 +1547,14 @@ function consumeEffectsForBattleEvent(event,context) {
 }
 
 subscribeBattleEvent("*",consumeEffectsForBattleEvent);
+
+// Temporary basic-hit states are owned by the buff; expiration/dispel removes the proc.
+function applyBasicHitStates(source,target,action,skill) {
+  if (!source.alive || !target.alive || skill?.slot !== "basic" || skill.triggered || action.periodic || action.reflected || action.countered) return;
+  for (const buff of [...(source.activeEffects ?? [])]) {
+    if (!buff.basicHitState?.duration) continue;
+    applyTimedEffectAction(source,target,{type:"add_state",duration:buff.basicHitState.duration,
+      effect:{id:`${buff.id}_basic_hit`,name:buff.name,state:buff.basicHitState.state,category:"physical",polarity:"harmful",dispellable:true}},
+      {id:buff.skillId,name:buff.name,triggered:true});
+  }
+}

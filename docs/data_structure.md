@@ -572,3 +572,23 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 ### 각질형 실행 필드 (2026-11-22)
 
 `maintainedField`는 동일 소유자/스킬 필드 중복을 막는다. 필드 액션 `fieldTickHpCost`는 매 틱 고정 HP 비용, `fieldEntryActions`는 범위 진입 때만 실행할 액션이다. 선택 `maxStacksAdd`·`initialStacks`는 최대/첫 진입 스택, `barrierExpireReaction`은 보호막 파열을 자연 만료에도 실행한다. 효과 `expireSkillId`는 자연 만료 후 실행할 내부 스킬, `blockExternalTargeting`은 외부 대상 지정·피해·회복 차단, `stackAmount`는 스택 부여량이다. 초기 적용 Set과 필드 내부 대상 Set은 저장하지 않는 전투 상태다. [스킬 계약](SKILL_ENGINE.md#각질형-재개편--2026-11-22).
+
+### 광대 실행 필드 (2026-12-01)
+
+패시브 `passiveStatEffects`는 보유 중 상시 능력치 효과, 패시브/선택 `basicAttackDamagePercent`는 기본 공격 전용 피해 배율, 선택 `inheritStatPercent`는 소환 액션의 양수 계승률 교체다. 액션 `distanceByArmor`는 방어구 분류별 강제 이동 거리, 효과 `healToDamage`는 HP 치유 반전, `polymorphFlee`는 양 변이의 도주 포함 여부(기본 true)다. 신규 메타데이터는 정규화·스킬 편집 저장에서 보존한다. [계약](SKILL_ENGINE.md#광대-전체-재개편--2026-12-01).
+
+### 응원가 실행 필드 (2026-12-01)
+
+패시브 `stConsumptionGrowth:{threshold,stRecover,hpRecoverPercent}`는 실제 ST 지불 누적에 따른 성장·회복이며 임계값 도달 시 `stConsumptionProgress[skillId]`를 0으로 초기화한다. 소비 초과분은 이월하지 않는다. 선택 `growthRecoveryPercent`는 ST 회복 배율이다. 채널 `auraActions`와 선택 `channelAuraActions`는 채널 동안 범위 안에만 유지할 효과 액션이다. 액션 `interruptOnApply`는 적용 시 진행 중 액티브/기본/독립 무기 시전을 중단한다. `maxSt` 버프는 최대값만 바꾸고 별도 회복 없이 현재 ST를 상한 내로 제한한다. [계약](SKILL_ENGINE.md#응원가-전체-재개편--2026-12-01).
+
+### 마귀 범용 액션 확장 · 2026-12-01
+
+스킬 실행 규칙 `areaTargetScaling:{damagePercent,mpPerTarget}`는 같은 직업의 광역 스킬에 폭발별 인원 보정을 적용한다. 액션 `areaCountOverride`는 고정 인식 인원, `chainAll`은 미방문 대상 소진까지 연쇄, `chainExplosions`는 연쇄 지점별 광역, `eachTargetExplosion`은 선택된 각 대상 위치별 광역을 뜻한다. `pullToCenter`는 범위 중심까지 견인, 필드 `fieldRecallOnce`는 최초 범위 대상의 경계 이탈 시 1회 재견인이다. 선택 보정 `recognizedTargetMp`는 인원당 MP 회복량 추가, `channelIntervalAdd`는 채널 간격 가산, `fieldRecallOnce`는 재견인을 활성화한다. 실행 중 대상 Set·위치 스냅샷은 저장하지 않는다. [동작](SKILL_ENGINE.md#마귀-전체-구현--2026-12-01).
+
+### 학자 전체 재개편 · 2026-12-01
+
+학자의 범용 효과 필드 `activeSkillLock`은 기본·패시브·선택을 유지하는 일시 액티브 금지, `basicHitState:{state,duration}`는 직접 기본 공격 적중 시 상태 부여, `snapshotCurrentStat`은 convert 효과 적용 시 현재 능력치 스냅샷이다. 정규화와 편집 저장에서 보존하며 기존 기본값은 모두 비활성이다. [현재 계약](SKILL_ENGINE.md#학자-전체-재개편--2026-12-01).
+
+### 이단심문관 전체 구현 · 2026-12-01
+
+실행 규칙 `torture:{kind,isolation}`/`tortureAftershock:{percent}` 및 선택 보정 `tortureInstantAttack/tortureAttackGrowth/tortureFoodDamagePercent`를 추가했다. 고문은 빈 틱 액션을 유지할 수 있으며 식고문/궁의 치유 액션은 정규화에서 보존한다. `tortureMarks` Map·`isolationPartner` 참조·`tortureInstantAttack` 토큰은 전투 전용이다. 수도승 캐릭터는 같은 배열 인덱스의 이단심문관으로 이전하며 기존 초상화 경로는 유지한다. [현재 계약](SKILL_ENGINE.md#이단심문관-전체-구현--2026-12-01).

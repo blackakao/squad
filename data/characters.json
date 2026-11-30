@@ -1160,30 +1160,34 @@
     "attackType": "physical"
   },
   {
-    "name": "수도승",
-    "hp": 2000,
+    "name": "이단심문관",
+    "hp": 4500,
     "mp": 100,
-    "st": 150,
+    "st": 100,
     "bp": 0,
-    "atk": 70,
+    "atk": 106,
     "magic": 10,
-    "speed": 2.2,
-    "attackSpeed": 1.5,
-    "castSpeed": 0,
-    "defense": 5,
-    "resistance": 0,
-    "attackRange": 1,
+    "speed": 1.2,
+    "attackSpeed": 2.5,
+    "castSpeed": 0.5,
+    "defense": 25,
+    "resistance": 15,
+    "attackRange": 4,
     "role": "melee",
     "skillIds": [
-      "skill_class_ascetic_chain",
-      "skill_class_ascetic_exorcism"
+      "skill_class_inquisitor_aftershock",
+      "skill_class_inquisitor_tendon",
+      "skill_class_inquisitor_mind",
+      "skill_class_inquisitor_body",
+      "skill_class_inquisitor_food",
+      "skill_class_inquisitor_truth_room_ultimate"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/신성교단_수도승.png",
     "attributes": {
       "str": 50,
-      "vit": 0,
-      "agi": 50,
+      "vit": 50,
+      "agi": 0,
       "focus": 50,
       "int": 0,
       "wis": 0
@@ -1204,10 +1208,10 @@
       "revivePosition": "death"
     },
     "equipment": {
-      "mainWeapon": "",
+      "mainWeapon": "item_basic_whip_mainWeapon",
       "subWeapon": "",
-      "top": "",
-      "bottom": "",
+      "top": "item_basic_leather_top",
+      "bottom": "item_basic_leather_bottom",
       "accessory": "",
       "special": ""
     },
@@ -1215,10 +1219,10 @@
       {
         "name": "세트 1",
         "equipment": {
-          "mainWeapon": "",
+          "mainWeapon": "item_basic_whip_mainWeapon",
           "subWeapon": "",
-          "top": "",
-          "bottom": "",
+          "top": "item_basic_leather_top",
+          "bottom": "item_basic_leather_bottom",
           "accessory": "",
           "special": ""
         }
@@ -1307,6 +1311,7 @@
   },
   {
     "name": "수호자",
+    "entityGrade": 2,
     "hp": 4500,
     "mp": 100,
     "st": 100,
@@ -1379,9 +1384,7 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "엘프",
-    "attackType": "physical",
-    "entityGrade": 2,
-    "customResources": []
+    "attackType": "physical"
   },
   {
     "name": "몽마",
@@ -1835,7 +1838,8 @@
       "skill_class_scholar_fake_arrow",
       "skill_class_scholar_fake_barrier",
       "skill_class_scholar_fake_explosion",
-      "skill_class_scholar_fake_smite"
+      "skill_class_scholar_fake_smite",
+      "skill_class_scholar_great_strength_ultimate"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/누레아_학자.png",
@@ -1971,8 +1975,7 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "누레아",
-    "attackType": "magic",
-    "customResources": []
+    "attackType": "magic"
   },
   {
     "name": "마법사냥꾼",
@@ -2129,6 +2132,7 @@
   },
   {
     "name": "질병형",
+    "entityGrade": 2,
     "hp": 4500,
     "mp": 200,
     "st": 100,
@@ -2201,9 +2205,7 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "돌연변이",
-    "attackType": "magic",
-    "entityGrade": 2,
-    "customResources": []
+    "attackType": "magic"
   },
   {
     "name": "각질형",
@@ -2298,9 +2300,12 @@
     "attackRange": 1,
     "role": "healer",
     "skillIds": [
-      "skill_class_cheer_freedom",
+      "skill_class_cheer_positive_energy",
+      "skill_class_cheer_shout",
+      "skill_class_cheer_encourage",
       "skill_class_cheer_passion",
-      "skill_class_cheer_encourage"
+      "skill_class_cheer_freedom",
+      "skill_class_cheer_allies_only_ultimate"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/쀼랜드_응원가.png",
@@ -2372,6 +2377,7 @@
       "skill_class_jester_no_attack",
       "skill_class_jester_guess_who",
       "skill_class_jester_surprise_spring",
+      "skill_class_jester_number_prank",
       "skill_class_jester_shepherd_boy"
     ],
     "skillSelections": {},
@@ -2520,7 +2526,12 @@
     "attackRange": 1,
     "role": "ranged",
     "skillIds": [
-      "skill_class_fiend_armageddon"
+      "skill_class_fiend_destruction",
+      "skill_class_fiend_armageddon",
+      "skill_class_fiend_chain_blast",
+      "skill_class_fiend_gravity",
+      "skill_class_fiend_small_meteor",
+      "skill_class_fiend_meteor_ultimate"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/소악마군단_마귀.png",

@@ -143,11 +143,12 @@ function getPassiveAttackStateModifiers(source) {
     preserveSleep:passives.some(skill=>skill.passiveTrigger?.preserveSleep === true)};
 }
 
-function getPassiveTargetDamageMultiplierPercent(source,target,action=null) {
+function getPassiveTargetDamageMultiplierPercent(source,target,action=null,attackingSkill=null) {
   if (!source?.alive || !target?.alive) return 100;
   return resolveSelectedSkillIds(source.skillIds,source.skillSelections).map(getSkillById)
     .filter(skill=>skill?.slot === "passive" && !isUnitSkillDisabled(source,skill))
     .reduce((percent,skill)=>{
+      if (attackingSkill?.slot === "basic" && !attackingSkill.triggered && !action?.periodic && !action?.reflected) percent*=getRuntimeSelectionSkill(source,skill).basicAttackDamagePercent/100 || 1;
       const trigger=normalizePassiveTrigger(skill.passiveTrigger);
       if (!(trigger?.damageMultiplierPercent >= 0)) return percent;
       if (trigger.requiredTargetState) return !action?.periodic && !action?.reflected
@@ -229,3 +230,19 @@ function handlePassiveBattleEvent(event, context) {
 }
 
 subscribeBattleEvent("*",handlePassiveBattleEvent);
+
+// Count actual expenditure only; a threshold proc resets rather than carrying excess.
+function recordStConsumption(unit,amount) {
+  if (!unit?.alive || !(unit.hp>0) || !(amount>0)) return;
+  unit.stConsumptionProgress ??= {};
+  for (const base of resolveSelectedSkillIds(unit.skillIds,unit.skillSelections).map(getSkillById).filter(skill=>skill?.slot === "passive" && skill.stConsumptionGrowth && !isUnitSkillDisabled(unit,skill))) {
+    const passive=getRuntimeSelectionSkill(unit,base),rule=passive.stConsumptionGrowth;
+    const progress=(unit.stConsumptionProgress[base.id] || 0)+amount;
+    if (progress+1e-8<rule.threshold) {unit.stConsumptionProgress[base.id]=progress;continue;}
+    unit.stConsumptionProgress[base.id]=0;
+    for (const action of passive.actions.filter(action=>action.target === "self" && action.effect?.stackMode === "stack")) applyTimedEffectAction(unit,unit,action,{...passive,triggered:true});
+    applyActionHeal(unit,unit,{healResource:"ST",coefficients:[{type:"fixed",value:rule.stRecover}]},{...passive,triggered:true});
+    applyActionHeal(unit,unit,{healResource:"HP",coefficients:[{type:"fixed",value:unit.maxHp*rule.hpRecoverPercent/100}]},{...passive,triggered:true});
+    unit.exhausted=unit.st<=0;
+  }
+}
