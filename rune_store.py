@@ -2,7 +2,7 @@
 import math
 import re
 
-RUNE_EFFECT_TYPES = {'deal_damage', 'heal', 'drain_resource', 'add_buff', 'add_state', 'delete_buff', 'delete_state'}
+RUNE_EFFECT_TYPES = {'deal_damage', 'heal', 'drain_resource', 'add_buff', 'add_state', 'delete_buff', 'delete_state', 'interrupt'}
 
 
 def validate_runes(runes, skills):
@@ -23,6 +23,8 @@ def validate_runes(runes, skills):
             value = rune.get(key)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not minimum <= value <= 100000:
                 raise ValueError(f'{key}: 잘못된 룬 수치입니다.')
+        if rune.get('family', '') not in ('', 'myth', 'apocalypse'):
+            raise ValueError('룬 분류는 myth 또는 apocalypse여야 합니다.')
         if rune.get('installationSide') not in ('ally', 'enemy'):
             raise ValueError('설치 대상은 ally 또는 enemy여야 합니다.')
         if not isinstance(rune.get('color'), str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', rune['color']):
@@ -31,5 +33,5 @@ def validate_runes(runes, skills):
         if not skill or skill.get('slot') not in ('active', 'basic') or not skill.get('actions'):
             raise ValueError('룬 발동효과 스킬이 필요합니다.')
         if any(action.get('type') not in RUNE_EFFECT_TYPES or action.get('target') not in ('self', 'ally', 'enemy') for action in skill['actions']):
-            raise ValueError('룬 효과는 피해·회복·자원 감소·지속 효과 액션을 사용해야 합니다.')
+            raise ValueError('룬 효과는 피해·회복·자원 감소·지속 효과·차단 액션을 사용해야 합니다.')
     return runes

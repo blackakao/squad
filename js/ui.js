@@ -453,7 +453,7 @@ function getEquippedWeaponItemForCombat(character) {
 
 function getCharacterWeaponAttacks(character) {
   const equipment=createEquipmentSlots(character?.equipment,character);
-  const rules=normalizeEquipmentRules(character?.equipmentRules);
+  const rules=getEffectiveEquipmentRules(character);
   const countedStandardTwoHand=new Set();
   return getCharacterEquipmentSlots(character).flatMap(slot=>{
     if (!isCharacterWeaponSlot(character,slot.key)) return [];
@@ -597,7 +597,7 @@ function getReducedDamage(attacker, target, damageType = getUnitAttackType(attac
   }
 
   const isMagicDamage = damageType === "magic";
-  const mitigation = Math.max(0, Math.min(100, Number(isMagicDamage ? target.resistance : target.defense) || 0));
+  const mitigation = Math.max(isMagicDamage && target.allowNegativeResistance ? -Infinity : 0, Math.min(100, Number(isMagicDamage ? target.resistance : target.defense) || 0));
   return Math.max(0, Math.round(rawDamage * (1 - mitigation / 100) * 10) / 10);
 }
 
@@ -690,7 +690,7 @@ function normalizeCombatJson(items, defaults, nameKey) {
         attackSpeed: normalizeCombatValue(item.attackSpeed, getDefaultAbility(role, "attackSpeed"), 0.1),
         castSpeed: normalizeCombatValue(item.castSpeed, getDefaultAbility(role, "castSpeed"), 0),
         defense: Math.min(100, normalizeCombatValue(item.defense, getDefaultAbility(role, "defense"), 0)),
-        resistance: Math.min(100, normalizeCombatValue(item.resistance, getDefaultAbility(role, "resistance"), 0)),
+        resistance: Math.min(100, normalizeCombatValue(item.resistance, getDefaultAbility(role, "resistance"), -100000)),
         attackRange: normalizeCombatValue(item.attackRange, getDefaultAbility(role, "attackRange"), 1),
         role,
         skillIds: Array.isArray(item.skillIds) ? [...new Set(item.skillIds.map(String).filter(Boolean))] : [],

@@ -1,6 +1,6 @@
 const TIMED_EFFECT_ACTIONS = ["add_buff", "delete_buff", "add_state", "delete_state"];
-const BUFF_STAT_LABELS = {shieldDefense:"방패 방어력",str:"힘",int:"지능",atk:"공격력", magic:"마력", adaptiveOffense:"적응형 공격 능력치", maxSt:"최대 ST", maxMp:"최대 MP", maxHp:"최대 HP", defense:"방어력", resistance:"저항력", speed:"이동속도", attackRange:"사거리", attackSpeed:"공격 간격(초)", castSpeed:"기본 시전시간(초)"};
-const STATE_LABELS = {stun:"기절", root:"이동 불가", silence:"침묵", disarm:"기본 공격 금지", flee:"도주", polymorph:"양 변이 (공격·스킬 금지·도주)", sleep:"수면", charm:"현혹 (시전자에게 접근)", taunt:"도발 (시전자 공격)", periodic:"주기 효과만 적용"};
+const BUFF_STAT_LABELS = {shieldDefense:"방패 방어력",str:"힘",int:"지능",wis:"지혜",atk:"공격력", magic:"마력", adaptiveOffense:"적응형 공격 능력치", maxSt:"최대 ST", maxMp:"최대 MP", maxHp:"최대 HP", defense:"방어력", resistance:"저항력", speed:"이동속도", attackRange:"사거리", attackSpeed:"공격 간격(초)", castSpeed:"기본 시전시간(초)"};
+const STATE_LABELS = {allegiance:"현혹 · 아군 전환",stun:"기절", root:"이동 불가", silence:"침묵", disarm:"기본 공격 금지", flee:"도주", polymorph:"양 변이 (공격·스킬 금지·도주)", sleep:"수면", charm:"현혹 (시전자에게 접근)", taunt:"도발 (시전자 공격)", periodic:"주기 효과만 적용"};
 const EFFECT_CATEGORY_LABELS = {general:"일반",physical:"물리",magic:"마법"};
 const EFFECT_CONSUME_LABELS = {hit:"자신이 적중",damaged:"자신이 피격",heal:"자신이 회복",cast_complete:"자신의 시전 완료"};
 let nextEffectCasterId = 1;
@@ -38,7 +38,8 @@ function isEffectActionConfigured(action) {
     || !["all",...Object.keys(EFFECT_CATEGORY_LABELS)].includes(effect.immunity.category)
     || !["all",...Object.keys(STATE_LABELS)].includes(effect.immunity.state))) return false;
   if (effect.periodic && !isPeriodicEffectConfigured(effect.periodic)) return false;
-  if (action.type === "add_buff" && effect.mode === "attribute") return ["str","int"].includes(effect.stat) && Number.isFinite(Number(effect.value));
+  if (action.type === "add_buff" && effect.damageSeed) return Number(action.duration)>0;
+  if (action.type === "add_buff" && effect.mode === "attribute") return ["str","int","wis"].includes(effect.stat) && Number.isFinite(Number(effect.value));
   if (action.type === "add_buff" && effect.mode === "immunity") return Boolean(effect.immunity);
   if (action.type === "add_buff" && effect.mode === "damage_pool") return Number.isFinite(Number(effect.value)) && Number(effect.value)>0 && Number(action.duration)>0 && Number(effect.maxStacks)>=2;
   if (action.type === "add_buff" && ["heal_absorb","basic_echo"].includes(effect.mode)) return Number.isFinite(Number(effect.value)) && Number(effect.value)>0;
@@ -79,6 +80,9 @@ function isPeriodicEffectConfigured(periodic) {
 function normalizeSkillEffect(effect,type = "add_buff") {
   return {snapshotCurrentStat:effect.snapshotCurrentStat === true,activeSkillLock:effect.activeSkillLock === true,
     ...(effect.basicHitState && Object.hasOwn(STATE_LABELS,effect.basicHitState.state) ? {basicHitState:{state:effect.basicHitState.state,duration:Math.max(0,Number(effect.basicHitState.duration) || 0)}} : {}),
+    ...(effect.stackTrigger ? {stackTrigger:{count:Math.max(2,Number(effect.stackTrigger.count) || 3),state:String(effect.stackTrigger.state || "sleep"),duration:Math.max(.01,Number(effect.stackTrigger.duration) || 5),breakOnDirectDamage:effect.stackTrigger.breakOnDirectDamage === true}} : {}),
+    ...(effect.damageSeed ? {damageSeed:{heal:Math.max(0,Number(effect.damageSeed.heal)||0),maxHp:Math.max(0,Number(effect.damageSeed.maxHp)||0)}} : {}),dispelCostCategory:["physical","magic"].includes(effect.dispelCostCategory) ? effect.dispelCostCategory : "",
+    changeAllegiance:effect.changeAllegiance === true,noDirectHealing:effect.noDirectHealing === true,breakOnDirectDamage:effect.breakOnDirectDamage === true,
     id:String(effect.id ?? "").trim(), name:String(effect.name || effect.id || "효과").trim(), state:effect.state,
     category:effect.category ?? "general",polarity:effect.polarity ?? (type.endsWith("state") ? "harmful" : "beneficial"),tags:[...new Set((Array.isArray(effect.tags) ? effect.tags : String(effect.tags ?? "").split(",")).map(tag=>String(tag).trim()).filter(Boolean))],dispellable:effect.dispellable !== false,
     dispelLimit:Math.max(0,Math.floor(Number(effect.dispelLimit) || 0)),dispelKinds:(Array.isArray(effect.dispelKinds) ? effect.dispelKinds : []).filter(kind=>["buff","state"].includes(kind)),
@@ -123,6 +127,7 @@ function normalizeSkillEffect(effect,type = "add_buff") {
     proxyPriority:Number.isFinite(Number(effect.proxyPriority)) ? Math.max(0,Math.min(999,Math.floor(Number(effect.proxyPriority)))) : 100,
     proxyScope:["all","basic","skill"].includes(effect.proxyScope) ? effect.proxyScope : "all",
     counterOnMelee:effect.counterOnMelee === true,
+    ...(effect.counterActions?.length ? {counterActions:effect.counterActions.map(normalizeSkillAction)} : {}),
     reactionOnce:effect.reactionOnce === true,reactionInheritRemaining:effect.reactionInheritRemaining === true,
     reactionSkillId:String(effect.reactionSkillId ?? "").trim(),
     movementSpeedPercent:Number.isFinite(Number(effect.movementSpeedPercent)) ? Math.max(0,Number(effect.movementSpeedPercent)) : 100,
@@ -151,7 +156,7 @@ function renderEffectStackBonusRow(bonus={stat:"speed",mode:"percent",value:20,m
   return `<div class="skill-effect-stack-bonus">
     <label>최소 중첩<input class="skill-bonus-min-stacks" type="number" min="1" max="100" step="1" value="${bonus.minStacks}"></label>
     <label>능력치<select class="skill-bonus-stat">${options(stats,bonus.stat)}</select></label>
-    <label>계산<select class="skill-bonus-mode">${options({flat:"고정값 가산",percent:"기본 능력치의 % 가산",attack_rate_percent:"공격속도 증감 (%) · 음수: 감속",cast_time_percent:"모든 시전시간 증감 (%)",attribute:"기본 능력치 가산 (힘·지능)"},bonus.mode)}</select></label>
+    <label>계산<select class="skill-bonus-mode">${options({flat:"고정값 가산",percent:"기본 능력치의 % 가산",attack_rate_percent:"공격속도 증감 (%) · 음수: 감속",cast_time_percent:"모든 시전시간 증감 (%)",attribute:"기본 능력치 가산 (힘·지능·지혜)"},bonus.mode)}</select></label>
     <label>수치<input class="skill-bonus-value" type="number" step="0.1" value="${bonus.value}"></label>
     <label>몇 중첩마다 적용 (0: 기존 계산)<input class="skill-bonus-per-n-stacks" type="number" min="0" max="100" step="1" value="${bonus.perNStacks ?? 0}"></label>
     <label><input class="skill-bonus-per-stack" type="checkbox" ${bonus.perStack ? "checked" : ""}>현재 중첩 수만큼 적용</label>
@@ -211,7 +216,7 @@ function renderTimedEffectFields(action) {
           <small>능력치 버프에서 기준 중첩에 도달하면 적용하며, 이 효과가 만료·해제되면 보정도 함께 사라집니다.</small>
         </div>
         <label>능력치<select class="skill-effect-stat">${options(BUFF_STAT_LABELS,effect.stat)}</select></label>
-        <label>계산<select class="skill-effect-mode" onchange="updateSkillEffectModeVisibility(this)"><option value="flat" ${effect.mode === "flat" ? "selected" : ""}>고정값 가산</option><option value="percent" ${effect.mode === "percent" ? "selected" : ""}>기본 능력치의 % 가산</option><option value="override" ${effect.mode === "override" ? "selected" : ""}>최종값 고정 (0: 삭제)</option><option value="attribute" ${effect.mode === "attribute" ? "selected" : ""}>기본 능력치 가산 (힘·지능)</option><option value="cast_time_flat" ${effect.mode === "cast_time_flat" ? "selected" : ""}>모든 시전시간 증감 (초)</option><option value="cast_time_percent" ${effect.mode === "cast_time_percent" ? "selected" : ""}>모든 시전시간 증감 (%) · 음수: 단축</option><option value="attack_rate_percent" ${effect.mode === "attack_rate_percent" ? "selected" : ""}>공격속도 증감 (%) · 음수: 감속</option><option value="convert" ${effect.mode === "convert" ? "selected" : ""}>다른 능력치의 % 전환</option><option value="next_skill_modifier" ${effect.mode === "next_skill_modifier" ? "selected" : ""}>다음 1회 스킬 보정</option><option value="damage_recovery" ${effect.mode === "damage_recovery" ? "selected" : ""}>받은 피해 저장 후 만료 시 회복 (%)</option><option value="hp_floor" ${effect.mode === "hp_floor" ? "selected" : ""}>죽음 방지 · 최소 HP</option><option value="mark_damage_link" ${effect.mode === "mark_damage_link" ? "selected" : ""}>받은 피해를 현재 징벌대상에 전달</option><option value="next_attack_miss" ${effect.mode === "next_attack_miss" ? "selected" : ""}>다음 공격 1회 빗나감</option><option value="damage_link" ${effect.mode === "damage_link" ? "selected" : ""}>시전자가 받은 실제 피해를 대상에 전달 (%)</option><option value="attached_guard" ${effect.mode === "attached_guard" ? "selected" : ""}>부착 방벽 · 직접 공격 방어</option><option value="basic_cycle_repeat" ${effect.mode === "basic_cycle_repeat" ? "selected" : ""}>주기 강화 일반 공격 반복</option><option value="barrier" ${effect.mode === "barrier" ? "selected" : ""}>시간제 보호막 · 공격으로 소진 시 반응</option><option value="damage_reflect" ${effect.mode === "damage_reflect" ? "selected" : ""}>받은 피해 반사</option><option value="heal_absorb" ${effect.mode === "heal_absorb" ? "selected" : ""}>다른 시전자 HP 치유 흡수 (수치: 흡수량)</option><option value="basic_echo" ${effect.mode === "basic_echo" ? "selected" : ""}>기본 공격 추가타 (수치: 피해 %)</option><option value="damage_pool" ${effect.mode === "damage_pool" ? "selected" : ""}>스킬 피해 누적 · 최대 중첩 폭발 (수치: 피해 %)</option><option value="periodic" ${effect.mode === "periodic" ? "selected" : ""}>주기 효과만 적용</option><option value="immunity" ${effect.mode === "immunity" ? "selected" : ""}>능력치 변경 없이 면역 적용</option><option value="received_damage_percent" ${effect.mode === "received_damage_percent" ? "selected" : ""}>받는 피해 (%)</option><option value="received_healing_percent" ${effect.mode === "received_healing_percent" ? "selected" : ""}>받는 회복량 (%)</option><option value="priority_attack_damage" ${effect.mode === "priority_attack_damage" ? "selected" : ""}>최우선 공격력 고정 피해</option><option value="damage_immunity" ${effect.mode === "damage_immunity" ? "selected" : ""}>피해 무시</option><option value="damage_proxy" ${effect.mode === "damage_proxy" ? "selected" : ""}>피해 대리 수신</option><option value="stealth" ${effect.mode === "stealth" ? "selected" : ""}>은신 · 직접 타겟 제외</option><option value="disguise" ${effect.mode === "disguise" ? "selected" : ""}>적 외형 위장·직접 타겟 제외</option><option value="melee_reaction" ${effect.mode === "melee_reaction" ? "selected" : ""}>근접 피격 반응 스킬</option></select></label>
+        <label>계산<select class="skill-effect-mode" onchange="updateSkillEffectModeVisibility(this)"><option value="flat" ${effect.mode === "flat" ? "selected" : ""}>고정값 가산</option><option value="percent" ${effect.mode === "percent" ? "selected" : ""}>기본 능력치의 % 가산</option><option value="override" ${effect.mode === "override" ? "selected" : ""}>최종값 고정 (0: 삭제)</option><option value="attribute" ${effect.mode === "attribute" ? "selected" : ""}>기본 능력치 가산 (힘·지능·지혜)</option><option value="cast_time_flat" ${effect.mode === "cast_time_flat" ? "selected" : ""}>모든 시전시간 증감 (초)</option><option value="cast_time_percent" ${effect.mode === "cast_time_percent" ? "selected" : ""}>모든 시전시간 증감 (%) · 음수: 단축</option><option value="attack_rate_percent" ${effect.mode === "attack_rate_percent" ? "selected" : ""}>공격속도 증감 (%) · 음수: 감속</option><option value="convert" ${effect.mode === "convert" ? "selected" : ""}>다른 능력치의 % 전환</option><option value="next_skill_modifier" ${effect.mode === "next_skill_modifier" ? "selected" : ""}>다음 1회 스킬 보정</option><option value="damage_recovery" ${effect.mode === "damage_recovery" ? "selected" : ""}>받은 피해 저장 후 만료 시 회복 (%)</option><option value="hp_floor" ${effect.mode === "hp_floor" ? "selected" : ""}>죽음 방지 · 최소 HP</option><option value="mark_damage_link" ${effect.mode === "mark_damage_link" ? "selected" : ""}>받은 피해를 현재 징벌대상에 전달</option><option value="next_attack_miss" ${effect.mode === "next_attack_miss" ? "selected" : ""}>다음 공격 1회 빗나감</option><option value="damage_link" ${effect.mode === "damage_link" ? "selected" : ""}>시전자가 받은 실제 피해를 대상에 전달 (%)</option><option value="attached_guard" ${effect.mode === "attached_guard" ? "selected" : ""}>부착 방벽 · 직접 공격 방어</option><option value="basic_cycle_repeat" ${effect.mode === "basic_cycle_repeat" ? "selected" : ""}>주기 강화 일반 공격 반복</option><option value="barrier" ${effect.mode === "barrier" ? "selected" : ""}>시간제 보호막 · 공격으로 소진 시 반응</option><option value="damage_reflect" ${effect.mode === "damage_reflect" ? "selected" : ""}>받은 피해 반사</option><option value="heal_absorb" ${effect.mode === "heal_absorb" ? "selected" : ""}>다른 시전자 HP 치유 흡수 (수치: 흡수량)</option><option value="basic_echo" ${effect.mode === "basic_echo" ? "selected" : ""}>기본 공격 추가타 (수치: 피해 %)</option><option value="damage_pool" ${effect.mode === "damage_pool" ? "selected" : ""}>스킬 피해 누적 · 최대 중첩 폭발 (수치: 피해 %)</option><option value="periodic" ${effect.mode === "periodic" ? "selected" : ""}>주기 효과만 적용</option><option value="immunity" ${effect.mode === "immunity" ? "selected" : ""}>능력치 변경 없이 면역 적용</option><option value="received_damage_percent" ${effect.mode === "received_damage_percent" ? "selected" : ""}>받는 피해 (%)</option><option value="received_healing_percent" ${effect.mode === "received_healing_percent" ? "selected" : ""}>받는 회복량 (%)</option><option value="priority_attack_damage" ${effect.mode === "priority_attack_damage" ? "selected" : ""}>최우선 공격력 고정 피해</option><option value="damage_immunity" ${effect.mode === "damage_immunity" ? "selected" : ""}>피해 무시</option><option value="damage_proxy" ${effect.mode === "damage_proxy" ? "selected" : ""}>피해 대리 수신</option><option value="stealth" ${effect.mode === "stealth" ? "selected" : ""}>은신 · 직접 타겟 제외</option><option value="disguise" ${effect.mode === "disguise" ? "selected" : ""}>적 외형 위장·직접 타겟 제외</option><option value="melee_reaction" ${effect.mode === "melee_reaction" ? "selected" : ""}>근접 피격 반응 스킬</option></select></label>
         <div class="skill-effect-barrier-settings ${effect.mode === "barrier" ? "" : "hidden"}">
           <label>보호막 유지 중 받는 피해 (%)<input class="skill-effect-barrier-received" type="number" min="0" value="${effect.receivedDamagePercent ?? 100}"></label>
           <label>공격 소진 시 1회 재생성 (%)<input class="skill-effect-barrier-recreate" type="number" min="0" value="${effect.breakRecreatePercent ?? 0}"></label>
@@ -282,7 +287,8 @@ function renderTimedEffectFields(action) {
 
 function readSkillEffectFromRow(row) {
   const value = name => row.querySelector(`.skill-effect-${name}`)?.value;
-  return {snapshotCurrentStat:row.dataset.snapshotCurrentStat === "true",activeSkillLock:row.dataset.activeSkillLock === "true",basicHitState:JSON.parse(row.dataset.basicHitState || "null"),sourceCasterStat:row.dataset.sourceCasterStat === "true",tauntAfterDeath:row.dataset.tauntAfterDeath === "true",reactionOnce:row.dataset.reactionOnce === "true",reactionInheritRemaining:row.dataset.reactionInherit === "true",requiredWeaponCount:Number(row.dataset.requiredWeaponCount) || 0,repeatDelay:Number(row.dataset.repeatDelay) || 0,repeatDuration:Number(row.dataset.repeatDuration) || 0,weaponReserveCount:Number(row.dataset.weaponReserveCount) || 0,linkedEffectId:row.dataset.linkedEffectId ?? "",skillModifiers:JSON.parse(row.dataset.skillModifiers || "[]"),damageTypeFilter:value("damage-type-filter") ?? row.dataset.damageTypeFilter ?? "",reflectBlockedMagic:row.querySelector(".skill-effect-reflect-blocked-magic")?.checked ?? (row.dataset.reflectBlockedMagic === "true"),markHealingLinkPercent:Number(row.dataset.markHealingLink) || 0,receivedDamagePercent:Number(value("barrier-received") ?? row.dataset.barrierReceived ?? 100),breakRecreatePercent:Number(value("barrier-recreate") ?? row.dataset.barrierRecreate) || 0,refundMpOnExpire:row.querySelector(".skill-effect-refund-mp")?.checked ?? (row.dataset.refundMp === "true"),guardHits:Number(row.dataset.guardHits) || 3,countChoiceSkillId:row.dataset.countChoice ?? "",evadeDirect:row.dataset.evadeDirect === "true",holdAttacks:row.dataset.holdAttacks === "true",requiredOwnedSummonAbsent:row.querySelector('.skill-effect-required-summon-absent')?.checked === true,id:value("id"),name:value("name"),stat:value("stat"),sourceStat:value("source-stat"),state:value("state"),mode:value("mode"),requiredOwnedSummonEntityId:value("required-summon") ?? "",tags:String(value("tags") ?? "").split(",").map(tag=>tag.trim()).filter(Boolean),
+  const rules=JSON.parse(row.dataset.effectRules || "{}");
+  return {...rules,counterActions:JSON.parse(row.dataset.counterActions || JSON.stringify(rules.counterActions ?? [])),snapshotCurrentStat:row.dataset.snapshotCurrentStat === "true",activeSkillLock:row.dataset.activeSkillLock === "true",basicHitState:JSON.parse(row.dataset.basicHitState || "null"),sourceCasterStat:row.dataset.sourceCasterStat === "true",tauntAfterDeath:row.dataset.tauntAfterDeath === "true",reactionOnce:row.dataset.reactionOnce === "true",reactionInheritRemaining:row.dataset.reactionInherit === "true",requiredWeaponCount:Number(row.dataset.requiredWeaponCount) || 0,repeatDelay:Number(row.dataset.repeatDelay) || 0,repeatDuration:Number(row.dataset.repeatDuration) || 0,weaponReserveCount:Number(row.dataset.weaponReserveCount) || 0,linkedEffectId:row.dataset.linkedEffectId ?? "",skillModifiers:JSON.parse(row.dataset.skillModifiers || "[]"),damageTypeFilter:value("damage-type-filter") ?? row.dataset.damageTypeFilter ?? "",reflectBlockedMagic:row.querySelector(".skill-effect-reflect-blocked-magic")?.checked ?? (row.dataset.reflectBlockedMagic === "true"),markHealingLinkPercent:Number(row.dataset.markHealingLink) || 0,receivedDamagePercent:Number(value("barrier-received") ?? row.dataset.barrierReceived ?? 100),breakRecreatePercent:Number(value("barrier-recreate") ?? row.dataset.barrierRecreate) || 0,refundMpOnExpire:row.querySelector(".skill-effect-refund-mp")?.checked ?? (row.dataset.refundMp === "true"),guardHits:Number(row.dataset.guardHits) || 3,countChoiceSkillId:row.dataset.countChoice ?? "",evadeDirect:row.dataset.evadeDirect === "true",holdAttacks:row.dataset.holdAttacks === "true",requiredOwnedSummonAbsent:row.querySelector('.skill-effect-required-summon-absent')?.checked === true,id:value("id"),name:value("name"),stat:value("stat"),sourceStat:value("source-stat"),state:value("state"),mode:value("mode"),requiredOwnedSummonEntityId:value("required-summon") ?? "",tags:String(value("tags") ?? "").split(",").map(tag=>tag.trim()).filter(Boolean),
     stackBonuses:[...row.querySelectorAll('.skill-effect-stack-bonus')].map(bonus=>({
       stat:bonus.querySelector('.skill-bonus-stat').value,mode:bonus.querySelector('.skill-bonus-mode').value,
       value:Number(bonus.querySelector('.skill-bonus-value').value),minStacks:Number(bonus.querySelector('.skill-bonus-min-stacks').value),perNStacks:Number(bonus.querySelector('.skill-bonus-per-n-stacks')?.value || 0),perStack:bonus.querySelector('.skill-bonus-per-stack').checked
@@ -736,14 +742,16 @@ function canDirectlyTarget(source,target) {
     && !(target.activeEffects ?? []).some(effect=>effect.kind === "buff" && ["disguise","stealth"].includes(effect.mode)));
 }
 
-function processStateDamage(source,target,action,actual) {
+function processStateDamage(source,target,action,actual,skill=null) {
   if (!(actual>0) || !target.alive) return;
   const direct=!action.periodic && !action.reflected && !action.countered && source.side !== target.side;
-  const modifiers=direct ? getPassiveAttackStateModifiers(source) : {extension:0,preserveSleep:false};
+  const modifiers=getPassiveAttackStateModifiers(source,skill);
+  if (!direct) modifiers.extension=0;
   const removed=new Set();
   for (const effect of target.activeEffects ?? []) {
     if (effect.kind !== "state" || effect.polarity !== "harmful") continue;
-    if (!(effect.state === "sleep" && modifiers.preserveSleep) && effect.breakDamagePercent>0) {
+    if (direct && effect.breakOnDirectDamage && !(effect.state === "sleep" && modifiers.preserveSleep)) {removed.add(effect);continue;}
+    if (effect.breakDamagePercent>0 && !(effect.state === "sleep" && modifiers.preserveSleep)) {
       effect.damageTaken=(effect.damageTaken ?? 0)+actual;
       if (effect.damageTaken >= effect.breakDamageThreshold) {removed.add(effect);continue;}
     }
@@ -871,7 +879,7 @@ function updateAttributeBuffs(unit,restoreOnly=false) {
   }
   if (restoreOnly) return;
   const effects=[...(unit.activeEffects ?? []),...getSelectedOptionalStatEffects(unit)].flatMap(effect=>effect.kind === "buff" ? [effect,...getEffectStackBonuses(effect)] : [])
-    .filter(effect=>effect.mode === "attribute" && ["str","int"].includes(effect.stat));
+    .filter(effect=>effect.mode === "attribute" && ["str","int","wis"].includes(effect.stat));
   if (!effects.length) {
     unit.hp=Math.min(unit.hp,unit.maxHp);unit.mp=Math.min(unit.mp,unit.maxMp);unit.st=Math.min(unit.st,unit.maxSt);return;
   }
@@ -963,10 +971,40 @@ function getSelectedOptionalStatEffects(unit) {
       .map(effect=>({...effect,kind:"buff",stacks:effect.countChoiceSkillId ? getSelectedSummonCount(unit,effect.countChoiceSkillId) : 1})));
 }
 
+function syncTemporaryAllegiance(unit) {
+  const effect=unit.alive && [...(unit.activeEffects ?? [])].reverse().find(effect=>effect.changeAllegiance);
+  if (!effect && !unit.temporaryAllegiance) return;
+  const squads={player:playerSquad,enemy:enemySquad};
+  if (!unit.temporaryAllegiance) unit.temporaryAllegiance={side:unit.side,index:squads[unit.side]?.indexOf(unit) ?? -1};
+  const original=unit.temporaryAllegiance;
+  const side=effect ? effect.convertedSide : original.side;
+  if (unit.side!==side) {
+    interruptCombatCasting(unit,"진영 전환");
+    for (const squad of [playerSquad,enemySquad]) {const index=squad.indexOf(unit);if(index>=0)squad.splice(index,1);}
+    unit.side=side;
+    const squad=squads[side];
+    if (squad) squad.splice(effect ? squad.length : Math.max(0,Math.min(original.index,squad.length)),0,unit);
+    unit.combatFocusTarget=null;
+    for (const actor of [...playerSquad,...enemySquad]) {
+      const pending=actor.pendingAction;
+      if (pending?.target?.side === actor.side && (pending.type === "attack" || pending.skill?.actions?.some(action=>action.target === "enemy"))) interruptCombatCasting(actor,"대상 진영 전환");
+      for (const weapon of actor.weaponAttackStates ?? []) if (weapon.target?.side === actor.side) {weapon.castTimer=0;weapon.target=null;weapon.preparedAttackSkill=null;}
+    }
+    for (const shot of projectiles) {
+      if ((shot.source===unit || shot.target===unit) && shot.target && shot.source && (shot.type === "heal" ? shot.source.side!==shot.target.side : shot.source.side===shot.target.side)) shot.cancelled=true;
+    }
+    projectiles=projectiles.filter(shot=>!shot.cancelled);
+    publishBattleEvents([{type:"allegiance_change",source:unit,target:unit,reason:effect ? "현혹" : "현혹 종료"}]);
+  }
+  if (!effect) unit.temporaryAllegiance=null;
+}
+
 function recalculateBattleBuffs(unit) {
   if (unit.companionUnscaledAttack != null) unit.atk=unit.companionUnscaledAttack;
   unit.activeEffects=(unit.activeEffects ?? []).filter(effect=>!effect.linkedEffectId || unit.activeEffects.some(parent=>parent.id === effect.linkedEffectId && parent.casterId === effect.casterId));
   restorePassiveStatConversion(unit);
+  syncTemporaryAllegiance(unit);
+  const traits=getBattleTraits(unit);unit.allowNegativeResistance=traits.allowNegativeResistance;unit.bodySizeMultiplier=traits.bodySizePercent/100;
   updateAttributeBuffs(unit);
   const previousMaxHp=Math.max(0,Number(unit.maxHp) || 0);
   const previousMaxSt=Math.max(0,Number(unit.maxSt) || 0);
@@ -975,7 +1013,7 @@ function recalculateBattleBuffs(unit) {
   const buffs = [...(unit.activeEffects ?? []), ...getSelectedOptionalStatEffects(unit), ...getSummonSynergyEffects(unit),...getDirectAttackerEffects(unit), ...getBattleFieldAuraEffects(unit)].flatMap(effect => {
     if (effect.kind === "state" && effect.movementSpeedPercent != null && effect.movementSpeedPercent !== 100)
       return [{stat:"speed",value:effect.movementSpeedPercent-100,mode:"percent",stacks:effect.stacks ?? 1}];
-    if(effect.kind === "buff" && ["flat","percent","override","convert","attack_rate_percent","cast_time_percent","attribute"].includes(effect.mode)) {
+    if((effect.kind === "buff" || effect.changeAllegiance) && ["flat","percent","override","convert","attack_rate_percent","cast_time_percent","attribute"].includes(effect.mode)) {
       if (effect.sourceCasterStat) {
         const caster=[...playerSquad,...enemySquad].find(unit=>unit.effectCasterId === effect.casterId && unit.alive);
         if (!caster) return [];
@@ -1023,7 +1061,7 @@ function recalculateBattleBuffs(unit) {
       : effect.mode === "percent" ? effect.stacks * effect.value * base.value / 100
       : effect.mode === "convert" ? effect.stacks * effect.value * effect.conversionBase / 100 : 0),0);
     const value=override ? override.value : (base.value + delta)/(stat === "attackSpeed" ? unit.effectAttackRateMultiplier : 1);
-    unit[stat] = Math.max(stat === "attackSpeed" ? 0.1 : stat === "attackRange" ? 1 : 0,value);
+    unit[stat] = Math.max(stat === "attackSpeed" ? 0.1 : stat === "attackRange" ? 1 : stat === "resistance" && unit.allowNegativeResistance ? -Infinity : 0,value);
   }
   if (unit.maxHp !== previousMaxHp) unit.hp=unit.maxHp > previousMaxHp
     ? Math.min(unit.maxHp,Math.max(0,Number(unit.hp) || 0)+(unit.maxHp-previousMaxHp))
@@ -1072,12 +1110,44 @@ function interruptBattleCast(unit, reason = "상태 효과") {
   publishBattleEvents([{type:"cast_interrupt",source:unit,target:pending.target,skill:pending.skill,reason}]);
 }
 
+function getDebuffDispelCategories(skill,config) {
+  const base=getSkillById(skill?.copiedFrom || skill?.id) || skill;
+  const costs=[...normalizeSkillResourceCosts(base ?? {}),...normalizeSkillResourceCosts(skill ?? {})].filter(cost=>cost.value>0);
+  const categories=[];
+  if (costs.some(cost=>cost.resource === "ST")) categories.push("physical");
+  if (costs.some(cost=>cost.resource === "MP")) categories.push("magic");
+  return categories.length ? categories : [config.category ?? "general"];
+}
+
+// Remove the seed before healing so damage/healing reactions cannot fire it twice.
+function activateDamageSeeds(event,{target}) {
+  if (!(event.amount>0) || !target?.alive) return;
+  for (const seed of [...(target.activeEffects ?? [])].filter(effect=>effect.damageSeed)) {
+    if (!target.activeEffects.includes(seed)) continue;
+    target.activeEffects=target.activeEffects.filter(effect=>effect!==seed);
+    const id=`${seed.id}_growth`;
+    let growth=target.activeEffects.find(effect=>effect.id===id);
+    if (!growth) {
+      growth={id,name:"생명 꽃씨 · 성장",skillId:seed.skillId,kind:"buff",polarity:"beneficial",category:"general",mode:"flat",stat:"maxHp",value:0,stacks:0,showStackCount:true,remainingTicks:null,usesRemaining:null,dispellable:false};
+      target.activeEffects.push(growth);
+    }
+    const hp=target.hp;
+    growth.value=(growth.value*growth.stacks+seed.damageSeed.maxHp)/(growth.stacks+1);growth.stacks++;
+    recalculateBattleBuffs(target);
+    target.hp=Math.min(hp,target.maxHp);
+    const caster=[...playerSquad,...enemySquad].find(unit=>unit.effectCasterId===seed.casterId) || target;
+    if (seed.damageSeed.heal>0) applyActionHeal(caster,target,{healResource:"HP",coefficients:[{type:"fixed",value:seed.damageSeed.heal}]},{id:seed.skillId,name:seed.name,triggered:true});
+  }
+}
+subscribeBattleEvent("damaged",activateDamageSeeds);
+
 function matchesEffectDispel(instance, action) {
   const kind = action.type === "delete_state" ? "state" : "buff";
   const config = action.effect;
   if (!(config.dispelKinds?.length ? config.dispelKinds.includes(instance.kind) : instance.kind === kind) || instance.dispellable === false) return false;
   const polarity = instance.polarity ?? (instance.kind === "state" ? "harmful" : "beneficial");
   if (config.dispelPolarity && config.dispelPolarity !== "any" && config.dispelPolarity !== polarity) return false;
+  if (config.dispelCostCategory) return (instance.dispelCategories ?? [instance.category ?? "general"]).includes(config.dispelCostCategory);
   const mode = config.dispelMode ?? "id";
   if (mode === "all") return true;
   if (mode === "category") return (instance.category ?? "general") === (config.dispelCategory ?? "general");
@@ -1131,7 +1201,7 @@ function applyTimedEffectAction(source,target,action,skill,execution=null) {
     recalculateBattleBuffs(target);
     if (removed.length) {
       const scope=config.dispelMode === "id" ? config.id : config.dispelMode === "category" ? EFFECT_CATEGORY_LABELS[config.dispelCategory] : config.dispelMode === "tags" ? config.dispelTags.join(", ") : "전체";
-      publishBattleEvents(removed.map(effect=>({type:"dispel",source,target,skill,amount:1,reason:effect.name ?? effect.id})));
+      publishBattleEvents(removed.map(effect=>({type:"dispel",source,target,skill,amount:1,effectPolarity:effect.polarity ?? (effect.kind === "state" ? "harmful" : "beneficial"),reason:effect.name ?? effect.id})));
     }
     return removed.length;
   }
@@ -1165,13 +1235,18 @@ function applyTimedEffectAction(source,target,action,skill,execution=null) {
   if (config.stackMode === "reject" && existingAny) return;
   const existing = target.activeEffects.find(effect => effect.kind === kind && effect.id === config.id && effect.casterId === source.effectCasterId);
   const stacks = config.stackMode === "stack" ? Math.min(config.maxStacks,(existing?.stacks ?? 0)+(config.stackAmount || 1)) : Math.min(config.maxStacks,config.stackAmount || 1);
+  if (config.stackTrigger && stacks>=config.stackTrigger.count) {
+    target.activeEffects=target.activeEffects.filter(effect=>effect!==existing);
+    recalculateBattleBuffs(target);
+    return applyTimedEffectAction(source,target,{type:"add_state",duration:config.stackTrigger.duration,effect:{id:`${config.id}_trigger`,name:config.name,state:config.stackTrigger.state,category:config.category,polarity:"harmful",breakOnDirectDamage:config.stackTrigger.breakOnDirectDamage}},skill,execution);
+  }
   const sourceBase=(config.snapshotCurrentStat ? Number(target[config.sourceStat]) : target.effectBaseStats?.[config.sourceStat]?.value ?? Number(target[config.sourceStat])) || 0;
   const periodicCoefficient=config.periodic?.coefficient;
   const periodicSourceBase=periodicCoefficient?.type === "calculated" ? getCoefficientBaseValue(periodicCoefficient,source,target) : 0;
   if (action.refreshOwnedDebuffs) for (const old of target.activeEffects) {
     if (old.casterId === source.effectCasterId && old.polarity === "harmful" && old.tags?.includes("disease") && (!skill?.className || getSkillById(old.skillId)?.className===skill.className) && old.initialDurationTicks>0) old.remainingTicks=old.initialDurationTicks;
   }
-  const instance = {...config,initialDurationTicks:action.duration>0 ? Math.ceil(action.duration*BASE_ATTACK_COOLDOWN) : null,periodic:config.periodic,periodicSourceBase,periodicElapsedTicks:0,immunity:config.immunity,kind,stacks,casterId:source.effectCasterId,casterName:source.name,
+  const instance = {...config,dispelCategories:getDebuffDispelCategories(skill,config),...(config.changeAllegiance ? {convertedSide:source.side} : {}),initialDurationTicks:action.duration>0 ? Math.ceil(action.duration*BASE_ATTACK_COOLDOWN) : null,periodic:config.periodic,periodicSourceBase,periodicElapsedTicks:0,immunity:config.immunity,kind,stacks,casterId:source.effectCasterId,casterName:source.name,
     reservedWeaponSlots:reservedWeapons.map(state=>state.weapon.slot),weaponsReleased:false,
     storedDamage:0,
     damageTaken:0,breakDamageThreshold:Math.max(0,Number(target.maxHp) || 0)*config.breakDamagePercent/100,

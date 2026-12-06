@@ -1,38 +1,92 @@
 [
   {
     "id": "rune_moon",
-    "name": "달룬",
+    "name": "거인",
     "radius": 20,
-    "interval": 8,
+    "interval": 10,
     "installationSide": "ally",
-    "color": "#93c5fd",
+    "family": "myth",
+    "color": "#a78bfa",
     "effectSkillId": "skill_rune_effect_moon"
   },
   {
     "id": "rune_crescent",
-    "name": "초승달룬",
+    "name": "선물룬",
     "radius": 15,
-    "interval": 10,
+    "interval": 15,
     "installationSide": "ally",
+    "family": "myth",
     "color": "#a78bfa",
     "effectSkillId": "skill_rune_effect_crescent"
   },
   {
     "id": "rune_bullet",
-    "name": "총알룬",
+    "name": "탈룬",
     "radius": 20,
-    "interval": 10,
+    "interval": 15,
     "installationSide": "ally",
-    "color": "#facc15",
+    "family": "myth",
+    "color": "#a78bfa",
     "effectSkillId": "skill_rune_effect_bullet"
   },
   {
+    "id": "rune_joy",
+    "name": "기쁨룬",
+    "radius": 15,
+    "interval": 15,
+    "installationSide": "ally",
+    "family": "myth",
+    "color": "#a78bfa",
+    "effectSkillId": "skill_rune_effect_joy"
+  },
+  {
+    "id": "rune_harvest",
+    "name": "수확룬",
+    "radius": 10,
+    "interval": 10,
+    "installationSide": "ally",
+    "family": "myth",
+    "color": "#a78bfa",
+    "effectSkillId": "skill_rune_effect_harvest"
+  },
+  {
     "id": "rune_flame",
-    "name": "불꽃룬",
+    "name": "우박룬",
     "radius": 15,
     "interval": 10,
     "installationSide": "enemy",
+    "family": "apocalypse",
     "color": "#fb923c",
     "effectSkillId": "skill_rune_effect_flame"
+  },
+  {
+    "id": "rune_sun",
+    "name": "태양룬",
+    "radius": 15,
+    "interval": 15,
+    "installationSide": "enemy",
+    "family": "apocalypse",
+    "color": "#fb923c",
+    "effectSkillId": "skill_rune_effect_sun"
+  },
+  {
+    "id": "rune_ice",
+    "name": "얼름룬",
+    "radius": 15,
+    "interval": 15,
+    "installationSide": "enemy",
+    "family": "apocalypse",
+    "color": "#fb923c",
+    "effectSkillId": "skill_rune_effect_ice"
+  },
+  {
+    "id": "rune_tyr",
+    "name": "티르룬",
+    "radius": 10,
+    "interval": 10,
+    "installationSide": "enemy",
+    "family": "apocalypse",
+    "color": "#fb923c",
+    "effectSkillId": "skill_rune_effect_tyr"
   }
 ]

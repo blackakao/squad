@@ -93,3 +93,20 @@ test('weapon category restrictions reject other weapons in every weapon slot and
  for(const slot of ['mainWeapon','subWeapon','extraWeapon1']){assert.equal(e.canEquipItemToSlot(e.itemsJson[0],slot,c),true);assert.equal(e.canEquipItemToSlot(e.itemsJson[1],slot,c),false);}
  assert.equal(e.getCharacterEquipmentBonus(c).atk,5);assert.equal(e.getCharacterModifierItems(c).length,1);assert.equal(e.getCharacterEquipmentSlots(c).filter(slot=>e.isCharacterWeaponSlot(c,slot.key)).length,6);
 });
+
+test('viking back shield grants stats without defense procs and survives deselection',()=>{
+ const e=equipmentEngine();let enabled=true;
+ e.getBattleTraits=()=>({twoHandSingleSlot:true,backShieldSlot:enabled});
+ e.normalizeItemSkillModifiers=x=>x ?? [];
+ e.ABILITY_ROWS.push(['방어력','defense']);
+ const shield={id:'shield',slot:'subWeapon',weaponCategory:'shield',handType:'oneHand',atk:0,defense:15,skillModifiers:[{coefficientPercent:200}]};e.itemsJson.push(shield);
+ const c={equipment:{mainWeapon:'two',subWeapon:'two'}};
+ assert.equal(e.getCharacterEquipmentBonus(c).atk,20);
+ assert(e.canEquipItemToSlot(shield,'backShield',c));assert(!e.canEquipItemToSlot(e.itemsJson[0],'backShield',c));
+ e.equipItemToSlot(c.equipment,shield,'backShield',c);
+ assert.equal(c.equipment.mainWeapon,'two');assert.equal(c.equipment.subWeapon,'two');
+ const ui=fs.readFileSync(path.join(__dirname,'..','js/ui.js'),'utf8'),start=ui.indexOf('function getCharacterWeaponAttacks(');e.BARE_HAND_ATTACK_SPEED=1;vm.runInContext(ui.slice(start,ui.indexOf('\n}',start)+2),e);assert.equal(e.getCharacterWeaponAttacks(c).length,2);
+ assert.equal(e.getCharacterEquipmentBonus(c).defense,15);assert.equal(e.getCharacterShieldDefense(c),0);assert.equal(e.getCharacterItemSkillModifiers(c).length,0);
+ enabled=false;const dormant=e.normalizeCharacterEquipmentSets(c);assert.equal(dormant.equipment.backShield,'shield');assert.equal(e.getCharacterEquipmentBonus(dormant).defense,0);
+ enabled=true;assert.equal(e.getCharacterEquipmentBonus(dormant).defense,15);
+});

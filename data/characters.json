@@ -570,7 +570,10 @@
     "skillIds": [
       "skill_class_druid_natural_cleanse",
       "skill_class_druid_wound_heal",
-      "skill_class_druid_curse_break"
+      "skill_class_druid_curse_break",
+      "skill_class_druid_flower_garden",
+      "skill_class_druid_life_seed",
+      "skill_class_druid_dramatic_cleanse"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/character-008.png",
@@ -1165,7 +1168,7 @@
     "mp": 100,
     "st": 100,
     "bp": 0,
-    "atk": 106,
+    "atk": 270,
     "magic": 10,
     "speed": 1.2,
     "attackSpeed": 2.5,
@@ -1180,7 +1183,10 @@
       "skill_class_inquisitor_mind",
       "skill_class_inquisitor_body",
       "skill_class_inquisitor_food",
-      "skill_class_inquisitor_truth_room_ultimate"
+      "skill_class_inquisitor_truth_room_ultimate",
+      "skill_class_inquisitor_burst_belly",
+      "skill_class_inquisitor_swift_torture",
+      "skill_class_inquisitor_masochism"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/신성교단_수도승.png",
@@ -1230,7 +1236,9 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "신성교단",
-    "attackType": "physical"
+    "attackType": "physical",
+    "entityGrade": 2,
+    "customResources": []
   },
   {
     "name": "성기사",
@@ -1388,6 +1396,7 @@
   },
   {
     "name": "몽마",
+    "entityGrade": 2,
     "hp": 2000,
     "mp": 100,
     "st": 150,
@@ -1404,8 +1413,13 @@
     "skillIds": [
       "skill_class_succubus_endless_dream",
       "skill_class_succubus_charming_strike",
-      "skill_class_succubus_dream_choice",
-      "skill_class_succubus_precious_target"
+      "skill_class_succubus_sleep_cloud",
+      "skill_class_succubus_nightmare",
+      "skill_class_succubus_precious_target",
+      "skill_class_succubus_fascination",
+      "skill_class_succubus_weapon",
+      "skill_class_succubus_trauma",
+      "skill_class_succubus_silent_cloud"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/image-20261018143018253538.png",
@@ -1536,21 +1550,30 @@
   },
   {
     "name": "바이킹",
+    "entityGrade": 2,
     "hp": 4500,
     "mp": 100,
     "st": 150,
     "bp": 0,
-    "atk": 460,
+    "atk": 860,
     "magic": 10,
     "speed": 2.2,
     "attackSpeed": 3,
     "castSpeed": 1,
     "defense": 45,
     "resistance": 5,
-    "attackRange": 2,
+    "attackRange": 3,
     "role": "tank",
     "skillIds": [
-      "skill_class_viking_counter"
+      "skill_class_viking_giant",
+      "skill_class_viking_counter",
+      "skill_class_viking_horn",
+      "skill_class_viking_threat",
+      "skill_class_viking_upheaval",
+      "skill_class_viking_gigantify",
+      "skill_class_viking_dried_herring",
+      "skill_class_viking_strong_pig",
+      "skill_class_viking_rough_sea"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/image-20261018143216522505.png",
@@ -2662,6 +2685,7 @@
   },
   {
     "name": "룬술사",
+    "entityGrade": 2,
     "hp": 2000,
     "mp": 200,
     "st": 100,
@@ -2677,7 +2701,14 @@
     "role": "healer",
     "skillIds": [
       "skill_class_rune_master",
-      "skill_class_rune_strike"
+      "skill_class_rune_strike",
+      "skill_class_rune_word",
+      "skill_class_rune_focus",
+      "skill_class_rune_moon_guard",
+      "skill_class_rune_release_ultimate",
+      "skill_class_rune_moon_healing",
+      "skill_class_rune_warrior",
+      "skill_class_rune_wisdom"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/image-20261018143242049865.png",

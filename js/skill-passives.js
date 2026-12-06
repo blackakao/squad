@@ -89,7 +89,8 @@ function readPassiveTriggerForm() {
   const events=[...document.getElementById("skillPassiveEvent").selectedOptions].map(option=>option.value);
   const requiredTargetEffectTags=String(document.getElementById("skillPassiveRequiredTargetTags").value ?? "").split(",").map(tag=>tag.trim()).filter(Boolean);
   const conditionalDamage=document.getElementById("skillPassiveTargetState").checked || requiredTargetEffectTags.length>0;
-  return normalizePassiveTrigger({event:events[0] ?? "",events,
+  const existing=typeof skillEditIndexEl !== "undefined" && skillEditIndexEl.value !== "" ? skillsJson[Number(skillEditIndexEl.value)]?.passiveTrigger : null;
+  return normalizePassiveTrigger({...Object.fromEntries(["extensionBasicOnly","stateDamageIncludesPeriodic","allyHarmfulDispelOnly"].filter(key=>existing?.[key]!=null).map(key=>[key,existing[key]])),event:events[0] ?? "",events,
     ...(document.getElementById("skillPassiveCombatCycle").value.trim() ? {combatCycle:JSON.parse(document.getElementById("skillPassiveCombatCycle").value)} : {}),
     ...(document.getElementById("skillPassiveRevival").value.trim() ? {revival:normalizeRevival(JSON.parse(document.getElementById("skillPassiveRevival").value))} : {}),
     ...(document.getElementById("skillPassiveLethalTransformation").value.trim() ? {lethalTransformation:normalizeLethalTransformation(JSON.parse(document.getElementById("skillPassiveLethalTransformation").value))} : {}),
@@ -136,10 +137,10 @@ function updateRepeatingPassives(unit) {
   }
 }
 
-function getPassiveAttackStateModifiers(source) {
+function getPassiveAttackStateModifiers(source,attackingSkill=null) {
   const passives=resolveSelectedSkillIds(source.skillIds,source.skillSelections).map(getSkillById)
     .filter(skill=>skill?.slot === "passive" && isSkillExecutable(skill) && !isUnitSkillDisabled(source,skill));
-  return {extension:passives.reduce((sum,skill)=>sum+Math.max(0,Number(skill.passiveTrigger?.stateDurationExtension) || 0),0),
+  return {extension:passives.reduce((sum,skill)=>sum+(skill.passiveTrigger?.extensionBasicOnly && (attackingSkill?.slot !== "basic" || attackingSkill.triggered) ? 0 : Math.max(0,Number(skill.passiveTrigger?.stateDurationExtension) || 0)),0),
     preserveSleep:passives.some(skill=>skill.passiveTrigger?.preserveSleep === true)};
 }
 
@@ -151,7 +152,7 @@ function getPassiveTargetDamageMultiplierPercent(source,target,action=null,attac
       if (attackingSkill?.slot === "basic" && !attackingSkill.triggered && !action?.periodic && !action?.reflected) percent*=getRuntimeSelectionSkill(source,skill).basicAttackDamagePercent/100 || 1;
       const trigger=normalizePassiveTrigger(skill.passiveTrigger);
       if (!(trigger?.damageMultiplierPercent >= 0)) return percent;
-      if (trigger.requiredTargetState) return !action?.periodic && !action?.reflected
+      if (trigger.requiredTargetState) return (trigger.stateDamageIncludesPeriodic || !action?.periodic) && !action?.reflected
         && (target.activeEffects ?? []).some(effect=>effect.kind === "state" && effect.polarity === "harmful") ? percent*trigger.damageMultiplierPercent/100 : percent;
       if (!trigger.requiredTargetEffectTags?.length) return percent;
       const harmfulTags=new Set((target.activeEffects ?? []).filter(effect=>effect.polarity === "harmful").flatMap(effect=>effect.tags ?? []));
@@ -207,6 +208,7 @@ function handlePassiveBattleEvent(event, context) {
     const trigger = skill.passiveTrigger;
     if (!trigger || trigger.combatCycle) continue;
     if (trigger.revival || trigger.lethalTransformation || trigger.damageMultiplierPercent != null || skill.actions.some(action=>action.effect?.mode === "damage_pool")) continue;
+    if (trigger.allyHarmfulDispelOnly && (context.target?.side !== owner.side || event.effectPolarity !== "harmful")) continue;
     if (trigger.skillOnly && getSkillById(event.skillId)?.slot !== "active") continue;
     if (!(trigger.events ?? [trigger.event]).includes(triggerType) || (event.periodic && !trigger.includePeriodic)) continue;
     if (trigger.meleeOnly && !event.melee) continue;
@@ -216,7 +218,7 @@ function handlePassiveBattleEvent(event, context) {
     owner.passiveLastTriggerTick ??= {};
     owner.skillCooldowns ??= {};
     if ((!trigger.allowMultiplePerTick && owner.passiveLastTriggerTick[skill.id] === event.tick) || (owner.skillCooldowns[skill.id] ?? 0) > 0) continue;
-    if (!canPaySkillResourceCosts(owner,skill) || !skill.actions.some(action => resolveSkillActionTarget(owner,action,preferred,skill))) continue;
+    if (!canPaySkillResourceCosts(owner,skill) || !skill.actions.some(action => resolveSkillActionTarget(owner,action,preferred,skill,skill.lockExecutionTarget === true))) continue;
     if (trigger.chance <= 0 || (trigger.chance < 100 && Math.random()*100 >= trigger.chance)) continue;
     owner.passiveLastTriggerTick[skill.id] = event.tick;
     owner.skillCooldowns[skill.id] = getSkillCooldownTicks(skill,owner);

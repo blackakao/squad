@@ -31,6 +31,7 @@ function readSkillChannelForm() {
 
 function clearBattleChannel(unit) {
   const action=unit.channelAction;
+  if (action?.skill?.runeChannel?.resetOnEnd) resetOwnedRuneTimers(unit);
   if (action?.skill?.torture?.isolation) releaseBattleIsolation(unit);
   unit.channelAction=null;unit.channelTimer=0;unit.channelDuration=0;unit.channelPulseTimer=0;
   const ids=new Set([...(action?.skill?.channel?.startActions ?? []),...(action?.skill?.channel?.auraActions ?? [])].map(a=>a.effect?.id).filter(Boolean));
@@ -82,6 +83,7 @@ function updateBattleChannel(unit) {
     finishBattleChannel(unit,!unit.alive ? "사망" : "상태 효과");return true;
   }
   if (action.skill.torture && (!action.target?.alive || !isUnitBattleTargetable(action.target))) {finishBattleChannel(unit,"대상 소멸");return true;}
+  if (action.skill.runeChannel?.advancePerSecond>0) advanceOwnedRunes(unit,action.skill.runeChannel.advancePerSecond/BASE_ATTACK_COOLDOWN);
   refreshBattleChannelAura(unit);
   markAction(unit);
   unit.channelTimer--;unit.channelPulseTimer--;

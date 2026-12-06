@@ -270,8 +270,8 @@ function createBattleRecord(result) {
     contributionVersion:1,
     battleAt: battleStartedAtText || new Date().toISOString(),
     result,
-    playerMembers: createRecordMembers(playerSquad, durationSeconds),
-    monsterMembers: createRecordMembers(enemySquad, durationSeconds),
+    playerMembers: createRecordMembers(getOriginalBattleSquad("player"), durationSeconds),
+    monsterMembers: createRecordMembers(getOriginalBattleSquad("enemy"), durationSeconds),
     durationSeconds,
     activeSynergies: typeof activeBattleSynergies === "undefined" ? {player:[], enemy:[]} : structuredClone(activeBattleSynergies),
     events:normalizeRecordEvents(getBattleEvents())

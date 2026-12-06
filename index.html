@@ -759,7 +759,7 @@
       </div>
       <div class="form-row character-derived-field hidden">
         <label for="characterResistance">저항력</label>
-        <input id="characterResistance" type="number" min="0" max="100" step="0.1" disabled>
+        <input id="characterResistance" type="number" min="-100000" max="100" step="0.1" disabled>
       </div>
       <div class="form-row character-derived-field hidden">
         <label for="characterAttackRange">사정거리</label>
@@ -1051,6 +1051,7 @@
     <input name="editIndex" type="hidden" value="-1">
     <label>ID<input name="id" required pattern="[a-z0-9_-]{1,80}"></label>
     <label>이름<input name="name" required></label>
+    <label>분류<select name="family"><option value="myth">신화룬</option><option value="apocalypse">종말룬</option><option value="">기타</option></select></label>
     <label>반경 (m)<input name="radius" type="number" min="0.001" max="100000" step="any" value="15" required></label>
     <label>발동 주기 (초)<input name="interval" type="number" min="0.016667" max="100000" step="any" value="10" required></label>
     <label>최초 설치 위치<select name="installationSide"><option value="ally">본체 위치 (아군)</option><option value="enemy">가장 가까운 적의 최초 위치</option></select></label>

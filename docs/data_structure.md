@@ -1,5 +1,20 @@
 # 데이터 구조
 
+### 드루이드 비용 기반 해제·꽃씨 (2026-12-07)
+
+효과 설정 `dispelCostCategory`/`damageSeed`, 액션 `requireExecutionHpHealing`, 선택 보정 `seedGrowthOnly`, 필드 오라 모드 `received_healing_percent`를 보존한다. 효과의 `dispelCategories`, 꽃씨 성장 및 회복 성공 이력은 전투 런타임 값이다. 해제 이벤트에 `effectPolarity`를 제공한다. [계약](SKILL_ENGINE.md#드루이드-전체-재개편--2026-12-07).
+
+
+### 몽마 이동 필드·진영 전환 (2026-12-07)
+
+스킬 `movingField`, 선택 보정 `movingFieldSpeedPercent`/`movingFieldSilence`, 액션 `requiredTargetState`, 효과 `stackTrigger`/`breakOnDirectDamage`/`changeAllegiance`/`noDirectHealing`을 보존한다. 일시적인 진영/접촉 이력은 전투 런타임 상태이며 캐릭터 원본에 저장하지 않는다. 전투 기록 구성원은 원래 진영을 따른다. [계약](SKILL_ENGINE.md#몽마-전체-재개편--2026-12-07).
+
+
+### 바이킹 특성·등 방패 (2026-12-07)
+
+스킬의 `battleTraits`, 효과의 `counterActions`, 선택 보정의 `backShieldSlot`, 캐릭터/장비 세트의 `equipment.backShield`를 지원한다. 등 방패 저장값은 선택 해제 시에도 유지된다. [동작 계약](SKILL_ENGINE.md#바이킹-전체-구현--2026-12-07).
+
+
 - 2026-11-22 집중 분석 `settings.focus`에 `varyStats`(생략 시 true), `teamSize`(선택적 1/3/10)를 추가했습니다. teamSize 지정 시 단일 규모로 전체 예산을 실행하며 생략한 과거 설정은 자동 단계로 처리합니다. 후보 카탈로그의 skills에 slot/icon, items에 icon/image/weaponCategory/armorCategory/slot을 보존합니다. 과거 필드 누락은 보고서에서 텍스트로 대체합니다.
 
 ### 캐릭터 집중 분석 저장 계약 (2026-11-21)
@@ -592,3 +607,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 ### 이단심문관 전체 구현 · 2026-12-01
 
 실행 규칙 `torture:{kind,isolation}`/`tortureAftershock:{percent}` 및 선택 보정 `tortureInstantAttack/tortureAttackGrowth/tortureFoodDamagePercent`를 추가했다. 고문은 빈 틱 액션을 유지할 수 있으며 식고문/궁의 치유 액션은 정규화에서 보존한다. `tortureMarks` Map·`isolationPartner` 참조·`tortureInstantAttack` 토큰은 전투 전용이다. 수도승 캐릭터는 같은 배열 인덱스의 이단심문관으로 이전하며 기존 초상화 경로는 유지한다. [현재 계약](SKILL_ENGINE.md#이단심문관-전체-구현--2026-12-01).
+
+### 룬술사 전체 재개편 · 2026-12-06
+
+룬 정의의 선택 `family` 필드는 myth/apocalypse/빈 값이며 기존 미기재 데이터는 기타로 유지한다. `pulse_runes` 액션은 기존 타이머를 보존하여 소유 룬을 발동하고 `interrupt`는 잔류 상태 없이 시전을 차단한다. 실행 규칙 `runeChannel:{advancePerSecond,suspendTimers,resetOnEnd}`, 선택 보정 `runeCountAdd/unifiedRuneIntervalReduction/requiredMeleeWeapon`을 추가했다. 지혜 버프는 `stat:wis,mode:attribute`로 저장한다. 기존 4개 룬 ID와 효과 스킬 ID는 보존하고 이름·수치를 새 설계로 이전했다. [현재 계약](SKILL_ENGINE.md#룬술사-전체-재개편--2026-12-06).

@@ -155,7 +155,7 @@ function renderEquipmentSlots() {
   }
 
   const equipment = createEquipmentSlots(character.equipment, character);
-  const rules = normalizeEquipmentRules(character.equipmentRules);
+  const rules = getEffectiveEquipmentRules(character);
   equipmentSlotGridEl.innerHTML = `<div class="equipment-rule-summary">추가 무기 ${rules.extraWeaponSlots}칸 · 양손 무기 ${rules.twoHandSingleSlot ? "단일 슬롯" : "두 슬롯 점유"} · 집중 감산 ${rules.sameTargetWeaponPenaltyPercent}%</div>` + getCharacterEquipmentSlots(character).map(slot => {
     const item = getItemById(equipment[slot.key]);
     return `

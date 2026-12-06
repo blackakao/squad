@@ -413,8 +413,12 @@ function distance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+function getUnitBodySize(unit) {return Math.max(.1,Number(unit?.bodySizeMultiplier) || 1);}
+function getUnitCollisionDistance(a,b) {return COLLISION_DISTANCE*(getUnitBodySize(a)+getUnitBodySize(b))/2;}
+function getUnitSizeRangeBonus(a,b) {return Math.max(0,getUnitCollisionDistance(a,b)-COLLISION_DISTANCE);}
+
 function clampPosition(unit) {
-  const margin = UNIT_RADIUS;
+  const margin = UNIT_RADIUS*getUnitBodySize(unit);
   const bounds = unit.isEntityPreview ? unit.previewBounds ?? canvas : canvas;
   unit.x = Math.max(margin, Math.min(bounds.width - margin, unit.x));
   unit.y = Math.max(margin, Math.min(bounds.height - margin, unit.y));
@@ -477,6 +481,7 @@ function syncAliveState(unit, context = {}) {
     const wasAlive = unit.alive;
     unit.hp = 0;
     unit.alive = false;
+    syncTemporaryAllegiance(unit);
     if (wasAlive) {
       unit.killChainWindows?.clear();unit.killChainMarks?.clear();
       unit.temporaryRevival=null;
@@ -687,8 +692,13 @@ function updateRuntimeRuleOverrides() {
   });
 }
 
+function getOriginalBattleSquad(side) {
+  return [...playerSquad,...enemySquad].filter(unit=>(unit.temporaryAllegiance?.side ?? unit.side)===side);
+}
+
 function canSquadContinueBattle(squad) {
-  return squad.some(unit => !isBattleDefeatState(unit) && ((unit.alive && (isUnitBattleTargetable(unit) || (unit.activeEffects ?? []).some(effect=>effect.blockExternalTargeting))) || (!unit.isSummon && unit.isWaiting
+  const members=squad === playerSquad ? getOriginalBattleSquad("player") : squad === enemySquad ? getOriginalBattleSquad("enemy") : squad;
+  return members.some(unit => !isBattleDefeatState(unit) && ((unit.alive && (isUnitBattleTargetable(unit) || (unit.activeEffects ?? []).some(effect=>effect.blockExternalTargeting))) || (!unit.isSummon && unit.isWaiting
     && (unit.isReserve || unit.entryTicks > 0 || unit.reviveTicks > 0))));
 }
 
@@ -993,9 +1003,9 @@ function moveUnit(unit, targets) {
   const weaponRanges=(unit.weaponAttackStates ?? []).map(state=>getIndependentWeaponRange(unit,state.weapon)*ATTACK_RANGE_UNIT).filter(range=>range>0);
   const basicRange=!getBasicAttackReplacement(unit) && weaponRanges.length>1 ? Math.min(getUnitRange(unit),...weaponRanges) : getUnitRange(unit);
   const supportAction=supportForm ? getEquippedSkills(unit).flatMap(skill=>skill.actions).find(action=>action.type === "heal" && action.target === "ally") : null;
-  const desiredRange=contactSupport ? COLLISION_DISTANCE : charm ? COLLISION_DISTANCE : supportAction ? getActionRangePixels(unit,supportAction) : readySkill
+  const desiredRange=(contactSupport ? COLLISION_DISTANCE : charm ? COLLISION_DISTANCE : supportAction ? getActionRangePixels(unit,supportAction) : readySkill
     ? Math.min(getUnitRange(unit),...readySkill.actions.filter(action=>action.target === "enemy").map(action=>getActionRangePixels(unit,action)))
-    : basicRange;
+    : basicRange)+getUnitSizeRangeBonus(unit,target);
 
   if ((unit.activeEffects ?? []).some(effect=>effect.mode === "stealth" && effect.holdAttacks) || hasBattleState(unit,"flee") || (unit.retreatHpBelow > 0 && hpPercent <= unit.retreatHpBelow)) {
     unit.vx = -(dx / dist) * speed;
@@ -1037,11 +1047,12 @@ function resolveCollision() {
       const dy = b.y - a.y;
       const dist = Math.hypot(dx, dy);
 
-      if (dist >= COLLISION_DISTANCE || dist === 0) {
+      const separation=getUnitCollisionDistance(a,b);
+      if (dist >= separation || dist === 0) {
         continue;
       }
 
-      const overlap = (COLLISION_DISTANCE - dist) / 2;
+      const overlap = (separation - dist) / 2;
       const nx = dx / dist;
       const ny = dy / dist;
 
@@ -1068,13 +1079,13 @@ function resolveBattleDefeat() {
 
 function updateCombat() {
   if (resolveBattleDefeat()) return;
-  const alivePlayers = getActiveBattleEntities(playerSquad);
-  const aliveEnemies = getActiveBattleEntities(enemySquad);
-
-  // Untargetable forms may still act; target pools retain the existing exclusions.
-  const actors=squad=>squad.filter(unit=>unit.alive && !unit.removed && unit.targetable !== false && !(unit.suspendedTicks>0));
-  actors(playerSquad).forEach(unit => takeAction(unit, alivePlayers, aliveEnemies));
-  actors(enemySquad).forEach(unit => takeAction(unit, aliveEnemies, alivePlayers));
+  // Snapshot actors once, but resolve teams at each action: a previous actor may convert a target.
+  const actors=[...playerSquad,...enemySquad].filter(unit=>unit.alive && !unit.removed && unit.targetable !== false && !(unit.suspendedTicks>0));
+  for (const unit of actors) {
+    const allies=getActiveBattleEntities(unit.side === "enemy" ? enemySquad : playerSquad);
+    const enemies=getActiveBattleEntities(unit.side === "enemy" ? playerSquad : enemySquad);
+    takeAction(unit,allies,enemies);
+  }
 }
 
 function getBasicBattleSkill(unit) {
@@ -1207,6 +1218,7 @@ function showSkillBubble(unit, text, icon = "") {
 
 function resolveSkillTarget(unit, skill, allies, enemies) {
   if (!isSkillExecutable(skill) || !canActivateSkill(unit,skill)) return null;
+  if (skill.runeChannel) return getOwnedBattleRunes(unit).length ? unit : null;
   if (skill.torture) {
     const range=skill.torture.isolation ? 3*ATTACK_RANGE_UNIT : COLLISION_DISTANCE;
     return (unit.side === "enemy" ? playerSquad : enemySquad).filter(target=>target.alive && canDirectlyTarget(unit,target) && !target.isolationPartner && distance(unit,target)<=range).sort((a,b)=>distance(unit,a)-distance(unit,b))[0] ?? null;
@@ -1622,7 +1634,7 @@ function updateIndependentWeaponAttacks(unit,enemies,startNew=true) {
     const range=getIndependentWeaponRange(unit,state.weapon)*ATTACK_RANGE_UNIT;
     const skill=getIndependentWeaponSkill(unit,state.weapon,null);
     const target=resolveSkillTarget(unit,skill,getSummonSquad(unit),enemies);
-    if (!target || distance(unit,target)>range) return;
+    if (!target || distance(unit,target)>range+getUnitSizeRangeBonus(unit,target)) return;
     const instantCost=getInstantCastHpCost(unit,skill,null,state.weapon);
     if (unit.hp<instantCost) return;
     if (!payInstantCastHp(unit,instantCost,{skill})) return;
@@ -1661,7 +1673,7 @@ function moveBattleUnitToRear(source,target) {
 }
 
 function getClampedPosition(unit,x,y) {
-  const margin=UNIT_RADIUS;
+  const margin=UNIT_RADIUS*getUnitBodySize(unit);
   const bounds=unit.isEntityPreview ? unit.previewBounds ?? canvas : canvas;
   return {x:Math.max(margin,Math.min(bounds.width-margin,x)),y:Math.max(margin,Math.min(bounds.height-margin,y))};
 }
@@ -1673,7 +1685,7 @@ function moveUnitWithCollision(unit,desiredX,desiredY,{sweep=true}={}) {
   if (!(Math.hypot(vx,vy)>0)) return 0;
   const units=unit.isEntityPreview ? [] : [...playerSquad,...enemySquad].filter(other=>other!==unit && other.alive && other.collidable !== false && !(other.suspendedTicks>0));
   if (!sweep) {
-    if (units.some(other=>Math.hypot(desired.x-other.x,desired.y-other.y)<COLLISION_DISTANCE)) return 0;
+    if (units.some(other=>Math.hypot(desired.x-other.x,desired.y-other.y)<getUnitCollisionDistance(unit,other))) return 0;
     unit.x=desired.x;unit.y=desired.y;
     return Math.hypot(vx,vy);
   }
@@ -1683,11 +1695,12 @@ function moveUnitWithCollision(unit,desiredX,desiredY,{sweep=true}={}) {
     const px=startX-other.x,py=startY-other.y;
     const startDistance=Math.hypot(px,py);
     const endDistance=Math.hypot(desired.x-other.x,desired.y-other.y);
-    if (startDistance<COLLISION_DISTANCE) {
+    const separation=getUnitCollisionDistance(unit,other);
+    if (startDistance<separation) {
       if (endDistance>=startDistance) continue;
       maxT=0;break;
     }
-    const a=vx*vx+vy*vy,b=2*(px*vx+py*vy),c=px*px+py*py-COLLISION_DISTANCE*COLLISION_DISTANCE;
+    const a=vx*vx+vy*vy,b=2*(px*vx+py*vy),c=px*px+py*py-separation*separation;
     const discriminant=b*b-4*a*c;
     if (discriminant<0) continue;
     const hit=(-b-Math.sqrt(discriminant))/(2*a);
@@ -1710,6 +1723,7 @@ function createBattleField(source,target,action,skill) {
     ...(line ? {startX,startY,endX,endY} : {}),
     remainingTicks:action.duration > 0 ? Math.max(1,Math.ceil(action.duration*BASE_ATTACK_COOLDOWN)) : null,
     nextTick:Math.max(1,Math.ceil(action.fieldInterval*BASE_ATTACK_COOLDOWN))};
+  if (skill?.movingField) {field.contactTargets=new Set();field.baseMoveSpeed=Math.max(0,Number(source.effectBaseStats?.speed?.value ?? source.speed ?? 1));}
   if (action.fieldRecallOnce) {
     const enemies=source.side === "enemy" ? playerSquad : enemySquad;
     field.recallTargets=new Set(enemies.filter(unit=>unit.alive && isUnitBattleTargetable(unit) && isUnitInsideBattleField(unit,field)));
@@ -1751,6 +1765,29 @@ function isUnitInsideBattleField(unit,field) {
   return field.action.fieldShape === "line"
     ? getPointToSegmentDistance(unit.x,unit.y,field.startX,field.startY,field.endX,field.endY) <= field.action.fieldWidth*ATTACK_RANGE_UNIT/2
     : distance(unit,field) <= field.action.fieldRadius*ATTACK_RANGE_UNIT;
+}
+
+// A moving area is a field, not a targetable summon or a primary summon.
+function updateMovingContactField(field) {
+  const {source,skill,action}=field;
+  const enemies=(source.side === "enemy" ? playerSquad : enemySquad).filter(unit=>unit.alive && isUnitBattleTargetable(unit) && !(unit.suspendedTicks>0) && canInteractIsolatedUnits(source,unit));
+  const target=enemies.slice().sort((a,b)=>distance(a,field)-distance(b,field))[0];
+  const start={x:field.x,y:field.y};
+  if (target) {
+    const dist=distance(target,field),step=Math.min(dist,field.baseMoveSpeed*skill.movingField.speedPercent/100*ATTACK_RANGE_UNIT/BASE_ATTACK_COOLDOWN);
+    if (dist>0) {field.x+=(target.x-field.x)*step/dist;field.y+=(target.y-field.y)*step/dist;}
+  }
+  for (const enemy of enemies) {
+    const touched=getPointToSegmentDistance(enemy.x,enemy.y,start.x,start.y,field.x,field.y)<=action.fieldRadius*ATTACK_RANGE_UNIT;
+    if (touched && !field.contactTargets.has(enemy)) {
+      field.contactTargets.add(enemy);
+      const execution=createSkillExecutionContext();
+      for (const entry of action.fieldEntryActions ?? []) if (enemy.alive) applySkillAction(source,enemy,{...entry,_areaContact:true},skill,execution);
+    }
+    if (skill.movingField.silence && enemy.alive && isUnitInsideBattleField(enemy,field)) {
+      applyTimedEffectAction(source,enemy,{type:"add_state",duration:2/BASE_ATTACK_COOLDOWN,effect:{id:`moving_field_silence_${skill.id}`,name:"침묵의 구름",state:"silence",category:"magic",polarity:"harmful"}},skill);
+    }
+  }
 }
 
 function getBattleFieldAuraEffects(unit) {
@@ -1800,7 +1837,8 @@ function updateBattleFields() {
         applyActionMove(source,target,{type:"move",moveType:"Pull",pullToCenter:true,_moveOrigin:{x:field.x,y:field.y}});
       }
     }
-    if (action.fieldEntryActions?.length) {
+    if (skill?.movingField) updateMovingContactField(field);
+    if (action.fieldEntryActions?.length && !skill?.movingField) {
       const enemies=source.side === "enemy" ? playerSquad : enemySquad;
       const inside=new Set(enemies.filter(unit=>unit.alive && isUnitBattleTargetable(unit) && isUnitInsideBattleField(unit,field)));
       for (const target of inside) if (!field.insideTargets?.has(target)) for (const entry of action.fieldEntryActions) applySkillAction(source,target,entry,skill);
@@ -1929,12 +1967,12 @@ function dispatchSkillActionSequence(source, preferredTarget, skill, allowProjec
 
 function findTarget(unit, enemies) {
   const attackRange = getUnitRange(unit);
-  return enemies.find(enemy => enemy.alive && canDirectlyTarget(unit,enemy) && distance(unit, enemy) <= attackRange);
+  return enemies.find(enemy => enemy.alive && canDirectlyTarget(unit,enemy) && distance(unit, enemy) <= attackRange+getUnitSizeRangeBonus(unit,enemy));
 }
 
 function findHealTarget(healer, team) {
   const healRange = getUnitRange(healer);
-  return team.find(unit => unit.alive && unit.hp < unit.maxHp && distance(healer, unit) <= healRange);
+  return team.find(unit => unit.alive && unit.hp < unit.maxHp && distance(healer, unit) <= healRange+getUnitSizeRangeBonus(healer,unit));
 }
 
 function applyHeal(healer, target, skill = getUnitSkill(healer, DEFAULT_HEAL_SKILL_ID)) {
@@ -1979,6 +2017,7 @@ function updateProjectiles() {
   const activeProjectiles = [];
 
   projectiles.forEach(projectile => {
+    if (projectile.cancelled) return;
     const { source, target, type, skill } = projectile;
 
     if (!source.alive) {
@@ -2020,7 +2059,7 @@ function updateProjectiles() {
     activeProjectiles.push(projectile);
   });
 
-  projectiles = activeProjectiles.filter(projectile => !projectile.source.removed);
+  projectiles = activeProjectiles.filter(projectile => !projectile.cancelled && !projectile.source.removed);
 }
 
 let battleFloatingNumbers = [];
@@ -2101,7 +2140,7 @@ function drawBattleEffectIcons(unit,statusOffset) {
     const label=effect.summonCount != null ? "" : remaining===null ? "∞" : `${Math.ceil(remaining/BASE_ATTACK_COOLDOWN)}s`;
     ctx.strokeText(label,x+size/2,y+size-2*scale);ctx.fillText(label,x+size/2,y+size-2*scale);
     if(effect.summonCount != null) {ctx.textAlign="right";ctx.strokeText(String(effect.summonCount),x+size-1*scale,y+size-2*scale);ctx.fillText(String(effect.summonCount),x+size-1*scale,y+size-2*scale);}
-    if(effect.stacks>1) {ctx.textAlign="right";ctx.fillText(`×${effect.stacks}`,x+size,y+8*scale);}
+    if(effect.stacks>1 || effect.showStackCount) {ctx.textAlign="right";ctx.fillText(`×${effect.stacks}`,x+size,y+8*scale);}
     ctx.restore();
   });
   return Math.ceil(effects.length/columns)*25*scale;
@@ -2193,7 +2232,7 @@ function drawUnit(unit, isEnemy) {
   const sheep=hasBattleState(unit,"polymorph");
   const disguise=(unit.activeEffects ?? []).find(effect=>effect.kind === "buff" && effect.mode === "disguise");
   const portraitImage = sheep ? null : getCachedPortraitImage(disguise ? disguise.disguisePortrait : unit.portrait);
-  const portraitRadius = UNIT_RADIUS * 2.6 * scale;
+  const portraitRadius = UNIT_RADIUS * 2.6 * scale * getUnitBodySize(unit);
 
   if (portraitImage?.complete && portraitImage.naturalWidth > 0) {
     ctx.save();
@@ -2217,7 +2256,7 @@ function drawUnit(unit, isEnemy) {
   } else {
     ctx.fillStyle = isBlinkFrame ? EFFECT_COLORS[unit.effectType] ?? baseColor : baseColor;
     ctx.beginPath();
-    ctx.arc(unit.x, unit.y, UNIT_RADIUS * scale, 0, Math.PI * 2);
+    ctx.arc(unit.x, unit.y, UNIT_RADIUS * scale * getUnitBodySize(unit), 0, Math.PI * 2);
     ctx.fill();
     if (unit.commandOnly) {ctx.save();ctx.fillStyle="#fbbf24";ctx.font=`${24*scale}px Arial`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("✦",unit.x,unit.y);ctx.restore();}
     if (sheep) {ctx.save();ctx.font=`${26*scale}px Arial`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("🐑",unit.x,unit.y);ctx.restore();}

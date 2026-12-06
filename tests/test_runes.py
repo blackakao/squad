@@ -18,9 +18,9 @@ class RuneTests(unittest.TestCase):
         self.skills = json.loads((root / 'skills.json').read_text(encoding='utf-8'))
 
     def test_registered_definitions_and_extension(self):
-        self.assertEqual(len(validate_runes(self.runes, self.skills)), 4)
+        self.assertEqual(len(validate_runes(self.runes, self.skills)), 9)
         new = dict(self.runes[0], id='future_rune', name='Future')
-        self.assertEqual(len(validate_runes(self.runes + [new], self.skills)), 5)
+        self.assertEqual(len(validate_runes(self.runes + [new], self.skills)), 10)
 
     def test_simulation_snapshot_includes_registry(self):
         root = Path(__file__).resolve().parents[1]
@@ -31,7 +31,7 @@ class RuneTests(unittest.TestCase):
     def test_invalid_numbers_duplicate_ids_and_effect_references(self):
         for key, invalid in [('radius', 0), ('radius', True), ('interval', float('inf')),
                              ('interval', 0), ('installationSide', 'other'), ('color', 'red'),
-                             ('effectSkillId', 'missing')]:
+                             ('effectSkillId', 'missing'), ('family', 'invalid')]:
             data = copy.deepcopy(self.runes)
             data[0][key] = invalid
             with self.assertRaises(ValueError):
@@ -48,7 +48,7 @@ class RuneTests(unittest.TestCase):
             store.save_skills(effects)
             with self.assertRaises(ValueError):
                 store.save_skills(effects[1:])
-            self.assertEqual(len(json.loads((path / 'skills.json').read_text(encoding='utf-8'))), 4)
+            self.assertEqual(len(json.loads((path / 'skills.json').read_text(encoding='utf-8'))), 9)
 
 
 if __name__ == '__main__':

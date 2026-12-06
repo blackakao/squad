@@ -6540,13 +6540,78 @@
     "description": "자신이 받는 다음 물리 공격 2회를 완전히 방어한다. 횟수 소진까지 유지하며 지속 피해에는 소모하지 않는다. ST 5, 재사용 7초."
   },
   {
+    "icon": "assets/images/skills/바이킹_거대함.png",
+    "id": "skill_class_viking_giant",
+    "name": "바이킹 · 거대함",
+    "className": "바이킹",
+    "description": "바이킹은 몸집이 크고 용맹하지만 받는 마법피해가 많다. 양손무기를 한손에 하나씩 들 수 있음. 기본 hp-500, 크기-30%, 증가 기본 저항력-15 감소(음수까지 내려간다. 음수-5일 경우 기본 마법 피해가 5% 더 받는다), 공격력-10%, 공격속도-30% 감소",
+    "slot": "passive",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "duration": 0,
+        "effect": {
+          "id": "viking_거대함",
+          "name": "거대함",
+          "stat": "atk",
+          "mode": "flat",
+          "value": 0
+        }
+      }
+    ],
+    "passiveTrigger": {
+      "event": "battle_entry",
+      "chance": 0
+    },
+    "battleTraits": {
+      "bodySizePercent": 130,
+      "allowNegativeResistance": true,
+      "twoHandSingleSlot": true
+    },
+    "passiveStatEffects": [
+      {
+        "id": "viking_giant_hp",
+        "name": "giant_hp",
+        "stat": "maxHp",
+        "mode": "flat",
+        "value": 500
+      },
+      {
+        "id": "viking_giant_resistance",
+        "name": "giant_resistance",
+        "stat": "resistance",
+        "mode": "flat",
+        "value": -15
+      },
+      {
+        "id": "viking_giant_attack",
+        "name": "giant_attack",
+        "stat": "atk",
+        "mode": "percent",
+        "value": -10
+      },
+      {
+        "id": "viking_giant_speed",
+        "name": "giant_speed",
+        "stat": "attackSpeed",
+        "mode": "attack_rate_percent",
+        "value": -30
+      }
+    ]
+  },
+  {
     "id": "skill_class_viking_counter",
     "name": "바이킹 · 반격",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_반격.png",
-    "description": "다음 직접 피해 1회를 완전히 무시합니다. 1m 이하 근접 공격을 무시하면 공격자에게 즉시 기본 공격으로 반격합니다. DOT와 지역 지속 피해에는 소모되지 않습니다.",
+    "description": "다음 1회의 직접 공격을 무시한다. 근접 공격을 막으면 주무기 사정거리 안의 공격자 또는 가까운 적에게 공격력 150%의 물리피해를 입힌다. 지속 5초.",
     "slot": "active",
-    "cooldown": 3,
+    "cooldown": 5,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -6615,7 +6680,23 @@
           "consumeOn": "damaged",
           "consumePeriodic": false,
           "maxStacks": 1,
-          "stackMode": "refresh"
+          "stackMode": "refresh",
+          "counterActions": [
+            {
+              "type": "deal_damage",
+              "target": "enemy",
+              "rangeMode": "mainWeapon",
+              "coefficients": [
+                {
+                  "type": "calculated",
+                  "field": "atk",
+                  "calc": "percent",
+                  "value": 150
+                }
+              ],
+              "damageType": "physical"
+            }
+          ]
         },
         "chainCount": 0,
         "chainRange": 3,
@@ -6642,7 +6723,7 @@
         "movePlacement": "target",
         "moveSpeed": 1,
         "distance": 0,
-        "duration": 0,
+        "duration": 5,
         "fieldShape": "circle",
         "fieldRadius": 0,
         "fieldWidth": 2,
@@ -6658,6 +6739,386 @@
         "fieldAuras": []
       }
     ]
+  },
+  {
+    "icon": "assets/images/skills/바이킹_뿔피리.png",
+    "id": "skill_class_viking_horn",
+    "name": "바이킹 · 뿔피리",
+    "className": "바이킹",
+    "description": "뿔피리를 불어 능력치를 증가 시킨다. 주변 아군은 절반의 효과를 가진다. 범위/버프, 재사용-20, 시전-1, 지속-8, 범위-5, 자신은 효과의 100%를 아군은 50%를 받는다.",
+    "slot": "active",
+    "castTime": 1,
+    "cooldown": 20,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "duration": 8,
+        "effect": {
+          "id": "viking_뿔피리",
+          "name": "뿔피리",
+          "stat": "atk",
+          "mode": "percent",
+          "value": 15,
+          "stackBonuses": [
+            {
+              "stat": "defense",
+              "mode": "percent",
+              "value": 5,
+              "minStacks": 1
+            }
+          ]
+        }
+      },
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "rangeMode": "mainWeapon",
+        "allowSelfTarget": false,
+        "area": 5,
+        "areaCenter": "self",
+        "duration": 8,
+        "effect": {
+          "id": "viking_뿔피리 아군",
+          "name": "뿔피리 아군",
+          "stat": "atk",
+          "mode": "percent",
+          "value": 7.5,
+          "stackBonuses": [
+            {
+              "stat": "defense",
+              "mode": "percent",
+              "value": 2.5,
+              "minStacks": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/바이킹_위협.png",
+    "id": "skill_class_viking_threat",
+    "name": "바이킹 · 위협",
+    "className": "바이킹",
+    "description": "주변에 크게 고함을 질러 공포를 준다. 광역/피해/디버프, 시전중인 적이 있다면 시전 방해, 재사용-20, 시전-1, 물리피해-공격력-50%, 지속-5, 범위-3, 소모-st-10, 차단 효과",
+    "slot": "active",
+    "castTime": 1,
+    "cooldown": 20,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "area": 3,
+        "areaCenter": "self",
+        "duration": 5,
+        "effect": {
+          "id": "viking_위협",
+          "name": "위협",
+          "stat": "atk",
+          "mode": "percent",
+          "value": -20,
+          "polarity": "harmful",
+          "category": "physical"
+        }
+      },
+      {
+        "type": "interrupt",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "area": 3,
+        "areaCenter": "self"
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 50
+          }
+        ],
+        "damageType": "physical",
+        "area": 3,
+        "areaCenter": "self"
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/바이킹_격변.png",
+    "id": "skill_class_viking_upheaval",
+    "name": "바이킹 · 격변",
+    "className": "바이킹",
+    "description": "강하게 대상을 내리쳐 주변까지 피해 입힘. 광역/피해/디버프, 재사용-12, 시전-0.5, 물리피해-공격력-130%, 범위-3, 지속-2, 소모-st-20",
+    "slot": "active",
+    "castTime": 0.5,
+    "cooldown": 12,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 20
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 130
+          }
+        ],
+        "damageType": "physical",
+        "area": 3,
+        "areaCenter": "target"
+      },
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "area": 3,
+        "areaCenter": "target",
+        "duration": 2,
+        "effect": {
+          "id": "viking_격변",
+          "name": "격변",
+          "stat": "speed",
+          "mode": "percent",
+          "value": -30,
+          "polarity": "harmful",
+          "category": "physical",
+          "stackBonuses": [
+            {
+              "stat": "attackSpeed",
+              "mode": "attack_rate_percent",
+              "value": -20,
+              "minStacks": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/바이킹_거인화.png",
+    "id": "skill_class_viking_gigantify",
+    "name": "바이킹 · 거인화",
+    "className": "바이킹",
+    "description": "분노한 상태가 되어 받는 피해를 감소 시킨다. 강화, 지속-10, 시전-0",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "duration": 10,
+        "effect": {
+          "id": "viking_거인화",
+          "name": "거인화",
+          "stat": "atk",
+          "mode": "percent",
+          "value": 20,
+          "stackBonuses": [
+            {
+              "stat": "defense",
+              "mode": "percent",
+              "value": 10,
+              "minStacks": 1
+            }
+          ]
+        }
+      },
+      {
+        "type": "add_buff",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "duration": 10,
+        "effect": {
+          "id": "viking_마법피해 면역",
+          "name": "마법피해 면역",
+          "stat": "atk",
+          "mode": "damage_immunity",
+          "value": 0,
+          "damageTypeFilter": "magic",
+          "uses": 0,
+          "consumePeriodic": true
+        }
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/바이킹_말린청어.png",
+    "id": "skill_class_viking_dried_herring",
+    "name": "바이킹 · 말린청어",
+    "className": "바이킹",
+    "description": "[거대함]의 저항력 패널티가 5로 감소한다.",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "statEffects": [
+        {
+          "id": "viking_dried_herring",
+          "name": "dried_herring",
+          "stat": "resistance",
+          "mode": "flat",
+          "value": 10
+        }
+      ]
+    }
+  },
+  {
+    "icon": "assets/images/skills/바이킹_바다사람의 유쾌함.png",
+    "id": "skill_class_viking_sea_joy",
+    "name": "바이킹 · 바다사람의 유쾌함",
+    "className": "바이킹",
+    "description": "바이킹은 성량이 좋아서 목소리가 멀리멀리 뻣어나간다. [뿔피리], [위협]의 범위-2씩 증가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_viking_horn",
+        "skill_class_viking_threat"
+      ],
+      "areaAdd": 2
+    }
+  },
+  {
+    "icon": "assets/images/skills/바이킹_힘만 쎈 돼지.png",
+    "id": "skill_class_viking_strong_pig",
+    "name": "바이킹 · 힘만 쎈 돼지",
+    "className": "바이킹",
+    "description": "공격력-20% 증가, 공격속도-20% 감소",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "statEffects": [
+        {
+          "id": "viking_strong_pig_atk",
+          "name": "strong_pig_atk",
+          "stat": "atk",
+          "mode": "percent",
+          "value": 20
+        },
+        {
+          "id": "viking_strong_pig_speed",
+          "name": "strong_pig_speed",
+          "stat": "attackSpeed",
+          "mode": "attack_rate_percent",
+          "value": -20
+        }
+      ]
+    }
+  },
+  {
+    "icon": "assets/images/skills/바이킹_날카로운 위협.png",
+    "id": "skill_class_viking_sharp_threat",
+    "name": "바이킹 · 날카로운 위협",
+    "className": "바이킹",
+    "description": "[위협]에 피해를 입은 대상에게 1초간 기절",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_viking_threat"
+      ],
+      "additionalActions": [
+        {
+          "type": "add_state",
+          "target": "enemy",
+          "rangeMode": "custom",
+          "rangeValue": 100000,
+          "area": 0,
+          "areaCenter": "self",
+          "duration": 1,
+          "requirePreviousDamage": true,
+          "targetPreviousDamage": true,
+          "effect": {
+            "id": "viking_날카로운 위협",
+            "name": "날카로운 위협",
+            "stat": "atk",
+            "mode": "state",
+            "value": 0,
+            "state": "stun",
+            "polarity": "harmful",
+            "category": "physical"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "icon": "assets/images/skills/바이킹_등에 방패.png",
+    "id": "skill_class_viking_back_shield",
+    "name": "바이킹 · 등에 방패",
+    "className": "바이킹",
+    "description": "방패를 착용할수 있지만 방어를 하지는 않음.(방패의 방어 발동은 되지 않고 스탯 효과만 봄)",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_viking_giant"
+      ],
+      "backShieldSlot": true
+    }
+  },
+  {
+    "icon": "assets/images/skills/바이킹_거친바다.png",
+    "id": "skill_class_viking_rough_sea",
+    "name": "바이킹 · 거친바다",
+    "className": "바이킹",
+    "description": "기본 st량 50 증가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "statEffects": [
+        {
+          "id": "viking_rough_sea",
+          "name": "rough_sea",
+          "stat": "maxSt",
+          "mode": "flat",
+          "value": 50
+        }
+      ]
+    }
   },
   {
     "id": "skill_class_priest_resonance",
@@ -9233,110 +9694,44 @@
     "id": "skill_class_druid_natural_cleanse",
     "name": "드루이드 · 자연정화",
     "className": "드루이드",
-    "icon": "assets/images/skills/드루이드_자연정화.png",
-    "description": "자신이 아군의 해로운 효과를 해제할 때마다 그 아군의 HP를 마력의 30%만큼 회복합니다.",
     "slot": "passive",
-    "cooldown": 0,
     "castTime": 0,
-    "castReceivedDamagePercent": 100,
-    "channel": {
-      "duration": 0,
-      "interval": 1,
-      "interruptOnDamage": true,
-      "lockTarget": false,
-      "receivedDamagePercent": 100
-    },
-    "passiveTrigger": {
-      "event": "dispel",
-      "chance": 100,
-      "includePeriodic": false,
-      "allowMultiplePerTick": true
-    },
-    "resourceCosts": [
-      {
-        "resource": "MP",
-        "mode": "fixed",
-        "value": 0
-      }
-    ],
+    "cooldown": 0,
+    "resourceCosts": [],
     "actions": [
       {
         "type": "heal",
         "target": "ally",
-        "rangeMode": "custom",
-        "rangeValue": 1000,
-        "rangeMultiplier": 100,
-        "minRange": 0,
-        "allowSelfTarget": true,
-        "requiredTargetEffectId": "",
-        "requiredTargetEffectCaster": "any",
-        "targetHpBelow": 100,
-        "targetCooldown": 0,
-        "targetCooldownScope": "caster",
-        "targetCooldownEffectId": "",
-        "targetCooldownEffectName": "",
-        "ownedSummonCondition": "any",
-        "ownedSummonEntityId": "",
-        "targetSummonEntityId": "",
-        "chainCount": 0,
-        "chainRange": 3,
-        "chainOrigin": "previous",
+        "rangeMode": "mainWeapon",
+        "healResource": "HP",
         "coefficients": [
           {
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 30,
-            "effectId": ""
+            "value": 20
           }
-        ],
-        "healResource": "HP",
-        "fullResourceAlternative": "",
-        "drainResource": "MP",
-        "damageType": "physical",
-        "area": 0,
-        "areaCenter": "target",
-        "maxTargets": 0,
-        "critical": 0,
-        "penetration": 0,
-        "moveType": "Walk",
-        "movePlacement": "target",
-        "moveSpeed": 1,
-        "distance": 0,
-        "duration": 0,
-        "fieldShape": "circle",
-        "fieldRadius": 0,
-        "fieldWidth": 2,
-        "fieldEffect": "deal_damage",
-        "fieldEffectDuration": 5,
-        "fieldMoveType": "Push",
-        "fieldDistance": 1,
-        "fieldCenter": "target",
-        "fieldInterval": 1,
-        "fieldMovementStCostCenter": 0,
-        "fieldMovementStCostFalloff": 0,
-        "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
+        ]
       }
-    ]
+    ],
+    "lockExecutionTarget": true,
+    "passiveTrigger": {
+      "event": "dispel",
+      "chance": 100,
+      "allowMultiplePerTick": true,
+      "includePeriodic": true,
+      "allyHarmfulDispelOnly": true
+    },
+    "icon": "assets/images/skills/드루이드_자연정화.png",
+    "description": "해제한 디버프 개수마다 회복-hp-마력-20%"
   },
   {
     "id": "skill_class_druid_wound_heal",
     "name": "드루이드 · 상처치유",
     "className": "드루이드",
-    "icon": "assets/images/skills/드루이드_상처치유.png",
-    "description": "아군 한 명에게 걸린 중독, 출혈, 통증, 질병 태그의 해로운 효과를 모두 해제합니다.",
     "slot": "active",
+    "castTime": 0.5,
     "cooldown": 10,
-    "castTime": 0,
-    "castReceivedDamagePercent": 100,
-    "channel": {
-      "duration": 0,
-      "interval": 1,
-      "interruptOnDamage": true,
-      "lockTarget": false,
-      "receivedDamagePercent": 100
-    },
     "resourceCosts": [
       {
         "resource": "MP",
@@ -9349,215 +9744,32 @@
         "type": "delete_state",
         "target": "ally",
         "rangeMode": "mainWeapon",
-        "rangeValue": 1,
-        "rangeMultiplier": 100,
-        "minRange": 0,
-        "allowSelfTarget": true,
-        "requiredTargetEffectId": "",
-        "requiredTargetEffectCaster": "any",
-        "targetHpBelow": 100,
-        "targetCooldown": 0,
-        "targetCooldownScope": "caster",
-        "targetCooldownEffectId": "",
-        "targetCooldownEffectName": "",
-        "ownedSummonCondition": "any",
-        "ownedSummonEntityId": "",
-        "targetSummonEntityId": "",
         "effect": {
-          "id": "",
-          "name": "효과",
-          "category": "general",
-          "polarity": "harmful",
-          "tags": [],
-          "dispellable": true,
-          "dispelMode": "tags",
-          "dispelTags": [
-            "poison",
-            "bleed",
-            "pain",
-            "disease"
-          ],
-          "dispelCategory": "general",
-          "dispelPolarity": "harmful",
-          "sourceStat": "magic",
+          "id": "druid_정화",
+          "name": "정화",
+          "stat": "atk",
+          "mode": "flat",
           "value": 0,
-          "requiredOwnedSummonEntityId": "",
-          "nextCastTimePercent": 100,
-          "nextResourceCostPercent": 100,
-          "nextCooldownPercent": 100,
-          "reflectPercent": 20,
-          "reflectScope": "all",
-          "reflectDamageType": "fixed",
-          "proxyPercent": 20,
-          "proxyPriority": 100,
-          "proxyScope": "all",
-          "counterOnMelee": false,
-          "movementStCostPercent": 100,
-          "movementTriggerDistance": 0,
-          "movementTriggerState": "stun",
-          "movementTriggerDuration": 0,
-          "uses": 0,
-          "consumeOn": "hit",
-          "consumePeriodic": false,
-          "maxStacks": 1,
-          "stackMode": "refresh"
-        },
-        "chainCount": 0,
-        "chainRange": 3,
-        "chainOrigin": "previous",
-        "coefficients": [
-          {
-            "type": "fixed",
-            "field": "atk",
-            "calc": "percent",
-            "value": 1,
-            "effectId": ""
-          }
-        ],
-        "healResource": "HP",
-        "fullResourceAlternative": "",
-        "drainResource": "MP",
-        "damageType": "physical",
-        "area": 0,
-        "areaCenter": "target",
-        "maxTargets": 0,
-        "critical": 0,
-        "penetration": 0,
-        "moveType": "Walk",
-        "movePlacement": "target",
-        "moveSpeed": 1,
-        "distance": 0,
-        "duration": 0,
-        "fieldShape": "circle",
-        "fieldRadius": 0,
-        "fieldWidth": 2,
-        "fieldEffect": "deal_damage",
-        "fieldEffectDuration": 5,
-        "fieldMoveType": "Push",
-        "fieldDistance": 1,
-        "fieldCenter": "target",
-        "fieldInterval": 1,
-        "fieldMovementStCostCenter": 0,
-        "fieldMovementStCostFalloff": 0,
-        "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
-      },
-      {
-        "type": "delete_buff",
-        "target": "ally",
-        "rangeMode": "mainWeapon",
-        "rangeValue": 1,
-        "rangeMultiplier": 100,
-        "minRange": 0,
-        "allowSelfTarget": true,
-        "requiredTargetEffectId": "",
-        "requiredTargetEffectCaster": "any",
-        "targetHpBelow": 100,
-        "targetCooldown": 0,
-        "targetCooldownScope": "caster",
-        "targetCooldownEffectId": "",
-        "targetCooldownEffectName": "",
-        "ownedSummonCondition": "any",
-        "ownedSummonEntityId": "",
-        "targetSummonEntityId": "",
-        "effect": {
-          "id": "",
-          "name": "효과",
-          "category": "general",
-          "polarity": "beneficial",
-          "tags": [],
-          "dispellable": true,
-          "dispelMode": "tags",
-          "dispelTags": [
-            "poison",
-            "bleed",
-            "pain",
-            "disease"
+          "dispelMode": "all",
+          "dispelKinds": [
+            "buff",
+            "state"
           ],
-          "dispelCategory": "general",
           "dispelPolarity": "harmful",
-          "sourceStat": "magic",
-          "value": 0,
-          "requiredOwnedSummonEntityId": "",
-          "nextCastTimePercent": 100,
-          "nextResourceCostPercent": 100,
-          "nextCooldownPercent": 100,
-          "reflectPercent": 20,
-          "reflectScope": "all",
-          "reflectDamageType": "fixed",
-          "proxyPercent": 20,
-          "proxyPriority": 100,
-          "proxyScope": "all",
-          "counterOnMelee": false,
-          "movementStCostPercent": 100,
-          "movementTriggerDistance": 0,
-          "movementTriggerState": "stun",
-          "movementTriggerDuration": 0,
-          "uses": 0,
-          "consumeOn": "hit",
-          "consumePeriodic": false,
-          "maxStacks": 1,
-          "stackMode": "refresh"
-        },
-        "chainCount": 0,
-        "chainRange": 3,
-        "chainOrigin": "previous",
-        "coefficients": [
-          {
-            "type": "fixed",
-            "field": "atk",
-            "calc": "percent",
-            "value": 1,
-            "effectId": ""
-          }
-        ],
-        "healResource": "HP",
-        "fullResourceAlternative": "",
-        "drainResource": "MP",
-        "damageType": "physical",
-        "area": 0,
-        "areaCenter": "target",
-        "maxTargets": 0,
-        "critical": 0,
-        "penetration": 0,
-        "moveType": "Walk",
-        "movePlacement": "target",
-        "moveSpeed": 1,
-        "distance": 0,
-        "duration": 0,
-        "fieldShape": "circle",
-        "fieldRadius": 0,
-        "fieldWidth": 2,
-        "fieldEffect": "deal_damage",
-        "fieldEffectDuration": 5,
-        "fieldMoveType": "Push",
-        "fieldDistance": 1,
-        "fieldCenter": "target",
-        "fieldInterval": 1,
-        "fieldMovementStCostCenter": 0,
-        "fieldMovementStCostFalloff": 0,
-        "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
+          "dispelCostCategory": "physical"
+        }
       }
-    ]
+    ],
+    "icon": "assets/images/skills/드루이드_상처치유.png",
+    "description": "상처를 치유한다. 물리 디버프 해제(중독, 출혈, 통증, 질병), 재사용-10, 시전-0.5, 소모-mp-10"
   },
   {
     "id": "skill_class_druid_curse_break",
     "name": "드루이드 · 저주해제",
     "className": "드루이드",
-    "icon": "assets/images/skills/드루이드_저주해제.png",
-    "description": "아군 한 명에게 걸린 마법 분류 또는 저주 태그의 해로운 효과를 모두 해제합니다.",
     "slot": "active",
+    "castTime": 0.5,
     "cooldown": 10,
-    "castTime": 0,
-    "castReceivedDamagePercent": 100,
-    "channel": {
-      "duration": 0,
-      "interval": 1,
-      "interruptOnDamage": true,
-      "lockTarget": false,
-      "receivedDamagePercent": 100
-    },
     "resourceCosts": [
       {
         "resource": "MP",
@@ -9570,375 +9782,281 @@
         "type": "delete_state",
         "target": "ally",
         "rangeMode": "mainWeapon",
-        "rangeValue": 1,
-        "rangeMultiplier": 100,
-        "minRange": 0,
-        "allowSelfTarget": true,
-        "requiredTargetEffectId": "",
-        "requiredTargetEffectCaster": "any",
-        "targetHpBelow": 100,
-        "targetCooldown": 0,
-        "targetCooldownScope": "caster",
-        "targetCooldownEffectId": "",
-        "targetCooldownEffectName": "",
-        "ownedSummonCondition": "any",
-        "ownedSummonEntityId": "",
-        "targetSummonEntityId": "",
         "effect": {
-          "id": "",
-          "name": "효과",
-          "category": "general",
-          "polarity": "harmful",
-          "tags": [],
-          "dispellable": true,
-          "dispelMode": "category",
-          "dispelTags": [],
-          "dispelCategory": "magic",
-          "dispelPolarity": "harmful",
-          "sourceStat": "magic",
+          "id": "druid_정화",
+          "name": "정화",
+          "stat": "atk",
+          "mode": "flat",
           "value": 0,
-          "requiredOwnedSummonEntityId": "",
-          "nextCastTimePercent": 100,
-          "nextResourceCostPercent": 100,
-          "nextCooldownPercent": 100,
-          "reflectPercent": 20,
-          "reflectScope": "all",
-          "reflectDamageType": "fixed",
-          "proxyPercent": 20,
-          "proxyPriority": 100,
-          "proxyScope": "all",
-          "counterOnMelee": false,
-          "movementStCostPercent": 100,
-          "movementTriggerDistance": 0,
-          "movementTriggerState": "stun",
-          "movementTriggerDuration": 0,
-          "uses": 0,
-          "consumeOn": "hit",
-          "consumePeriodic": false,
-          "maxStacks": 1,
-          "stackMode": "refresh"
-        },
-        "chainCount": 0,
-        "chainRange": 3,
-        "chainOrigin": "previous",
-        "coefficients": [
-          {
-            "type": "fixed",
-            "field": "atk",
-            "calc": "percent",
-            "value": 1,
-            "effectId": ""
-          }
-        ],
-        "healResource": "HP",
-        "fullResourceAlternative": "",
-        "drainResource": "MP",
-        "damageType": "physical",
-        "area": 0,
-        "areaCenter": "target",
-        "maxTargets": 0,
-        "critical": 0,
-        "penetration": 0,
-        "moveType": "Walk",
-        "movePlacement": "target",
-        "moveSpeed": 1,
-        "distance": 0,
-        "duration": 0,
-        "fieldShape": "circle",
-        "fieldRadius": 0,
-        "fieldWidth": 2,
-        "fieldEffect": "deal_damage",
-        "fieldEffectDuration": 5,
-        "fieldMoveType": "Push",
-        "fieldDistance": 1,
-        "fieldCenter": "target",
-        "fieldInterval": 1,
-        "fieldMovementStCostCenter": 0,
-        "fieldMovementStCostFalloff": 0,
-        "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
-      },
+          "dispelMode": "all",
+          "dispelKinds": [
+            "buff",
+            "state"
+          ],
+          "dispelPolarity": "harmful",
+          "dispelCostCategory": "magic"
+        }
+      }
+    ],
+    "icon": "assets/images/skills/드루이드_저주해제.png",
+    "description": "저주를 해제한다. 마법 디버프 해제(마법, 저주), 재사용-10, 시전-0.5, 소모-mp-10"
+  },
+  {
+    "id": "skill_class_druid_flower_garden",
+    "icon": "assets/images/skills/드루이드_생명의 꽃밭.png",
+    "name": "드루이드 · 생명의 꽃밭",
+    "className": "드루이드",
+    "slot": "active",
+    "castTime": 2,
+    "cooldown": 20,
+    "resourceCosts": [
       {
-        "type": "delete_buff",
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 15
+      }
+    ],
+    "actions": [
+      {
+        "type": "create_field",
         "target": "ally",
         "rangeMode": "mainWeapon",
-        "rangeValue": 1,
-        "rangeMultiplier": 100,
-        "minRange": 0,
-        "allowSelfTarget": true,
-        "requiredTargetEffectId": "",
-        "requiredTargetEffectCaster": "any",
-        "targetHpBelow": 100,
-        "targetCooldown": 0,
-        "targetCooldownScope": "caster",
-        "targetCooldownEffectId": "",
-        "targetCooldownEffectName": "",
-        "ownedSummonCondition": "any",
-        "ownedSummonEntityId": "",
-        "targetSummonEntityId": "",
-        "effect": {
-          "id": "",
-          "name": "효과",
-          "category": "general",
-          "polarity": "beneficial",
-          "tags": [],
-          "dispellable": true,
-          "dispelMode": "category",
-          "dispelTags": [],
-          "dispelCategory": "magic",
-          "dispelPolarity": "harmful",
-          "sourceStat": "magic",
-          "value": 0,
-          "requiredOwnedSummonEntityId": "",
-          "nextCastTimePercent": 100,
-          "nextResourceCostPercent": 100,
-          "nextCooldownPercent": 100,
-          "reflectPercent": 20,
-          "reflectScope": "all",
-          "reflectDamageType": "fixed",
-          "proxyPercent": 20,
-          "proxyPriority": 100,
-          "proxyScope": "all",
-          "counterOnMelee": false,
-          "movementStCostPercent": 100,
-          "movementTriggerDistance": 0,
-          "movementTriggerState": "stun",
-          "movementTriggerDuration": 0,
-          "uses": 0,
-          "consumeOn": "hit",
-          "consumePeriodic": false,
-          "maxStacks": 1,
-          "stackMode": "refresh"
-        },
-        "chainCount": 0,
-        "chainRange": 3,
-        "chainOrigin": "previous",
-        "coefficients": [
-          {
-            "type": "fixed",
-            "field": "atk",
-            "calc": "percent",
-            "value": 1,
-            "effectId": ""
-          }
-        ],
-        "healResource": "HP",
-        "fullResourceAlternative": "",
-        "drainResource": "MP",
-        "damageType": "physical",
-        "area": 0,
-        "areaCenter": "target",
-        "maxTargets": 0,
-        "critical": 0,
-        "penetration": 0,
-        "moveType": "Walk",
-        "movePlacement": "target",
-        "moveSpeed": 1,
-        "distance": 0,
-        "duration": 0,
         "fieldShape": "circle",
-        "fieldRadius": 0,
-        "fieldWidth": 2,
-        "fieldEffect": "deal_damage",
-        "fieldEffectDuration": 5,
-        "fieldMoveType": "Push",
-        "fieldDistance": 1,
-        "fieldCenter": "target",
+        "fieldRadius": 8,
+        "fieldEffect": "none",
         "fieldInterval": 1,
-        "fieldMovementStCostCenter": 0,
-        "fieldMovementStCostFalloff": 0,
-        "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
-      },
+        "fieldCenter": "target",
+        "duration": 5,
+        "fieldAuras": [
+          {
+            "target": "ally",
+            "stat": "atk",
+            "mode": "received_healing_percent",
+            "value": 180
+          }
+        ]
+      }
+    ],
+    "description": "이로운 꽃밭을 피워 해당 범위의 아군이 받는 치유량을 증가시킨다. 범위/버프, 범위-8, 소모-mp-15, 시전-2, 재사용-20, 지속-5"
+  },
+  {
+    "id": "skill_class_druid_life_seed",
+    "icon": "assets/images/skills/드루이드_생명 꽃씨.png",
+    "name": "드루이드 · 생명 꽃씨",
+    "className": "드루이드",
+    "slot": "active",
+    "castTime": 1,
+    "cooldown": 5,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "rangeMode": "mainWeapon",
+        "duration": 5,
+        "effect": {
+          "id": "druid_life_seed",
+          "name": "life_seed",
+          "stat": "atk",
+          "mode": "flat",
+          "value": 0,
+          "damageSeed": {
+            "heal": 50,
+            "maxHp": 50
+          }
+        }
+      }
+    ],
+    "description": "피해를 입으면 미량의 피해를 회복하고 체력이 영구히 증가하는 버프를 건다. 버프/조건/회복, 소모-mp-10, 시전-1, 재사용-5, 지속-5,"
+  },
+  {
+    "id": "skill_class_druid_dramatic_cleanse",
+    "icon": "assets/images/skills/드루이드_극적인 정화.png",
+    "name": "드루이드 · 극적인 정화",
+    "className": "드루이드",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
       {
         "type": "delete_state",
         "target": "ally",
         "rangeMode": "mainWeapon",
-        "rangeValue": 1,
-        "rangeMultiplier": 100,
-        "minRange": 0,
-        "allowSelfTarget": true,
-        "requiredTargetEffectId": "",
-        "requiredTargetEffectCaster": "any",
-        "targetHpBelow": 100,
-        "targetCooldown": 0,
-        "targetCooldownScope": "caster",
-        "targetCooldownEffectId": "",
-        "targetCooldownEffectName": "",
-        "ownedSummonCondition": "any",
-        "ownedSummonEntityId": "",
-        "targetSummonEntityId": "",
         "effect": {
-          "id": "",
-          "name": "효과",
-          "category": "general",
-          "polarity": "harmful",
-          "tags": [],
-          "dispellable": true,
-          "dispelMode": "tags",
-          "dispelTags": [
-            "curse"
-          ],
-          "dispelCategory": "general",
-          "dispelPolarity": "harmful",
-          "sourceStat": "magic",
+          "id": "druid_정화",
+          "name": "정화",
+          "stat": "atk",
+          "mode": "flat",
           "value": 0,
-          "requiredOwnedSummonEntityId": "",
-          "nextCastTimePercent": 100,
-          "nextResourceCostPercent": 100,
-          "nextCooldownPercent": 100,
-          "reflectPercent": 20,
-          "reflectScope": "all",
-          "reflectDamageType": "fixed",
-          "proxyPercent": 20,
-          "proxyPriority": 100,
-          "proxyScope": "all",
-          "counterOnMelee": false,
-          "movementStCostPercent": 100,
-          "movementTriggerDistance": 0,
-          "movementTriggerState": "stun",
-          "movementTriggerDuration": 0,
-          "uses": 0,
-          "consumeOn": "hit",
-          "consumePeriodic": false,
-          "maxStacks": 1,
-          "stackMode": "refresh"
-        },
-        "chainCount": 0,
-        "chainRange": 3,
-        "chainOrigin": "previous",
-        "coefficients": [
-          {
-            "type": "fixed",
-            "field": "atk",
-            "calc": "percent",
-            "value": 1,
-            "effectId": ""
-          }
-        ],
-        "healResource": "HP",
-        "fullResourceAlternative": "",
-        "drainResource": "MP",
-        "damageType": "physical",
-        "area": 0,
-        "areaCenter": "target",
-        "maxTargets": 0,
-        "critical": 0,
-        "penetration": 0,
-        "moveType": "Walk",
-        "movePlacement": "target",
-        "moveSpeed": 1,
-        "distance": 0,
-        "duration": 0,
-        "fieldShape": "circle",
-        "fieldRadius": 0,
-        "fieldWidth": 2,
-        "fieldEffect": "deal_damage",
-        "fieldEffectDuration": 5,
-        "fieldMoveType": "Push",
-        "fieldDistance": 1,
-        "fieldCenter": "target",
-        "fieldInterval": 1,
-        "fieldMovementStCostCenter": 0,
-        "fieldMovementStCostFalloff": 0,
-        "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
-      },
-      {
-        "type": "delete_buff",
-        "target": "ally",
-        "rangeMode": "mainWeapon",
-        "rangeValue": 1,
-        "rangeMultiplier": 100,
-        "minRange": 0,
-        "allowSelfTarget": true,
-        "requiredTargetEffectId": "",
-        "requiredTargetEffectCaster": "any",
-        "targetHpBelow": 100,
-        "targetCooldown": 0,
-        "targetCooldownScope": "caster",
-        "targetCooldownEffectId": "",
-        "targetCooldownEffectName": "",
-        "ownedSummonCondition": "any",
-        "ownedSummonEntityId": "",
-        "targetSummonEntityId": "",
-        "effect": {
-          "id": "",
-          "name": "효과",
-          "category": "general",
-          "polarity": "beneficial",
-          "tags": [],
-          "dispellable": true,
-          "dispelMode": "tags",
-          "dispelTags": [
-            "curse"
+          "dispelMode": "all",
+          "dispelKinds": [
+            "buff",
+            "state"
           ],
-          "dispelCategory": "general",
-          "dispelPolarity": "harmful",
-          "sourceStat": "magic",
-          "value": 0,
-          "requiredOwnedSummonEntityId": "",
-          "nextCastTimePercent": 100,
-          "nextResourceCostPercent": 100,
-          "nextCooldownPercent": 100,
-          "reflectPercent": 20,
-          "reflectScope": "all",
-          "reflectDamageType": "fixed",
-          "proxyPercent": 20,
-          "proxyPriority": 100,
-          "proxyScope": "all",
-          "counterOnMelee": false,
-          "movementStCostPercent": 100,
-          "movementTriggerDistance": 0,
-          "movementTriggerState": "stun",
-          "movementTriggerDuration": 0,
-          "uses": 0,
-          "consumeOn": "hit",
-          "consumePeriodic": false,
-          "maxStacks": 1,
-          "stackMode": "refresh"
-        },
-        "chainCount": 0,
-        "chainRange": 3,
-        "chainOrigin": "previous",
-        "coefficients": [
-          {
-            "type": "fixed",
-            "field": "atk",
-            "calc": "percent",
-            "value": 1,
-            "effectId": ""
-          }
-        ],
-        "healResource": "HP",
-        "fullResourceAlternative": "",
-        "drainResource": "MP",
-        "damageType": "physical",
-        "area": 0,
-        "areaCenter": "target",
-        "maxTargets": 0,
-        "critical": 0,
-        "penetration": 0,
-        "moveType": "Walk",
-        "movePlacement": "target",
-        "moveSpeed": 1,
-        "distance": 0,
-        "duration": 0,
-        "fieldShape": "circle",
-        "fieldRadius": 0,
-        "fieldWidth": 2,
-        "fieldEffect": "deal_damage",
-        "fieldEffectDuration": 5,
-        "fieldMoveType": "Push",
-        "fieldDistance": 1,
-        "fieldCenter": "target",
-        "fieldInterval": 1,
-        "fieldMovementStCostCenter": 0,
-        "fieldMovementStCostFalloff": 0,
-        "fieldMovementStCostMinimum": 0,
-        "fieldAuras": []
+          "dispelPolarity": "harmful"
+        }
       }
-    ]
+    ],
+    "description": "모든 디버프 해제, 시전-0"
+  },
+  {
+    "id": "skill_class_druid_purity",
+    "icon": "assets/images/skills/드루이드_순수함.png",
+    "name": "드루이드 · 순수함",
+    "className": "드루이드",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_druid_natural_cleanse"
+      ],
+      "healCoefficientAdd": 15
+    },
+    "description": "[자연정화]의 회복-hp-마력-35%로 증가"
+  },
+  {
+    "id": "skill_class_druid_winter_garden",
+    "icon": "assets/images/skills/드루이드_겨울의 정원.png",
+    "name": "드루이드 · 겨울의 정원",
+    "className": "드루이드",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_druid_flower_garden"
+      ],
+      "fieldAurasAdd": [
+        {
+          "target": "enemy",
+          "stat": "atk",
+          "mode": "received_healing_percent",
+          "value": 20
+        }
+      ]
+    },
+    "description": "[생명의 꽃밭] 위에 있는 적군의 치유량-80% 감소"
+  },
+  {
+    "id": "skill_class_druid_germination",
+    "icon": "assets/images/skills/드루이드_발아.png",
+    "name": "드루이드 · 발아",
+    "className": "드루이드",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_druid_life_seed"
+      ],
+      "seedGrowthOnly": true
+    },
+    "description": "[생명 꽃씨]의 회복 효과가 사라지지만 hp 증가량이 80으로 증가한다."
+  },
+  {
+    "id": "skill_class_druid_dispel_master",
+    "icon": "assets/images/skills/드루이드_해제의 대가.png",
+    "name": "드루이드 · 해제의 대가",
+    "className": "드루이드",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_druid_wound_heal",
+        "skill_class_druid_curse_break"
+      ],
+      "cooldownAdd": -2
+    },
+    "description": "[상처치유],[저주해제]의 재사용-8 로 감소"
+  },
+  {
+    "id": "skill_class_druid_nature_network",
+    "icon": "assets/images/skills/드루이드_자연의 통신망.png",
+    "name": "드루이드 · 자연의 통신망",
+    "className": "드루이드",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "statEffects": [
+        {
+          "id": "druid_nature_network",
+          "name": "자연의 통신망",
+          "stat": "attackRange",
+          "mode": "flat",
+          "value": 2
+        }
+      ]
+    },
+    "description": "모든 사정거리-2 증가(주무기의 사정거리에서 2가 증가한다)"
+  },
+  {
+    "id": "skill_class_druid_small_gift",
+    "icon": "assets/images/skills/드루이드_자연의 작은선물.png",
+    "name": "드루이드 · 자연의 작은선물",
+    "className": "드루이드",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_druid_natural_cleanse"
+      ],
+      "additionalActions": [
+        {
+          "type": "heal",
+          "target": "ally",
+          "rangeMode": "mainWeapon",
+          "healResource": "MP",
+          "coefficients": [
+            {
+              "type": "fixed",
+              "field": "magic",
+              "calc": "percent",
+              "value": 10
+            }
+          ],
+          "requireExecutionHpHealing": true
+        },
+        {
+          "type": "heal",
+          "target": "ally",
+          "rangeMode": "mainWeapon",
+          "healResource": "ST",
+          "coefficients": [
+            {
+              "type": "fixed",
+              "field": "magic",
+              "calc": "percent",
+              "value": 10
+            }
+          ],
+          "requireExecutionHpHealing": true
+        }
+      ]
+    },
+    "description": "[자연정화]로 회복에 성공할 시 mp-10, st-10 이 회복된다."
   },
   {
     "id": "skill_1793800972787",
@@ -10266,14 +10384,12 @@
     "internal": true
   },
   {
-    "icon": "assets/images/skills/몽마_무한한 꿈.png",
     "id": "skill_class_succubus_endless_dream",
     "name": "몽마 · 무한한 꿈",
     "className": "몽마",
     "slot": "passive",
     "castTime": 0,
     "cooldown": 0,
-    "description": "직접 공격의 실제 피해 발생 시 대상의 해로운 상태이상 지속시간을 1초 늘린다. 상태이상이 있는 적에게 직접 공격 피해 +20%. 자신의 공격은 수면을 깨우지 않으며 해제 누적 피해에도 포함하지 않는다.",
     "resourceCosts": [],
     "actions": [],
     "passiveTrigger": {
@@ -10282,23 +10398,150 @@
       "requiredTargetState": true,
       "damageMultiplierPercent": 120,
       "stateDurationExtension": 1,
-      "preserveSleep": true
-    }
+      "preserveSleep": true,
+      "extensionBasicOnly": true,
+      "stateDamageIncludesPeriodic": true
+    },
+    "icon": "assets/images/skills/몽마_무한한 꿈.png",
+    "description": "몽마의 일반 공격은 피격 대상의 상태이상 지속시간을 1초간 늘린다. 상태이상이 있는 대상에게는 피해가 20% 증가한다. 몽마의 공격은 수면을 깨우지 않음."
   },
   {
-    "icon": "assets/images/skills/몽마_매혹의 일격.png",
     "id": "skill_class_succubus_charming_strike",
     "name": "몽마 · 매혹의 일격",
     "className": "몽마",
     "slot": "active",
-    "castTime": 0,
-    "cooldown": 4,
-    "description": "공격력 120% 근접 물리 피해. 같은 시전자가 같은 대상에게 이 스킬로 3회 이상 실제 피해를 주면 5초간 현혹한다. 누적 피해 최대 HP 10%로 현혹 해제.",
+    "castTime": 0.5,
+    "cooldown": 6,
     "resourceCosts": [
       {
         "resource": "ST",
         "mode": "fixed",
-        "value": 10
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ],
+        "damageType": "physical"
+      },
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "duration": 8,
+        "requirePreviousDamage": true,
+        "effect": {
+          "id": "succubus_매혹의 일격",
+          "name": "매혹의 일격",
+          "stat": "atk",
+          "value": 0,
+          "mode": "flat",
+          "polarity": "harmful",
+          "category": "magic",
+          "maxStacks": 3,
+          "stackMode": "stack",
+          "stackTrigger": {
+            "count": 3,
+            "state": "sleep",
+            "duration": 5,
+            "breakOnDirectDamage": true
+          }
+        }
+      }
+    ],
+    "icon": "assets/images/skills/몽마_매혹의 일격.png",
+    "description": "상대를 수면에 빠지게 만드는 공격을 한다. 피해/디버프/스택, 물리피해-공격력-100%, 재사용-6, 시전-0.5, 소모st-5, 지속-8"
+  },
+  {
+    "id": "skill_class_succubus_sleep_cloud",
+    "name": "몽마 · 수면구름",
+    "className": "몽마",
+    "slot": "active",
+    "castTime": 2,
+    "cooldown": 20,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 30
+      }
+    ],
+    "actions": [
+      {
+        "type": "create_field",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "duration": 10,
+        "fieldShape": "circle",
+        "fieldRadius": 3,
+        "fieldEffect": "none",
+        "fieldInterval": 1,
+        "fieldCenter": "self",
+        "fieldEntryActions": [
+          {
+            "type": "deal_damage",
+            "target": "enemy",
+            "rangeMode": "mainWeapon",
+            "coefficients": [
+              {
+                "type": "calculated",
+                "field": "magic",
+                "calc": "percent",
+                "value": 30
+              }
+            ],
+            "damageType": "magic"
+          },
+          {
+            "type": "add_state",
+            "target": "enemy",
+            "rangeMode": "mainWeapon",
+            "duration": 3,
+            "effect": {
+              "id": "succubus_수면구름",
+              "name": "수면구름",
+              "stat": "atk",
+              "value": 0,
+              "mode": "flat",
+              "state": "sleep",
+              "polarity": "harmful",
+              "category": "magic",
+              "breakOnDirectDamage": true
+            }
+          }
+        ]
+      }
+    ],
+    "movingField": {
+      "speedPercent": 30,
+      "silence": false
+    },
+    "icon": "assets/images/skills/몽마_수면구름.png",
+    "description": "느리게 이동하는 수면구름을 소환한다. 수면구름에 스친 적은 바로 피해를 입고 수면에 빠진다. 소환/상태이상/범위/피해, 지속-10, 재사용-20, 범위-3, 소모-mp-30, 시전-2, 마법피해-마력-30%"
+  },
+  {
+    "icon": "assets/images/skills/몽마_악몽.png",
+    "id": "skill_class_succubus_nightmare",
+    "name": "몽마 · 악몽",
+    "className": "몽마",
+    "slot": "active",
+    "castTime": 0.5,
+    "cooldown": 10,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 30
       }
     ],
     "actions": [
@@ -10306,75 +10549,28 @@
         "type": "deal_damage",
         "target": "enemy",
         "rangeMode": "custom",
-        "rangeValue": 1,
-        "damageType": "physical",
         "coefficients": [
           {
             "type": "calculated",
-            "field": "atk",
+            "field": "magic",
             "calc": "percent",
-            "value": 120
+            "value": 300
           }
-        ]
-      },
-      {
-        "type": "add_state",
-        "target": "enemy",
-        "rangeMode": "custom",
-        "rangeValue": 1,
-        "duration": 5,
-        "requirePreviousDamage": true,
-        "effect": {
-          "id": "succubus_strike_charm",
-          "name": "매혹의 일격 · 현혹",
-          "state": "charm",
-          "category": "magic",
-          "polarity": "harmful",
-          "dispellable": true,
-          "maxStacks": 1,
-          "stackMode": "refresh",
-          "hitThreshold": 3,
-          "breakDamagePercent": 10
-        }
+        ],
+        "damageType": "magic",
+        "rangeValue": 5,
+        "requiredTargetState": "sleep"
       }
-    ]
+    ],
+    "description": "수면 상태의 적에게 강한 마법 피해를 입힌다. 피해/조건, 사정거리-5, 시전-0.5, 마법피해-마력-300%, 재사용-10, 소모-mp-30, 수면중인 대상에게만 사용할 수 있다."
   },
   {
-    "icon": "assets/images/skills/몽마_꿈.png",
-    "id": "skill_class_succubus_dream_choice",
-    "name": "몽마 · 꿈/현혹",
-    "className": "몽마",
-    "slot": "choice_prebattle",
-    "castTime": 0,
-    "cooldown": 8,
-    "description": "전투 전에 꿈(수면) 또는 현혹을 선택한다. 기본 선택은 꿈이다.",
-    "resourceCosts": [],
-    "actions": [],
-    "choice": {
-      "defaultOptionId": "dream",
-      "options": [
-        {
-          "id": "dream",
-          "label": "꿈 · 수면",
-          "skillId": "skill_class_succubus_dream"
-        },
-        {
-          "id": "charm",
-          "label": "현혹 · 접근",
-          "skillId": "skill_class_succubus_fascination"
-        }
-      ]
-    }
-  },
-  {
-    "icon": "assets/images/skills/몽마_소중한 대상.png",
     "id": "skill_class_succubus_precious_target",
     "name": "몽마 · 소중한 대상",
     "className": "몽마",
     "slot": "active",
-    "castTime": 0,
-    "cooldown": 8,
-    "description": "5초간 가까운 적 외형으로 위장해 적의 새로운 직접 타겟 선정에서 제외된다. 진영은 유지하고 광역 피해와 이미 발사된 투사체는 받는다.",
+    "castTime": 1,
+    "cooldown": 20,
     "resourceCosts": [
       {
         "resource": "MP",
@@ -10386,97 +10582,232 @@
       {
         "type": "add_buff",
         "target": "self",
-        "rangeMode": "custom",
-        "rangeValue": 5,
+        "rangeMode": "mainWeapon",
         "duration": 5,
         "effect": {
           "id": "succubus_disguise",
-          "name": "소중한 대상",
+          "name": "disguise",
+          "stat": "atk",
+          "value": 0,
           "mode": "disguise",
-          "category": "magic",
+          "noDirectHealing": true,
           "polarity": "beneficial",
-          "dispellable": true,
-          "maxStacks": 1,
-          "stackMode": "refresh"
+          "category": "magic"
         }
-      }
-    ]
-  },
-  {
-    "icon": "assets/images/skills/몽마_꿈.png",
-    "id": "skill_class_succubus_dream",
-    "name": "몽마 · 꿈",
-    "className": "몽마",
-    "slot": "active",
-    "castTime": 1,
-    "cooldown": 8,
-    "description": "2급 이하 적 하나를 5초간 수면에 빠뜨린다. 누적 피해가 최대 HP의 10%에 도달하면 해제된다.",
-    "resourceCosts": [
-      {
-        "resource": "MP",
-        "mode": "fixed",
-        "value": 10
       }
     ],
-    "actions": [
-      {
-        "type": "add_state",
-        "target": "enemy",
-        "rangeMode": "custom",
-        "rangeValue": 5,
-        "duration": 5,
-        "targetMaxGrade": 2,
-        "effect": {
-          "id": "succubus_sleep",
-          "name": "꿈",
-          "state": "sleep",
-          "category": "magic",
-          "polarity": "harmful",
-          "dispellable": true,
-          "maxStacks": 1,
-          "stackMode": "refresh",
-          "breakDamagePercent": 10
-        }
-      }
-    ]
+    "icon": "assets/images/skills/몽마_소중한 대상.png",
+    "description": "적군으로 변신해서 적군의 타겟에서 벗어남. 버프, 지속-5, 재사용-20, 소모-mp-10, 시전-1"
   },
   {
-    "icon": "assets/images/skills/몽마_현혹.png",
     "id": "skill_class_succubus_fascination",
     "name": "몽마 · 현혹",
     "className": "몽마",
-    "slot": "active",
+    "slot": "ultimate",
     "castTime": 1,
-    "cooldown": 8,
-    "description": "2급 이하 적 하나가 5초간 공격·스킬을 멈추고 시전자에게 접근한다. 누적 피해가 최대 HP의 10%에 도달하면 해제된다.",
-    "resourceCosts": [
-      {
-        "resource": "MP",
-        "mode": "fixed",
-        "value": 10
-      }
-    ],
+    "cooldown": 0,
+    "resourceCosts": [],
     "actions": [
       {
         "type": "add_state",
         "target": "enemy",
-        "rangeMode": "custom",
-        "rangeValue": 5,
-        "duration": 5,
-        "targetMaxGrade": 2,
+        "rangeMode": "mainWeapon",
+        "duration": 8,
         "effect": {
-          "id": "succubus_charm",
+          "id": "succubus_현혹",
           "name": "현혹",
-          "state": "charm",
+          "stat": "atk",
+          "value": 0,
+          "mode": "flat",
+          "state": "allegiance",
+          "changeAllegiance": true,
+          "noDirectHealing": true,
           "category": "magic",
-          "polarity": "harmful",
-          "dispellable": true,
-          "maxStacks": 1,
-          "stackMode": "refresh",
-          "breakDamagePercent": 10
+          "polarity": "harmful"
         }
       }
-    ]
+    ],
+    "icon": "assets/images/skills/몽마_현혹.png",
+    "description": "대상을 지속시간동안 아군으로 만든다. 지속-8, 시전-1, 전투엔진 - 현혹의 대상은 아군의 광역 회복에는 회복되긴 하지만 아군의 직접 치유의 대상에는 제외한다(어차피 적으로 돌아갈 거라 직접 치유를 해주지 않는다는 개념)"
+  },
+  {
+    "icon": "assets/images/skills/몽마_몽마의 무기.png",
+    "id": "skill_class_succubus_weapon",
+    "name": "몽마 · 몽마의 무기",
+    "className": "몽마",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "statEffects": [
+        {
+          "id": "succubus_몽마의 무기 공격",
+          "name": "몽마의 무기 공격",
+          "stat": "atk",
+          "value": 10,
+          "mode": "percent",
+          "requiredWeaponCategory": "whip"
+        },
+        {
+          "id": "succubus_몽마의 무기 속도",
+          "name": "몽마의 무기 속도",
+          "stat": "attackSpeed",
+          "value": 15,
+          "mode": "attack_rate_percent",
+          "requiredWeaponCategory": "whip"
+        }
+      ]
+    },
+    "description": "채찍류 무기 사용 시 공격력-10%, 공격속도-15% 증가"
+  },
+  {
+    "icon": "assets/images/skills/몽마_신속풍.png",
+    "id": "skill_class_succubus_swift_cloud",
+    "name": "몽마 · 신속풍",
+    "className": "몽마",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_succubus_sleep_cloud"
+      ],
+      "movingFieldSpeedPercent": 80
+    },
+    "description": "[수면구름]의 이동속도-80% 로 증가"
+  },
+  {
+    "icon": "assets/images/skills/몽마_트라우마.png",
+    "id": "skill_class_succubus_trauma",
+    "name": "몽마 · 트라우마",
+    "className": "몽마",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_succubus_nightmare"
+      ],
+      "additionalActions": [
+        {
+          "type": "drain_resource",
+          "target": "enemy",
+          "rangeMode": "custom",
+          "requirePreviousDamage": true,
+          "targetPreviousDamage": true,
+          "drainResource": "MP",
+          "coefficients": [
+            {
+              "type": "calculated",
+              "field": "previousActualDamage",
+              "calc": "percent",
+              "value": 5
+            }
+          ],
+          "rangeValue": 5
+        }
+      ]
+    },
+    "description": "[악몽]이 입은 피해의 5%만큼 mp에도 피해를 입힌다."
+  },
+  {
+    "icon": "assets/images/skills/몽마_충직한 부하.png",
+    "id": "skill_class_succubus_loyal_servant",
+    "name": "몽마 · 충직한 부하",
+    "className": "몽마",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_succubus_fascination"
+      ],
+      "additionalActions": [
+        {
+          "type": "add_buff",
+          "target": "ally",
+          "rangeMode": "mainWeapon",
+          "duration": 8,
+          "requiredTargetState": "allegiance",
+          "effect": {
+            "id": "succubus_충직한 부하",
+            "name": "충직한 부하",
+            "stat": "attackSpeed",
+            "value": 20,
+            "mode": "attack_rate_percent",
+            "linkedEffectId": "succubus_현혹",
+            "stackBonuses": [
+              {
+                "stat": "castSpeed",
+                "mode": "cast_time_percent",
+                "value": -20,
+                "minStacks": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "description": "[현혹] 대상은 공격속도-20% 증가, 시전속도-20% 감소"
+  },
+  {
+    "icon": "assets/images/skills/몽마_첩보활동.png",
+    "id": "skill_class_succubus_espionage",
+    "name": "몽마 · 첩보활동",
+    "className": "몽마",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_succubus_precious_target"
+      ],
+      "additionalActions": [
+        {
+          "type": "add_buff",
+          "target": "self",
+          "rangeMode": "mainWeapon",
+          "duration": 5,
+          "effect": {
+            "id": "succubus_첩보활동",
+            "name": "첩보활동",
+            "stat": "atk",
+            "value": 600,
+            "mode": "received_healing_percent",
+            "linkedEffectId": "succubus_disguise"
+          }
+        }
+      ]
+    },
+    "description": "[소중한 대상]일때 받는 회복량-500% 증가, 직접 치유 대상은 되지 않지만 광역/자동 대상 회복에서 받는 회복 효과를 극대화 받음"
+  },
+  {
+    "icon": "assets/images/skills/몽마_침묵의 구름.png",
+    "id": "skill_class_succubus_silent_cloud",
+    "name": "몽마 · 침묵의 구름",
+    "className": "몽마",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_succubus_sleep_cloud"
+      ],
+      "movingFieldSilence": true
+    },
+    "description": "[수면구름]의 범위에 있는 적들이 침묵 상태에 빠진다."
   },
   {
     "icon": "assets/images/skills/별소환사_별.png",
@@ -11425,7 +11756,7 @@
         "target": "self"
       }
     ],
-    "description": "룬술사는 룬을 3개 선택해서 전장에 설치할 수 있다."
+    "description": "룬술사는 룬을 3개 선택해서 전장에 설치할 수 있다. 룬은 전장에 영구히 남는다. 발동시간마다 효과를 일으키며 전투 투입 전 룬을 고른다."
   },
   {
     "icon": "assets/images/skills/룬술사_룬일격.png",
@@ -11439,14 +11770,14 @@
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 10
+        "value": 5
       }
     ],
     "actions": [
       {
         "type": "deal_damage",
         "target": "enemy",
-        "rangeMode": "custom",
+        "rangeMode": "mainWeapon",
         "rangeValue": 1,
         "maxTargets": 1,
         "damageType": "magic",
@@ -11468,9 +11799,9 @@
     "description": "무기에 룬의 기운을 담아 강타 한다."
   },
   {
-    "icon": "assets/images/skills/룬술사_달룬.png",
+    "icon": "assets/images/skills/룬술사_거인.png",
     "id": "skill_rune_effect_moon",
-    "name": "룬 효과 · 달룬",
+    "name": "거인 · 발동효과",
     "className": "룬",
     "slot": "active",
     "castTime": 0,
@@ -11491,12 +11822,13 @@
         ]
       }
     ],
-    "description": "발동효과-회복, 범위-20, 설치위치-아군, 발동시간-8, 회복-hp-마력2%"
+    "description": "거인의 범위 발동 효과.",
+    "internal": true
   },
   {
-    "icon": "assets/images/skills/룬술사_초승달룬.png",
+    "icon": "assets/images/skills/룬술사_선물룬.png",
     "id": "skill_rune_effect_crescent",
-    "name": "룬 효과 · 초승달룬",
+    "name": "선물룬 · 발동효과",
     "className": "룬",
     "slot": "active",
     "castTime": 0,
@@ -11515,12 +11847,13 @@
         ]
       }
     ],
-    "description": "발동효과-회복, 범위-15, 설치위치-아군, 발동시간-10, 회복-mp-20"
+    "description": "선물룬의 범위 발동 효과.",
+    "internal": true
   },
   {
-    "icon": "assets/images/skills/룬술사_총알룬.png",
+    "icon": "assets/images/skills/룬술사_탈룬.png",
     "id": "skill_rune_effect_bullet",
-    "name": "룬 효과 · 총알룬",
+    "name": "탈룬 · 발동효과",
     "className": "룬",
     "slot": "active",
     "castTime": 0,
@@ -11530,22 +11863,24 @@
       {
         "type": "add_buff",
         "target": "ally",
-        "duration": 1,
+        "duration": 2,
         "effect": {
-          "id": "rune_bullet_speed",
-          "name": "총알같은 속도",
+          "id": "rune_mount",
+          "name": "탈것룬",
           "stat": "speed",
           "mode": "percent",
-          "value": 100
+          "value": 100,
+          "polarity": "beneficial"
         }
       }
     ],
-    "description": "발동효과-버프, 범위-20, 설치위치-아군, 발동시간-10, 지속-1"
+    "description": "탈룬의 범위 발동 효과.",
+    "internal": true
   },
   {
-    "icon": "assets/images/skills/룬술사_불꽃룬.png",
+    "icon": "assets/images/skills/룬술사_우박룬.png",
     "id": "skill_rune_effect_flame",
-    "name": "룬 효과 · 불꽃룬",
+    "name": "우박룬 · 발동효과",
     "className": "룬",
     "slot": "active",
     "castTime": 0,
@@ -11566,7 +11901,8 @@
         ]
       }
     ],
-    "description": "발동효과-피해, 범위-15, 설치위치-적, 계수-마력-30%, 발동시간-10"
+    "description": "우박룬의 범위 발동 효과.",
+    "internal": true
   },
   {
     "icon": "assets/images/skills/응원가_모두 힘내.png",
@@ -18507,6 +18843,7 @@
   },
   {
     "id": "skill_class_cheer_positive_energy",
+    "icon": "assets/images/skills/응원가_끝없는 긍정의 에너지.png",
     "name": "응원가 · 끝없는 긍정의 에너지",
     "className": "응원가",
     "slot": "passive",
@@ -19119,6 +19456,7 @@
   },
   {
     "id": "skill_class_scholar_muscle_pig",
+    "icon": "assets/images/skills/학자_근육돼지.png",
     "name": "학자 · 근육돼지",
     "className": "학자",
     "description": "공격속도-20%,이동속도-10% 감소, 마력-10%, 방어력-10 증가",
@@ -19305,6 +19643,7 @@
   },
   {
     "id": "skill_class_inquisitor_aftershock",
+    "icon": "assets/images/skills/이단심문관_후유증.png",
     "name": "이단심문관 · 후유증",
     "className": "이단심문관",
     "description": "고문이 끝난 적에게 이단심문관이 직접 일반 공격을 가하면 대상은 시전한 고문스킬의 채널링 시간만큼을 다시 디버프로 얻고 공격력 2배의 고정피해를 입는다.",
@@ -19335,6 +19674,7 @@
   },
   {
     "id": "skill_class_inquisitor_tendon",
+    "icon": "assets/images/skills/이단심문관_힘줄고문.png",
     "name": "이단심문관 · 힘줄고문",
     "className": "이단심문관",
     "description": "상대방의 근육을 고문해서 물리적 공격능력이 약해지게 만든다.",
@@ -19388,6 +19728,7 @@
   },
   {
     "id": "skill_class_inquisitor_mind",
+    "icon": "assets/images/skills/이단심문관_정신고문.png",
     "name": "이단심문관 · 정신고문",
     "className": "이단심문관",
     "description": "상대방의 정신을 고문해서 마법관련 능력이 약해지게 만든다.",
@@ -19441,6 +19782,7 @@
   },
   {
     "id": "skill_class_inquisitor_body",
+    "icon": "assets/images/skills/이단심문관_육신고문.png",
     "name": "이단심문관 · 육신고문",
     "className": "이단심문관",
     "description": "상대의 육신을 괴롭게 고문해서 방어관련 능력이 약해지게 만든다.",
@@ -19500,6 +19842,7 @@
   },
   {
     "id": "skill_class_inquisitor_food",
+    "icon": "assets/images/skills/이단심문관_식고문.png",
     "name": "이단심문관 · 식고문",
     "className": "이단심문관",
     "description": "상대에게 강제로 음식을 투여해 괴롭게 만든다. 적의 체력이 미량 회복된다.",
@@ -19541,6 +19884,7 @@
   },
   {
     "id": "skill_class_inquisitor_truth_room_ultimate",
+    "icon": "assets/images/skills/이단심문관_진실의방.png",
     "name": "이단심문관 · 진실의방",
     "className": "이단심문관",
     "description": "적 1명을 이단심문관과 격리하여 모든 고문을 겪고 모든 후유증을 맞이한다.",
@@ -19662,6 +20006,7 @@
   },
   {
     "id": "skill_class_inquisitor_torture_path",
+    "icon": "assets/images/skills/이단심문관_고문의길.png",
     "name": "이단심문관 · 고문의길",
     "className": "이단심문관",
     "description": "고문 스킬들을 채널링 하는 순간에는 받는 피해가 10% 감소",
@@ -19683,6 +20028,7 @@
   },
   {
     "id": "skill_class_inquisitor_burst_belly",
+    "icon": "assets/images/skills/이단심문관_배터짐.png",
     "name": "이단심문관 · 배터짐",
     "className": "이단심문관",
     "description": "[식고문]의 치유량이 3배가 되지만 [식고문]으로 인한 [후유증] 피해 시 2배의 피해(총4배)",
@@ -19702,6 +20048,7 @@
   },
   {
     "id": "skill_class_inquisitor_swift_torture",
+    "icon": "assets/images/skills/이단심문관_신속고문.png",
     "name": "이단심문관 · 신속고문",
     "className": "이단심문관",
     "description": "모든 고문의 채널링 시간-0.5초 감소",
@@ -19723,6 +20070,7 @@
   },
   {
     "id": "skill_class_inquisitor_instant_aftershock",
+    "icon": "assets/images/skills/이단심문관_즉결후유증.png",
     "name": "이단심문관 · 즉결후유증",
     "className": "이단심문관",
     "description": "고문 스킬 이후 일반 공격의 시전시간-0 으로 감소(즉시 공격)",
@@ -19744,6 +20092,7 @@
   },
   {
     "id": "skill_class_inquisitor_seek_prey",
+    "icon": "assets/images/skills/이단심문관_먹잇감을 찾아.png",
     "name": "이단심문관 · 먹잇감을 찾아",
     "className": "이단심문관",
     "description": "이동속도-15% 증가",
@@ -19769,6 +20118,7 @@
   },
   {
     "id": "skill_class_inquisitor_masochism",
+    "icon": "assets/images/skills/이단심문관_마조히즘.png",
     "name": "이단심문관 · 마조히즘",
     "className": "이단심문관",
     "description": "고문 스킬 시전후 공격력-1 증가(영구히)",
@@ -19787,5 +20137,402 @@
       ],
       "tortureAttackGrowth": 1
     }
+  },
+  {
+    "id": "skill_class_rune_word",
+    "icon": "assets/images/skills/룬술사_룬어.png",
+    "name": "룬술사 · 룬어",
+    "className": "룬술사",
+    "description": "즉시 룬들을 발동시킨다. 기존 발동시간에 영향주지 않는다.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 30,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "pulse_runes",
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/룬술사_룬집중.png",
+    "id": "skill_class_rune_focus",
+    "name": "룬술사 · 룬집중",
+    "className": "룬술사",
+    "description": "정신 집중하여 룬의 발동시간을 감소시킨다. 정신 집중한 시간의 150%만큼 발동시간이 감소한다.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 15,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [],
+    "runeChannel": {
+      "advancePerSecond": 1.5
+    },
+    "channel": {
+      "duration": 3,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false
+    }
+  },
+  {
+    "icon": "assets/images/skills/룬술사_달의 가호.png",
+    "id": "skill_class_rune_moon_guard",
+    "name": "룬술사 · 달의 가호",
+    "className": "룬술사",
+    "description": "아군을 달의 가호로 감싸 지속시간 동안 받는 피해를 감소시키고 mp를 회복한다.",
+    "slot": "active",
+    "castTime": 0.5,
+    "cooldown": 12,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 20
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "rangeMode": "mainWeapon",
+        "duration": 8,
+        "effect": {
+          "id": "rune_moon_guard",
+          "name": "달의 가호",
+          "mode": "received_damage_percent",
+          "value": 80,
+          "polarity": "beneficial",
+          "periodic": {
+            "type": "heal",
+            "resource": "MP",
+            "interval": 1,
+            "coefficient": {
+              "type": "fixed",
+              "value": 5
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/룬술사_룬해방.png",
+    "id": "skill_class_rune_release_ultimate",
+    "name": "룬술사 · 룬해방",
+    "className": "룬술사",
+    "description": "정신을 집중하여 지속시간 동안 매초 룬이 발동된다. 룬해방이 끝난 후 모든 룬은 발동시간이 초기화 된다.",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "pulse_runes",
+        "target": "self"
+      }
+    ],
+    "runeChannel": {
+      "suspendTimers": true,
+      "resetOnEnd": true
+    },
+    "channel": {
+      "duration": 5,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false
+    }
+  },
+  {
+    "icon": "assets/images/skills/룬술사_달의 회복.png",
+    "id": "skill_class_rune_moon_healing",
+    "name": "룬술사 · 달의 회복",
+    "className": "룬술사",
+    "description": "[달의 가호] 대상이 매초-hp-2%가 회복된다.",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_rune_moon_guard"
+      ],
+      "additionalActions": [
+        {
+          "type": "add_buff",
+          "target": "ally",
+          "rangeMode": "mainWeapon",
+          "duration": 8,
+          "effect": {
+            "id": "rune_moon_healing",
+            "name": "달의 회복",
+            "mode": "periodic",
+            "value": 0,
+            "linkedEffectId": "rune_moon_guard",
+            "periodic": {
+              "type": "heal",
+              "resource": "HP",
+              "interval": 1,
+              "coefficient": {
+                "type": "calculated",
+                "field": "targetMaxHp",
+                "calc": "percent",
+                "value": 2
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "icon": "assets/images/skills/룬술사_룬의 전사.png",
+    "id": "skill_class_rune_warrior",
+    "name": "룬술사 · 룬의 전사",
+    "className": "룬술사",
+    "description": "근접 무기 착용 시 [룬일격]의 소모mp-0이 되고, 재사용-3 으로 줄어든다.",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_rune_strike"
+      ],
+      "requiredMeleeWeapon": true,
+      "resourceTypes": [
+        "MP"
+      ],
+      "resourceCostPercent": 0,
+      "cooldownAdd": -2
+    }
+  },
+  {
+    "icon": "assets/images/skills/룬술사_달의 지혜.png",
+    "id": "skill_class_rune_wisdom",
+    "name": "룬술사 · 달의 지혜",
+    "className": "룬술사",
+    "description": "지혜가 증가한다. 지혜-10 증가",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_rune_master"
+      ],
+      "statEffects": [
+        {
+          "id": "rune_wisdom",
+          "name": "달의 지혜",
+          "stat": "wis",
+          "mode": "attribute",
+          "value": 10
+        }
+      ]
+    }
+  },
+  {
+    "icon": "assets/images/skills/룬술사_룬장사.png",
+    "id": "skill_class_rune_merchant",
+    "name": "룬술사 · 룬장사",
+    "className": "룬술사",
+    "description": "[룬]을 한개 더 설치할 수 있다.",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_rune_master"
+      ],
+      "runeCountAdd": 1
+    }
+  },
+  {
+    "icon": "assets/images/skills/룬술사_룬의 축복.png",
+    "id": "skill_class_rune_blessing",
+    "name": "룬술사 · 룬의 축복",
+    "className": "룬술사",
+    "description": "[룬해방] 사용 시 룬술사의 체력이 100% 회복된다.",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_rune_release_ultimate"
+      ],
+      "channelStartActions": [
+        {
+          "type": "heal",
+          "target": "self",
+          "healResource": "HP",
+          "coefficients": [
+            {
+              "type": "calculated",
+              "field": "maxHp",
+              "calc": "percent",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "icon": "assets/images/skills/룬술사_맞춤룬.png",
+    "id": "skill_class_rune_uniform",
+    "name": "룬술사 · 맞춤룬",
+    "className": "룬술사",
+    "description": "신화룬, 종말룬 한가지로만 룬을 통일하면 발동효과가 발동시간이 2초 감소한다.",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_rune_master"
+      ],
+      "unifiedRuneIntervalReduction": 2
+    }
+  },
+  {
+    "icon": "assets/images/skills/룬술사_기쁨룬.png",
+    "id": "skill_rune_effect_joy",
+    "name": "기쁨룬 · 발동효과",
+    "description": "기쁨룬의 범위 발동 효과.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "internal": true,
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 3,
+        "effect": {
+          "id": "rune_joy",
+          "name": "기쁨룬",
+          "stat": "magic",
+          "mode": "flat",
+          "value": 40,
+          "polarity": "beneficial"
+        }
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/룬술사_수확룬.png",
+    "id": "skill_rune_effect_harvest",
+    "name": "수확룬 · 발동효과",
+    "description": "수확룬의 범위 발동 효과.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "internal": true,
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 3,
+        "effect": {
+          "id": "rune_harvest",
+          "name": "수확룬",
+          "stat": "atk",
+          "mode": "flat",
+          "value": 15,
+          "polarity": "beneficial"
+        }
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/룬술사_태양룬.png",
+    "id": "skill_rune_effect_sun",
+    "name": "태양룬 · 발동효과",
+    "description": "태양룬의 범위 발동 효과.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "internal": true,
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "duration": 3,
+        "effect": {
+          "id": "rune_sun",
+          "name": "태양룬",
+          "stat": "castSpeed",
+          "mode": "cast_time_percent",
+          "value": 20,
+          "polarity": "harmful"
+        }
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/룬술사_얼름룬.png",
+    "id": "skill_rune_effect_ice",
+    "name": "얼름룬 · 발동효과",
+    "description": "얼름룬의 범위 발동 효과.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "internal": true,
+    "actions": [
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "duration": 1,
+        "effect": {
+          "id": "rune_ice",
+          "name": "얼름룬",
+          "state": "stun",
+          "polarity": "harmful"
+        }
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/skills/룬술사_티르룬.png",
+    "id": "skill_rune_effect_tyr",
+    "name": "티르룬 · 발동효과",
+    "description": "티르룬의 범위 발동 효과.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "internal": true,
+    "actions": [
+      {
+        "type": "interrupt",
+        "target": "enemy"
+      }
+    ]
   }
 ]

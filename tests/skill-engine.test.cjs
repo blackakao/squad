@@ -855,16 +855,16 @@ test('runes choose exactly three distinct registry definitions and snapshot perm
  e.runeDefinitions[0].radius=999;assert.equal(e.installed().find(r=>r.definition.id==='rune_moon').definition.radius,20);
 });
 
-test('moon crescent and bullet runes pulse only on their intervals and buffs last one second',()=>{
+test('giant gift and mount runes use redesigned intervals and mount lasts two seconds',()=>{
  const e=runeEngine(),s=unit(e),ally=unit(e,'player',110),far=unit(e,'player',350);s.magic=100;s.skillIds=[e.runeSkill('master').id];
  ally.hp=50;ally.mp=0;ally.speed=2;far.hp=50;far.mp=0;
  e.applySkill(s,s,e.runeSkill('master'));
- for(let i=0;i<479;i++)e.updateBattleRunes();assert.equal(ally.hp,50);assert.equal(ally.mp,0);
+ for(let i=0;i<599;i++)e.updateBattleRunes();assert.equal(ally.hp,50);assert.equal(ally.mp,0);
  e.updateBattleRunes();assert.equal(ally.hp,52);assert.equal(far.hp,50);
- for(let i=0;i<120;i++)e.updateBattleRunes();assert.equal(ally.mp,20);assert.equal(far.mp,0);assert.equal(ally.speed,4);
+ for(let i=0;i<300;i++)e.updateBattleRunes();assert.equal(ally.mp,20);assert.equal(far.mp,0);assert.equal(ally.speed,4);
  assert.equal(vm.runInContext("combatEventHistory.filter(event=>event.type==='rune_install').length",e),3);
  assert.equal(vm.runInContext("combatEventHistory.filter(event=>event.type==='rune_tick').length",e),3);
- for(let i=0;i<60;i++)e.updateBattleEffects();assert.equal(ally.speed,2);
+ for(let i=0;i<120;i++)e.updateBattleEffects();assert.equal(ally.speed,2);
  assert.equal(e.installed().length,3);
 });
 
@@ -878,8 +878,8 @@ test('rune strike advances only its owners runes on actual hits without changing
  const e=runeEngine(),s=unit(e),other=unit(e),enemy=unit(e,'enemy',105);s.magic=100;enemy.hp=enemy.maxHp=10000;
  for(const owner of [s,other]){owner.skillIds=[e.runeSkill('master').id];e.applySkill(owner,owner,e.runeSkill('master'));}
  const mine=e.installed().filter(r=>r.owner===s),theirs=e.installed().filter(r=>r.owner===other);
- e.applySkill(s,enemy,e.runeSkill('strike'));assert.equal(enemy.hp,9870);assert.equal(mine[0].nextTick,420);assert.equal(theirs[0].nextTick,480);
- mine[0].nextTick=30;e.applySkill(s,enemy,e.runeSkill('strike'));assert.equal(mine[0].nextTick,0);e.updateBattleRunes();assert.equal(mine[0].nextTick,480);
+ e.applySkill(s,enemy,e.runeSkill('strike'));assert.equal(enemy.hp,9870);assert.equal(mine[0].nextTick,540);assert.equal(theirs[0].nextTick,600);
+ mine[0].nextTick=30;e.applySkill(s,enemy,e.runeSkill('strike'));assert.equal(mine[0].nextTick,0);e.updateBattleRunes();assert.equal(mine[0].nextTick,600);
  e.applyTimedEffectAction(enemy,enemy,e.normalizeSkillAction({type:'add_buff',effect:{id:'immune',mode:'damage_immunity'}}));const before=mine[0].nextTick;
  e.applySkill(s,enemy,e.runeSkill('strike'));assert.equal(mine[0].nextTick,before);
 });
@@ -1589,116 +1589,100 @@ function succubusEngine() {
   return e;
 }
 
-test('succubus direct attacks extend finite harmful states and increase damage only against states', () => {
-  const e=succubusEngine(),source=unit(e),target=unit(e,'enemy',105);
-  source.skillIds=[e.succubus('endless_dream').id];target.hp=target.maxHp=1000;
-  const attack=e.normalizeSkillAction({type:'deal_damage',rangeMode:'custom',rangeValue:1,damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
-  const add=(id,kind,duration,polarity='harmful')=>e.applyTimedEffectAction(source,target,e.normalizeSkillAction({type:'add_state',duration,effect:{id,name:id,state:kind,polarity}}));
-  assert.equal(e.applyActionDamage(source,target,attack),10);
-  add('root','root',5);add('forever','root',0);add('friendly','root',5,'beneficial');
-  assert.equal(e.applyActionDamage(source,target,attack),12);
-  assert.equal(target.activeEffects.find(x=>x.id==='root').remainingTicks,360);
-  assert.equal(target.activeEffects.find(x=>x.id==='forever').remainingTicks,null);
-  assert.equal(target.activeEffects.find(x=>x.id==='friendly').remainingTicks,300);
-  assert.equal(e.applyActionDamage(source,target,{...attack,periodic:true}),10);
-  assert.equal(target.activeEffects.find(x=>x.id==='root').remainingTicks,360);
-  e.clearBattleEffects(target);
-  e.applyTimedEffectAction(source,target,e.normalizeSkillAction({type:'add_buff',duration:5,effect:{id:'slow',name:'slow',mode:'percent',stat:'speed',value:-10,polarity:'harmful'}}));
-  assert.equal(e.applyActionDamage(source,target,attack),10);
+function revisedSuccubus(options=[]) {
+ const e=succubusEngine(),s=unit(e),t=unit(e,'enemy',120);
+ s.skillIds=['endless_dream','charming_strike','sleep_cloud','nightmare','precious_target','fascination',...options].map(id=>e.succubus(id).id);
+ s.speed=2;s.role='melee';t.hp=t.maxHp=1000;t.attackSpeed=1;
+ e.runtime=id=>e.getRuntimeSelectionSkill(s,e.succubus(id));
+ return {e,s,t};
+}
+function succubusSleep(e,s,t,duration=5) {
+ return e.applyTimedEffectAction(s,t,e.normalizeSkillAction({type:'add_state',duration,effect:{id:'test_sleep',name:'sleep',state:'sleep',category:'magic',breakOnDirectDamage:true}}));
+}
+test('succubus passive extends only basic hits and boosts damage against harmful states',()=>{
+ const {e,s,t}=revisedSuccubus();const sleep=succubusSleep(e,s,t);
+ const hit=e.normalizeSkillAction({type:'deal_damage',target:'enemy',damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
+ assert.equal(e.applyActionDamage(s,t,hit,{slot:'active'}),12);assert.equal(sleep.remainingTicks,300);
+ assert.equal(e.applyActionDamage(s,t,hit,{slot:'basic'}),12);assert.equal(sleep.remainingTicks,360);
+ assert.equal(e.applyActionDamage(s,t,{...hit,periodic:true},{slot:'active'}),12);assert.equal(sleep.remainingTicks,360);assert(e.hasBattleState(t,'sleep'));
+ const other=unit(e);e.applyActionDamage(other,t,{...hit,periodic:true});assert(e.hasBattleState(t,'sleep'));
+ e.applyActionDamage(other,t,hit);assert(!e.hasBattleState(t,'sleep'));
+ assert.equal(e.applyActionDamage(s,t,hit,{slot:'basic'}),10);
 });
-
-test('succubus sleep preserves its damage budget for the passive owner but wakes to other accumulated damage', () => {
-  const e=succubusEngine(),source=unit(e),other=unit(e),target=unit(e,'enemy',130);
-  source.skillIds=[e.succubus('endless_dream').id];target.maxHp=target.hp=1000;
-  e.applySkill(source,target,e.succubus('dream'));
-  const attack=e.normalizeSkillAction({type:'deal_damage',rangeMode:'custom',rangeValue:5,damageType:'fixed',coefficients:[{type:'fixed',value:60}]});
-  e.applyActionDamage(source,target,attack);
-  assert.ok(e.hasBattleState(target,'sleep'));assert.equal(target.activeEffects[0].damageTaken,0);assert.equal(target.activeEffects[0].remainingTicks,360);
-  e.applyActionDamage(other,target,attack);assert.ok(e.hasBattleState(target,'sleep'));
-  e.applyActionDamage(other,target,attack);assert.equal(e.hasBattleState(target,'sleep'),false);
-  assert.equal(e.hasBattleState(target,'stun'),false);
+test('succubus strike uses timed stacks per caster consumes three into sleep and respects weapon range',()=>{
+ const {e,s,t}=revisedSuccubus();s.attackRange=3;t.x=129;
+ const strike=e.runtime('charming_strike');assert.equal(e.resolveSkillActionTarget(s,strike.actions[0],t),t);
+ e.applySkill(s,t,strike);e.applySkill(s,t,strike);assert.equal(t.activeEffects[0].stacks,2);
+ const other=unit(e);e.applySkill(other,t,strike);assert.equal(t.activeEffects.length,2);
+ e.applySkill(s,t,strike);assert(e.hasBattleState(t,'sleep'));assert.equal(t.activeEffects.find(x=>x.state==='sleep').remainingTicks,300);
+ assert(!t.activeEffects.some(x=>x.id==='succubus_매혹의 일격' && x.casterId===s.effectCasterId));
+ e.applySkill(s,t,strike);assert(e.hasBattleState(t,'sleep'));assert.equal(t.activeEffects.find(x=>x.id==='succubus_매혹의 일격' && x.casterId===s.effectCasterId).stacks,1);
+ for(let i=0;i<480;i++)e.updateBattleEffects();assert.equal(t.activeEffects.length,0);
+ e.applySkill(s,t,strike);assert(!e.hasBattleState(t,'sleep'));
 });
-
-test('succubus sleep interrupts casting and charm approaches its own caster without attacking', () => {
-  const e=succubusEngine(),source=unit(e),target=unit(e,'enemy',130);
-  target.speed=1;target.role='ranged';target.skillIds=[e.succubus('precious_target').id];
-  e.startCast(target,{type:'attack',target:source,skill:e.getUnitSkill(target)});
-  e.applySkill(source,target,e.succubus('dream'));
-  assert.equal(target.pendingAction,null);e.moveUnit(target,[source]);assert.equal(target.x,130);
-  assert.equal(e.tryUseReadySkill(target,[target],[source]),false);
-  e.clearBattleEffects(target);e.applySkill(source,target,e.succubus('fascination'));
-  const x=target.x;e.moveUnit(target,[source]);assert.ok(target.x<x);
-  assert.equal(e.tryUseReadySkill(target,[target],[source]),false);
-  e.applyTimedEffectAction(source,target,e.normalizeSkillAction({type:'add_state',duration:1,effect:{id:'root',name:'root',state:'root'}}));
-  const rooted=target.x;e.moveUnit(target,[source]);assert.equal(target.x,rooted);
-  e.clearBattleEffects(target);assert.ok(e.tryUseReadySkill(target,[target],[source]));
+test('succubus strike never stacks on immune or dead damage recipients',()=>{
+ const {e,s,t}=revisedSuccubus();
+ e.applyTimedEffectAction(t,t,e.normalizeSkillAction({type:'add_buff',duration:10,effect:{id:'immune',mode:'damage_immunity',uses:0}}));
+ for(let i=0;i<3;i++)e.applySkill(s,t,e.runtime('charming_strike'));assert(!t.activeEffects.some(x=>x.stackTrigger));
+ e.clearBattleEffects(t);const second=unit(e,'enemy',125);t.hp=1;e.applySkill(s,t,e.runtime('charming_strike'));assert(!t.alive);assert.equal(second.activeEffects.length,0);
 });
-
-test('succubus charming strike counts actual hits per caster and target, refreshes at three and resets for battle', () => {
-  const e=succubusEngine(),a=unit(e),b=unit(e),target=unit(e,'enemy',105),second=unit(e,'enemy',106);
-  target.hp=target.maxHp=second.hp=second.maxHp=1000;
-  const strike=e.succubus('charming_strike');
-  e.applySkill(a,target,strike);e.applySkill(a,target,strike);assert.equal(e.hasBattleState(target,'charm'),false);
-  e.applySkill(b,target,strike);e.applySkill(a,second,strike);assert.equal(e.hasBattleState(second,'charm'),false);
-  e.applySkill(a,target,strike);assert.ok(e.hasBattleState(target,'charm'));
-  assert.equal(target.activeEffects.find(x=>x.state==='charm').remainingTicks,300);
-  e.updateBattleEffects();e.applySkill(a,target,strike);
-  assert.equal(target.activeEffects.find(x=>x.state==='charm').remainingTicks,300);
-  e.resetUnitForBattle(target);e.applySkill(a,target,strike);assert.equal(e.hasBattleState(target,'charm'),false);
-  assert.equal(target.hp,988);
+test('succubus nightmare requires any caster sleep and trauma drains five percent actual damage',()=>{
+ const {e,s,t}=revisedSuccubus(['trauma']);const nightmare=e.runtime('nightmare');t.x=149;
+ assert.equal(e.resolveSkillActionTarget(s,nightmare.actions[0],t),null);
+ const other=unit(e);succubusSleep(e,other,t);assert.equal(e.resolveSkillActionTarget(s,nightmare.actions[0],t),t);
+ e.applySkill(s,t,nightmare);assert.equal(t.hp,928);assert.equal(t.mp,96.4);assert(e.hasBattleState(t,'sleep'));
+ t.x=151;assert.equal(e.resolveSkillActionTarget(s,nightmare.actions[0],t),null);
 });
-
-test('succubus hit threshold ignores immune damage and never transfers a lethal strike to another target', () => {
-  const e=succubusEngine(),source=unit(e),target=unit(e,'enemy',105),second=unit(e,'enemy',106);
-  const strike=e.succubus('charming_strike');
-  e.applyTimedEffectAction(target,target,e.normalizeSkillAction({type:'add_buff',effect:{id:'immune',name:'immune',mode:'damage_immunity'}}));
-  for(let i=0;i<3;i++)e.applySkill(source,target,strike);
-  assert.equal(Object.keys(target.effectHitCounts).length,0);
-  e.clearBattleEffects(target);target.hp=1;e.applySkill(source,target,strike);
-  assert.equal(target.alive,false);assert.equal(Object.keys(second.effectHitCounts).length,0);
+test('succubus cloud moves at base speed fraction touches once and expires without a summon',()=>{
+ const {e,s,t}=revisedSuccubus();t.x=180;s.effectBaseStats.speed={original:2,value:2};s.speed=8;
+ e.applySkill(s,s,e.runtime('sleep_cloud'));const field=vm.runInContext('battleFields[0]',e);assert(field);assert.equal(e.playerSquad.length,1);
+ e.updateBattleFields();assert.equal(field.x,100.1);
+ for(let i=0;i<500;i++)e.updateBattleFields();assert.equal(t.hp,994);assert(e.hasBattleState(t,'sleep'));const hp=t.hp;
+ t.x=500;e.updateBattleFields();t.x=field.x;e.updateBattleFields();assert.equal(t.hp,hp);
+ for(let i=0;i<98;i++)e.updateBattleFields();assert.equal(vm.runInContext('battleFields.length',e),0);
 });
-
-test('succubus dream selection defaults to sleep and respects numeric grade eligibility without consuming on failure', () => {
-  const e=succubusEngine(),source=unit(e),target=unit(e,'enemy',130);
-  const choice=e.succubus('dream_choice');source.skillIds=[choice.id];
-  assert.equal(e.getEquippedSkills(source)[0].id,e.succubus('dream').id);
-  target.entityGrade=3;assert.equal(e.tryUseReadySkill(source,[source],[target]),false);assert.equal(source.mp,100);
-  target.entityGrade=2;assert.ok(e.tryUseReadySkill(source,[source],[target]));
-  for(let i=0;i<60;i++)e.updateCast(source);
-  assert.ok(e.hasBattleState(target,'sleep'));assert.equal(source.mp,90);
-  source.skillSelections={[choice.id]:'charm'};
-  assert.equal(e.getEquippedSkills(source)[0].id,e.succubus('fascination').id);
+test('succubus cloud speed and silence selections apply only while inside including concealed enemies',()=>{
+ const {e,s,t}=revisedSuccubus(['swift_cloud','silent_cloud']);t.x=125;
+ e.applySkill(t,t,e.succubus('precious_target'));assert(!e.canDirectlyTarget(s,t));
+ e.applySkill(s,s,e.runtime('sleep_cloud'));const field=vm.runInContext('battleFields[0]',e);e.updateBattleFields();assert(Math.abs(field.x-100-2*.8*10/60)<1e-9);
+ assert.equal(t.hp,994);assert(e.hasBattleState(t,'silence'));
+ t.x=500;e.updateBattleEffects();e.updateBattleEffects();assert(!e.hasBattleState(t,'silence'));
 });
-
-test('succubus disguise blocks new direct targets while existing projectiles and self-centered area still hit', () => {
-  const e=succubusEngine(),source=unit(e),attacker=unit(e,'enemy',130);
-  attacker.portrait='assets/images/enemy.png';source.portrait='assets/images/owner.png';
-  const attack=skill(e,{type:'deal_damage',target:'enemy',rangeMode:'custom',rangeValue:5,damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
-  e.dispatchSkillActions(attacker,source,attack,true,true);assert.equal(e.projectiles.length,1);
-  e.applySkill(source,source,e.succubus('precious_target'));
-  assert.equal(source.activeEffects[0].disguisePortrait,attacker.portrait);
-  assert.equal(source.side,'player');assert.equal(source.portrait,'assets/images/owner.png');
-  assert.equal(e.resolveSkillActionTarget(attacker,attack.actions[0],source,attack),null);
-  assert.equal(e.findTarget(attacker,[source]),undefined);
-  const summon=skill(e,{type:'summon_entity',summon:{count:1,target:'enemy',summonCenter:'target'}});
-  assert.equal(e.resolveSkillActionTarget(attacker,summon.actions[0],source,summon),null);
-  e.updateProjectiles();assert.equal(source.hp,90);
-  const area=skill(e,{...attack.actions[0],area:5,areaCenter:'self'});
-  e.applySkill(attacker,source,area);assert.equal(source.hp,80);
-  for(let i=0;i<300;i++)e.updateBattleEffects();
-  assert.equal(e.resolveSkillActionTarget(attacker,attack.actions[0],source,attack),source);
+test('succubus disguise excludes direct heal and attacks but permits area healing boosted by espionage',()=>{
+ const {e,s,t}=revisedSuccubus(['espionage']);const healer=unit(e,'player',105);s.hp=1;
+ e.applySkill(s,s,e.runtime('precious_target'));assert.equal(s.side,'player');assert(!e.canDirectlyTarget(t,s));
+ const heal=e.normalizeSkillAction({type:'heal',target:'ally',healResource:'HP',coefficients:[{type:'fixed',value:5}]});
+ assert.notEqual(e.resolveSkillActionTarget(healer,heal,s),s);assert.equal(e.applyActionHeal(healer,s,heal),0);
+ assert.equal(e.applyActionHeal(healer,s,{...heal,area:3}),30);assert.equal(s.hp,31);
+ const attack=e.normalizeSkillAction({type:'deal_damage',target:'enemy',damageType:'fixed',coefficients:[{type:'fixed',value:10}],area:3,areaCenter:'self'});
+ e.applySkill(t,s,skill(e,attack));assert.equal(s.hp,21);
+ e.clearBattleEffects(s);assert.equal(e.applyActionHeal(healer,s,heal),5);
 });
-
-test('succubus data roundtrips passive controls, grade limits, threshold and choice without inventing a second skill', () => {
-  const e=succubusEngine(),all=e.skillsJson.filter(s=>s.id.startsWith('skill_class_succubus_'));
-  assert.equal(all.length,6);for(const s of all)assert.ok(e.isSkillExecutable(s),s.name);
-  const normalized=e.normalizeSkillJson(JSON.parse(JSON.stringify(all)));
-  const passive=normalized.find(s=>s.id===e.succubus('endless_dream').id);
-  assert.equal(passive.passiveTrigger.stateDurationExtension,1);assert.ok(passive.passiveTrigger.preserveSleep);
-  assert.equal(e.succubus('dream').actions[0].targetMaxGrade,2);
-  assert.equal(e.succubus('charming_strike').actions[1].effect.hitThreshold,3);
-  const character=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8')).find(c=>c.name==='몽마');
-  assert.equal(character.skillIds.length,4);assert.ok(character.skillIds.includes(e.succubus('dream_choice').id));
+test('succubus allegiance changes combat rosters permits area healing and restores after eight seconds',()=>{
+ const {e,s,t}=revisedSuccubus(['loyal_servant']);const foe=unit(e,'enemy',125);t.hp=900;
+ e.applySkill(s,t,e.runtime('fascination'));assert.equal(t.side,'player');assert(e.playerSquad.includes(t));assert(!e.enemySquad.includes(t));
+ assert.equal(t.attackSpeed,1/1.2);assert.equal(t.effectCastTimeMultiplier,.8);
+ const attack=e.normalizeSkillAction({type:'deal_damage',target:'enemy',rangeMode:'mainWeapon',damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
+ assert.equal(e.resolveSkillActionTarget(t,attack,s),foe);
+ const heal=e.normalizeSkillAction({type:'heal',target:'ally',healResource:'HP',coefficients:[{type:'fixed',value:10}]});assert.equal(e.applyActionHeal(s,t,heal),0);assert.equal(e.applyActionHeal(s,t,{...heal,area:3}),10);
+ for(let i=0;i<480;i++)e.updateBattleEffects();assert.equal(t.side,'enemy');assert(e.enemySquad.includes(t));assert(!e.playerSquad.includes(t));assert.equal(t.attackSpeed,1);
+});
+test('succubus allegiance restores original roster on dispel death and battle reset',()=>{
+ const {e,s,t}=revisedSuccubus();e.applySkill(s,t,e.runtime('fascination'));e.clearBattleEffects(t);assert.equal(t.side,'enemy');
+ e.applySkill(s,t,e.runtime('fascination'));t.hp=0;e.syncAliveState(t);assert.equal(t.side,'enemy');assert(e.enemySquad.includes(t));
+ e.resetUnitForBattle(t);e.applySkill(s,t,e.runtime('fascination'));e.resetUnitForBattle(t);assert.equal(t.side,'enemy');assert.equal(e.enemySquad.filter(x=>x===t).length,1);
+});
+test('succubus optional weapon bonuses cap at three selections and ultimate follows thirty second one use limit',()=>{
+ const {e,s}=revisedSuccubus(['weapon','swift_cloud','trauma','espionage']);s.weaponAttacks=[{weaponCategory:'whip'}];e.recalculateBattleBuffs(s);assert.equal(s.atk,11);assert.equal(s.attackSpeed,1/1.15);
+ s.weaponAttacks=[{weaponCategory:'sword'}];e.recalculateBattleBuffs(s);assert.equal(s.atk,10);
+ assert(!e.getRuntimeSelectionSkill(s,e.succubus('precious_target')).actions.some(a=>a.effect?.mode==='received_healing_percent'));
+ const ult=e.runtime('fascination');vm.runInContext('combatEventTick=1799;',e);assert(!e.canActivateSkill(s,ult));vm.runInContext('combatEventTick=1800;',e);assert(e.canActivateSkill(s,ult));s.skillUseCounts={[ult.id]:1};assert(!e.canActivateSkill(s,ult));
+});
+test('succubus revised data normalizes twelve skills and replaces obsolete prebattle selection',()=>{
+ const e=succubusEngine(),all=e.skillsJson.filter(s=>s.className==='몽마');assert.equal(all.length,12);
+ for(const s of all.filter(s=>s.slot!=='optional'))assert(e.isSkillExecutable(s),s.name);
+ const character=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/characters.json'),'utf8')).find(c=>c.name==='몽마');assert.equal(character.skillIds.filter(id=>e.getSkillById(id)?.slot!=='optional').length,6);assert(!character.skillIds.includes('skill_class_succubus_dream_choice'));
+ assert.equal(e.succubus('charming_strike').actions[1].effect.stackTrigger.count,3);assert.equal(e.succubus('sleep_cloud').movingField.speedPercent,30);assert.equal(e.succubus('nightmare').actions[0].requiredTargetState,'sleep');
 });
 
 function jesterEngine() {
@@ -3880,9 +3864,9 @@ test('marine guard and viking counter data match class rules and assignments',()
  const characters=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));
  const guard=skills.find(item=>item.id==='skill_class_marine_guard'),counter=skills.find(item=>item.id==='skill_class_viking_counter');
  assert.deepEqual([guard.castTime,guard.cooldown,guard.actions[0].effect.uses,guard.actions[0].effect.consumePeriodic],[0,7,2,false]);
- assert.deepEqual([counter.castTime,counter.cooldown,counter.actions[0].effect.uses,counter.actions[0].effect.consumePeriodic,counter.actions[0].effect.counterOnMelee],[0,3,1,false,true]);
+ assert.deepEqual([counter.castTime,counter.cooldown,counter.actions[0].effect.uses,counter.actions[0].effect.consumePeriodic,counter.actions[0].effect.counterOnMelee],[0,5,1,false,true]);
  assert.ok(characters.find(character=>character.name==='해병').skillIds.includes(guard.id));
- assert.deepEqual(characters.find(character=>character.name==='바이킹').skillIds,[counter.id]);
+ assert.ok(characters.find(character=>character.name==='바이킹').skillIds.includes(counter.id));
 });
 
 function damageProxyAction(e,percent=20,priority=100,scope='all') {
@@ -5215,27 +5199,74 @@ test('druid cleanse skills remove typed debuffs and natural cleanse heals for ev
   {id:'hex',name:'저주',kind:'state',polarity:'harmful',category:'magic',tags:['curse'],dispellable:true}
  ];
  e.applySkill(druid,ally,e.getSkillById('skill_class_druid_wound_heal'));
- assert.deepEqual(Array.from(ally.activeEffects,effect=>effect.id),['hex']);assert.equal(ally.hp,160);
+ assert.deepEqual(Array.from(ally.activeEffects,effect=>effect.id),['hex']);assert.equal(ally.hp,140);
  e.applySkill(druid,ally,e.getSkillById('skill_class_druid_curse_break'));
- assert.equal(ally.activeEffects.length,0);assert.equal(ally.hp,190);
+ assert.equal(ally.activeEffects.length,0);assert.equal(ally.hp,160);
  assert.equal(e.getBattleEvents('dispel').length,3);
 });
 
-test('druid skill data keeps cleanse contracts and character assignment',()=>{
- const e=engine(),skills=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','skills.json'),'utf8')));
- const characters=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));
- const natural=skills.find(skill=>skill.id==='skill_class_druid_natural_cleanse');
- const wound=skills.find(skill=>skill.id==='skill_class_druid_wound_heal');
- const curse=skills.find(skill=>skill.id==='skill_class_druid_curse_break');
- assert.deepEqual(JSON.parse(JSON.stringify(natural.passiveTrigger)),{event:'dispel',chance:100,includePeriodic:false,allowMultiplePerTick:true});
- assert.equal(natural.actions[0].coefficients[0].value,30);
- assert.deepEqual(Array.from(wound.actions[0].effect.dispelTags),['poison','bleed','pain','disease']);
- assert.deepEqual(Array.from(curse.actions,action=>[action.type,action.effect.dispelMode,action.effect.dispelCategory,Array.from(action.effect.dispelTags)]),[
-  ['delete_state','category','magic',[]],['delete_buff','category','magic',[]],['delete_state','tags','general',['curse']],['delete_buff','tags','general',['curse']]
- ]);
- assert.deepEqual(characters.find(character=>character.name==='드루이드').skillIds,[natural.id,wound.id,curse.id]);
+function revisedDruid(options=[]) {
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/skills.json'),'utf8')));
+ const s=unit(e),t=unit(e,'player',120),enemy=unit(e,'enemy',125);s.magic=100;
+ e.druid=id=>e.getSkillById('skill_class_druid_'+id);s.skillIds=['natural_cleanse','wound_heal','curse_break','flower_garden','life_seed','dramatic_cleanse',...options].map(id=>e.druid(id).id);
+ e.recalculateBattleBuffs(s);e.runtime=id=>e.getRuntimeSelectionSkill(s,e.druid(id));return {e,s,t,enemy};
+}
+function druidDebuff(e,caster,target,id,costs,category='general',type='add_state') {
+ const skill={id:'cost_'+id,name:id,slot:'active',resourceCosts:costs.map(resource=>({resource,mode:'fixed',value:10}))};e.skillsJson.push(skill);
+ e.applyTimedEffectAction(caster,target,e.normalizeSkillAction({type,duration:10,effect:{id,name:id,state:'root',stat:'atk',mode:'flat',value:-1,category,polarity:'harmful'}}),skill);return target.activeEffects.find(x=>x.id===id);
+}
+test('druid cost classification overrides manual category supports mixed costs and free casting retains origin',()=>{
+ const {e,s,t,enemy}=revisedDruid();t.hp=10;
+ druidDebuff(e,enemy,t,'physical',['ST'],'magic','add_buff');druidDebuff(e,enemy,t,'magic',['MP'],'physical');druidDebuff(e,enemy,t,'mixed',['ST','MP']);
+ const original={id:'free_original',name:'free original',resourceCosts:[{resource:'ST',mode:'fixed',value:10}]};e.skillsJson.push(original);
+ e.applyTimedEffectAction(enemy,t,e.normalizeSkillAction({type:'add_state',duration:5,effect:{id:'free',state:'root',category:'magic'}}),{...original,resourceCosts:[]});
+ e.applySkill(s,t,e.runtime('wound_heal'));assert.deepEqual(Array.from(t.activeEffects,x=>x.id),['magic']);assert.equal(t.hp,70);
+ e.applySkill(s,t,e.runtime('curse_break'));assert.equal(t.activeEffects.length,0);assert.equal(t.hp,90);
 });
-
+test('druid purity and small gift reward each successful cleanse heal and never redirect full health healing',()=>{
+ const {e,s,t,enemy}=revisedDruid(['purity','small_gift']);t.hp=1;t.mp=t.st=0;
+ druidDebuff(e,enemy,t,'one',['ST']);druidDebuff(e,enemy,t,'two',['ST']);e.applySkill(s,t,e.runtime('wound_heal'));
+ assert.equal(t.hp,71);assert.equal(t.mp,20);assert.equal(t.st,20);
+ t.hp=t.maxHp;t.mp=t.st=0;s.hp=1;druidDebuff(e,enemy,t,'full',['ST']);e.applySkill(s,t,e.runtime('wound_heal'));assert.equal(s.hp,1);assert.equal(t.mp,0);assert.equal(t.st,0);
+});
+test('druid garden multiplies incoming ally and enemy healing by location and expires',()=>{
+ const {e,s,t,enemy}=revisedDruid(['winter_garden']);s.x=100;t.x=120;enemy.x=125;t.hp=enemy.hp=1;
+ e.applySkill(s,t,e.runtime('flower_garden'));
+ const heal=e.normalizeSkillAction({type:'heal',target:'ally',healResource:'HP',coefficients:[{type:'fixed',value:10}]});
+ assert.equal(e.applyActionHeal(s,t,heal),18);assert.equal(e.applyActionHeal(enemy,enemy,heal),2);
+ t.x=210;assert.equal(e.applyActionHeal(s,t,heal),10);t.x=120;
+ for(let i=0;i<300;i++)e.updateBattleFields();assert.equal(e.applyActionHeal(s,t,heal),10);
+});
+test('druid seed activates once adds permanent max hp without double recovery and displays stacks',()=>{
+ const {e,s,t,enemy}=revisedDruid();t.hp=30;
+ const hit=e.normalizeSkillAction({type:'deal_damage',target:'enemy',damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
+ e.applySkill(s,t,e.runtime('life_seed'));e.applyActionDamage(enemy,t,hit);assert.equal(t.hp,70);assert.equal(t.maxHp,150);
+ assert(!t.activeEffects.some(x=>x.damageSeed));let growth=t.activeEffects.find(x=>x.showStackCount);assert.equal(growth.stacks,1);
+ e.applyActionDamage(enemy,t,hit);assert.equal(t.maxHp,150);assert.equal(t.hp,60);
+ e.applySkill(s,t,e.runtime('life_seed'));e.applyActionDamage(enemy,t,hit);assert.equal(t.hp,100);assert.equal(t.maxHp,200);assert.equal(growth.stacks,2);
+ assert(e.getBattleEffectIconEntries(t).some(x=>x.showStackCount && x.stacks===2));
+ e.resetUnitForBattle(t);assert.equal(t.maxHp,100);assert(!t.activeEffects.some(x=>x.showStackCount));
+});
+test('druid germination grants eighty max hp without healing and seed expiry immunity lethal hits do not proc',()=>{
+ const {e,s,t,enemy}=revisedDruid(['germination']);t.hp=50;const hit=e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
+ e.applySkill(s,t,e.runtime('life_seed'));e.applyActionDamage(enemy,t,{...hit,periodic:true});assert.equal(t.hp,40);assert.equal(t.maxHp,180);
+ e.clearBattleEffects(t);t.hp=50;e.applySkill(s,t,e.runtime('life_seed'));for(let i=0;i<300;i++)e.updateBattleEffects();e.applyActionDamage(enemy,t,hit);assert.equal(t.maxHp,100);
+ e.applySkill(s,t,e.runtime('life_seed'));e.applyTimedEffectAction(t,t,e.normalizeSkillAction({type:'add_buff',duration:1,effect:{id:'immune',mode:'damage_immunity',uses:1}}));e.applyActionDamage(enemy,t,hit);assert(t.activeEffects.some(x=>x.damageSeed));
+ t.hp=1;e.applyActionDamage(enemy,t,hit);assert(!t.alive);assert.equal(t.maxHp,100);
+});
+test('druid options respect three cap main weapon range and ultimate cleanses only harmful dispellable effects once',()=>{
+ const {e,s,t,enemy}=revisedDruid(['dispel_master','nature_network','purity','germination']);assert.equal(e.runtime('wound_heal').cooldown,8);assert.equal(s.attackRange,7);assert.equal(e.runtime('life_seed').actions[0].effect.damageSeed.heal,50);
+ assert.equal(e.runtime('flower_garden').actions[0].fieldRadius,8);
+ druidDebuff(e,enemy,t,'physical',['ST']);druidDebuff(e,enemy,t,'magic',['MP']);druidDebuff(e,enemy,t,'unknown',[]);t.activeEffects[2].dispellable=false;
+ e.applyTimedEffectAction(s,t,e.normalizeSkillAction({type:'add_buff',duration:5,effect:{id:'good',stat:'atk',mode:'flat',value:1}}));
+ const ult=e.runtime('dramatic_cleanse');vm.runInContext('combatEventTick=1799;',e);assert(!e.canActivateSkill(s,ult));vm.runInContext('combatEventTick=1800;',e);assert(e.canActivateSkill(s,ult));e.applySkill(s,t,ult);
+ assert.deepEqual(Array.from(t.activeEffects,x=>x.id),['unknown','good']);s.skillUseCounts={[ult.id]:1};assert(!e.canActivateSkill(s,ult));
+});
+test('druid redesigned twelve definitions preserve old IDs and connect six base skills',()=>{
+ const {e}=revisedDruid(),all=e.skillsJson.filter(x=>x.className==='드루이드');assert.equal(all.length,12);for(const skill of all.filter(x=>x.slot!=='optional'))assert(e.isSkillExecutable(skill),skill.name);
+ const c=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/characters.json'),'utf8')).find(x=>x.name==='드루이드');assert.equal(c.skillIds.length,6);assert(c.skillIds.includes('skill_class_druid_curse_break'));
+ assert.equal(e.druid('wound_heal').castTime,.5);assert.equal(e.druid('natural_cleanse').actions[0].coefficients[0].value,20);
+});
 
 function marineEngine(options=[]) {
  const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','skills.json'),'utf8')));
@@ -5875,4 +5906,211 @@ test('inquisitor isolation blocks preexisting external periodic and field moveme
  const cost=e.getBattleFieldMovementStCostFlat(t);assert(cost>0);e.start('truth_room_ultimate');assert.equal(e.getBattleFieldMovementStCostFlat(t),0);
  const hp=t.hp;e.applyPeriodicEffect(t,t.activeEffects.find(fx=>fx.id==='outside_dot'));assert.equal(t.hp,hp);
  e.finishBattleChannel(s,'차단');assert.equal(e.getBattleFieldMovementStCostFlat(t),cost);e.applyPeriodicEffect(t,t.activeEffects.find(fx=>fx.id==='outside_dot'));assert.equal(t.hp,hp-100);
+});
+
+
+function runeRedesignEngine(options=[],runeIds=null) {
+ const e=runeEngine(),s=e.owner=unit(e);s.skillIds=['master','strike','word','focus','moon_guard','release_ultimate',...options].map(id=>e.runeSkill(id).id);s.magic=100;s.maxMp=1000;s.mp=0;
+ if(runeIds)s.skillSelections={[e.runeSkill('master').id]:runeIds};
+ e.runtime=id=>e.getRuntimeSelectionSkill(s,e.runeSkill(id));e.install=()=>e.applySkill(s,s,e.runtime('master'));e.start=id=>{const skill=e.runtime(id);e.startBattleChannel(s,{type:'skill',skill,target:s},skill);};return e;
+}
+
+test('rune redesign word pulses all owned runes without resetting advancing or affecting another owner',()=>{
+ const e=runeRedesignEngine(),s=e.owner,other=unit(e);other.skillIds=[e.runeSkill('master').id];e.install();e.applySkill(other,other,e.runeSkill('master'));
+ const mine=e.installed().filter(r=>r.owner===s),theirs=e.installed().filter(r=>r.owner===other);mine[0].nextTick=123;const before=mine.map(r=>r.nextTick);s.hp=50;
+ e.applySkill(s,s,e.runtime('word'));assert.equal(s.hp,52);assert.equal(s.mp,20);assert.deepEqual(mine.map(r=>r.nextTick),before);assert.equal(other.mp,100);assert.equal(theirs[0].nextTick,600);
+});
+
+test('rune redesign focus advances per elapsed tick including interruption without rounding gain',()=>{
+ const e=runeRedesignEngine();e.install();for(const r of e.installed())r.nextTick=2000;e.start('focus');
+ for(let i=0;i<60;i++){e.updateBattleRunes();e.updateBattleChannel(e.owner);}for(const r of e.installed())assert.equal(r.nextTick,1850);
+ e.finishBattleChannel(e.owner,'차단');for(const r of e.installed())assert.equal(r.nextTick,1850);
+ e.start('focus');for(let i=0;i<180;i++){e.updateBattleRunes();e.updateBattleChannel(e.owner);}for(const r of e.installed())assert.equal(r.nextTick,1400);assert.equal(e.owner.channelAction,null);assert.equal(e.owner.skillCooldowns[e.runeSkill('focus').id],900);
+});
+
+test('rune redesign release replaces normal pulses with five bursts and resets on end or interruption',()=>{
+ const e=runeRedesignEngine(),s=e.owner;e.install();s.hp=50;for(const r of e.installed())r.nextTick=1;e.start('release_ultimate');
+ for(let i=0;i<300;i++){e.updateBattleRunes();e.updateBattleChannel(s);}
+ assert.equal(s.mp,100);assert.equal(s.hp,60);for(const r of e.installed())assert.equal(r.nextTick,r.definition.interval*60);assert.equal(s.skillUseCounts[e.runeSkill('release_ultimate').id],1);assert.equal(e.canActivateSkill(s,e.runtime('release_ultimate')),false);
+ e.start('release_ultimate');for(const r of e.installed())r.nextTick=3;e.finishBattleChannel(s,'차단');for(const r of e.installed())assert.equal(r.nextTick,r.definition.interval*60);
+});
+
+test('rune redesign merchant uniform family and selection cap determine installation count and periods',()=>{
+ const e=runeRedesignEngine(['merchant','uniform'],['rune_moon','rune_crescent','rune_bullet','rune_joy']);e.install();assert.equal(e.installed().length,4);for(const r of e.installed())assert.equal(r.nextTick,(r.definition.id==='rune_moon'?8:13)*60);
+ const mixed=runeRedesignEngine(['merchant','uniform'],['rune_moon','rune_crescent','rune_bullet','rune_flame']);unit(mixed,'enemy',200);mixed.install();assert.equal(mixed.installed()[0].nextTick,600);
+ const limited=runeRedesignEngine(['wisdom','warrior','blessing','merchant']);assert.equal(limited.getRuneLoadout(limited.owner,limited.runeSkill('master')).length,3);
+ const allEnemy=runeRedesignEngine(['merchant','uniform'],['rune_flame','rune_sun','rune_ice','rune_tyr']);unit(allEnemy,'enemy',200);allEnemy.install();assert.deepEqual(Array.from(allEnemy.installed(),r=>r.nextTick),[480,780,780,480]);
+});
+
+test('rune redesign moon guard reduces damage and restores MP plus selected target HP every second',()=>{
+ const e=runeRedesignEngine(['moon_healing']),s=e.owner,a=unit(e,'player',110),enemy=unit(e,'enemy',115);a.hp=50;a.mp=0;
+ e.applySkill(s,a,e.runtime('moon_guard'));e.applyActionDamage(enemy,a,{damageType:'fixed',coefficients:[{type:'fixed',value:10}]});assert.equal(a.hp,42);
+ for(let i=0;i<60;i++)e.updateBattleEffects();assert.equal(a.mp,5);assert.equal(a.hp,44);
+ for(let i=0;i<420;i++)e.updateBattleEffects();assert.equal(a.mp,40);assert.equal(a.hp,58);assert.equal(a.activeEffects.length,0);
+ e.applyActionDamage(enemy,a,{damageType:'fixed',coefficients:[{type:'fixed',value:10}]});assert.equal(a.hp,48);
+});
+
+test('rune redesign warrior requires actual melee weapon and wisdom modifies attributes once',()=>{
+ const e=runeRedesignEngine(['warrior','wisdom']),s=e.owner;assert.equal(e.runtime('strike').resourceCosts[0].value,5);assert.equal(e.runtime('strike').cooldown,5);
+ s.weaponAttacks=[{attackRange:5}];assert.equal(e.runtime('strike').resourceCosts[0].value,5);s.weaponAttacks=[{attackRange:1}];assert.equal(e.runtime('strike').resourceCosts[0].value,0);assert.equal(e.runtime('strike').cooldown,3);
+ s.attributes={wis:0};s.resistance=0;e.recalculateBattleBuffs(s);assert.equal(s.attributes.wis,10);assert.equal(s.maxMp,1010);assert.equal(s.resistance,2);e.recalculateBattleBuffs(s);assert.equal(s.maxMp,1010);assert.equal(s.resistance,2);
+});
+
+test('rune redesign new buffs stun and pure interrupt use registry effects with no lingering silence',()=>{
+ const e=runeRedesignEngine(['merchant'],['rune_sun','rune_ice','rune_tyr','rune_harvest']),s=e.owner,t=unit(e,'enemy',115);t.hp=t.maxHp=10000;t.magic=100;
+ e.install();t.pendingAction={type:'attack',target:s,skill:e.getSkillById('skill_basic_weapon_attack')};t.castTimer=120;t.weaponAttackStates=[{castTimer:60,target:s}];e.pulseOwnedRunes(s);
+ assert.equal(t.pendingAction,null);assert.equal(t.weaponAttackStates[0].castTimer,0);assert.equal(t.effectCastTimeMultiplier,1.2);assert.equal(t.activeEffects.find(x=>x.state==='stun').remainingTicks,60);assert.equal(t.activeEffects.some(x=>x.state==='silence'),false);assert.equal(s.atk,25);
+ for(let i=0;i<180;i++)e.updateBattleEffects();assert.equal(t.effectCastTimeMultiplier,1);assert.equal(s.atk,10);
+ const joy=runeRedesignEngine([],['rune_joy','rune_moon','rune_crescent']);joy.install();joy.pulseOwnedRunes(joy.owner);assert.equal(joy.owner.magic,140);for(let i=0;i<180;i++)joy.updateBattleEffects();assert.equal(joy.owner.magic,100);
+});
+
+test('rune redesign blessing heals on release start and rule fields survive repeated normalization',()=>{
+ const e=runeRedesignEngine(['blessing']);e.install();e.owner.hp=1;e.start('release_ultimate');assert.equal(e.owner.hp,e.owner.maxHp);
+ e.skillsJson=e.normalizeSkillJson(e.normalizeSkillJson(e.skillsJson));const all=e.skillsJson.filter(s=>s.className==='룬술사');assert.equal(all.length,12);for(const sk of all)assert(e.isSkillExecutable(sk),sk.id);assert.equal(e.runeSkill('focus').runeChannel.advancePerSecond,1.5);assert.equal(e.runeSkill('release_ultimate').actions[0].type,'pulse_runes');
+ assert.equal(e.runeDefinitions.length,9);for(const rune of e.runeDefinitions)assert(e.getRuneEffectSkill(rune),rune.id);
+});
+
+
+test('rune redesign selection UI shows four distinct slots and classified choices with merchant',()=>{
+ const e=runeRedesignEngine(['merchant']);e.characterJson=[e.owner];const html=e.renderRuneChoices(0,e.owner.skillSelections,'player');assert.equal((html.match(/<select /g)||[]).length,4);assert(html.includes('신화룬'));assert(html.includes('종말룬'));
+ e.owner.skillIds=e.owner.skillIds.filter(id=>id!==e.runeSkill('merchant').id);assert.equal((e.renderRuneChoices(0,e.owner.skillSelections,'player').match(/<select /g)||[]).length,3);
+});
+
+test('rune redesign tyr interrupts a cast independently without damage stun or persistent state',()=>{
+ const e=runeRedesignEngine([],['rune_tyr','rune_moon','rune_crescent']),s=e.owner,t=unit(e,'enemy',115);e.install();t.hp=100;t.pendingAction={type:'attack',target:s,skill:e.getSkillById('skill_basic_weapon_attack')};t.castTimer=120;t.weaponAttackStates=[{castTimer:60,target:s}];
+ e.pulseOwnedRunes(s);assert.equal(t.hp,100);assert.equal(t.pendingAction,null);assert.equal(t.castTimer,0);assert.equal(t.weaponAttackStates[0].castTimer,0);assert.equal(t.activeEffects.length,0);
+});
+
+function vikingEngine(options=[]) {
+ const e=engine();
+ e.skillsJson=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/skills.json'),'utf8')).filter(s=>s.className==='바이킹');e.skillsJson=e.normalizeSkillJson(e.skillsJson);
+ const v=unit(e);v.skillIds=e.skillsJson.filter(s=>s.slot!=='optional').map(s=>s.id).concat(options.map(id=>'skill_class_viking_'+id));
+ e.recalculateBattleBuffs(v);
+ return {e,v,get:id=>e.getSkillById('skill_class_viking_'+id)};
+}
+test('viking passive size and negative resistance are stable and selected bonuses are conditional',()=>{
+ const {e,v}=vikingEngine();
+ assert.equal(v.maxHp,600);assert.equal(v.atk,9);assert.equal(v.resistance,-15);assert.equal(v.bodySizeMultiplier,1.3);
+ e.recalculateBattleBuffs(v);assert.equal(v.maxHp,600);assert.equal(v.atk,9);
+ const enemy=unit(e,'enemy');assert.equal(e.getUnitCollisionDistance(v,enemy),23);
+ v.skillIds.push('skill_class_viking_dried_herring','skill_class_viking_rough_sea');e.recalculateBattleBuffs(v);
+ assert.equal(v.resistance,-5);assert.equal(v.maxSt,150);
+ const ui=fs.readFileSync(path.join(__dirname,'..','js/ui.js'),'utf8'),start=ui.indexOf('function getReducedDamage(');
+ vm.runInContext(ui.slice(start,ui.indexOf('\n}',start)+2),e);
+ assert.equal(e.getReducedDamage(enemy,v,'magic',100),105);assert.equal(e.getReducedDamage(enemy,v,'fixed',100),100);
+ assert.equal(e.getReducedDamage(enemy,{resistance:-5},'magic',100),100);
+});
+test('viking counter blocks once and uses 150 percent melee retaliation with target fallback',()=>{
+ const {e,v,get}=vikingEngine();const attacker=unit(e,'enemy',900),nearby=unit(e,'enemy',110);
+ e.applySkill(v,v,get('counter'));
+ const melee=e.normalizeSkillAction({type:'deal_damage',target:'enemy',rangeMode:'custom',rangeValue:1,damageType:'physical',coefficients:[{type:'fixed',value:20}]});
+ e.applyActionDamage(attacker,v,melee,{id:'melee',name:'melee'});
+ assert.equal(v.hp,600);assert.equal(nearby.hp,86.5);assert.equal(attacker.hp,100);assert(!v.activeEffects.some(x=>x.id==='viking_counter'));
+});
+test('viking horn gives full self and half ally buffs, selected shout range increases',()=>{
+ const {e,v,get}=vikingEngine(['sea_joy']);const ally=unit(e,'player',160);ally.defense=40;ally.effectBaseStats.defense={value:40,existed:true};
+ const horn=e.getRuntimeSelectionSkill(v,get('horn'));assert.equal(horn.actions[1].area,7);
+ e.applySkill(v,ally,horn);assert.equal(v.atk,10.5);assert.equal(ally.atk,10.75);assert.equal(ally.defense,41);
+ assert.equal(v.activeEffects.filter(x=>x.id==='viking_뿔피리').length,1);
+ assert.equal(e.getRuntimeSelectionSkill(v,get('threat')).actions[0].area,5);
+});
+test('viking threat interrupts and only damaged enemies receive selected stun',()=>{
+ const {e,v,get}=vikingEngine(['sharp_threat','sea_joy']);const enemy=unit(e,'enemy',140),immune=unit(e,'enemy',145);
+ e.applySkill(immune,immune,e.normalizeSkillJson([{id:'immune',name:'immune',actions:[{type:'add_buff',target:'self',duration:10,effect:{id:'immune',mode:'damage_immunity',uses:0}}]}]).find(s=>s.id==='immune'));
+ enemy.pendingAction={type:'attack',target:v};enemy.castTimer=50;
+ e.applySkill(v,enemy,e.getRuntimeSelectionSkill(v,get('threat')));assert.equal(enemy.pendingAction,null);assert.equal(enemy.castTimer,0);
+ assert.equal(immune.hp,100,JSON.stringify(immune.activeEffects));assert.equal(enemy.hp,95.5);assert.equal(enemy.atk,8);assert(e.hasBattleState(enemy,'stun'));assert(!e.hasBattleState(immune,'stun'));
+});
+test('viking ultimate prevents magical damage including periodic but permits physical and magical states',()=>{
+ const {e,v,get}=vikingEngine();const enemy=unit(e,'enemy',110);
+ e.applySkill(v,v,get('gigantify'));assert.equal(v.atk,11);
+ const action=e.normalizeSkillAction({type:'deal_damage',target:'enemy',damageType:'magic',coefficients:[{type:'fixed',value:10}]});
+ e.applyActionDamage(enemy,v,action,{id:'magic'});e.applyActionDamage(enemy,v,{...action,periodic:true},{id:'dot'});assert.equal(v.hp,600);
+ e.applyActionDamage(enemy,v,{...action,damageType:'physical'},{id:'physical'});assert.equal(v.hp,590);
+ e.applySkill(enemy,v,e.normalizeSkillJson([{id:'state',name:'state',actions:[{type:'add_state',target:'enemy',duration:1,effect:{id:'stun',state:'stun',category:'magic'}}]}]).find(s=>s.id==='state'));assert(e.hasBattleState(v,'stun'));
+});
+
+test('viking upheaval slows target area and body size affects movement and weapon reach',()=>{
+ const {e,v,get}=vikingEngine();const target=unit(e,'enemy',150),near=unit(e,'enemy',175),far=unit(e,'enemy',190);
+ e.applySkill(v,target,get('upheaval'));assert.equal(target.hp,88.3);assert.equal(near.hp,88.3);assert.equal(far.hp,100);
+ assert.equal(target.speed,.7);assert.equal(target.attackSpeed,1.25);
+ v.x=100;target.x=150;near.y=300;far.y=300;e.moveUnitWithCollision(v,160,100);assert.equal(v.x,127);
+ assert.equal(e.getClampedPosition(v,0,0).x,6.5);
+ v.attackRange=2;target.x=v.x+23;
+ assert.equal(e.resolveSkillActionTarget(v,get('counter').actions[0].effect.counterActions[0],target),target);
+});
+test('viking counter expires after five seconds and periodic damage does not consume it',()=>{
+ const {e,v,get}=vikingEngine();const enemy=unit(e,'enemy',110);e.applySkill(v,v,get('counter'));
+ e.applyActionDamage(enemy,v,{...e.normalizeSkillAction({type:'deal_damage',target:'enemy',damageType:'magic',coefficients:[{type:'fixed',value:10}]}),periodic:true});
+ assert.equal(v.hp,590);assert.equal(v.activeEffects.find(x=>x.id==='viking_counter').usesRemaining,1);
+ for(let n=0;n<300;n++)e.updateBattleEffects();assert(!v.activeEffects.some(x=>x.id==='viking_counter'));
+});
+test('viking ultimate is once after thirty seconds and selected options preserve unlimited immunity',()=>{
+ const {e,v,get}=vikingEngine(['rough_sea']);const skill=e.getRuntimeSelectionSkill(v,get('gigantify'));
+ assert.equal(skill.actions[1].effect.uses,0);
+ vm.runInContext('combatEventTick=1799;',e);assert.equal(e.canActivateSkill(v,skill),false);
+ vm.runInContext('combatEventTick=1800;',e);assert.equal(e.canActivateSkill(v,skill),true);
+ v.skillUseCounts={[skill.id]:1};assert.equal(e.canActivateSkill(v,skill),false);
+});
+test('viking optional skills honor the three skill cap and back shield requires its selection',()=>{
+ const {e,v,get}=vikingEngine(['dried_herring','sea_joy','strong_pig','back_shield','rough_sea']);
+ assert.equal(e.getBattleTraits(v).backShieldSlot,false);assert.equal(v.maxSt,100);assert.equal(v.atk,11);
+ v.skillIds=v.skillIds.filter(id=>!id.endsWith('dried_herring'));e.recalculateBattleBuffs(v);
+ assert.equal(e.getBattleTraits(v).backShieldSlot,true);assert.equal(v.resistance,-15);
+});
+
+test('succubus conversion cancels friendly fire casts and projectiles without ending the battle early',()=>{
+ const {e,s,t}=revisedSuccubus();s.pendingAction={type:'attack',target:t};s.castTimer=20;
+ e.projectiles.push({source:s,target:t,type:'attack'});
+ e.applySkill(s,t,e.runtime('fascination'));assert.equal(s.pendingAction,null);assert.equal(e.projectiles.length,0);
+ assert(e.canSquadContinueBattle(e.enemySquad));assert.equal(e.getOriginalBattleSquad('enemy')[0],t);assert.equal(e.getOriginalBattleSquad('player')[0],s);
+ assert.equal(e.getOriginalBattleSquad('player').length,1);
+ e.battleStartedAtText='';t.name='converted';const record=e.createBattleRecord('테스트');assert(record.monsterMembers.some(m=>m.name==='converted'));assert(!record.playerMembers.some(m=>m.name==='converted'));
+ e.clearBattleEffects(t);assert.equal(e.enemySquad[0],t);
+});
+test('succubus conversion acts once per combat tick with the current team target pools',()=>{
+ const {e,s,t}=revisedSuccubus();const foe=unit(e,'enemy',125),calls=[];
+ e.takeAction=(unit,allies,enemies)=>{calls.push(unit);if(unit===s)e.applySkill(s,t,e.runtime('fascination'));if(unit===t){assert(allies.includes(s));assert(!enemies.includes(s));assert(enemies.includes(foe));}};
+ e.updateCombat();assert.equal(calls.filter(u=>u===t).length,1);
+});
+test('succubus disguise allows automatic healing and existing hostile projectiles while blocking new targeting',()=>{
+ const {e,s,t}=revisedSuccubus(['espionage']);const healer=unit(e);s.hp=20;
+ const attack=skill(e,{type:'deal_damage',target:'enemy',rangeMode:'custom',rangeValue:5,damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
+ e.dispatchSkillActions(t,s,attack,true,true);assert.equal(e.projectiles.length,1);e.applySkill(s,s,e.runtime('precious_target'));assert.notEqual(e.resolveSkillActionTarget(t,attack.actions[0],s),s);
+ e.updateProjectiles();assert.equal(s.hp,10);
+ const heal=e.normalizeSkillAction({type:'heal',target:'ally',healResource:'HP',coefficients:[{type:'fixed',value:5}]});assert.equal(e.applyActionHeal(healer,s,heal,{triggered:true}),30);
+});
+test('succubus new effect fields survive editor rendering reading and normalization',()=>{
+ const {e}=revisedSuccubus();vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js/skill-editor-view.js'),'utf8'),e);
+ const fields={stackTrigger:{count:3,state:'sleep',duration:5,breakOnDirectDamage:true},changeAllegiance:true,noDirectHealing:true,breakOnDirectDamage:true};
+ const values={'id':'custom','name':'custom','stat':'atk','source-stat':'magic','state':'sleep','mode':'flat','value':'0','category':'magic','polarity':'harmful','tags':''};
+ const row={dataset:{effectRules:JSON.stringify(fields)},querySelector:selector=>{const key=selector.replace('.skill-effect-','');return key in values ? {value:values[key]} : null;},querySelectorAll:()=>[]};
+ const effect=e.normalizeSkillEffect(e.readSkillEffectFromRow(row));assert.equal(effect.stackTrigger.count,3);assert(effect.changeAllegiance);assert(effect.noDirectHealing);assert(effect.breakOnDirectDamage);
+ // The supported action path must carry metadata too, not just the unsupported fallback.
+ const source=fs.readFileSync(path.join(__dirname,'..','js/skill-editor-view.js'),'utf8');assert(source.includes('<div class="skill-action-row" data-effect-rules='));assert(source.includes("'requiredTargetState',"));
+});
+
+test('succubus allegiance projectile cancels obsolete shots without skipping unrelated projectiles',()=>{
+ const {e,s,t}=revisedSuccubus();const foe=unit(e,'enemy',125);
+ const attack=skill(e,{type:'deal_damage',target:'enemy',rangeMode:'mainWeapon',damageType:'fixed',coefficients:[{type:'fixed',value:10}]});
+ e.projectiles.push({source:s,target:t,type:'skill',skill:e.runtime('fascination'),x:100,y:100},{source:s,target:t,type:'attack',skill:attack,x:100,y:100},{source:s,target:foe,type:'attack',skill:attack,x:100,y:100});
+ e.updateProjectiles();assert.equal(t.side,'player');assert.equal(t.hp,1000);assert.equal(foe.hp,90);assert.equal(e.projectiles.length,0);
+});
+
+test('druid costless effects fall back to category and tags alone do not override cost classification',()=>{
+ const {e,s,t,enemy}=revisedDruid();
+ druidDebuff(e,enemy,t,'free_physical',[],'physical');druidDebuff(e,enemy,t,'free_magic',[],'magic');const mixed=druidDebuff(e,enemy,t,'poison_mp',['MP']);mixed.tags=['poison'];
+ e.applySkill(s,t,e.runtime('wound_heal'));assert.deepEqual(Array.from(t.activeEffects,x=>x.id),['free_magic','poison_mp']);
+ e.applySkill(s,t,e.runtime('curse_break'));assert.equal(t.activeEffects.length,0);
+});
+test('druid natural cleanse ignores removing beneficial effects and enemy debuffs',()=>{
+ const {e,s,t,enemy}=revisedDruid();s.hp=t.hp=enemy.hp=1;
+ const add=e.normalizeSkillAction({type:'add_buff',duration:5,effect:{id:'good',stat:'atk',mode:'flat',value:5}});e.applyTimedEffectAction(s,t,add);
+ const remove=e.normalizeSkillAction({type:'delete_buff',target:'ally',effect:{id:'good',dispelMode:'all',dispelPolarity:'any'}});e.applySkill(s,t,skill(e,remove));assert.equal(t.hp,1);
+ druidDebuff(e,s,enemy,'enemy',['ST']);e.applySkill(s,enemy,skill(e,{...remove,target:'enemy',type:'delete_state'}));assert.equal(enemy.hp,1);assert.equal(s.hp,1);
+});
+test('druid seed recovery benefits from garden once while growth cannot be dispelled',()=>{
+ const {e,s,t,enemy}=revisedDruid();t.hp=1;e.applySkill(s,t,e.runtime('flower_garden'));e.applySkill(s,t,e.runtime('life_seed'));
+ const hit=e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:1}]});t.hp=10;e.applyActionDamage(enemy,t,hit);assert.equal(t.hp,99);assert.equal(t.maxHp,150);
+ const remove=e.normalizeSkillAction({type:'delete_buff',target:'enemy',effect:{dispelMode:'all',dispelPolarity:'beneficial'}});e.applySkill(enemy,t,skill(e,remove));assert.equal(t.maxHp,150);
 });

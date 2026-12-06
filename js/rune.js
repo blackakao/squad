@@ -2,10 +2,10 @@
 let runesJson = [];
 let battleRunes = [];
 let battleRuneCatalog = null;
-const RUNE_EFFECT_TYPES = ["deal_damage","heal","drain_resource","add_buff","add_state","delete_buff","delete_state"];
+const RUNE_EFFECT_TYPES = ["deal_damage","heal","drain_resource","add_buff","add_state","delete_buff","delete_state","interrupt"];
 
 function normalizeRune(definition) {
-  return {id:String(definition.id ?? "").trim(),name:String(definition.name ?? "").trim(),
+  return {family:["myth","apocalypse"].includes(definition.family) ? definition.family : "",id:String(definition.id ?? "").trim(),name:String(definition.name ?? "").trim(),
     radius:Number(definition.radius),interval:Number(definition.interval),
     installationSide:definition.installationSide === "enemy" ? "enemy" : "ally",
     color:/^#[0-9a-f]{6}$/i.test(definition.color ?? "") ? definition.color : "#a78bfa",
@@ -28,7 +28,7 @@ async function loadRuneJson() {
 }
 
 function getRuneLoadout(unit,passive,catalog=runesJson) {
-  const count=Math.max(1,Math.min(10,Math.floor(Number(passive.passiveTrigger?.runeCount) || 3)));
+  const count=Math.max(1,Math.min(10,Math.floor(Number(passive.passiveTrigger?.runeCount) || 3)+getSelectedSkillModifiers(unit,passive).reduce((sum,m)=>sum+m.runeCountAdd,0)));
   const selected=unit.skillSelections?.[passive.id];
   const requested=Array.isArray(selected) ? selected : [];
   const defaults=Array.isArray(passive.passiveTrigger?.defaultRuneIds) ? passive.passiveTrigger.defaultRuneIds : [];
@@ -45,12 +45,16 @@ function installRuneLoadout(owner,passive) {
   if (!owner.alive || owner.isEntityPreview) return;
   battleRuneCatalog ??= runesJson.map(rune=>({...structuredClone(rune),effectSkill:structuredClone(getRuneEffectSkill(rune))}));
   const ids=getRuneLoadout(owner,passive,battleRuneCatalog);
+  const families=ids.map(id=>battleRuneCatalog.find(rune=>rune.id===id)?.family);
+  const uniform=families.length>0 && families[0] && families.every(family=>family===families[0]);
+  const reduction=uniform ? getSelectedSkillModifiers(owner,passive).reduce((sum,m)=>sum+m.unifiedRuneIntervalReduction,0) : 0;
   for (const id of ids) {
     if (battleRunes.some(rune=>rune.owner === owner && rune.loadoutSkillId === passive.id && rune.definition.id === id)) continue;
     const definition=battleRuneCatalog.find(rune=>rune.id === id);
     if (!definition?.effectSkill) continue;
-    battleRunes.push({owner,loadoutSkillId:passive.id,definition:structuredClone(definition),x:null,y:null,
-      nextTick:Math.max(1,Math.ceil(definition.interval*BASE_ATTACK_COOLDOWN))});
+    const installed=structuredClone(definition);installed.interval=Math.max(1/BASE_ATTACK_COOLDOWN,installed.interval-reduction);
+    battleRunes.push({owner,loadoutSkillId:passive.id,definition:installed,x:null,y:null,
+      nextTick:Math.max(1,Math.ceil(installed.interval*BASE_ATTACK_COOLDOWN))});
   }
   placePendingRunes();
 }
@@ -69,15 +73,90 @@ function placePendingRunes() {
 }
 
 function advanceOwnedRunes(owner,seconds) {
-  const ticks=Math.max(0,Math.ceil(seconds*BASE_ATTACK_COOLDOWN));
+  const ticks=Math.max(0,Number(seconds)*BASE_ATTACK_COOLDOWN);
   for (const rune of battleRunes.filter(rune=>rune.owner === owner && rune.x !== null)) rune.nextTick=Math.max(0,rune.nextTick-ticks);
 }
 
 function updateBattleRunes() {
   placePendingRunes();
   for (const rune of [...battleRunes]) {
-    if (rune.x === null || --rune.nextTick>0) continue;
+    if (rune.x === null || rune.owner.channelAction?.skill?.runeChannel?.suspendTimers || --rune.nextTick>0) continue;
     rune.nextTick=Math.max(1,Math.ceil(rune.definition.interval*BASE_ATTACK_COOLDOWN));
+    pulseBattleRune(rune);
+  }
+}
+
+function drawBattleRunes() {
+  for (const rune of battleRunes.filter(rune=>rune.x !== null)) {
+    ctx.save();ctx.strokeStyle=rune.definition.color;ctx.fillStyle=rune.definition.color;ctx.globalAlpha=.08;
+    ctx.beginPath();ctx.arc(rune.x,rune.y,rune.definition.radius*ATTACK_RANGE_UNIT,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.65;ctx.stroke();
+    ctx.globalAlpha=1;ctx.font="18px sans-serif";ctx.textAlign="center";ctx.fillText("◇",rune.x,rune.y);
+    ctx.font="11px sans-serif";ctx.fillText(`${rune.definition.name} · ${(Math.max(0,rune.nextTick)/BASE_ATTACK_COOLDOWN).toFixed(1)}초`,rune.x,rune.y-15);ctx.restore();
+  }
+}
+
+function renderRuneChoices(characterId,selections,scope) {
+  const character=characterJson[characterId];
+  const passives=(character?.skillIds ?? []).map(getSkillById).filter(skill=>skill?.slot === "passive" && skill.passiveTrigger?.runeCount>0);
+  return passives.map(passive=>{
+    const ids=getRuneLoadout({...character,skillSelections:selections},passive);
+    return `<fieldset class="rune-choice-panel"><legend>룬 선택 · ${escapeHtml(character.name)} (${ids.length}개)</legend><p>전투 진입 시 설치할 서로 다른 룬을 고르세요.</p>${ids.map((selected,index)=>
+      `<label>룬 ${index+1}<select onchange="setRuneChoice('${scope}',${characterId},'${escapeHtml(passive.id)}',${index},this.value)">${runesJson.map(rune=>`<option value="${escapeHtml(rune.id)}" ${selected === rune.id ? "selected" : ""} ${ids.includes(rune.id) && rune.id !== selected ? "disabled" : ""}>${escapeHtml(rune.name)} · ${rune.family === "myth" ? "신화룬" : rune.family === "apocalypse" ? "종말룬" : "기타"}</option>`).join("")}</select></label>`).join("")}</fieldset>`;
+  }).join("");
+}
+
+function setRuneChoice(scope,id,skillId,index,runeId) {
+  if (isBattleRunning) return;
+  const store=scope === "prebattle" ? selectedPreBattleSkillChoices : duelSkillChoices[scope];
+  if (!store) return;
+  const passive=getSkillById(skillId),ids=getRuneLoadout({...characterJson[id],skillSelections:store[id]},passive);
+  if (!runesJson.some(rune=>rune.id === runeId) || ids.some((value,i)=>i !== index && value === runeId)) return;
+  ids[index]=runeId;store[id] ??= {};store[id][skillId]=ids;
+  if (scope === "prebattle") rebuildPlayerSquadFromSelection();
+  else {playerSquad=createDuelSquad("player");enemySquad=createDuelSquad("enemy");renderBattleSelectionSummary();}
+}
+
+function renderRunePage() {
+  const list=document.getElementById("runeList");
+  list.innerHTML=runesJson.map((rune,index)=>`<tr><td>${escapeHtml(rune.name)} · ${rune.family === "myth" ? "신화룬" : rune.family === "apocalypse" ? "종말룬" : "기타"}</td><td>${rune.radius}m</td><td>${rune.interval}초</td><td>${rune.installationSide === "enemy" ? "적" : "아군"}</td><td>${escapeHtml(getSkillById(rune.effectSkillId)?.name ?? "효과 스킬 없음")}</td><td><button onclick="editRune(${index})">수정</button></td></tr>`).join("");
+  const select=document.getElementById("runeEffectSkill");const selected=select.value;
+  select.innerHTML=skillsJson.filter(skill=>getRuneEffectSkill({effectSkillId:skill.id})).map(skill=>`<option value="${escapeHtml(skill.id)}">${escapeHtml(skill.name)}</option>`).join("");
+  if ([...select.options].some(option=>option.value === selected)) select.value=selected;
+}
+
+function editRune(index=-1) {
+  const form=document.getElementById("runeForm");form.reset();form.elements.editIndex.value=index;
+  const rune=runesJson[index];
+  if (rune) for (const key of ["id","name","radius","interval","installationSide","family","color","effectSkillId"]) form.elements[key].value=rune[key];
+  form.elements.id.readOnly=Boolean(rune);
+}
+
+async function saveRune(event) {
+  event.preventDefault();const form=event.target;if (!form.reportValidity()) return;
+  const rune=normalizeRune(Object.fromEntries(new FormData(form))),index=Number(form.elements.editIndex.value);
+  if (!isRuneDefinitionValid(rune) || !getRuneEffectSkill(rune)) {alert("룬 설정과 발동효과 스킬을 확인해주세요.");return;}
+  if (runesJson.some((entry,i)=>entry.id === rune.id && i !== index)) {alert("이미 사용 중인 룬 ID입니다.");return;}
+  const next=runesJson.map(entry=>({...entry}));if (index>=0) next[index]=rune;else next.push(rune);
+  const button=form.querySelector('[type="submit"]');button.disabled=true;
+  try {await saveJsonFile("runes",next);runesJson=next;renderRunePage();editRune();}
+  catch(error){logError("runes","룬 저장 실패",error);alert("룬 저장에 실패했습니다.");}
+  finally {button.disabled=false;}
+}
+
+
+function getOwnedBattleRunes(owner) {
+  return battleRunes.filter(rune=>rune.owner===owner && rune.x!==null);
+}
+
+function pulseOwnedRunes(owner) {
+  for (const rune of getOwnedBattleRunes(owner)) pulseBattleRune(rune);
+}
+
+function resetOwnedRuneTimers(owner) {
+  for (const rune of battleRunes.filter(rune=>rune.owner===owner)) rune.nextTick=Math.max(1,Math.ceil(rune.definition.interval*BASE_ATTACK_COOLDOWN));
+}
+
+function pulseBattleRune(rune) {
     const skill={...rune.definition.effectSkill,triggered:true};
     const executions=new Map();
     for (const action of skill.actions) {
@@ -95,62 +174,4 @@ function updateBattleRunes() {
       }
     }
     publishBattleEvents([{type:"rune_tick",source:rune.owner,skill:{id:rune.loadoutSkillId,name:rune.definition.name}}]);
-  }
-}
-
-function drawBattleRunes() {
-  for (const rune of battleRunes.filter(rune=>rune.x !== null)) {
-    ctx.save();ctx.strokeStyle=rune.definition.color;ctx.fillStyle=rune.definition.color;ctx.globalAlpha=.08;
-    ctx.beginPath();ctx.arc(rune.x,rune.y,rune.definition.radius*ATTACK_RANGE_UNIT,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.65;ctx.stroke();
-    ctx.globalAlpha=1;ctx.font="18px sans-serif";ctx.textAlign="center";ctx.fillText("◇",rune.x,rune.y);
-    ctx.font="11px sans-serif";ctx.fillText(`${rune.definition.name} · ${(Math.max(0,rune.nextTick)/BASE_ATTACK_COOLDOWN).toFixed(1)}초`,rune.x,rune.y-15);ctx.restore();
-  }
-}
-
-function renderRuneChoices(characterId,selections,scope) {
-  const character=characterJson[characterId];
-  const passives=(character?.skillIds ?? []).map(getSkillById).filter(skill=>skill?.slot === "passive" && skill.passiveTrigger?.runeCount>0);
-  return passives.map(passive=>{
-    const ids=getRuneLoadout({skillSelections:selections},passive);
-    return `<fieldset class="rune-choice-panel"><legend>룬 선택 · ${escapeHtml(character.name)} (${ids.length}개)</legend><p>전투 진입 시 설치할 서로 다른 룬을 고르세요.</p>${ids.map((selected,index)=>
-      `<label>룬 ${index+1}<select onchange="setRuneChoice('${scope}',${characterId},'${escapeHtml(passive.id)}',${index},this.value)">${runesJson.map(rune=>`<option value="${escapeHtml(rune.id)}" ${selected === rune.id ? "selected" : ""} ${ids.includes(rune.id) && rune.id !== selected ? "disabled" : ""}>${escapeHtml(rune.name)}</option>`).join("")}</select></label>`).join("")}</fieldset>`;
-  }).join("");
-}
-
-function setRuneChoice(scope,id,skillId,index,runeId) {
-  if (isBattleRunning) return;
-  const store=scope === "prebattle" ? selectedPreBattleSkillChoices : duelSkillChoices[scope];
-  if (!store) return;
-  const passive=getSkillById(skillId),ids=getRuneLoadout({skillSelections:store[id]},passive);
-  if (!runesJson.some(rune=>rune.id === runeId) || ids.some((value,i)=>i !== index && value === runeId)) return;
-  ids[index]=runeId;store[id] ??= {};store[id][skillId]=ids;
-  if (scope === "prebattle") rebuildPlayerSquadFromSelection();
-  else {playerSquad=createDuelSquad("player");enemySquad=createDuelSquad("enemy");renderBattleSelectionSummary();}
-}
-
-function renderRunePage() {
-  const list=document.getElementById("runeList");
-  list.innerHTML=runesJson.map((rune,index)=>`<tr><td>${escapeHtml(rune.name)}</td><td>${rune.radius}m</td><td>${rune.interval}초</td><td>${rune.installationSide === "enemy" ? "적" : "아군"}</td><td>${escapeHtml(getSkillById(rune.effectSkillId)?.name ?? "효과 스킬 없음")}</td><td><button onclick="editRune(${index})">수정</button></td></tr>`).join("");
-  const select=document.getElementById("runeEffectSkill");const selected=select.value;
-  select.innerHTML=skillsJson.filter(skill=>getRuneEffectSkill({effectSkillId:skill.id})).map(skill=>`<option value="${escapeHtml(skill.id)}">${escapeHtml(skill.name)}</option>`).join("");
-  if ([...select.options].some(option=>option.value === selected)) select.value=selected;
-}
-
-function editRune(index=-1) {
-  const form=document.getElementById("runeForm");form.reset();form.elements.editIndex.value=index;
-  const rune=runesJson[index];
-  if (rune) for (const key of ["id","name","radius","interval","installationSide","color","effectSkillId"]) form.elements[key].value=rune[key];
-  form.elements.id.readOnly=Boolean(rune);
-}
-
-async function saveRune(event) {
-  event.preventDefault();const form=event.target;if (!form.reportValidity()) return;
-  const rune=normalizeRune(Object.fromEntries(new FormData(form))),index=Number(form.elements.editIndex.value);
-  if (!isRuneDefinitionValid(rune) || !getRuneEffectSkill(rune)) {alert("룬 설정과 발동효과 스킬을 확인해주세요.");return;}
-  if (runesJson.some((entry,i)=>entry.id === rune.id && i !== index)) {alert("이미 사용 중인 룬 ID입니다.");return;}
-  const next=runesJson.map(entry=>({...entry}));if (index>=0) next[index]=rune;else next.push(rune);
-  const button=form.querySelector('[type="submit"]');button.disabled=true;
-  try {await saveJsonFile("runes",next);runesJson=next;renderRunePage();editRune();}
-  catch(error){logError("runes","룬 저장 실패",error);alert("룬 저장에 실패했습니다.");}
-  finally {button.disabled=false;}
 }
