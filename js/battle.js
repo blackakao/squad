@@ -1,4 +1,5 @@
 function resetUnitForBattle(unit) {
+  unit.robotState=null;
   unit.tortureMarks=new Map();unit.tortureInstantAttack=false;
   endCompanionFusion(unit,{reset:true});
   unit.fusedInto=null;
@@ -79,6 +80,7 @@ function resetUnitForBattle(unit) {
   unit.battleFieldAuraSignature = "";
   unit.retreatHpBelow = 0;
   recalculateBattleBuffs(unit);
+  initializeRobotCycle(unit);
 }
 
 let nextSummonId = 1;
@@ -209,7 +211,7 @@ function summonBattleUnits(source, action, skill, target = source) {
   const squad = getSummonSquad(source);
   const created=[];
   for (let i = 0; i < config.count && canSummonBattleUnit(source, action, skill); i++) {
-    const unit = createSummonedBattleUnit(source, {...config,spawnCenter:config.summonCenter === "target" ? target : source});
+    const unit = createSummonedBattleUnit(source, {...config,spawnCenter:config.summonCenter === "target" ? target : source},skill);
     unit.summonSkillId = skill?.id;
     unit.ownerReceivedDamagePercent=action.ownerReceivedDamagePercent ?? 100;
     unit.disappearOnHit=action.disappearOnHit === true;
@@ -245,7 +247,7 @@ function summonBattleUnits(source, action, skill, target = source) {
   }
 }
 
-function createSummonedBattleUnit(source, config) {
+function createSummonedBattleUnit(source, config,skill=null) {
     const owner = getSummonOwner(source);
     const angle = (nextSummonId * 2.4) % (Math.PI * 2);
     const center=config.spawnCenter ?? source;
@@ -271,7 +273,9 @@ function createSummonedBattleUnit(source, config) {
       x: center.x + Math.cos(angle) * COLLISION_DISTANCE,
       y: center.y + Math.sin(angle) * COLLISION_DISTANCE
     };
+    if (skill?.selfClone) {unit.role=source.role;unit.ai=source.ai || source.role;unit.skillIds=(source.skillIds ?? []).filter(id=>!isUltimateSkill(getSkillById(id)));unit.skillSelections=structuredClone(source.skillSelections ?? {});unit.portrait=source.portrait;unit.attackType=source.attackType;unit.attackRange=source.attackRange;unit.attackSpeed=source.attackSpeed;unit.castSpeed=source.castSpeed;}
     resetUnitForBattle(unit);
+    if (unit.entityId === "puppet_doll") {const rule=getPuppetRule(owner);if(rule){unit.entityReceivedDamagePercent=rule.receivedDamagePercent;unit.attackRange=rule.range;}}
     clampPosition(unit);
     return unit;
 }
@@ -947,6 +951,7 @@ function getContactSupportApproach(unit) {
 }
 
 function moveUnit(unit, targets) {
+  if(isRobotTransition(unit)){unit.vx=unit.vy=0;unit.isMoving=false;return;}
   if (unit.commandOnly || unit.suspendedTicks>0) {unit.vx=unit.vy=0;unit.isMoving=false;return;}
   if (!unit.alive) {
     return;
@@ -968,7 +973,7 @@ function moveUnit(unit, targets) {
   const taunt=getTauntTarget(unit);
   if (taunt && !charm) targets=[taunt];
   if (hasBattleState(unit,"flee")) targets=getActiveBattleEntities(unit.side === "enemy" ? playerSquad : enemySquad).sort((a,b)=>distance(unit,a)-distance(unit,b));
-  const supportForm=transform?.movementTarget === "injured_ally" && !(taunt && !taunt.alive);
+  const supportForm=(transform?.movementTarget === "injured_ally" || unit.robotState?.mode === "support") && !(taunt && !taunt.alive);
   if (!charm && !hasBattleState(unit,"flee") && supportForm) {
     targets=(unit.side === "enemy" ? enemySquad : playerSquad).filter(candidate=>candidate !== unit && candidate.alive && candidate.hp>0 && candidate.hp<candidate.maxHp && !getUnitBattleForm(candidate)?.blockHealing)
       .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp || distance(unit,a)-distance(unit,b));
@@ -1100,6 +1105,7 @@ function takeAction(unit, allies, enemies) {
   if (!unit.alive) return;
   if (unit.commandOnly || unit.suspendedTicks>0) return;
   tickSkillCooldowns(unit);
+  if (isRobotTransition(unit)) return;
   if (unit.weaponFlower) {updateWeaponFlower(unit);return;}
   if (unit.retreatHpBelow > 0 && unit.maxHp > 0 && unit.hp/unit.maxHp*100 <= unit.retreatHpBelow) return;
   if (hasBattleState(unit,"stun")) return;
@@ -1889,7 +1895,12 @@ function updateBattleFields() {
     }
     if (source.removed) return false;
     if (field.remainingTicks === null || --field.remainingTicks > 0) return true;
-    if (source.alive && field.storedHp>0) applySkillAction(source,source,normalizeSkillAction({type:"heal",target:"self",healResource:"HP",coefficients:[{type:"fixed",value:field.storedHp}]}),skill,createSkillExecutionContext());
+    if (action.fieldSplitStoredHealing && field.storedHp>0) {
+      const allies=[...playerSquad,...enemySquad].filter(unit=>unit.alive && !unit.isWaiting && !unit.isReserve && unit.side===source.side && isUnitInsideBattleField(unit,field));
+      const share=field.storedHp/Math.max(1,allies.length);
+      for (const ally of allies) applySkillAction(source,ally,normalizeSkillAction({type:"heal",target:"ally",healResource:"HP",coefficients:[{type:"fixed",value:share}]}),skill,createSkillExecutionContext());
+    }
+    if (!action.fieldSplitStoredHealing && source.alive && field.storedHp>0) applySkillAction(source,source,normalizeSkillAction({type:"heal",target:"self",healResource:"HP",coefficients:[{type:"fixed",value:field.storedHp}]}),skill,createSkillExecutionContext());
     publishBattleEvents([{type:"field_expire",source,skill}]);
     return false;
   }).filter(field => !field.source.removed);
@@ -1903,6 +1914,7 @@ function updateBattleFields() {
 }
 
 function dispatchSkillActions(source, preferredTarget, skill, allowProjectiles, forceProjectile = false, channelAction = null, resourceSpent = null) {
+  if (skill?.puppetDance) {executePuppetDance(source,skill);return;}
   if (skill?.weaponCommand) {applySkill(source,preferredTarget,skill,createSkillExecutionContext(resourceSpent));return;}
   if (skill?.barrageSkillId) {applySkill(source,preferredTarget,skill,{...createSkillExecutionContext(resourceSpent),barrageProjectiles:allowProjectiles});return;}
   if (!source?.alive || !isSkillExecutable(skill)) return;
@@ -2521,4 +2533,27 @@ function getMagicMirrorReturn(source,target,skill) {
   if (!mirror) return null;
   const redirect=action=>({...action,target:"self",allowSelfTarget:true,rangeMode:"custom",rangeValue:100000,area:0,chainCount:0,splashPercent:0,battlefieldArea:false,fieldCenter:"self",reflected:true});
   return {...skill,_mirrorReturned:true,actions:skill.actions.map(redirect),channel:skill.channel ? {...skill.channel,startActions:(skill.channel.startActions ?? []).map(redirect),endActions:(skill.channel.endActions ?? []).map(redirect)} : skill.channel};
+}
+
+
+// Damage storage observes final victim damage, including redirected and shield damage.
+subscribeBattleEvent("damaged",(event,context)=>{
+  if (!(event.amount>0) || !context.target) return;
+  for (const field of battleFields) if (field.action.fieldDamageStorePercent>0
+    && !field.source.removed && isUnitInsideBattleField(context.target,field))
+    field.storedHp+=event.amount*field.action.fieldDamageStorePercent/100;
+});
+
+function grantBattleMounts(source,action,skill) {
+  const allies=[...playerSquad,...enemySquad].filter(unit=>unit.alive && !unit.isSummon && !unit.isWaiting && !unit.isReserve && unit.side===source.side);
+  for (const ally of allies) {
+    if (ally===source || distance(source,ally)>action.area*ATTACK_RANGE_UNIT || getLivingOwnedSummons(ally,action.entityId).length) continue;
+    // Recipient owns the mount. Caster/recipient optional modifiers must not alter the gift.
+    summonBattleUnits(ally,{...action,grantMount:false,area:0,_ignoreSummonModifiers:true},skill,ally);
+    applyTimedEffectAction(ally,ally,normalizeSkillAction({type:"add_buff",target:"self",duration:action.duration,
+      effect:{requiredOwnedSummonEntityId:action.entityId,id:"knight_magic_horse_speed",name:"마법말 탑승",stat:"speed",mode:"percent",value:30}}),skill);
+  }
+  const haste=getSkillById("skill_class_knight_haste_horse");
+  for (const ally of allies) if (getLivingOwnedSummons(ally,action.entityId).length)
+    for (const buff of haste?.actions ?? []) applyTimedEffectAction(source,ally,normalizeSkillAction(buff),skill);
 }

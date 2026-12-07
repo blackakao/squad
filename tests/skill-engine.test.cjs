@@ -905,7 +905,7 @@ test('puppet master summons one permanent half-stat melee doll and links actual 
  e.publishBattleEvents([{type:'battle_entry',source:owner,target:owner}]);const doll=e.getLivingOwnedSummons(owner,'puppet_doll')[0];assert.ok(doll);
  assert.equal(doll.atk,50);assert.equal(doll.magic,40);assert.equal(doll.maxHp,50);assert.equal(doll.attackType,'physical');assert.equal(doll.attackRange,1);assert.equal(doll.summonTicks,null);
  e.publishBattleEvents([{type:'battle_entry',source:owner,target:owner}]);assert.equal(e.getLivingOwnedSummons(owner).length,1);
- e.applyActionDamage(enemy,doll,e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:100}]}));assert.equal(doll.hp,40);assert.equal(owner.alive,true);
+ e.applyActionDamage(enemy,doll,e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:100}]}));assert.equal(doll.hp,30);assert.equal(owner.alive,true);
  e.applyActionDamage(enemy,doll,e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:400}]}));assert.equal(doll.alive,false);assert.equal(owner.alive,false);assert.equal(owner.hp,0);
 });
 
@@ -924,31 +924,31 @@ test('puppet command uses doll position and attack power, healing and cursing on
  const e=puppetEngine(),owner=unit(e),ally=unit(e,'player',305),far=unit(e,'player',360),enemy=unit(e,'enemy',310);owner.atk=100;owner.skillIds=[e.puppet('master').id];
  e.applySkill(owner,owner,e.puppet('master'));const doll=e.getLivingOwnedSummons(owner)[0];doll.x=300;doll.y=100;ally.hp=10;far.hp=10;enemy.hp=enemy.maxHp=1000;
  assert.equal(e.resolveSkillActionTarget(owner,e.puppet('attack').actions[0],enemy,e.puppet('attack')),enemy);
- e.applySkill(owner,enemy,e.puppet('attack'));assert.equal(enemy.hp,950);assert.equal(ally.hp,60);assert.equal(far.hp,10);assert.equal(ally.activeEffects[0].absorbRemaining,50);
+ e.applySkill(owner,enemy,e.puppet('attack'));assert.equal(enemy.hp,950);assert.equal(ally.hp,75);assert.equal(far.hp,10);assert.equal(ally.activeEffects[0].absorbRemaining,65);
  enemy.x=400;assert.equal(e.resolveSkillActionTarget(owner,e.puppet('attack').actions[0],enemy,e.puppet('attack')),null);
 });
 
-test('puppet cursed power heals with attack and selects the higher offensive stat for thirty percent buff',()=>{
+test('puppet cursed power heals fifty percent attack and buffs both offenses fifteen percent',()=>{
  const e=puppetEngine(),owner=unit(e),ally=unit(e,'player',110);owner.atk=40;owner.skillIds=[e.puppet('master').id];ally.hp=10;ally.atk=10;ally.magic=100;
- e.applySkill(owner,ally,e.puppet('heal'));assert.equal(ally.hp,50);assert.equal(ally.atk,10);assert.equal(ally.magic,130);assert.equal(ally.activeEffects.find(x=>x.mode==='heal_absorb').absorbRemaining,40);
+ e.applySkill(owner,ally,e.puppet('heal'));assert.equal(ally.hp,30);assert.equal(ally.atk,11.5);assert.equal(ally.magic,115);assert.equal(ally.activeEffects.find(x=>x.mode==='heal_absorb').absorbRemaining,20);
  for(let i=0;i<600;i++)e.updateBattleEffects();assert.equal(ally.magic,100);
 });
 
-test('puppet cult echoes basic attacks exactly once and heals total actual damage with puppeteer curse',()=>{
+test('puppet cult echoes basic attacks exactly once without healing',()=>{
  const e=puppetEngine(),owner=unit(e),ally=unit(e,'player',110),enemy=unit(e,'enemy',115);owner.skillIds=[e.puppet('master').id];ally.hp=10;enemy.hp=enemy.maxHp=1000;
  e.applySkill(owner,owner,e.puppet('cult'));const hit=e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:20}]});
- e.applyActionDamage(ally,enemy,hit,{id:'basic',slot:'basic'});assert.equal(enemy.hp,960);assert.equal(ally.hp,50);assert.equal(ally.activeEffects.find(x=>x.mode==='heal_absorb').absorbRemaining,40);
- e.applyActionDamage(ally,enemy,hit,{id:'active',slot:'active'});assert.equal(enemy.hp,940);assert.equal(ally.hp,70);
- for(let i=0;i<180;i++)e.updateBattleEffects();e.applyActionDamage(ally,enemy,hit,{id:'basic',slot:'basic'});assert.equal(enemy.hp,920);assert.equal(ally.hp,70);
+ e.applyActionDamage(ally,enemy,hit,{id:'basic',slot:'basic'});assert.equal(enemy.hp,960);assert.equal(ally.hp,10);
+ e.applyActionDamage(ally,enemy,hit,{id:'active',slot:'active'});assert.equal(enemy.hp,940);assert.equal(ally.hp,10);
+ for(let i=0;i<180;i++)e.updateBattleEffects();e.applyActionDamage(ally,enemy,hit,{id:'basic',slot:'basic'});assert.equal(enemy.hp,920);assert.equal(ally.hp,10);
 });
 
-test('puppet dance strikes both four metre circles with owners attack power and keeps new data executable',()=>{
+test('puppet dance strikes both circles with each actors attack power and keeps data executable',()=>{
  const e=puppetEngine(),owner=unit(e),a=unit(e,'enemy',110),b=unit(e,'enemy',305);owner.atk=100;owner.skillIds=[e.puppet('master').id];
  e.applySkill(owner,owner,e.puppet('master'));const doll=e.getLivingOwnedSummons(owner)[0];doll.x=300;doll.y=100;
- for(const t of [a,b])t.hp=t.maxHp=1000;e.applySkill(owner,a,e.puppet('dance'));assert.equal(a.hp,920);assert.equal(b.hp,920);
- doll.x=110;a.hp=1000;e.applySkill(owner,a,e.puppet('dance'));assert.equal(a.hp,840);
+ for(const t of [a,b])t.hp=t.maxHp=1000;e.applySkill(owner,a,e.puppet('dance'));assert.equal(a.hp,920);assert.equal(b.hp,960);
+ doll.x=110;a.hp=1000;e.applySkill(owner,a,e.puppet('dance'));assert.equal(a.hp,880);
  for(const id of ['master','attack','heal','cult','dance'])assert.equal(e.isSkillExecutable(e.puppet(id)),true,id);
- const chars=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));assert.equal(chars.find(c=>c.skillIds?.includes(e.puppet('master').id)).skillIds.length,5);
+ const chars=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));assert.equal(chars.find(c=>c.skillIds?.includes(e.puppet('master').id)).skillIds.filter(id=>e.getSkillById(id)?.slot!=="optional").length,6);
 });
 
 test('puppet curse dispels independently and never absorbs MP or a full HP alternative barrier',()=>{
@@ -1091,11 +1091,11 @@ test('fire meditation restores ten percent of current missing mana on each of fo
  e.applyActionDamage(enemy,s,e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:1}]}));assert.equal(s.channelAction,null);assert.equal(s.mp,10);
 });
 
-test('fire revised data normalizes and equips all five skills with burst and zero cooldown attack ahead of fallback',()=>{
+test('fire revised data normalizes and equips all six skills with burst and zero cooldown attack ahead of fallback',()=>{
  const e=fireEngine();for(const id of ['flame','ignite','lizard','meditation','drunken'])assert.equal(e.isSkillExecutable(e.fire(id)),true,id);
  assert.deepEqual([e.fire('ignite').castTime,e.fire('ignite').cooldown,e.fire('ignite').actions[0].coefficients[0].value],[1.5,0,120]);
- assert.deepEqual([e.fire('drunken').castTime,e.fire('drunken').cooldown,e.fire('drunken').actions[0].coefficients[0].value],[3,12,250]);
- const chars=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));const ids=chars.find(c=>c.skillIds?.includes('skill_class_fire_ignite')).skillIds.filter(id=>e.getSkillById(id)?.slot!=='optional');assert.equal(ids.length,5);assert.equal(ids.at(-1),e.fire('ignite').id);
+ assert.deepEqual([e.fire('drunken').castTime,e.fire('drunken').cooldown,e.fire('drunken').actions[0].coefficients[0].value],[1,0,300]);
+ const chars=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));const ids=chars.find(c=>c.skillIds?.includes('skill_class_fire_ignite')).skillIds.filter(id=>e.getSkillById(id)?.slot!=='optional');assert.equal(ids.length,6);assert.ok(ids.includes(e.fire('shock').id));
  const source=unit(e),target=unit(e,'enemy',110);source.skillIds=ids;source.mp=source.maxMp;
  assert.equal(e.tryUseReadySkill(source,[source],[target]),true);assert.equal(source.pendingAction.skill.id,e.fire('lizard').id);
  e.interruptBattleCast(source,'test');source.mp=source.maxMp;source.skillCooldowns[e.fire('lizard').id]=180;
@@ -1151,10 +1151,10 @@ test('fire quick meditation channels three free thirteen-percent pulses and pres
  for(let i=0;i<180;i++)e.updateBattleChannel(s);assert.ok(Math.abs(s.mp-34.1497)<1e-8);assert.equal(s.channelAction,null);assert.equal(s.skillCooldowns[meditation.id],1200);
 });
 
-test('fire explosion maniac permits one additional normal cast before the twelve-second cooldown',()=>{
+test('fire explosion maniac permits exactly two ultimate casts without MP or cooldown',()=>{
  const {e,s,t,runtime}=selectedFire(['explosion_maniac']);s.skillIds=[e.fire('drunken').id,e.fire('explosion_maniac').id];
- for(let cast=0;cast<2;cast++) {assert(e.tryUseReadySkill(s,e.playerSquad,e.enemySquad));assert.equal(s.castTimer,180);for(let i=0;i<180;i++)e.updateCast(s);assert.equal(s.skillCooldowns[e.fire('drunken').id],cast===0?0:720);}
- assert.equal(s.mp,80);assert.equal(e.tryUseReadySkill(s,e.playerSquad,e.enemySquad),false);assert.equal(t.hp,9500);
+ for(let cast=0;cast<2;cast++) {assert(e.tryUseReadySkill(s,e.playerSquad,e.enemySquad));assert.equal(s.castTimer,60);for(let i=0;i<60;i++)e.updateCast(s);assert.equal(s.skillCooldowns[e.fire('drunken').id],0);}
+ assert.equal(s.mp,100);assert.equal(e.tryUseReadySkill(s,e.playerSquad,e.enemySquad),false);assert.equal(t.hp,9400);
 });
 
 function sniperEngine() {
@@ -2237,7 +2237,7 @@ test('serum channel stops on insufficient HP and interruption; dead field owner 
 
 test('serum definitions normalize repeatedly without losing optional, pulse, and field settings',()=>{
  const e=serumEngine(),once=JSON.stringify(e.skillsJson);e.skillsJson=e.normalizeSkillJson(e.skillsJson);assert.equal(JSON.stringify(e.skillsJson),once);
- assert.equal(e.getSkillsForClass('혈청형').length,11);
+ assert.equal(e.getSkillsForClass('혈청형').length,12);
  assert.equal(e.runtime('transfusion').channel.pulseResourceCosts[0].value,5);
  assert.equal(e.runtime('barrier').actions[0].fieldFollowSource,true);
 });
@@ -2369,7 +2369,7 @@ function engine() {
   vm.runInContext(uiSource.slice(portraitStart,uiSource.indexOf('\n}',portraitStart)+2),context);
   const abilityStart=uiSource.indexOf('function getStatAbilityBonus(');
   vm.runInContext(uiSource.slice(abilityStart,uiSource.indexOf('\n}',abilityStart)+2),context);
-  for (const file of ['js/battle-events.js', 'js/skill-channel.js', 'js/skill-passives.js', 'js/skill-effects.js', 'js/skill.js', 'js/rune.js', 'js/entity.js', 'js/battle.js', 'js/record.js', 'js/monster.js']) {
+  for (const file of ['js/battle-events.js', 'js/skill-channel.js', 'js/skill-passives.js', 'js/skill-effects.js', 'js/skill.js', 'js/rune.js', 'js/entity.js', 'js/robot.js', 'js/battle.js', 'js/record.js', 'js/monster.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context);
   }
   // Most effect tests exercise combat after the opening ultimate lockout.
@@ -4939,7 +4939,7 @@ test('mage element choice data uses lightning by default and is assigned before 
  const characters=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));
  const choice=skills.find(item=>item.id==='skill_class_mage_element_choice'),mage=characters.find(item=>item.name==='마법사');
  assert.equal(choice.slot,'choice_prebattle');assert.equal(choice.choice.defaultOptionId,'lightning');assert.deepEqual(Array.from(e.getAvailableSkillChoice(choice,mage.skillIds.filter(id=>skills.find(s=>s.id===id)?.slot!=='optional')).options,option=>option.id),['lightning','wind','earth']);
- assert.deepEqual(mage.skillIds.filter(id=>skills.find(s=>s.id===id)?.slot!=='optional'),['skill_class_mage_element_choice','skill_class_mage_barrier','skill_class_mage_area','skill_class_mage_quick','skill_class_mage_arrow']);
+ assert.equal(mage.skillIds[0],choice.id);for (const id of ['element_choice','barrier','area','quick','arrow','explosion']) assert.ok(mage.skillIds.includes('skill_class_mage_'+id));
 });
 
 test('scholar brain muscle continuously converts magic and resources without double counting',()=>{
@@ -6113,4 +6113,192 @@ test('druid seed recovery benefits from garden once while growth cannot be dispe
  const {e,s,t,enemy}=revisedDruid();t.hp=1;e.applySkill(s,t,e.runtime('flower_garden'));e.applySkill(s,t,e.runtime('life_seed'));
  const hit=e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:1}]});t.hp=10;e.applyActionDamage(enemy,t,hit);assert.equal(t.hp,99);assert.equal(t.maxHp,150);
  const remove=e.normalizeSkillAction({type:'delete_buff',target:'enemy',effect:{dispelMode:'all',dispelPolarity:'beneficial'}});e.applySkill(enemy,t,skill(e,remove));assert.equal(t.maxHp,150);
+});
+
+function revisedPuppet(options=[]) {
+ const e=puppetEngine(),s=unit(e),t=unit(e,'enemy',110);s.atk=100;s.skillIds=['master','attack','heal','cult','dance','marionette',...options].map(id=>e.puppet(id).id);e.applySkill(s,s,e.puppet('master'));const doll=e.getLivingOwnedSummons(s)[0];doll.x=100;doll.y=100;t.hp=t.maxHp=1000;return {e,s,t,doll};
+}
+test('puppet revised doll blocks all healing and rolls back unmitigated actual damage',()=>{
+ const {e,s,t,doll}=revisedPuppet();doll.hp=20;s.hp=10;
+ assert.equal(e.applyActionHeal(s,doll,{healResource:'HP',coefficients:[{type:'fixed',value:100}]}),0);
+ assert.equal(e.applyResourceGain(doll,'HP',100).gained,0);
+ e.applyTimedEffectAction(s,doll,e.normalizeSkillAction({type:'add_buff',duration:5,effect:{id:'max_hp',stat:'maxHp',mode:'flat',value:100}}));assert.equal(doll.hp,20);
+ e.applyActionDamage(doll,t,e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:100}]}),{slot:'basic'});
+ assert.equal(doll.hp,15);assert.equal(s.hp,40);assert.equal(s.activeEffects.find(x=>x.mode==='heal_absorb').absorbRemaining,30);
+});
+test('puppet shell rollback module and pistol apply only when selected',()=>{
+ const {e,s,t,doll}=revisedPuppet(['shell','rollback_module','pistol_doll']);assert.equal(doll.entityReceivedDamagePercent,10);assert.equal(doll.attackRange,5);
+ const hp=doll.hp;e.applyActionDamage(doll,t,e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:100}]}),{slot:'basic'});assert.equal(doll.hp,hp-3);
+});
+test('puppet discord increases actual healing and doubles only curse accumulation',()=>{
+ const {e,s}=revisedPuppet(['discord']);const ally=unit(e);ally.hp=1;e.applyActionHeal(s,ally,{healResource:'HP',coefficients:[{type:'fixed',value:10}]});assert.equal(ally.hp,13);assert.equal(ally.activeEffects[0].absorbRemaining,24);
+});
+test('puppet marionette joins command and dance without inheriting the primary death link',()=>{
+ const {e,s,t,doll}=revisedPuppet();doll.x=105;const foe=unit(e,'enemy',115);foe.hp=foe.maxHp=1000;t.atk=30;
+ e.applySkill(s,t,e.puppet('marionette'));assert.equal(t.side,'player');assert.equal(e.getCommandOrigins(s,'puppet_doll').length,2);assert(e.isPuppetActor(t));
+ e.applySkill(s,foe,e.puppet('attack'));assert.equal(foe.hp,920);assert(t.hp<1000);
+ t.hp=0;e.syncAliveState(t);assert(s.alive);assert.equal(t.side,'enemy');
+});
+test('puppet marionette expires and all six basic stat reductions restore outside curse aura',()=>{
+ const {e,s,t,doll}=revisedPuppet(['cursed_doll']);t.attributes={str:10,vit:10,agi:10,focus:10,int:10,wis:10};e.updatePuppetActors();for(const value of Object.values(t.attributes))assert.equal(value,8);
+ t.x=500;e.updatePuppetActors();for(const value of Object.values(t.attributes))assert.equal(value,10);
+ t.x=110;e.applySkill(s,t,e.puppet('marionette'));for(let i=0;i<480;i++)e.updateBattleEffects();assert.equal(t.side,'enemy');assert(!e.isPuppetActor(t));
+});
+test('puppet fanatics adds attack rate without cult healing and twelve definitions normalize',()=>{
+ const {e,s}=revisedPuppet(['fanatics']);const ally=unit(e);e.applySkill(s,ally,e.getRuntimeSelectionSkill(s,e.puppet('cult')));assert.equal(ally.attackSpeed,1/1.4);assert.equal(e.skillsJson.filter(x=>x.className==='인형술사').length,12);
+});
+
+function mimicEngine(options=[]) {
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/skills.json'),'utf8')));
+ e.cloneEntity=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/entities/mimic_clone.json'),'utf8'));vm.runInContext('entitiesJson.push(cloneEntity)',e);
+ const owner=unit(e);owner.atk=100;owner.magic=50;owner.skillIds=['life','copy1','copy2','copy3','copy4','self_clone',...options].map(id=>'skill_class_mimic_'+id);owner.skillSelections={};
+ e.mimic=id=>e.getSkillById('skill_class_mimic_'+id);
+ const original=e.normalizeSkillJson([{id:'mimic_test_spell',className:'마법사',name:'test spell',slot:'active',icon:'assets/images/skills/test.png',description:'original',cooldown:10,castTime:1,resourceCosts:[{resource:'MP',mode:'fixed',value:10}],actions:[{type:'deal_damage',target:'enemy',area:3,damageType:'magic',coefficients:[{type:'calculated',field:'magic',calc:'percent',value:100},{type:'fixed',value:10}]}]}]).find(x=>x.id==='mimic_test_spell');e.skillsJson.push(original);return {e,owner,original};
+}
+test('mimic four prebattle slots preserve original icon effects and forbid duplicates or excluded skill categories',()=>{
+ const {e,owner,original}=mimicEngine();owner.skillSelections[e.mimic('copy1').id]=original.id;owner.skillSelections[e.mimic('copy2').id]=original.id;
+ const skills=e.getEquippedSkills(owner);assert.equal(skills.filter(s=>s.mimicOriginal).length,1);const copy=skills.find(s=>s.mimicOriginal);assert.equal(copy.icon,original.icon);assert.equal(copy.castTime,1);assert.equal(copy.actions[0].coefficients[0].field,'atk');assert.equal(original.actions[0].coefficients[0].field,'magic');assert.equal(copy.actions[0].damageType,'magic');
+ const candidates=e.getMimicCandidates();assert(!candidates.some(s=>s.className==='인형술사'));assert(!candidates.some(s=>s.slot!=='active'));assert(!candidates.some(s=>s.actions.some(a=>a.type==='command_summon')));
+ owner.magic=200;assert.equal(e.getEquippedSkills(owner).find(s=>s.mimicOriginal).actions[0].coefficients[0].field,'magic');
+});
+test('mimic optional enhancements affect only copied skills and cap at three',()=>{
+ const {e,owner,original}=mimicEngine(['frugal','wide','efficient','talkative']);owner.skillSelections[e.mimic('copy1').id]=original.id;
+ const copy=e.getEquippedSkills(owner).find(s=>s.mimicOriginal);assert.equal(copy.resourceCosts[0].value,9);assert.equal(copy.actions[0].area,4);assert(Math.abs(copy.actions[0].coefficients[0].value-110)<1e-8);assert.equal(copy.actions[0].coefficients[1].value,10);assert.equal(copy.cooldown,10);
+ const ult=e.getEquippedSkills(owner).find(s=>s.id===e.mimic('self_clone').id);assert.equal(ult.actions[0].duration,15);assert.equal(ult.actions[0].inheritStats.atk,80);
+});
+test('mimic healing and cooldown options preserve fixed coefficient enhancement exclusion',()=>{
+ const {e,owner,original}=mimicEngine(['healer','talkative','efficient']);original.actions=[e.normalizeSkillAction({type:'heal',target:'ally',healResource:'HP',coefficients:[{type:'calculated',field:'magic',calc:'percent',value:100},{type:'fixed',value:10}]})];owner.skillSelections[e.mimic('copy1').id]=original.id;
+ const copy=e.getEquippedSkills(owner).find(s=>s.mimicOriginal);assert.equal(copy.cooldown,9.5);assert(Math.abs(copy.actions[0].coefficients[0].value-143)<1e-8);assert.equal(copy.actions[0].coefficients[1].value,13);
+});
+test('mimic clone inherits selected spell slots at eighty percent without recursive ultimate and expires',()=>{
+ const {e,owner,original}=mimicEngine();owner.skillSelections[e.mimic('copy1').id]=original.id;e.applySkill(owner,owner,e.getRuntimeSelectionSkill(owner,e.mimic('self_clone')));
+ const clone=e.getLivingOwnedSummons(owner)[0];assert(clone);assert.equal(clone.atk,80);assert.equal(clone.magic,40);assert.equal(clone.summonTicks,900);assert.equal(e.getEquippedSkills(clone).filter(s=>s.mimicOriginal).length,1);assert(!e.getEquippedSkills(clone).some(e.isUltimateSkill));
+ const enemy=unit(e,'enemy',110);enemy.hp=enemy.maxHp=1000;const spell=e.getEquippedSkills(clone).find(s=>s.mimicOriginal);e.applySkill(clone,enemy,spell);assert.equal(enemy.hp,910);
+ for(let i=0;i<900;i++)e.updateSummonLifetimes();assert.equal(clone.alive,false);
+});
+test('mimic perfect creation grants full stats and ultimate uses the thirty second one use restriction',()=>{
+ const {e,owner}=mimicEngine(['perfect']);const ult=e.getRuntimeSelectionSkill(owner,e.mimic('self_clone'));assert.equal(ult.actions[0].inheritStats.atk,100);
+ vm.runInContext('combatEventTick=1799;',e);assert(!e.canActivateSkill(owner,ult));vm.runInContext('combatEventTick=1800;',e);assert(e.canActivateSkill(owner,ult));e.applySkill(owner,owner,ult);assert.equal(e.getLivingOwnedSummons(owner)[0].atk,100);owner.skillUseCounts={[ult.id]:1};assert(!e.canActivateSkill(owner,ult));
+});
+
+function robotEngine(start='knight',options=[]) {
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/skills.json'),'utf8')));const s=unit(e);s.attributes={str:10,vit:10,agi:10,focus:10,int:10,wis:10};s.role='tank';s.speed=1;s.attackSpeed=1;
+ e.robot=id=>e.getSkillById('skill_class_robot_'+id);s.skillIds=e.skillsJson.filter(skill=>skill.className==='어정쩡 로봇' && skill.slot!=='optional').map(skill=>skill.id).concat(options.map(id=>e.robot(id).id));s.skillSelections={[e.robot('cycle').id]:start};e.initializeRobotCycle(s);e.runtime=id=>e.getRuntimeSelectionSkill(s,e.robot(id));return {e,s};
+}
+test('robot starts selected mode with exactly four active skills and swaps after 14.5 plus 0.5 seconds',()=>{
+ const {e,s}=robotEngine();assert.equal(s.attributes.str,20);assert.equal(s.attributes.vit,20);assert.equal(e.getEquippedSkills(s).filter(x=>x.robotMode).length,4);assert(e.getEquippedSkills(s).filter(x=>x.robotMode).every(x=>x.robotMode==='knight'));
+ for(let i=0;i<870;i++)e.updateBattleEffects();assert(e.isRobotTransition(s));assert.equal(e.getEquippedSkills(s).length,0);
+ const enemy=unit(e,'enemy',110);const hp=s.hp;e.applyActionDamage(enemy,s,e.normalizeSkillAction({type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:100}]}));assert.equal(s.hp,hp);
+ for(let i=0;i<30;i++)e.updateBattleEffects();assert.equal(s.robotState.mode,'assassin');assert.equal(s.attributes.str,10);assert.equal(s.attributes.agi,20);assert(e.getEquippedSkills(s).filter(x=>x.robotMode).every(x=>x.robotMode==='assassin'));
+});
+test('robot weighted selected mode golden transition and accumulated entries follow the full cycle',()=>{
+ const {e,s}=robotEngine('destroyer',['weighted','golden','accumulate']);assert.equal(s.magic,61);assert.equal(s.robotState.growth.magic,1);
+ for(let i=0;i<1710;i++)e.updateBattleEffects();assert.equal(s.robotState.transition,90);
+ for(let i=0;i<90;i++)e.updateBattleEffects();assert.equal(s.robotState.mode,'support');assert.equal(s.robotState.growth.maxMp,4);
+ for(let i=0;i<600;i++)e.updateBattleEffects();assert.equal(s.robotState.mode,'knight');assert.equal(s.robotState.growth.maxHp,20);
+ for(let i=0;i<1200;i++)e.updateBattleEffects();assert.equal(s.robotState.mode,'destroyer');assert.equal(s.robotState.growth.magic,2);
+});
+test('robot transformation interrupts casting channels and unfinished combos and blocks movement',()=>{
+ const {e,s}=robotEngine('assassin');const enemy=unit(e,'enemy',130);s.pendingAction={type:'attack',target:enemy};s.castTimer=10;s.skillComboStages={combo:1};s.robotState.elapsed=869;
+ e.updateBattleEffects();assert.equal(s.pendingAction,null);assert.equal(s.castTimer,0);assert.equal(Object.keys(s.skillComboStages).length,0);const x=s.x;e.moveUnit(s,[enemy]);assert.equal(s.x,x);
+});
+test('robot R P K modules modify every configured mode skill without changing definitions',()=>{
+ const {e}=robotEngine('knight',['module_r','module_p','module_k']);assert.equal(e.runtime('knight_strike').actions[0].area,3);assert.equal(e.runtime('knight_taunt').actions[0].duration,3);assert.equal(e.runtime('knight_guard').actions[0].effect.uses,2);
+ assert.equal(e.runtime('assassin_combo').combo.stages[1].actions[0].coefficients[0].value,135);assert.equal(e.runtime('assassin_bleed').actions[0].duration,8);assert.equal(e.runtime('assassin_stealth').actions[1].effect.value,30);
+ assert.equal(e.runtime('destroyer_arrow').castTime,1.5);assert.equal(e.runtime('destroyer_vulcan').cooldown,8);assert.equal(e.runtime('destroyer_root').actions[0].duration,3);
+ assert.equal(e.runtime('support_heal').channel.duration,2);assert.equal(e.runtime('support_heal').actions[0].coefficients[0].value,30);assert.equal(e.runtime('support_totem').resourceCosts[0].value,0);assert.equal(e.runtime('support_agility').actions[0].duration,6);assert.equal(e.robot('destroyer_arrow').castTime,2.5);
+});
+test('robot stealth empowers only the first basic attack and ultimate aura excludes self and ends with channel',()=>{
+ const {e,s}=robotEngine('assassin');const enemy=unit(e,'enemy',110),ally=unit(e,'player',105);enemy.hp=enemy.maxHp=1000;
+ e.applySkill(s,s,e.runtime('assassin_stealth'));const basic=e.normalizeSkillJson([{id:'robot_basic',name:'basic',slot:'basic',actions:[{type:'deal_damage',target:'enemy',damageType:'fixed',coefficients:[{type:'fixed',value:20}]}]}]).find(x=>x.id==='robot_basic');
+ const prepared=e.prepareAttackOutcome(s,enemy,basic);assert.equal(prepared.actions[0].coefficients[0].value,30);e.breakAttackConcealment(s,prepared,true);assert(!e.hasEvasiveConcealment(s));assert.equal(e.prepareAttackOutcome(s,enemy,basic).actions[0].coefficients[0].value,20);
+ const ult=e.runtime('helper');e.startBattleChannel(s,{type:'skill',target:s},ult);assert(!s.activeEffects.some(x=>x.id==='robot_강한 조력자'));assert(ally.activeEffects.some(x=>x.id==='robot_강한 조력자'));e.finishBattleChannel(s,'test');assert(!ally.activeEffects.some(x=>x.id==='robot_강한 조력자'));
+});
+test('robot support mode entry restores five percent and mode cooldowns keep ticking',()=>{
+ const {e,s}=robotEngine('destroyer');s.hp=10;s.mp=10;s.st=10;s.skillCooldowns[e.robot('knight_strike').id]=100;s.robotState.elapsed=869;for(let i=0;i<31;i++){e.updateBattleEffects();e.tickSkillCooldowns(s);}
+ assert.equal(s.robotState.mode,'support');assert.equal(s.hp,15);assert.equal(s.st,15);assert(s.mp>10);assert.equal(s.skillCooldowns[e.robot('knight_strike').id],69);
+});
+test('robot data contains sixteen mode skills four weapon slots and no mimic candidates',()=>{
+ const {e,s}=robotEngine();const skills=e.skillsJson.filter(x=>x.className==='어정쩡 로봇');assert.equal(skills.length,24);assert.equal(skills.filter(x=>x.robotMode).length,16);for(const skill of skills)assert(e.isSkillExecutable(skill),skill.name);assert.equal(e.getRobotWeaponSlots().length,4);assert(!e.getMimicCandidates().some(x=>x.className==='어정쩡 로봇'));
+ e.resetUnitForBattle(s);assert.equal(s.robotState.mode,'knight');assert.equal(s.attributes.str,20);
+});
+
+test('robot entering modes swaps the active weapon range and attack profile without summing other loadouts',()=>{
+ const {e,s}=robotEngine();s.robotLoadouts=['knight','assassin','destroyer','support'].map((id,i)=>({maxHp:100,maxMp:100,maxSt:100,baseBp:0,atk:10+i*10,magic:20,speed:1,attackSpeed:1,castSpeed:1,defense:0,resistance:0,attackRange:1+i,attackType:i===2?'magic':'physical',attributes:{str:10,vit:10,agi:10,focus:10,int:10,wis:10},weaponAttacks:[{slot:'modeWeapon_'+id,attackRange:1+i,atk:10+i*10,attackSpeed:1}],itemSkillModifiers:[]}));
+ for(const [i,id] of ['knight','assassin','destroyer','support'].entries()) {e.enterRobotMode(s,id);assert.equal(s.attackRange,1+i);assert.equal(s.weaponAttacks.length,1);assert.equal(s.weaponAttacks[0].slot,'modeWeapon_'+id);const action=e.getEquippedSkills(s).find(x=>x.robotMode)?.actions[0];assert.equal(e.getActionRangePixels(s,action),10*(1+i));}
+});
+
+test('robot support mode approaches injured allies instead of chasing enemies',()=>{
+ const {e,s}=robotEngine('support');const ally=unit(e,'player',20),enemy=unit(e,'enemy',200);ally.hp=10;const x=s.x;e.moveUnit(s,[enemy]);assert(s.x<x);
+});
+
+
+test('updated ultimates: knight gifts recipient mounts without resetting existing horse',()=>{
+ const {e,owner,horse}=knightEngine(['stable','vulnerable','march']);
+ const ally=unit(e,'player',120),far=unit(e,'player',170);ally.speed=2;
+ const before=horse(),hp=before.hp;const ult=e.getSkillById('skill_class_knight_order');
+ e.applySkill(owner,owner,ult);
+ const gift=e.getLivingOwnedSummons(ally,'knight_magic_horse')[0];
+ assert.ok(gift);assert.equal(gift.maxHp,500);assert.equal(gift.summonTicks,600);assert.equal(gift.owner,ally);
+ assert.equal(gift.protectOwnerPercent,20);assert.equal(gift.targetable,false);assert.equal(gift.collidable,false);
+ assert.equal(e.getLivingOwnedSummons(far,'knight_magic_horse').length,0);
+ assert.equal(horse(),before);assert.equal(before.hp,hp);assert.equal(before.summonTicks,null);
+ assert.equal(ally.speed,2.6);assert.ok(ally.activeEffects.some(x=>x.id==='knight_haste_atk'));
+ assert.ok(owner.activeEffects.some(x=>x.id==='knight_haste_atk'));
+ e.applySkill(owner,owner,ult);assert.equal(e.getLivingOwnedSummons(ally,'knight_magic_horse').length,1);
+ gift.alive=false;e.recalculateBattleBuffs(ally);assert.equal(ally.speed,2);
+});
+
+test('updated ultimates: mage elemental modifiers and sniper inclusive HP threshold',()=>{
+ for(const [element,percent] of [['lightning',325],['earth',287.5],['wind',250]]) {
+  const {e,source}=mageEngine(element);source.skillIds.push('skill_class_mage_explosion');
+  const ult=e.getRuntimeSelectionSkill(source,e.getSkillById('skill_class_mage_explosion'));
+  assert.equal(ult.actions[0].coefficients[0].value,percent);assert.equal(ult.castTime,0);
+  assert.equal(ult.actions[0].splashPercent || 0,0);
+ }
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
+ const s=unit(e),t=unit(e,'enemy',110);s.atk=10;t.hp=80;
+ const ult=e.getSkillById('skill_class_sniper_destruction_arrow');
+ assert.equal(e.isActionTargetEligible(s,t,ult.actions[0],ult),true);t.hp=79.99;
+ assert.equal(e.isActionTargetEligible(s,t,ult.actions[0],ult),false);t.hp=80;
+ e.applySkill(s,t,ult);assert.equal(t.hp,50);
+ s.skillUseCounts[ult.id]=1;assert.equal(e.canActivateSkill(s,ult),false);
+ s.skillUseCounts[ult.id]=0;vm.runInContext('combatEventTick=1799',e);assert.equal(e.canActivateSkill(s,ult),false);
+});
+
+test('updated ultimates: serum stores actual damage on both teams in fixed area and splits expiry healing',()=>{
+ const e=serumEngine(),s=e.owner,ally=unit(e,'player',120),enemy=unit(e,'enemy',130),outside=unit(e,'enemy',180);
+ s.hp=ally.hp=20;enemy.hp=100;const ult=e.serum('blood_world');e.applySkill(s,s,ult);
+ const hit={type:'deal_damage',target:'enemy',damageType:'fixed',coefficients:[{type:'fixed',value:20}]};
+ e.applyActionDamage(enemy,ally,hit,{id:'test'}); // lethal actual20 also contributes
+ e.applyActionDamage(s,enemy,hit,{id:'test'});
+ e.applyActionDamage(s,outside,hit,{id:'test'});
+ ally.alive=true;ally.hp=20;s.x=130; // field must not follow caster
+ assert.equal(vm.runInContext("battleFields[0].x",e),100);
+ for(let i=0;i<300;i++)e.updateBattleFields();
+ assert.equal(s.hp,24);assert.equal(ally.hp,24);
+});
+
+test('updated ultimates: fire new shock and ultimate share flame pools with optional second use',()=>{
+ const {e,s,t,runtime}=selectedFire(['explosion_maniac']);
+ const ult=runtime('drunken');assert.equal(ult.slot,'ultimate');assert.equal(ult.castTime,1);assert.ok(ult.resourceCosts.every(c=>c.value===0));
+ assert.equal(e.getUltimateUseLimit(s,ult),2);
+ e.applySkill(s,t,ult);assert.equal(t.hp,9700);assert.equal(t.activeEffects.find(x=>x.mode==='damage_pool').poolRemaining,30);
+ const shock=e.fire('shock');assert.equal(shock.cooldown,10);assert.equal(shock.resourceCosts[0].value,15);
+ e.applySkill(s,t,shock);assert.equal(t.activeEffects.find(x=>x.mode==='damage_pool').poolRemaining,43);
+ s.skillUseCounts[ult.id]=1;assert.equal(e.canActivateSkill(s,ult),true);
+ s.skillUseCounts[ult.id]=2;assert.equal(e.canActivateSkill(s,ult),false);
+ s.skillIds=s.skillIds.filter(id=>id!==e.fire('explosion_maniac').id);assert.equal(e.getUltimateUseLimit(s,ult),1);
+});
+
+
+test('updated ultimates: mount lifetime expires and serum overheal is not redistributed',()=>{
+ const {e,owner}=knightEngine();const ally=unit(e,'player',120);
+ e.applySkill(owner,owner,e.getSkillById('skill_class_knight_order'));
+ const gift=e.getLivingOwnedSummons(ally,'knight_magic_horse')[0];
+ for(let i=0;i<600;i++)e.updateSummonLifetimes();assert.equal(gift.alive,false);
+ const blood=serumEngine(),s=blood.owner,a=unit(blood,'player',110),enemy=unit(blood,'enemy',130);
+ s.hp=99;a.hp=1;blood.applySkill(s,s,blood.serum('blood_world'));
+ blood.applyActionDamage(s,enemy,{type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:100}]},{id:'test'});
+ for(let i=0;i<300;i++)blood.updateBattleFields();assert.equal(s.hp,100);assert.equal(a.hp,11);
 });

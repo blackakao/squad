@@ -1,5 +1,20 @@
 # 데이터 구조
 
+### 어정쩡 로봇 (2026-12-07)
+
+스킬 `robotCycle`/`robotMode`, 선택 `robotModifier`, 효과 `basicAttackBonusPercent`, 장비 규칙 `robotModeWeapons`, 장비 키 `modeWeapon_knight/assassin/destroyer/support`를 보존한다. 시작 모드는 기존 `skillSelections[패시브 ID]`에 저장한다. `robotState/robotLoadouts`는 전투 전용이다. [계약](SKILL_ENGINE.md#어정쩡-로봇-구현--2026-12-07).
+
+
+### 복제술사 (2026-12-07)
+
+`copyChoice` 동적 선택 슬롯은 기존 `skillSelections`에 원본 스킬 ID를 저장한다. `mimicRule`/`selfClone`/선택 보정 `mimicModifier`를 보존하며 실행 복사본의 `mimicOriginal`은 런타임 참조다. [계약](SKILL_ENGINE.md#복제술사-구현--2026-12-07).
+
+
+### 인형술사 확장 (2026-12-07)
+
+스킬 `puppetRule`/`puppetDance`, 선택 `puppetModifier`, 효과 `puppetLink`를 보존한다. 임시 인형은 진영 전환 효과로 관리하고 원본 주소환수와 구분한다. [계약](SKILL_ENGINE.md#인형술사-전체-재개편--2026-12-07).
+
+
 ### 드루이드 비용 기반 해제·꽃씨 (2026-12-07)
 
 효과 설정 `dispelCostCategory`/`damageSeed`, 액션 `requireExecutionHpHealing`, 선택 보정 `seedGrowthOnly`, 필드 오라 모드 `received_healing_percent`를 보존한다. 효과의 `dispelCategories`, 꽃씨 성장 및 회복 성공 이력은 전투 런타임 값이다. 해제 이벤트에 `effectPolarity`를 제공한다. [계약](SKILL_ENGINE.md#드루이드-전체-재개편--2026-12-07).
@@ -611,3 +626,8 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 ### 룬술사 전체 재개편 · 2026-12-06
 
 룬 정의의 선택 `family` 필드는 myth/apocalypse/빈 값이며 기존 미기재 데이터는 기타로 유지한다. `pulse_runes` 액션은 기존 타이머를 보존하여 소유 룬을 발동하고 `interrupt`는 잔류 상태 없이 시전을 차단한다. 실행 규칙 `runeChannel:{advancePerSecond,suspendTimers,resetOnEnd}`, 선택 보정 `runeCountAdd/unifiedRuneIntervalReduction/requiredMeleeWeapon`을 추가했다. 지혜 버프는 `stat:wis,mode:attribute`로 저장한다. 기존 4개 룬 ID와 효과 스킬 ID는 보존하고 이름·수치를 새 설계로 이전했다. [현재 계약](SKILL_ENGINE.md#룬술사-전체-재개편--2026-12-06).
+
+
+### 2026-12-07 궁극기 확장 필드
+
+스킬 액션에 `grantMount`(수신자 소유 임시 탈것), `targetHpAtLeast`(HP 비율 하한), `fieldDamageStorePercent`(영역 실제 피해 축적률), `fieldSplitStoredHealing`(만료 시 아군 균등 회복)을 지원한다. 기존 저장값은 각 필드 생략 시 비활성이다. 스킬 편집 저장에도 보존한다. [계약](SKILL_ENGINE.md#5개-직업-궁극기-추가화염술사-개편--2026-12-07).

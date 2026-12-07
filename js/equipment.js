@@ -2,6 +2,7 @@
 
 function normalizeEquipmentRules(rules = {}) {
   return {
+    ...(rules.robotModeWeapons === true ? {robotModeWeapons:true} : {}),
     ...(Array.isArray(rules?.allowedWeaponCategories) && rules.allowedWeaponCategories?.length ? {allowedWeaponCategories:[...new Set(rules.allowedWeaponCategories.map(String))]} : {}),
     extraWeaponSlots: Math.max(0, Math.min(5, Math.floor(Number(rules?.extraWeaponSlots) || 0))),
     twoHandSingleSlot: rules?.twoHandSingleSlot === true,
@@ -12,13 +13,13 @@ function normalizeEquipmentRules(rules = {}) {
 function getEffectiveEquipmentRules(character={}) {
   const rules=normalizeEquipmentRules(character.equipmentRules);
   const traits=typeof getBattleTraits === "function" ? getBattleTraits(character) : {};
-  return {...rules,twoHandSingleSlot:rules.twoHandSingleSlot || traits.twoHandSingleSlot === true,backShieldSlot:traits.backShieldSlot === true};
+  return {...rules,...(typeof getRobotPassive === "function" && getRobotPassive(character) ? {robotModeWeapons:true} : {}),twoHandSingleSlot:rules.twoHandSingleSlot || traits.twoHandSingleSlot === true,backShieldSlot:traits.backShieldSlot === true};
 }
 
 function getCharacterEquipmentSlots(character = {}) {
   const rules = getEffectiveEquipmentRules(character);
   return [
-    ...EQUIPMENT_SLOTS,
+    ...(rules.robotModeWeapons && typeof getRobotWeaponSlots === "function" ? [...EQUIPMENT_SLOTS.filter(slot=>!isWeaponSlot(slot.key)),...getRobotWeaponSlots()] : EQUIPMENT_SLOTS),
     ...(rules.backShieldSlot || character.equipment?.backShield || character.equipmentSets?.some(set=>set.equipment?.backShield) ? [{key:"backShield",label:rules.backShieldSlot ? "등 방패 (능력치 전용)" : "등 방패 (비활성)",inactive:!rules.backShieldSlot}] : []),
     ...Array.from({ length: rules.extraWeaponSlots }, (_, index) => ({
       key: `extraWeapon${index + 1}`,
@@ -261,7 +262,7 @@ function getCharacterEquipmentBonus(character) {
 
   return getCharacterEquipmentSlots(character).reduce((bonus, slot) => {
     const item = getItemById(equipment[slot.key]);
-    if (slot.inactive || !item || (slot.key === "backShield" && !canEquipItemToSlot(item,slot.key,character)) || (isWeaponItem(item) && getEffectiveEquipmentRules(character).allowedWeaponCategories?.length && !canEquipItemToSlot(item,slot.key,character))) {
+    if ((typeof isRobotEquipmentSlotActive === "function" && !isRobotEquipmentSlotActive(character,slot.key)) || slot.inactive || !item || (slot.key === "backShield" && !canEquipItemToSlot(item,slot.key,character)) || (isWeaponItem(item) && getEffectiveEquipmentRules(character).allowedWeaponCategories?.length && !canEquipItemToSlot(item,slot.key,character))) {
       return bonus;
     }
 
@@ -298,7 +299,7 @@ function getCharacterModifierItems(character,{excludeBackShield=false}={}) {
   return getCharacterEquipmentSlots(character).flatMap(slot => {
     if (excludeBackShield && slot.key === "backShield") return [];
     const item = getItemById(character?.equipment?.[slot.key]);
-    if (slot.inactive || !item || (slot.key === "backShield" && !canEquipItemToSlot(item,slot.key,character)) || (isWeaponItem(item) && getEffectiveEquipmentRules(character).allowedWeaponCategories?.length && !canEquipItemToSlot(item,slot.key,character))) return [];
+    if ((typeof isRobotEquipmentSlotActive === "function" && !isRobotEquipmentSlotActive(character,slot.key)) || slot.inactive || !item || (slot.key === "backShield" && !canEquipItemToSlot(item,slot.key,character)) || (isWeaponItem(item) && getEffectiveEquipmentRules(character).allowedWeaponCategories?.length && !canEquipItemToSlot(item,slot.key,character))) return [];
     if (isWeaponItem(item) && item.handType === "twoHand" && !getEffectiveEquipmentRules(character).twoHandSingleSlot) {
       if (seen.has(item.id)) return [];
       seen.add(item.id);
@@ -387,6 +388,7 @@ function canEquipItemToSlot(item, slotKey, character = null) {
   if (!item) {
     return false;
   }
+  if (slotKey.startsWith("modeWeapon_") && getEffectiveEquipmentRules(character ?? {}).robotModeWeapons) return isWeaponItem(item) && !["shield","방패"].includes(item.weaponCategory);
   if (slotKey === "backShield") return getEffectiveEquipmentRules(character ?? {}).backShieldSlot && ["shield","방패"].includes(item.weaponCategory);
 
   if (isWeaponItem(item)) {
@@ -431,7 +433,7 @@ function clearTwoHandWeaponIfNeeded(equipment, slotKey, character = null) {
 }
 
 function equipItemToSlot(equipment, item, slotKey, character = null) {
-  if (slotKey === "backShield") {equipment[slotKey]=item.id;return;}
+  if (slotKey === "backShield" || slotKey.startsWith("modeWeapon_")) {equipment[slotKey]=item.id;return;}
   if (isWeaponItem(item)) {
     const rules = getEffectiveEquipmentRules(character);
     if (isWeaponSlot(slotKey)) {
@@ -487,7 +489,7 @@ async function unequipItem(slotKey) {
 
   character.equipment = createEquipmentSlots(character.equipment, character);
   const currentItem = getItemById(character.equipment[slotKey]);
-  if (isWeaponItem(currentItem) && currentItem.handType === "twoHand" && !getEffectiveEquipmentRules(character).twoHandSingleSlot) {
+  if (!slotKey.startsWith("modeWeapon_") && isWeaponItem(currentItem) && currentItem.handType === "twoHand" && !getEffectiveEquipmentRules(character).twoHandSingleSlot) {
     WEAPON_SLOT_KEYS.forEach(weaponSlot => {
       if (character.equipment[weaponSlot] === currentItem.id) {
         character.equipment[weaponSlot] = "";

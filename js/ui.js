@@ -441,6 +441,7 @@ function getStatAbilityBonus(attributes = {}) {
 
 function getEquippedWeaponItemForCombat(character) {
   const equipment = createEquipmentSlots(character?.equipment, character);
+  if (typeof isRobotCharacter === "function" && isRobotCharacter(character)) return getItemById(equipment[`modeWeapon_${getRobotModeId(character)}`]) ?? null;
   const mainWeapon = getItemById(equipment.mainWeapon);
 
   if (isWeaponItem(mainWeapon)) {
@@ -456,7 +457,7 @@ function getCharacterWeaponAttacks(character) {
   const rules=getEffectiveEquipmentRules(character);
   const countedStandardTwoHand=new Set();
   return getCharacterEquipmentSlots(character).flatMap(slot=>{
-    if (!isCharacterWeaponSlot(character,slot.key)) return [];
+    if (!isCharacterWeaponSlot(character,slot.key) || (typeof isRobotEquipmentSlotActive === "function" && !isRobotEquipmentSlotActive(character,slot.key))) return [];
     const item=getItemById(equipment[slot.key]);
     if (!isWeaponItem(item) || (rules.allowedWeaponCategories?.length && !canEquipItemToSlot(item,slot.key,character))) return [];
     if (item.handType === "twoHand" && !rules.twoHandSingleSlot) {

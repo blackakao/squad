@@ -1944,9 +1944,9 @@
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_드렁큰 올리지.png",
     "description": "강하게 마법 공격을 한다.",
-    "slot": "active",
-    "cooldown": 12,
-    "castTime": 3,
+    "slot": "ultimate",
+    "cooldown": 0,
+    "castTime": 1,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -1955,13 +1955,7 @@
       "lockTarget": false,
       "receivedDamagePercent": 100
     },
-    "resourceCosts": [
-      {
-        "resource": "MP",
-        "mode": "fixed",
-        "value": 10
-      }
-    ],
+    "resourceCosts": [],
     "actions": [
       {
         "type": "deal_damage",
@@ -1989,7 +1983,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 250,
+            "value": 300,
             "effectId": ""
           }
         ],
@@ -2510,6 +2504,89 @@
     ]
   },
   {
+    "id": "skill_class_puppet_master",
+    "name": "인형술사 · 인형",
+    "className": "인형술사",
+    "slot": "passive",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "summon_entity",
+        "entityId": "puppet_doll",
+        "target": "self",
+        "duration": 0,
+        "count": 1,
+        "limit": 1,
+        "inheritMode": "replace",
+        "inheritStats": {
+          "hp": 50,
+          "mp": 50,
+          "st": 50,
+          "atk": 50,
+          "magic": 50,
+          "defense": 50,
+          "resistance": 50,
+          "speed": 50
+        }
+      }
+    ],
+    "passiveTrigger": {
+      "event": "battle_entry",
+      "chance": 100,
+      "healingCurseDuration": 30
+    },
+    "puppetRule": {
+      "receivedDamagePercent": 20,
+      "rollbackPercent": 5,
+      "range": 1,
+      "curseMultiplier": 1,
+      "healingPercent": 100,
+      "curseAura": false
+    },
+    "icon": "assets/images/skills/인형술사_인형의 주인.png",
+    "description": "인형을 소환해 싸운다. 인형술사의 치유는 해당 대상에게 치유량 만큼 저주를 내린다."
+  },
+  {
+    "id": "skill_class_puppet_attack",
+    "name": "인형술사 · 악귀공격",
+    "className": "인형술사",
+    "slot": "active",
+    "cooldown": 10,
+    "castTime": 0,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "command_summon",
+        "target": "enemy",
+        "originEntityId": "puppet_doll",
+        "summonCommand": "attack",
+        "rangeMode": "mainWeapon",
+        "maxTargets": 1,
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ],
+        "commandHealRadius": 5,
+        "commandHealPercent": 100
+      }
+    ],
+    "icon": "assets/images/skills/인형술사_악귀공격.png",
+    "description": "인형에게 명령을 내려 공격한다. 피해/회복, 물리피해-인형공격력-100%, 재사용-10, 시전-0, 소모-mp-10, 범위-5, 회복-hp-입힌피해량"
+  },
+  {
     "id": "skill_class_puppet_heal",
     "name": "인형술사 · 악귀저주",
     "className": "인형술사",
@@ -2520,44 +2597,271 @@
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 10
+        "value": 15
       }
     ],
     "actions": [
       {
         "type": "heal",
         "target": "ally",
-        "rangeMode": "custom",
-        "rangeValue": 5,
-        "maxTargets": 1,
+        "rangeMode": "mainWeapon",
         "healResource": "HP",
         "coefficients": [
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100
+            "value": 50
           }
         ]
       },
       {
         "type": "add_buff",
         "target": "ally",
-        "rangeMode": "custom",
-        "rangeValue": 5,
-        "maxTargets": 1,
-        "duration": 10,
+        "rangeMode": "mainWeapon",
+        "duration": 4,
         "effect": {
           "id": "puppet_cursed_power",
-          "name": "저주받은 힘",
+          "name": "cursed_power",
+          "stat": "atk",
           "mode": "percent",
-          "stat": "adaptiveOffense",
-          "value": 30
+          "value": 15,
+          "stackBonuses": [
+            {
+              "stat": "magic",
+              "mode": "percent",
+              "value": 15,
+              "minStacks": 1
+            }
+          ]
         }
       }
     ],
+    "lockExecutionTarget": true,
     "icon": "assets/images/skills/인형술사_악귀저주.png",
-    "description": "아군 1체를 회복하고 적응형 능력치를 올려준다."
+    "description": "아군에게 인형의 저주를 내려 회복시키고 능력치를 증가시킨다. 회복/버프, 재사용-15, 시전-0.5, 계수-공격력-100%, 지속-4, 회복-hp-공격력-50%, 소모-mp-15"
+  },
+  {
+    "id": "skill_class_puppet_cult",
+    "name": "인형술사 · 저주받은 교단",
+    "className": "인형술사",
+    "slot": "active",
+    "cooldown": 30,
+    "castTime": 1,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "rangeMode": "mainWeapon",
+        "area": 7,
+        "areaCenter": "self",
+        "duration": 3,
+        "effect": {
+          "id": "puppet_cursed_cult",
+          "name": "cursed_cult",
+          "mode": "basic_echo",
+          "value": 100,
+          "echoHealPercent": 0
+        }
+      }
+    ],
+    "icon": "assets/images/skills/인형술사_저주받은 교단.png",
+    "description": "아군에게 저주받은 교단임을 상기시키는 외침을 외쳐 이로운 효과를 부여한다. 버프/광역, 재사용-30, 시전-1, 범위-7, 지속-3"
+  },
+  {
+    "id": "skill_class_puppet_dance",
+    "name": "인형술사 · 인형의 춤",
+    "className": "인형술사",
+    "slot": "active",
+    "cooldown": 12,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "area": 4,
+        "areaCenter": "self",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 80
+          }
+        ]
+      }
+    ],
+    "puppetDance": true,
+    "icon": "assets/images/skills/인형술사_인형의 춤.png",
+    "description": "인형과 함께 춤을 춰 주변 적을 무찌른다. 입힌 피해만큼 아군을 회복시킨다. 광역/피해/회복, 범위-4(인형/본체), 재사용-12, 물리공격-공격력-80%, 범위내 모든 아군 회복, 회복-hp-입힌피해량"
+  },
+  {
+    "id": "skill_class_puppet_marionette",
+    "icon": "assets/images/skills/인형술사_마리오네트.png",
+    "name": "인형술사 · 마리오네트",
+    "className": "인형술사",
+    "slot": "ultimate",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "duration": 8,
+        "effect": {
+          "id": "puppet_marionette",
+          "name": "marionette",
+          "state": "allegiance",
+          "changeAllegiance": true,
+          "puppetLink": true,
+          "noDirectHealing": true,
+          "category": "magic",
+          "polarity": "harmful"
+        }
+      }
+    ],
+    "description": "적 대상을 지속시간 동안 2번째 인형으로 만든다. 지속시간동안 인형 관련 스킬 사용 시 [마리오네트]의 대상도 같이 발동되고, 공격 시 치유도 발생. 지속-8"
+  },
+  {
+    "id": "skill_class_puppet_cursed_doll",
+    "icon": "assets/images/skills/인형술사_저주인형.png",
+    "name": "인형술사 · 저주인형",
+    "className": "인형술사",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_puppet_master"
+      ],
+      "puppetModifier": {
+        "curseAura": true
+      }
+    },
+    "description": "인형 주변 적들(범위-4)의 모든 스탯-2 감소(시너지를 감소시키는 효과)"
+  },
+  {
+    "id": "skill_class_puppet_shell",
+    "icon": "assets/images/skills/인형술사_인형의 껍질.png",
+    "name": "인형술사 · 인형의 껍질",
+    "className": "인형술사",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_puppet_master"
+      ],
+      "puppetModifier": {
+        "receivedDamagePercent": 10
+      }
+    },
+    "description": "인형의 받는 피해-90% 감소"
+  },
+  {
+    "id": "skill_class_puppet_rollback_module",
+    "icon": "assets/images/skills/인형술사_자해저지 모듈.png",
+    "name": "인형술사 · 자해저지 모듈",
+    "className": "인형술사",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_puppet_master"
+      ],
+      "puppetModifier": {
+        "rollbackPercent": 3
+      }
+    },
+    "description": "인형이 받는 롤백 피해가 3%로 감소한다."
+  },
+  {
+    "id": "skill_class_puppet_fanatics",
+    "icon": "assets/images/skills/인형술사_광신도들.png",
+    "name": "인형술사 · 광신도들",
+    "className": "인형술사",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_puppet_cult"
+      ],
+      "additionalActions": [
+        {
+          "type": "add_buff",
+          "target": "ally",
+          "rangeMode": "mainWeapon",
+          "area": 7,
+          "areaCenter": "self",
+          "duration": 3,
+          "effect": {
+            "id": "puppet_fanatics",
+            "name": "fanatics",
+            "stat": "attackSpeed",
+            "mode": "attack_rate_percent",
+            "value": 40
+          }
+        }
+      ]
+    },
+    "description": "[저주받은 교단] 대상의 공격속도-40% 증가"
+  },
+  {
+    "id": "skill_class_puppet_discord",
+    "icon": "assets/images/skills/인형술사_부조화의 저주.png",
+    "name": "인형술사 · 부조화의 저주",
+    "className": "인형술사",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_puppet_master"
+      ],
+      "puppetModifier": {
+        "curseMultiplier": 2,
+        "healingPercent": 120
+      }
+    },
+    "description": "[인형의 저주]의 축적량이 2배가 된다. 인형술사의 모든 회복량-20% 증가"
+  },
+  {
+    "id": "skill_class_puppet_pistol_doll",
+    "icon": "assets/images/skills/인형술사_권총인형.png",
+    "name": "인형술사 · 권총인형",
+    "className": "인형술사",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_puppet_master"
+      ],
+      "puppetModifier": {
+        "range": 5
+      }
+    },
+    "description": "총을 든 인형이 된다.(주인의 무기과 무관함) 인형의 기본 사정거리-5로 증가"
   },
   {
     "id": "skill_class_spellblade_strike",
@@ -7326,7 +7630,8 @@
       "skillModifiers": [
         {
           "targetSkillIds": [
-            "skill_class_mage_area"
+            "skill_class_mage_area",
+            "skill_class_mage_explosion"
           ],
           "coefficientPercent": 130,
           "castTimeAdd": -0.2
@@ -7372,7 +7677,8 @@
         "skill_class_mage_arrow",
         "skill_class_mage_barrier",
         "skill_class_mage_area",
-        "skill_class_mage_quick"
+        "skill_class_mage_quick",
+        "skill_class_mage_explosion"
       ],
       "castTimePercent": 70
     },
@@ -7419,7 +7725,8 @@
         "skill_class_mage_arrow",
         "skill_class_mage_barrier",
         "skill_class_mage_area",
-        "skill_class_mage_quick"
+        "skill_class_mage_quick",
+        "skill_class_mage_explosion"
       ],
       "coefficientPercent": 115,
       "resourceCostPercent": 120,
@@ -11564,174 +11871,6 @@
     "description": "불꽃 도마뱀을 적에게 부착해 피해를 입힌다."
   },
   {
-    "icon": "assets/images/skills/인형술사_인형의 주인.png",
-    "id": "skill_class_puppet_master",
-    "name": "인형술사 · 인형의 주인",
-    "className": "인형술사",
-    "slot": "passive",
-    "cooldown": 0,
-    "castTime": 0,
-    "resourceCosts": [],
-    "actions": [
-      {
-        "type": "summon_entity",
-        "entityId": "puppet_doll",
-        "target": "self",
-        "duration": 0,
-        "count": 1,
-        "limit": 1,
-        "inheritMode": "replace",
-        "inheritStats": {
-          "hp": 50,
-          "mp": 50,
-          "st": 50,
-          "atk": 50,
-          "magic": 50,
-          "defense": 50,
-          "resistance": 50,
-          "speed": 50
-        }
-      }
-    ],
-    "passiveTrigger": {
-      "event": "battle_entry",
-      "chance": 100,
-      "healingCurseDuration": 30
-    },
-    "description": "인형의 주인, 인형에게 명령을 내리고 인형의 저주에 빠져있다."
-  },
-  {
-    "icon": "assets/images/skills/인형술사_악귀공격.png",
-    "id": "skill_class_puppet_attack",
-    "name": "인형술사 · 악귀공격",
-    "className": "인형술사",
-    "slot": "active",
-    "cooldown": 5,
-    "castTime": 0,
-    "resourceCosts": [
-      {
-        "resource": "MP",
-        "mode": "fixed",
-        "value": 10
-      }
-    ],
-    "actions": [
-      {
-        "type": "command_summon",
-        "target": "enemy",
-        "originEntityId": "puppet_doll",
-        "summonCommand": "attack",
-        "rangeMode": "custom",
-        "rangeValue": 1,
-        "maxTargets": 1,
-        "damageType": "physical",
-        "coefficients": [
-          {
-            "type": "calculated",
-            "field": "atk",
-            "calc": "percent",
-            "value": 100
-          }
-        ],
-        "commandHealRadius": 5,
-        "commandHealPercent": 100
-      }
-    ],
-    "description": "인형에게 명령을 내려 공격한다."
-  },
-  {
-    "icon": "assets/images/skills/인형술사_저주받은 교단.png",
-    "id": "skill_class_puppet_cult",
-    "name": "인형술사 · 저주받은 교단",
-    "className": "인형술사",
-    "slot": "active",
-    "cooldown": 30,
-    "castTime": 1,
-    "resourceCosts": [
-      {
-        "resource": "MP",
-        "mode": "fixed",
-        "value": 10
-      }
-    ],
-    "actions": [
-      {
-        "type": "add_buff",
-        "target": "ally",
-        "area": 7,
-        "areaCenter": "self",
-        "rangeMode": "custom",
-        "rangeValue": 7,
-        "maxTargets": 0,
-        "duration": 3,
-        "effect": {
-          "id": "puppet_cursed_cult",
-          "name": "저주받은 교단",
-          "mode": "basic_echo",
-          "value": 100,
-          "echoHealPercent": 100
-        }
-      }
-    ],
-    "description": "우리는 저주받은 교단이다."
-  },
-  {
-    "icon": "assets/images/skills/인형술사_인형의 춤.png",
-    "id": "skill_class_puppet_dance",
-    "name": "인형술사 · 인형의 춤",
-    "className": "인형술사",
-    "slot": "active",
-    "cooldown": 12,
-    "castTime": 0,
-    "resourceCosts": [
-      {
-        "resource": "MP",
-        "mode": "fixed",
-        "value": 10
-      }
-    ],
-    "actions": [
-      {
-        "type": "deal_damage",
-        "target": "enemy",
-        "area": 4,
-        "areaCenter": "self",
-        "rangeMode": "custom",
-        "rangeValue": 4,
-        "maxTargets": 0,
-        "damageType": "physical",
-        "coefficients": [
-          {
-            "type": "calculated",
-            "field": "atk",
-            "calc": "percent",
-            "value": 80
-          }
-        ]
-      },
-      {
-        "type": "deal_damage",
-        "target": "enemy",
-        "originEntityId": "puppet_doll",
-        "area": 4,
-        "areaCenter": "self",
-        "rangeMode": "custom",
-        "rangeValue": 4,
-        "maxTargets": 0,
-        "damageType": "physical",
-        "coefficients": [
-          {
-            "type": "calculated",
-            "field": "atk",
-            "calc": "percent",
-            "value": 80
-          }
-        ]
-      }
-    ],
-    "description": "인형과 함께 춤을 춰 주변 적을 무찌른다."
-  },
-  {
     "icon": "assets/images/skills/룬술사_룬.png",
     "id": "skill_class_rune_master",
     "name": "룬술사 · 룬",
@@ -14511,7 +14650,8 @@
       "targetSkillIds": [
         "skill_class_fire_drunken"
       ],
-      "consecutiveUses": 2
+      "consecutiveUses": 2,
+      "ultimateUsesAdd": 1
     },
     "description": "[드렁큰 올리지] 사용 후 즉시 재사용 대기시간에 구애받지 않고 1회 더 사용 가능"
   },
@@ -18542,6 +18682,7 @@
   },
   {
     "id": "skill_class_jester_no_defense",
+    "icon": "assets/images/skills/광대_방어도금지.png",
     "name": "광대 · 방어도금지",
     "className": "광대",
     "slot": "optional",
@@ -18588,6 +18729,7 @@
   },
   {
     "id": "skill_class_jester_sheep_ranch",
+    "icon": "assets/images/skills/광대_양떼목장.png",
     "name": "광대 · 양떼목장",
     "className": "광대",
     "slot": "optional",
@@ -18605,6 +18747,7 @@
   },
   {
     "id": "skill_class_jester_frugality",
+    "icon": "assets/images/skills/광대_절약정신.png",
     "name": "광대 · 절약정신",
     "className": "광대",
     "slot": "optional",
@@ -18629,6 +18772,7 @@
   },
   {
     "id": "skill_class_jester_number_prank",
+    "icon": "assets/images/skills/광대_숫자 장난.png",
     "name": "광대 · 숫자 장난",
     "className": "광대",
     "slot": "active",
@@ -18666,6 +18810,7 @@
   },
   {
     "id": "skill_class_jester_endless_number_prank",
+    "icon": "assets/images/skills/광대_끝나지 않는 숫자 장난.png",
     "name": "광대 · 끝나지 않는 숫자 장난",
     "className": "광대",
     "slot": "optional",
@@ -18683,6 +18828,7 @@
   },
   {
     "id": "skill_class_jester_strong_clones",
+    "icon": "assets/images/skills/광대_만만하지 않은 분신.png",
     "name": "광대 · 만만하지 않은 분신",
     "className": "광대",
     "slot": "optional",
@@ -18700,6 +18846,7 @@
   },
   {
     "id": "skill_class_jester_heavy_prank",
+    "icon": "assets/images/skills/광대_무거운 장난.png",
     "name": "광대 · 무거운 장난",
     "className": "광대",
     "slot": "optional",
@@ -18717,6 +18864,7 @@
   },
   {
     "id": "skill_class_cheer_shout",
+    "icon": "assets/images/skills/응원가_기합.png",
     "name": "응원가 · 기합",
     "className": "응원가",
     "slot": "active",
@@ -18752,6 +18900,7 @@
   },
   {
     "id": "skill_class_cheer_real_freedom",
+    "icon": "assets/images/skills/응원가_진짜 날뛰기.png",
     "name": "응원가 · 진짜 날뛰기",
     "className": "응원가",
     "slot": "optional",
@@ -18788,6 +18937,7 @@
   },
   {
     "id": "skill_class_cheer_encourage_myself",
+    "icon": "assets/images/skills/응원가_나도 힘낼게.png",
     "name": "응원가 · 나도 힘낼게",
     "className": "응원가",
     "slot": "optional",
@@ -18826,6 +18976,7 @@
   },
   {
     "id": "skill_class_cheer_efficient_heal",
+    "icon": "assets/images/skills/응원가_알짜 회복.png",
     "name": "응원가 · 알짜 회복",
     "className": "응원가",
     "slot": "optional",
@@ -18891,6 +19042,7 @@
   },
   {
     "id": "skill_class_cheer_allies_only_ultimate",
+    "icon": "assets/images/skills/응원가_아군만 응원하기.png",
     "name": "응원가 · 아군만 응원하기",
     "className": "응원가",
     "slot": "ultimate",
@@ -18951,6 +19103,7 @@
   },
   {
     "id": "skill_class_cheer_innate_extrovert",
+    "icon": "assets/images/skills/응원가_선천적 외향인.png",
     "name": "응원가 · 선천적 외향인",
     "className": "응원가",
     "slot": "optional",
@@ -18968,6 +19121,7 @@
   },
   {
     "id": "skill_class_cheer_wholehearted_cheer",
+    "icon": "assets/images/skills/응원가_혼신의 응원.png",
     "name": "응원가 · 혼신의 응원",
     "className": "응원가",
     "slot": "optional",
@@ -19008,6 +19162,7 @@
   },
   {
     "id": "skill_class_cheer_rest_too",
+    "icon": "assets/images/skills/응원가_본인도 쉬기.png",
     "name": "응원가 · 본인도 쉬기",
     "className": "응원가",
     "slot": "optional",
@@ -19025,6 +19180,7 @@
   },
   {
     "id": "skill_class_fiend_destruction",
+    "icon": "assets/images/skills/마귀_파괴본능.png",
     "name": "마귀 · 파괴본능",
     "className": "마귀",
     "description": "스킬이 다수의 대상을 공격하면 피해량이 증가한다. 대상 하나당 피해량 3% 증가. 연쇄폭파는 폭발마다 별도 계산하며 메테오는 30% 보정.",
@@ -19067,6 +19223,7 @@
   },
   {
     "id": "skill_class_fiend_chain_blast",
+    "icon": "assets/images/skills/마귀_연쇄폭파.png",
     "name": "마귀 · 연쇄폭파",
     "className": "마귀",
     "description": "대상을 지정하고 주변에 폭파를 전이하여 피해를 입힌다.",
@@ -19169,6 +19326,7 @@
   },
   {
     "id": "skill_class_fiend_small_meteor",
+    "icon": "assets/images/skills/마귀_작은운석.png",
     "name": "마귀 · 작은운석",
     "className": "마귀",
     "description": "작은 운석을 즉시 시전하여 적 1체와 주변을 타격한다. 짧게 기절 시킨다.",
@@ -19227,6 +19385,7 @@
   },
   {
     "id": "skill_class_fiend_meteor_ultimate",
+    "icon": "assets/images/skills/마귀_메테오.png",
     "name": "마귀 · 메테오",
     "className": "마귀",
     "description": "지속시간동안 운석을 소환하여 모든 적들에게 운석 피해를 입히고 짧게 기절시킨다.",
@@ -19330,6 +19489,7 @@
   },
   {
     "id": "skill_class_fiend_apocalypse",
+    "icon": "assets/images/skills/마귀_대운석 종말.png",
     "name": "마귀 · 대운석 종말",
     "className": "마귀",
     "description": "[메테오]의 운석 소환이 1회 추가된다. 채널링은 10초로 고정하고 2초당 한번씩 운석을 발사",
@@ -19347,6 +19507,7 @@
   },
   {
     "id": "skill_class_fiend_collector",
+    "icon": "assets/images/skills/마귀_운석수집가.png",
     "name": "마귀 · 운석수집가",
     "className": "마귀",
     "description": "[작은운석],[메테오]의 피해가-10% 증가",
@@ -19365,6 +19526,7 @@
   },
   {
     "id": "skill_class_fiend_gravity_return",
+    "icon": "assets/images/skills/마귀_중력회귀.png",
     "name": "마귀 · 중력회귀",
     "className": "마귀",
     "description": "[중력장]의 이동속도 감소 효과는 없어지지만 중심부를 이탈한 적이 중심부를 5m 벗어나면(범위) 다시 한번 적을 끌어 당긴다.",
@@ -19383,6 +19545,7 @@
   },
   {
     "id": "skill_class_fiend_timid",
+    "icon": "assets/images/skills/마귀_소심한 파괴자.png",
     "name": "마귀 · 소심한 파괴자",
     "className": "마귀",
     "description": "[파괴본능]의 인식 대상수 1당 mp-1 회복",
@@ -19400,6 +19563,7 @@
   },
   {
     "id": "skill_class_fiend_blast_maniac",
+    "icon": "assets/images/skills/마귀_폭파광.png",
     "name": "마귀 · 폭파광",
     "className": "마귀",
     "description": "[연쇄폭파]의 범위-4로 증가",
@@ -19417,6 +19581,7 @@
   },
   {
     "id": "skill_class_scholar_great_strength_ultimate",
+    "icon": "assets/images/skills/학자_괴력 강화.png",
     "name": "학자 · 괴력 강화",
     "className": "학자",
     "description": "자신을 해방시켜 지속시간동안 주변의 적을 강하게 공격할 수 있는 괴력상태가 된다.",
@@ -19511,6 +19676,7 @@
   },
   {
     "id": "skill_class_scholar_slight_magic",
+    "icon": "assets/images/skills/학자_미량의 마법.png",
     "name": "학자 · 미량의 마법",
     "className": "학자",
     "description": "[가짜보호막] 시전 시 증가한 hp-30%만큼의 bp도 회복",
@@ -19542,6 +19708,7 @@
   },
   {
     "id": "skill_class_scholar_distant_smite",
+    "icon": "assets/images/skills/학자_먼강타.png",
     "name": "학자 · 먼강타",
     "className": "학자",
     "description": "[가짜마법강타]의 사정거리-5로 증가",
@@ -19559,6 +19726,7 @@
   },
   {
     "id": "skill_class_scholar_numbing_echo",
+    "icon": "assets/images/skills/학자_얼얼한 울림.png",
     "name": "학자 · 얼얼한 울림",
     "className": "학자",
     "description": "[가짜마법폭발] 피해 시 대상 2초간 침묵",
@@ -19595,6 +19763,7 @@
   },
   {
     "id": "skill_class_scholar_strong_life",
+    "icon": "assets/images/skills/학자_괴력같은 생명.png",
     "name": "학자 · 괴력같은 생명",
     "className": "학자",
     "description": "[괴력 강화] 시 자신의 모든 hp 회복",
@@ -19626,6 +19795,7 @@
   },
   {
     "id": "skill_class_scholar_memory",
+    "icon": "assets/images/skills/학자_암기력.png",
     "name": "학자 · 암기력",
     "className": "학자",
     "description": "[가짜마법화살]의 시전시간-1.5로 감소",
@@ -20532,6 +20702,1312 @@
       {
         "type": "interrupt",
         "target": "enemy"
+      }
+    ]
+  },
+  {
+    "id": "skill_class_mimic_life",
+    "icon": "assets/images/skills/복제술사_복제술사의 삶.png",
+    "name": "복제술사 · 복제술사의 삶",
+    "className": "복제술사",
+    "description": "복제술사의 계수는 적응형 능력치로 적용된다. 복제술사의 적응형 능력치가 공격력이면 스킬에 있는 마력 관련 계수는 공격력으로 보고, 마법 특화면 공격력 관련 계수는 마력으로 본다.",
+    "slot": "passive",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {},
+    "passiveTrigger": {
+      "event": "battle_entry",
+      "chance": 0
+    },
+    "mimicRule": {
+      "excludedClasses": [
+        "어정쩡 로봇",
+        "바이킹",
+        "공작",
+        "금기술사",
+        "인형술사",
+        "복제술사",
+        "어정쩡 로봇",
+        "마검사",
+        "별소환사",
+        "조련사"
+      ]
+    }
+  },
+  {
+    "id": "skill_class_mimic_copy1",
+    "name": "복제술사 · 복제1",
+    "className": "복제술사",
+    "description": "선택 스킬 아군 캐릭터의 1개를 복제(테스트에서는 모든 캐릭)",
+    "slot": "choice_prebattle",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "copyChoice": true,
+    "choice": {
+      "defaultOptionId": "",
+      "options": []
+    }
+  },
+  {
+    "id": "skill_class_mimic_copy2",
+    "name": "복제술사 · 복제2",
+    "className": "복제술사",
+    "description": "[복제1]과 동일",
+    "slot": "choice_prebattle",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "copyChoice": true,
+    "choice": {
+      "defaultOptionId": "",
+      "options": []
+    }
+  },
+  {
+    "id": "skill_class_mimic_copy3",
+    "name": "복제술사 · 복제3",
+    "className": "복제술사",
+    "description": "[복제1]과 동일",
+    "slot": "choice_prebattle",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "copyChoice": true,
+    "choice": {
+      "defaultOptionId": "",
+      "options": []
+    }
+  },
+  {
+    "id": "skill_class_mimic_copy4",
+    "name": "복제술사 · 복제4",
+    "className": "복제술사",
+    "description": "[복제1]과 동일",
+    "slot": "choice_prebattle",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "copyChoice": true,
+    "choice": {
+      "defaultOptionId": "",
+      "options": []
+    }
+  },
+  {
+    "id": "skill_class_mimic_self_clone",
+    "name": "복제술사 · 자신복제",
+    "className": "복제술사",
+    "description": "복제술사를 복제한다. 복제된 복제 술사는 지속시간동안 스킬 및 공격 활동을 하고 사라진다. 소환, 지속-15",
+    "slot": "ultimate",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "summon_entity",
+        "target": "self",
+        "entityId": "mimic_clone",
+        "duration": 15,
+        "count": 1,
+        "limit": 1,
+        "copyAppearance": true,
+        "inheritMode": "replace",
+        "inheritStats": {
+          "hp": 80,
+          "mp": 80,
+          "st": 80,
+          "atk": 80,
+          "magic": 80,
+          "speed": 80,
+          "defense": 80,
+          "resistance": 80
+        }
+      }
+    ],
+    "selfClone": true
+  },
+  {
+    "id": "skill_class_mimic_frugal",
+    "name": "복제술사 · 자원절약",
+    "className": "복제술사",
+    "description": "복제한 스킬의 소모값-10% 감소",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "mimicModifier": {
+        "costReduction": 10
+      }
+    }
+  },
+  {
+    "id": "skill_class_mimic_wide",
+    "name": "복제술사 · 광범위",
+    "className": "복제술사",
+    "description": "복제한 스킬의 범위-1 증가",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "mimicModifier": {
+        "areaAdd": 1
+      }
+    }
+  },
+  {
+    "id": "skill_class_mimic_healer",
+    "name": "복제술사 · 회복술사",
+    "className": "복제술사",
+    "description": "회복력-30%(회복 스킬로 인한)",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "mimicModifier": {
+        "healingPercent": 30
+      }
+    }
+  },
+  {
+    "id": "skill_class_mimic_talkative",
+    "name": "복제술사 · 수다쟁이",
+    "className": "복제술사",
+    "description": "복제한 스킬의 재사용-0.5 감소",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "mimicModifier": {
+        "cooldownReduction": 0.5
+      }
+    }
+  },
+  {
+    "id": "skill_class_mimic_efficient",
+    "name": "복제술사 · 효율복제",
+    "className": "복제술사",
+    "description": "복제한 스킬의 계수-10% 증가(고정값이 있는 스킬에는 효과가 없음)",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "mimicModifier": {
+        "coefficientPercent": 10
+      }
+    }
+  },
+  {
+    "id": "skill_class_mimic_perfect",
+    "icon": "assets/images/skills/복제술사_완벽한 창조물.png",
+    "name": "복제술사 · 완벽한 창조물",
+    "className": "복제술사",
+    "description": "[자신복제] 시 능력치-100%로 증가",
+    "slot": "optional",
+    "cooldown": 0,
+    "castTime": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_mimic_self_clone"
+      ],
+      "inheritStatPercent": 100
+    }
+  },
+  {
+    "id": "skill_class_robot_cycle",
+    "icon": "assets/images/skills/어정쩡 로봇_모드 순환.png",
+    "name": "어정쩡 로봇 · 모드 순환",
+    "className": "어정쩡 로봇",
+    "slot": "passive",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "robotCycle": {
+      "modes": [
+        {
+          "id": "knight",
+          "name": "기사메카모드",
+          "skillIds": [
+            "skill_class_robot_knight_strike",
+            "skill_class_robot_knight_push",
+            "skill_class_robot_knight_taunt",
+            "skill_class_robot_knight_guard"
+          ],
+          "effects": [
+            {
+              "stat": "defense",
+              "mode": "flat",
+              "value": 10
+            },
+            {
+              "stat": "str",
+              "mode": "attribute",
+              "value": 10
+            },
+            {
+              "stat": "vit",
+              "mode": "attribute",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "id": "assassin",
+          "name": "암살자메카모드",
+          "skillIds": [
+            "skill_class_robot_assassin_combo",
+            "skill_class_robot_assassin_stealth",
+            "skill_class_robot_assassin_bleed",
+            "skill_class_robot_assassin_silence"
+          ],
+          "effects": [
+            {
+              "stat": "atk",
+              "mode": "flat",
+              "value": 20
+            },
+            {
+              "stat": "attackSpeed",
+              "mode": "attack_rate_percent",
+              "value": 10
+            },
+            {
+              "stat": "agi",
+              "mode": "attribute",
+              "value": 10
+            },
+            {
+              "stat": "focus",
+              "mode": "attribute",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "id": "destroyer",
+          "name": "파괴자메카모드",
+          "skillIds": [
+            "skill_class_robot_destroyer_arrow",
+            "skill_class_robot_destroyer_blast",
+            "skill_class_robot_destroyer_vulcan",
+            "skill_class_robot_destroyer_root"
+          ],
+          "effects": [
+            {
+              "stat": "magic",
+              "mode": "flat",
+              "value": 30
+            },
+            {
+              "stat": "castSpeed",
+              "mode": "cast_time_percent",
+              "value": -10
+            },
+            {
+              "stat": "int",
+              "mode": "attribute",
+              "value": 10
+            },
+            {
+              "stat": "wis",
+              "mode": "attribute",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "id": "support",
+          "name": "지원가메카모드",
+          "skillIds": [
+            "skill_class_robot_support_heal",
+            "skill_class_robot_support_totem",
+            "skill_class_robot_support_agility",
+            "skill_class_robot_support_cleanse"
+          ],
+          "effects": [
+            {
+              "stat": "resistance",
+              "mode": "flat",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    "passiveTrigger": {
+      "event": "battle_entry",
+      "chance": 0
+    },
+    "description": "14.5초마다 형태를 바꾼다. 형태를 바꿀때는 0.5초 동안 무적 판정을 받는다. 기사(1종) -> 암살자(2종) -> 파괴자(마법사) -> 지원가(지원가) -> 1종 순으로 변신한다. 무기는 각 모드마다 1개씩 착용할 수 있지만 방어구는 한개로 고정된다. 어떤 모드로 시작할 지 선택한다."
+  },
+  {
+    "id": "skill_class_robot_knight_strike",
+    "name": "어정쩡 로봇 · 메카강공",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0.5,
+    "cooldown": 4,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "duration": 3,
+        "effect": {
+          "id": "robot_강공 약화",
+          "name": "강공 약화",
+          "stat": "atk",
+          "mode": "flat",
+          "value": -50,
+          "polarity": "harmful",
+          "category": "physical"
+        }
+      }
+    ],
+    "robotMode": "knight",
+    "description": "적에게 강한 피해를 입히고 공격력을 감소시킨다. 피해/디버프, 물리피해-공격력-100%, 시전-0.5, 재사용-4, 소모-st-10, 지속-3"
+  },
+  {
+    "id": "skill_class_robot_knight_push",
+    "name": "어정쩡 로봇 · 메카밀치기",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0.5,
+    "cooldown": 8,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 60
+          }
+        ]
+      },
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "duration": 2,
+        "effect": {
+          "id": "robot_밀치기 기절",
+          "name": "밀치기 기절",
+          "state": "stun",
+          "category": "physical",
+          "polarity": "harmful"
+        }
+      }
+    ],
+    "robotMode": "knight",
+    "description": "적을 밀어쳐 피해를 입히고 기절시킨다. 피해/기절, 물리피해-공격력-60%, 시전-0.5, 재사용-8, 소모-st-5, 기절-2"
+  },
+  {
+    "id": "skill_class_robot_knight_taunt",
+    "name": "어정쩡 로봇 · 메카도발",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 7,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "duration": 2,
+        "effect": {
+          "id": "robot_메카도발",
+          "name": "메카도발",
+          "state": "taunt",
+          "category": "physical",
+          "polarity": "harmful"
+        }
+      }
+    ],
+    "robotMode": "knight",
+    "description": "적을 짧게 도발한다. 도발, 지속-2, 시전-0, 재사용-7, 소모-st-5"
+  },
+  {
+    "id": "skill_class_robot_knight_guard",
+    "name": "어정쩡 로봇 · 메카방어모드",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 10,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "duration": 4,
+        "effect": {
+          "id": "robot_메카방어모드",
+          "name": "메카방어모드",
+          "mode": "damage_immunity",
+          "uses": 1,
+          "damageTypeFilter": "physical",
+          "consumePeriodic": false
+        }
+      }
+    ],
+    "robotMode": "knight",
+    "description": "지속시간동안 1회의 물리 피해를 막아낸다. 버프, 지속-4, 소모-st-5, 재사용-10"
+  },
+  {
+    "id": "skill_class_robot_assassin_combo",
+    "name": "어정쩡 로봇 · 메카연쇄베기",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0.5,
+    "cooldown": 5,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 120
+          }
+        ]
+      }
+    ],
+    "robotMode": "assassin",
+    "combo": {
+      "stepCooldown": 0,
+      "stages": [
+        {
+          "name": "1격",
+          "actions": [
+            {
+              "type": "deal_damage",
+              "target": "enemy",
+              "rangeMode": "mainWeapon",
+              "damageType": "physical",
+              "coefficients": [
+                {
+                  "type": "calculated",
+                  "field": "atk",
+                  "calc": "percent",
+                  "value": 120
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2격",
+          "actions": [
+            {
+              "type": "deal_damage",
+              "target": "enemy",
+              "rangeMode": "mainWeapon",
+              "damageType": "physical",
+              "coefficients": [
+                {
+                  "type": "calculated",
+                  "field": "atk",
+                  "calc": "percent",
+                  "value": 120
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "description": "적을 빠르게 2회 베어 넘긴다. 연계/피해, 물리피해-공격력-120%/120%, 시전-0.5, 재사용-5, 소모-st-5/5"
+  },
+  {
+    "id": "skill_class_robot_assassin_stealth",
+    "name": "어정쩡 로봇 · 스텔스",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 15,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "duration": 4,
+        "effect": {
+          "id": "robot_stealth",
+          "name": "stealth",
+          "mode": "stealth",
+          "evadeDirect": true,
+          "breakOnAttack": true,
+          "basicAttackBonusPercent": 50
+        }
+      }
+    ],
+    "robotMode": "assassin",
+    "description": "은신하여 숨는다. 다음 일반 공격이 추가 데미지를 입힌다. 은신/버프, 지속-4, 소모-st-10, 재사용-15, 시전-0"
+  },
+  {
+    "id": "skill_class_robot_assassin_bleed",
+    "name": "어정쩡 로봇 · 메카칼날",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 1,
+    "cooldown": 8,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "duration": 6,
+        "effect": {
+          "id": "robot_메카칼날",
+          "name": "메카칼날",
+          "state": "periodic",
+          "mode": "periodic",
+          "category": "physical",
+          "polarity": "harmful",
+          "tags": [
+            "bleed"
+          ],
+          "periodic": {
+            "type": "damage",
+            "damageType": "physical",
+            "interval": 1,
+            "value": 40,
+            "coefficient": {
+              "type": "calculated",
+              "field": "atk",
+              "calc": "percent",
+              "value": 40
+            }
+          }
+        }
+      }
+    ],
+    "robotMode": "assassin",
+    "description": "상처를 찢어 출혈 피해를 입힌다. 디버프, 지속-6, 시전-1, 재사용-8, 소모-st-10"
+  },
+  {
+    "id": "skill_class_robot_assassin_silence",
+    "name": "어정쩡 로봇 · 메카침묵",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 10,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "duration": 3,
+        "effect": {
+          "id": "robot_메카침묵",
+          "name": "메카침묵",
+          "state": "silence",
+          "category": "magic",
+          "polarity": "harmful"
+        }
+      }
+    ],
+    "robotMode": "assassin",
+    "description": "적을 침묵시킨다. 침묵, 지속-3, 시전-0, 소모-st-10, 재사용-10"
+  },
+  {
+    "id": "skill_class_robot_destroyer_arrow",
+    "name": "어정쩡 로봇 · 메카화살",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 2.5,
+    "cooldown": 0,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "robotMode": "destroyer",
+    "description": "기계화 마법화살을 시전하여 단일 개체를 공격한다. 피해, 시전-2.5, 소모-mp-10, 재사용-0, 마법피해-마력-100%"
+  },
+  {
+    "id": "skill_class_robot_destroyer_blast",
+    "name": "어정쩡 로봇 · 메카폭발",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 1,
+    "cooldown": 6,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 20
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 80
+          }
+        ],
+        "area": 4,
+        "areaCenter": "target"
+      }
+    ],
+    "robotMode": "destroyer",
+    "description": "메카폭발물을 던져 광역 피해를 입힌다. 광역/피해, 시전-1, 소모-mp-20, 재사용-6, 마법피해-마력-80%, 범위-4"
+  },
+  {
+    "id": "skill_class_robot_destroyer_vulcan",
+    "name": "어정쩡 로봇 · 메카발칸",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 10,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 15
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "robotMode": "destroyer",
+    "channel": {
+      "duration": 3,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": true
+    },
+    "description": "지속시간동안 강력한 메카 화살을 발사한다. 채널링/피해, 채널링-3, 소모-mp-15, 재사용-10, 마법피해-매초-마력-150%"
+  },
+  {
+    "id": "skill_class_robot_destroyer_root",
+    "name": "어정쩡 로봇 · 메카속박",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 2,
+    "cooldown": 10,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_state",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "duration": 2,
+        "effect": {
+          "id": "robot_메카속박",
+          "name": "메카속박",
+          "state": "root",
+          "category": "magic",
+          "polarity": "harmful"
+        },
+        "area": 4,
+        "areaCenter": "target"
+      }
+    ],
+    "robotMode": "destroyer",
+    "description": "범위의 적들을 속박시키는 속박장을 발동시킨다. 범위/속박, 시전-2, 소모-mp-10, 속박-2, 재사용-10"
+  },
+  {
+    "id": "skill_class_robot_support_heal",
+    "name": "어정쩡 로봇 · 메카회복",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "heal",
+        "target": "ally",
+        "rangeMode": "mainWeapon",
+        "healResource": "HP",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 20
+          }
+        ]
+      }
+    ],
+    "robotMode": "support",
+    "channel": {
+      "duration": 3,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": true
+    },
+    "description": "지속시간동안 집중하여 아군 1을 회복시킨다. 채널링/회복, 회복-hp-매초-마력-20%, 채널링-3, 재사용-0, 소모-mp-5"
+  },
+  {
+    "id": "skill_class_robot_support_totem",
+    "name": "어정쩡 로봇 · 메카토템",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0.5,
+    "cooldown": 10,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 15
+      }
+    ],
+    "actions": [
+      {
+        "type": "create_field",
+        "target": "ally",
+        "rangeMode": "mainWeapon",
+        "fieldShape": "circle",
+        "fieldRadius": 4,
+        "fieldEffect": "heal",
+        "fieldInterval": 1,
+        "fieldCenter": "target",
+        "duration": 6,
+        "healResource": "HP",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "robotMode": "support",
+    "description": "지속시간동안 주변 아군을 회복시키는 토템을 설치한다. 지역/회복, 범위-4, 회복-hp-매초-마력-10%, 지속-6, 시전-0.5, 재사용-10, 소모-mp-15"
+  },
+  {
+    "id": "skill_class_robot_support_agility",
+    "name": "어정쩡 로봇 · 메카발진",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0.5,
+    "cooldown": 12,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "rangeMode": "mainWeapon",
+        "area": 4,
+        "areaCenter": "self",
+        "duration": 4,
+        "effect": {
+          "id": "robot_메카발진 민첩",
+          "name": "메카발진 민첩",
+          "stat": "agi",
+          "mode": "attribute",
+          "value": 10
+        }
+      },
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "rangeMode": "mainWeapon",
+        "area": 4,
+        "areaCenter": "self",
+        "duration": 4,
+        "effect": {
+          "id": "robot_메카발진 집중",
+          "name": "메카발진 집중",
+          "stat": "focus",
+          "mode": "attribute",
+          "value": 5
+        }
+      }
+    ],
+    "robotMode": "support",
+    "description": "주변 아군의 민첩이 증가한다. 버프/광역, 지속-4, 시전-0.5, 소모-mp-10, 재사용-12"
+  },
+  {
+    "id": "skill_class_robot_support_cleanse",
+    "name": "어정쩡 로봇 · 메카정화",
+    "className": "어정쩡 로봇",
+    "slot": "active",
+    "castTime": 0.5,
+    "cooldown": 7,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 10
+      }
+    ],
+    "actions": [
+      {
+        "type": "delete_state",
+        "target": "ally",
+        "rangeMode": "mainWeapon",
+        "effect": {
+          "id": "robot_메카정화",
+          "name": "메카정화",
+          "dispelMode": "all",
+          "dispelKinds": [
+            "buff",
+            "state"
+          ],
+          "dispelPolarity": "harmful",
+          "dispelLimit": 1
+        }
+      }
+    ],
+    "robotMode": "support",
+    "description": "아군 대상의 디버프 1개를 해제한다. 해제, 소모-mp-10, 재사용-7, 시전-0.5"
+  },
+  {
+    "id": "skill_class_robot_helper",
+    "name": "어정쩡 로봇 · 강한 조력자",
+    "className": "어정쩡 로봇",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "channel": {
+      "duration": 5,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "auraActions": [
+        {
+          "type": "add_buff",
+          "target": "ally",
+          "rangeMode": "mainWeapon",
+          "battlefieldArea": true,
+          "allowSelfTarget": false,
+          "duration": 0,
+          "effect": {
+            "id": "robot_강한 조력자",
+            "name": "강한 조력자",
+            "stat": "adaptiveOffense",
+            "mode": "percent",
+            "value": 20
+          }
+        }
+      ]
+    },
+    "description": "집중한 시간동안 자신을 제외한 모든 아군의 적응형 능력치를 일정시간 증가시킨다. 채널링/버프, 대상-아군전체, 채널링-5"
+  },
+  {
+    "id": "skill_class_robot_weighted",
+    "icon": "assets/images/skills/어정쩡 로봇_비중 증가.png",
+    "name": "어정쩡 로봇 · 비중증가",
+    "className": "어정쩡 로봇",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_robot_cycle"
+      ],
+      "robotModifier": {
+        "weighted": true
+      }
+    },
+    "description": "원하는 한가지 모드의 지속시간을 30초로 늘림, 다른 모드 지속시간은 10초로 줄임(30->10->10->10) 순으로 변한다. 패시브에서 시작으로 선택한 모드의 지속시간이 늘어나는거임"
+  },
+  {
+    "id": "skill_class_robot_golden",
+    "name": "어정쩡 로봇 · 금빛변신",
+    "className": "어정쩡 로봇",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_robot_cycle"
+      ],
+      "robotModifier": {
+        "golden": true
+      }
+    },
+    "description": "변신중 무적시간이 1.5초로 증가(무적시간은 늘어나지만 딜로스가 있음)"
+  },
+  {
+    "id": "skill_class_robot_module_r",
+    "name": "어정쩡 로봇 · R-모듈",
+    "className": "어정쩡 로봇",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_robot_cycle"
+      ],
+      "robotModifier": {
+        "moduleR": true
+      }
+    },
+    "description": "R-모듈을 장착"
+  },
+  {
+    "id": "skill_class_robot_module_p",
+    "name": "어정쩡 로봇 · P-모듈",
+    "className": "어정쩡 로봇",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_robot_cycle"
+      ],
+      "robotModifier": {
+        "moduleP": true
+      }
+    },
+    "description": "P-모듈을 장착"
+  },
+  {
+    "id": "skill_class_robot_module_k",
+    "name": "어정쩡 로봇 · K-모듈",
+    "className": "어정쩡 로봇",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_robot_cycle"
+      ],
+      "robotModifier": {
+        "moduleK": true
+      }
+    },
+    "description": "K-모듈을 장착"
+  },
+  {
+    "id": "skill_class_robot_accumulate",
+    "name": "어정쩡 로봇 · 무한축적",
+    "className": "어정쩡 로봇",
+    "slot": "optional",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [],
+    "selectionModifier": {
+      "targetSkillIds": [
+        "skill_class_robot_cycle"
+      ],
+      "robotModifier": {
+        "accumulate": true
+      }
+    },
+    "description": "각 모드로 변신할 때 마다 아래의 각 능력치가 계속 누적되서 쌓인다."
+  }
+,
+  {
+    "id": "skill_class_knight_order",
+    "className": "기사",
+    "name": "기사 · 기사단",
+    "description": "주변 5m 아군에게 10초간 마법말을 부여한다(자신 제외). 기존 말은 유지하며, 이후 탑승 중인 아군 전체에게 가속을 부여한다.",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "summon_entity",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "entityId": "knight_magic_horse",
+        "duration": 10,
+        "count": 1,
+        "limit": 1,
+        "protectOwnerPercent": 20,
+        "protectOwnerScope": "all",
+        "area": 5,
+        "grantMount": true
+      }
+    ]
+  },
+  {
+    "id": "skill_class_mage_explosion",
+    "icon": "assets/images/skills/마법사_마력폭발.png",
+    "className": "마법사",
+    "name": "마법사 · 마력폭발",
+    "description": "큰 폭발을 일으켜 범위 내 적들에게 피해를 주고 이동속도를 느리게 한다.",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 250
+          }
+        ],
+        "area": 5
+      },
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "area": 5,
+        "duration": 5,
+        "effect": {
+          "id": "mage_explosion_slow",
+          "name": "마력폭발",
+          "stat": "speed",
+          "mode": "percent",
+          "value": -20
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_class_serum_blood_world",
+    "icon": "assets/images/skills/혈청형_피의세상.png",
+    "className": "혈청형",
+    "name": "혈청형 · 피의세상",
+    "description": "6m 영역을 5초간 생성한다. 영역 내 모든 유닛이 받은 실제 피해의 20%를 축적하여 만료 시 영역 안 살아있는 아군에게 균등하게 회복한다.",
+    "slot": "ultimate",
+    "castTime": 1,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "create_field",
+        "target": "self",
+        "rangeMode": "mainWeapon",
+        "fieldCenter": "self",
+        "fieldRadius": 6,
+        "duration": 5,
+        "fieldInterval": 1,
+        "fieldEffect": "none",
+        "fieldDamageStorePercent": 20,
+        "fieldSplitStoredHealing": true
+      }
+    ]
+  },
+  {
+    "id": "skill_class_sniper_destruction_arrow",
+    "className": "저격수",
+    "name": "저격수 · 파괴의 화살",
+    "description": "HP가 80% 이상인 적에게 공격력 300%의 물리 고정 피해를 입힌다.",
+    "slot": "ultimate",
+    "castTime": 0,
+    "cooldown": 0,
+    "resourceCosts": [],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "fixed",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 300
+          }
+        ],
+        "targetHpAtLeast": 80
+      }
+    ]
+  },
+  {
+    "id": "skill_class_fire_shock",
+    "className": "화염술사",
+    "name": "화염술사 · 화염충격",
+    "description": "적에게 충격을 주는 화염 공격을 한다.",
+    "slot": "active",
+    "castTime": 0,
+    "cooldown": 10,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 15
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 130
+          }
+        ]
       }
     ]
   }

@@ -79,7 +79,7 @@ function getSummonConfiguration(source, action) {
   const stats={...entity.stats};
   const sourceFields={hp:"maxHp",mp:"maxMp",st:"maxSt",atk:"atk",magic:"magic",defense:"defense",resistance:"resistance",speed:"speed"};
   for(const stat of SUMMON_INHERIT_STATS) stats[stat]=(action.inheritMode === "replace" ? 0 : Number(stats[stat]) || 0)+(Number(source?.[sourceFields[stat]]) || 0)*(Number(action.inheritStats?.[stat]) || 0)/100;
-  const modifiers=getSelectedSummonModifiers(getSummonOwner(source),entityId);
+  const modifiers=action._ignoreSummonModifiers ? [] : getSelectedSummonModifiers(getSummonOwner(source),entityId);
   stats.hp=Math.max(1,stats.hp+modifiers.reduce((sum,value)=>sum+value.hpAdd,0));
   stats.atk=Math.max(0,(Number(stats.atk) || 0)+modifiers.reduce((sum,value)=>sum+value.atkAdd,0));
   stats.attackSpeed=Math.max(.1,(Number(stats.attackSpeed) || 1)+modifiers.reduce((sum,value)=>sum+value.attackIntervalAdd,0));

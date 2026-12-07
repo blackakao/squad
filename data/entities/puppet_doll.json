@@ -1,7 +1,7 @@
 {
   "entityId": "puppet_doll",
   "name": "인형",
-  "description": "주요 능력치는 주인의 50%, 받는 피해 10%, 사망 시 주인 사망.",
+  "description": "주인 주요 능력치 50%, 받는 피해 20%. 회복 불가, 사망 시 주인 사망.",
   "icon": "assets/images/entities/인형술사_인형.png",
   "role": "melee",
   "ai": "melee",
@@ -9,7 +9,7 @@
   "attackSkillId": "",
   "summonType": "persistent",
   "ownerDiesOnDeath": true,
-  "receivedDamagePercent": 10,
+  "receivedDamagePercent": 20,
   "tags": [
     "summon",
     "puppet"

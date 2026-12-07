@@ -110,3 +110,13 @@ test('viking back shield grants stats without defense procs and survives deselec
  enabled=false;const dormant=e.normalizeCharacterEquipmentSets(c);assert.equal(dormant.equipment.backShield,'shield');assert.equal(e.getCharacterEquipmentBonus(dormant).defense,0);
  enabled=true;assert.equal(e.getCharacterEquipmentBonus(dormant).defense,15);
 });
+
+test('robot equips four independent two handed mode weapons but counts only the active mode',()=>{
+ const e=equipmentEngine();e.getSkillById=()=>null;vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js/robot.js'),'utf8'),e);
+ const c={equipmentRules:{robotModeWeapons:true},equipment:{},robotState:{mode:'knight'}};
+ const slots=e.getCharacterEquipmentSlots(c).filter(slot=>slot.weaponOnly);assert.equal(slots.length,4);assert(!e.getCharacterEquipmentSlots(c).some(slot=>slot.key==='mainWeapon'));
+ for(const slot of slots){assert(e.canEquipItemToSlot(e.itemsJson[1],slot.key,c));e.equipItemToSlot(c.equipment,e.itemsJson[1],slot.key,c);}
+ assert.equal(Object.keys(c.equipment).length,4);assert.equal(e.getCharacterEquipmentBonus(c).atk,10);assert.equal(e.getCharacterModifierItems(c).length,1);
+ c.equipment.modeWeapon_support='two_b';c.robotState.mode='support';assert.equal(e.getCharacterEquipmentBonus(c).atk,12);
+ const normalized=e.normalizeCharacterEquipmentSets(c);assert.equal(normalized.equipment.modeWeapon_knight,'two');assert.equal(normalized.equipment.modeWeapon_support,'two_b');
+});

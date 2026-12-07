@@ -4,9 +4,9 @@ function renderBattleSkillRow(unit) {
   const transform = (unit?.activeEffects ?? []).find(effect => effect.kind === "transform");
   const ids = [...(transform?.skillIds?.length ? transform.skillIds : unit?.skillIds ?? []),...(unit?.companionFusion?.beast.skillIds ?? [])];
   const skills = [
-    ...(Array.isArray(ids) ? ids.map(getSkillById).filter(Boolean).map(skill=>getFormSkill(unit,skill)) : []),
+    ...(Array.isArray(ids) ? ids.map(getSkillById).filter(Boolean).map(skill=>{const form=getFormSkill(unit,skill);return form.copyChoice ? getRuntimeSelectionSkill(unit,form) : form;}) : []),
     ...(Array.isArray(unit?.runtimeCopiedSkills) ? unit.runtimeCopiedSkills : [])
-  ].filter(skill => !isDefaultSkill(skill.id));
+  ].filter(skill => !isDefaultSkill(skill.id) && (!skill.robotMode || (typeof getRobotModeId === "function" && skill.robotMode===getRobotModeId(unit))));
   if (!skills.length) return "";
   return `<div class="battle-skill-row" aria-label="${escapeHtml(unit.name)} 장착 스킬">${skills.map(skill => {
     let remaining = Math.max(0, Number(unit.skillCooldowns?.[skill.id]) || 0);
@@ -127,7 +127,7 @@ function renderStatus(units, colorResolver, summonRows = false) {
     const castText = unit.isReserve ? waitingLabel : waitingLabel ? `${waitingLabel} ${(waitingTicks / BASE_ATTACK_COOLDOWN).toFixed(1)}초` : isCasting ? `${isChanneling ? "채널링 중" : "시전 중"} ${castRemainingText}` : "시전 대기";
     const exhaustedText = unit.exhausted ? " · 지침" : "";
     const defeatStateText=isBattleDefeatState(unit) ? " · 패배 판정을 받는 상태" : "";
-    const formText=getLifeCycleFormLabel(unit);
+    const formText=(typeof getRobotStatusLabel === "function" && getRobotStatusLabel(unit)) || getLifeCycleFormLabel(unit);
     const dpsText = `DPS ${getUnitDps(unit).toFixed(1)}`;
     const reviveProtectionText = unit.reviveInvulnerableTicks > 0 ? ` · 부활 무적 ${(unit.reviveInvulnerableTicks / BASE_ATTACK_COOLDOWN).toFixed(1)}초` : "";
 
