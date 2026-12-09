@@ -343,10 +343,14 @@ subscribeBattleEvent("death",(event,{source,target})=>{
 });
 
 function getUltimateUseLimit(unit,skill) {
-  return 1+getSelectedSkillModifiers(unit,skill).reduce((sum,m)=>sum+m.ultimateUsesAdd,0);
+  return 1+(unit?.tabooRules?.has("feast") ? 1 : 0)+getSelectedSkillModifiers(unit,skill).reduce((sum,m)=>sum+m.ultimateUsesAdd,0);
 }
 
 function canActivateSkill(unit,skill) {
+  if (isUltimateSkill(skill) && (unit?.tabooRules?.has("seal") || unit?.tabooRules?.has("feast") && (unit.skillUseCounts?.[skill.id] || 0)>0 && combatEventTick-(unit.tabooUltimateTicks?.[skill.id] ?? -Infinity)<600)) return false;
+  if (isNewSoulReaper(unit) && getLifeCycleForm(unit) && unit.hp>=unit.maxHp && !isUltimateSkill(skill) && skill?.soulRole!=="ascend") return false;
+  if (skill?.soulRole === "share" && unit.activeEffects?.some(effect=>effect.id==="soul_share_self_defense")) return false;
+  if (skill?.soulRole === "ascend" && (!getLifeCycleForm(unit) || unit.hp<unit.maxHp)) return false;
   if (skill?.maintainedField && (battleFields.some(field=>field.source===unit && field.skill?.id===skill.id)
     || (skill.actions ?? []).some(action=>action.fieldTickHpCost>0 && unit.hp<action.fieldTickHpCost))) return false;
   if (skill?.damageStorage && unit.damageStorage?.skillId === skill.id) return false;
@@ -537,7 +541,7 @@ function resolveSelectedSkillIds(skillIds, selections = {}) {
     if (option) visit(option.skillId, nextSeen);
   };
   limitOptionalSkillIds(skillIds).forEach(id => visit(String(id)));
-  return [...new Set(resolved)];
+  return filterTabooSkillIds([...new Set(resolved)]);
 }
 
 function getActionTargetsForType(type) {
@@ -574,6 +578,10 @@ function getUnsupportedActionNames(skill) {
 }
 
 function isSkillExecutable(skill) {
+  if (skill?.settleOwnedDots || skill?.hpCeilingPercent>0) return true;
+  if (skill?.tabooRule || skill?.tabooRole) return true;
+  if (skill?.soulRole) return true;
+  if (skill?.spellbladeHarmony) return true;
   if (skill?.robotCycle) return true;
   if (skill?.copyChoice) return true;
   if (skill?.slot === "passive" && skill.directAttackerDefense) return true;
@@ -976,6 +984,8 @@ function normalizeSkillCombo(combo) {
   if (!combo || !Array.isArray(combo.stages) || combo.stages.length < 2) return null;
   const stages = combo.stages.slice(0, 20).map((stage, index) => ({
     name:String(stage?.name ?? `${index + 1}단계`).trim() || `${index + 1}단계`,
+    ...(stage.resourceCosts ? {resourceCosts:structuredClone(stage.resourceCosts)} : {}),
+    ...(stage.castTime != null ? {castTime:normalizeSkillCastTime(stage.castTime)} : {}),
     actions:(Array.isArray(stage?.actions) ? stage.actions : []).map(normalizeSkillAction)
   })).filter(stage => stage.actions.length);
   if (stages.length < 2) return null;
@@ -1011,6 +1021,13 @@ function normalizeSkillJson(skills) {
       description: String(skill?.description ?? ""),
       ...(skill?.internal === true ? {internal:true} : {}),
       ...normalizeSkillExecutionRules(skill),
+      ...(skill.settleOwnedDots ? {settleOwnedDots:true} : {}),
+      ...(skill.hpCeilingPercent>0 ? {hpCeilingPercent:Number(skill.hpCeilingPercent)} : {}),
+      ...(skill.tabooChoice ? {tabooChoice:true} : {}),
+      ...(skill.tabooRule ? {tabooRule:String(skill.tabooRule)} : {}),
+      ...(skill.tabooRole ? {tabooRole:String(skill.tabooRole)} : {}),
+      ...(skill.soulRole ? {soulRole:String(skill.soulRole)} : {}),
+      ...(skill.spellbladeHarmony ? {spellbladeHarmony:true} : {}),
       slot: normalizeSkillSlot(String(skill?.slot ?? "active").trim()),
       cooldown: normalizeSkillCooldown(skill?.cooldown ?? skill?.reuseCooldown ?? skill?.reuse_cooldown),
       castTime: normalizeSkillCastTime(skill?.castTime),
@@ -1023,8 +1040,8 @@ function normalizeSkillJson(skills) {
       ...(normalizePassiveConversions(skill?.passiveConversions) ? {passiveConversions:normalizePassiveConversions(skill.passiveConversions)} : {}),
       ...(normalizeSkillCombo(skill?.combo) ? {combo:normalizeSkillCombo(skill.combo)} : {}),
       resourceCosts: normalizeSkillResourceCosts(skill),
-      actions: skill?.robotCycle || skill?.runeChannel || skill?.torture || skill?.channel?.auraActions?.length || skill?.repeatResourceExchange || skill?.directAttackerDefense || skill?.reload || skill?.ownedSummonAura || skill?.weaponControl || skill?.basicAttackSkillId || skill?.singleTargetMark || skill?.basicAttackCycle || skill?.instantCastHpPerTenth>0 || skill?.revivalOnly || skill?.passiveTrigger?.revival || isChoiceSkill(skill?.slot) || (skill?.selectionModifier && !skill?.actions?.length) || (skill?.slot === "passive" && (normalizePassiveTrigger(skill?.passiveTrigger)?.damageMultiplierPercent != null || skill?.passiveTrigger?.lethalTransformation))
-        ? (skill?.torture || skill?.runeChannel ? (skill.actions ?? []).map(normalizeSkillAction) : []) : (Array.isArray(skill?.actions) && skill.actions.length ? skill.actions.map(normalizeSkillAction) : [createDefaultAction()])
+      actions: skill?.settleOwnedDots || skill?.tabooRole || skill?.tabooRule || skill?.soulRole || skill?.spellbladeHarmony || skill?.robotCycle || skill?.runeChannel || skill?.torture || skill?.channel?.auraActions?.length || skill?.repeatResourceExchange || skill?.directAttackerDefense || skill?.reload || skill?.ownedSummonAura || skill?.weaponControl || skill?.basicAttackSkillId || skill?.singleTargetMark || skill?.basicAttackCycle || skill?.instantCastHpPerTenth>0 || skill?.revivalOnly || skill?.passiveTrigger?.revival || isChoiceSkill(skill?.slot) || (skill?.selectionModifier && !skill?.actions?.length) || (skill?.slot === "passive" && (normalizePassiveTrigger(skill?.passiveTrigger)?.damageMultiplierPercent != null || skill?.passiveTrigger?.lethalTransformation))
+        ? (skill?.settleOwnedDots || skill?.tabooRole || skill?.soulRole || skill?.torture || skill?.runeChannel ? (skill.actions ?? []).map(normalizeSkillAction) : []) : (Array.isArray(skill?.actions) && skill.actions.length ? skill.actions.map(normalizeSkillAction) : [createDefaultAction()])
     }))
     .filter(skill => skill.id && skill.name);
 
@@ -1155,7 +1172,7 @@ function hasEquippedMeleeWeapon(unit) {
 }
 
 function getSelectedSkillModifiers(unit, skill) {
-  const targetId=skill?.copiedFrom || skill?.id;
+  const targetId=skill?.copiedFrom || skill?.formVariantId || skill?.id;
   if (!targetId) return [];
   const selected=limitOptionalSkillIds(unit?.skillIds).map(getSkillById);
   return [...(unit.activeEffects ?? []).flatMap(effect=>effect.skillModifiers ?? []),...selected.filter(skill=>skill?.slot === "optional").map(skill=>skill.selectionModifier),...selected.filter(isChoiceSkill).map(choiceSkill=>{
@@ -1168,7 +1185,12 @@ function getSelectedSkillModifiers(unit, skill) {
 
 function getRuntimeSelectionSkill(unit, skill) {
   if (skill?.robotMode) skill=applyRobotSkillModules(unit,skill);
+  if(skill?.className === "요정 사냥꾼") skill=modifyFairySkill(unit,skill);
+  if (skill?.id === "skill_class_taboo_attack" && hasTabooOption(unit,"void_land")) {skill=structuredClone(skill);for(const action of skill.actions ?? [])action.area=3;}
   if (skill?.copyChoice) return makeMimicSkill(unit,skill) ?? {...skill,actions:[]};
+  if (skill?.id === "skill_class_spellblade_strike" && hasSpellbladeOption(unit,"guardian_deity")) {
+    skill=structuredClone(skill);for (const action of skill.actions ?? []) if (action.type === "heal") {action.target="self";for(const coefficient of action.coefficients ?? []) coefficient.value*=2;}
+  }
   const modifiers=getSelectedSkillModifiers(unit,skill);
   if (!modifiers.length && !skill?.killChain) return skill;
   const result=structuredClone(skill);
@@ -1356,7 +1378,7 @@ function getUnitIncomingRulePercent(unit,key) {
   if (key === "receivedDamagePercent") {
     const transform=(unit?.activeEffects ?? []).find(effect=>effect.kind === "transform");
     const lethal=getLethalTransformationPassive(unit)?.passiveTrigger.lethalTransformation;
-    if (!getLifeCycleForm(unit) && lethal) percent*=lethal.bodyReceivedDamagePercent/100;
+    if (!getLifeCycleForm(unit) && lethal) percent*=(isNewSoulReaper(unit) && hasSoulOption(unit,"battle_maniac") ? 120 : lethal.bodyReceivedDamagePercent)/100;
     if (transform) percent*=Math.max(0,Number(transform.receivedDamagePercent ?? 100) || 0)/100;
   }
   if (key === "receivedHealingPercent") for (const effect of [...(unit?.activeEffects ?? []),...getSelectedOptionalStatEffects(unit),...getBattleFieldAuraEffects(unit)]) {
@@ -1373,7 +1395,12 @@ function getEquippedSkills(unit) {
     .filter(skill => skill && (typeof isRobotSkillAllowed !== "function" || isRobotSkillAllowed(unit,skill)) && !isDefaultSkill(skill.id) && skill.slot !== "basic" && skill.slot !== "passive" && skill.slot !== "optional" && (!skill.internal || unit?.isSummon || unit?.companionFusion?.beast.skillIds.includes(skill.id)) && !skill.revivalOnly && !skill.lethalActivation && isSkillExecutable(skill) && !isUnitSkillDisabled(unit,skill));
   const copied = (Array.isArray(unit?.runtimeCopiedSkills) ? unit.runtimeCopiedSkills : [])
     .filter(skill => skill && skill.slot !== "basic" && isSkillExecutable(skill) && !isUnitSkillDisabled(unit,skill));
-  return [...equipped, ...copied].map(skill => getRuntimeSelectionSkill(unit,getRuntimeItemSkill(unit,getFormSkill(unit,skill))));
+  const runtime=[...equipped, ...copied].map(skill => getRuntimeSelectionSkill(unit,getRuntimeItemSkill(unit,getFormSkill(unit,skill))));
+  if (isNewSoulReaper(unit) && getLifeCycleForm(unit)) {
+    const priority=skill=>skill.soulRole==='ascend' ? 0 : isUltimateSkill(skill) ? 1 : skill.formVariantId==='skill_class_soul_reaper_kiss' ? 2 : skill.soulRole==='share' ? 3 : 4;
+    runtime.sort((a,b)=>priority(a)-priority(b));
+  }
+  return runtime;
 }
 
 function getRuntimeComboSkill(unit, skill) {
@@ -1383,6 +1410,8 @@ function getRuntimeComboSkill(unit, skill) {
   const stage=combo.stages[stageIndex];
   return {
     ...skill,
+    ...(stage.resourceCosts ? {resourceCosts:getRuntimeSelectionSkill(unit,{...skill,combo:null,resourceCosts:stage.resourceCosts}).resourceCosts} : {}),
+    ...(stage.castTime != null ? {castTime:stage.castTime} : {}),
     actions:[...stage.actions,...(stageIndex === combo.stages.length-1 ? combo.completionActions : [])],
     runtimeCombo:{stageIndex,stageCount:combo.stages.length,stageName:stage.name}
   };
@@ -1610,6 +1639,7 @@ function spendSkillResourceCosts(unit, skill, modifierPercent = 100) {
     spent.total+=amount;
   });
   recordStConsumption(unit,spent.ST);
+  recoverSpellbladeResources(unit,{MP:spent.MP});
   return spent;
 }
 
@@ -1811,6 +1841,13 @@ async function saveSkillFromForm(event) {
       ...(skillSlotEl.value === "passive" ? {passiveTrigger:readPassiveTriggerForm()} : {}),
       ...(skillSlotEl.value === "optional" ? {selectionModifier:normalizeSelectionModifier(JSON.parse(document.getElementById("skillOptionalModifier").value || "{}"))} : previous?.selectionModifier ? {selectionModifier:previous.selectionModifier} : {}),
       ...(previous?.internal ? {internal:true} : {}),
+      ...(previous?.settleOwnedDots ? {settleOwnedDots:true} : {}),
+      ...(previous?.hpCeilingPercent>0 ? {hpCeilingPercent:previous.hpCeilingPercent} : {}),
+      ...(previous?.tabooChoice ? {tabooChoice:true} : {}),
+      ...(previous?.tabooRule ? {tabooRule:previous.tabooRule} : {}),
+      ...(previous?.tabooRole ? {tabooRole:previous.tabooRole} : {}),
+      ...(previous?.soulRole ? {soulRole:previous.soulRole} : {}),
+      ...(previous?.spellbladeHarmony ? {spellbladeHarmony:true} : {}),
       ...(previous?.passiveConversions ? {passiveConversions:previous.passiveConversions} : {}),
       ...(choiceType ? {choice:readSkillChoiceForm(!executionRules.copyChoice)} : {}),
       ...(previous?.combo ? {combo:{...previous.combo,stepCooldown:normalizeSkillCooldown(skillComboCooldownEl.value ?? 0.5)}} : {}),
@@ -2248,6 +2285,9 @@ function applySkill(source, target, skill, execution = createSkillExecutionConte
     return;
   }
   if (skill.puppetDance) {executePuppetDance(source,skill);return;}
+  if(skill.settleOwnedDots || skill.hpCeilingPercent>0) {executeFinalSkillExtensions(source,target,skill);return;}
+  if (skill.tabooRole === "combine") {executeTabooCombine(source,target,skill);return;}
+  if (["share","ascend","separate"].includes(skill.soulRole)) {executeSoulSkill(source,target,skill);return;}
   skill=prepareAttackOutcome(source,target,skill);
   if (skill._attackMissed) return;
   initializeMarkExecution(source,target,execution);
@@ -2697,7 +2737,7 @@ function applyActionHeal(source, target, action, skill = null, execution = null)
   if (!canInteractIsolatedUnits(source,target)) return 0;
   if (source!==target && (target.activeEffects ?? []).some(effect=>effect.blockExternalTargeting)) return 0;
   if (target?.fusedInto && normalizeResourceReference(action.healResource || "HP") === "HP") target=target.fusedInto;
-  if (isPuppetActor(target) || target.hp <= 0 || getUnitBattleForm(target)?.blockHealing) {
+  if (isPuppetActor(target) || target.hp <= 0 || getUnitBattleForm(target)?.blockHealing && !allowsSoulRecovery(source,target,skill)) {
     return 0;
   }
 
@@ -2709,13 +2749,14 @@ function applyActionHeal(source, target, action, skill = null, execution = null)
     applyActionDamage(caster,target,{damageType:"fixed",settledDamage:true,reflected:true,periodic:action.periodic,coefficients:[{type:"fixed",value:amount}]},{id:reversal.skillId,name:reversal.name,triggered:true});
     return 0;
   }
+  if (normalizeResourceReference(appliedResource) === "HP" && source.tabooRules?.has("dull")) amount*=.5;
   if (normalizeResourceReference(appliedResource) === "HP") amount=absorbOtherHealing(source,target,Math.max(0,amount));
-  const resourceResult = applyResourceGain(target, appliedResource, amount);
+  const resourceResult = applyResourceGain(target, appliedResource, amount, allowsSoulRecovery(source,target,skill));
   if (resourceResult.applied) {
     if (execution && resourceResult.gained>0 && normalizeResourceReference(appliedResource,"HP") === "HP") execution.hpHealingSucceeded=true;
     source.stats.heal += resourceResult.gained;
     if (normalizeResourceReference(appliedResource) === "HP") {recordHealingCurse(source,target,resourceResult.gained);applyMarkedLinkDamage(target,resourceResult.gained,true);}
-    if (resourceResult.gained > 0) publishBattleEvents([{type:"heal",source,target,skill,periodic:action.periodic,amount:resourceResult.gained,resource:normalizeResourceReference(appliedResource,"HP")}]);
+    if (resourceResult.gained > 0) publishBattleEvents([{type:"heal",source,target,skill,periodic:action.periodic,direct:!skill?.triggered && !action.periodic && !action.area && !action.battlefieldArea,amount:resourceResult.gained,resource:normalizeResourceReference(appliedResource,"HP")}]);
     triggerEffect(target, "heal");
     return resourceResult.gained;
   }
@@ -2727,7 +2768,7 @@ function applyActionHeal(source, target, action, skill = null, execution = null)
   source.stats.heal += gained;
   recordHealingCurse(source,target,gained);
   applyMarkedLinkDamage(target,gained,true);
-  if (gained > 0) publishBattleEvents([{type:"heal",source,target,skill,periodic:action.periodic,amount:gained,resource:"HP"}]);
+  if (gained > 0) publishBattleEvents([{type:"heal",source,target,skill,periodic:action.periodic,direct:!skill?.triggered && !action.periodic && !action.area && !action.battlefieldArea,amount:gained,resource:"HP"}]);
   triggerEffect(target, "heal");
   return gained;
 }
@@ -2754,8 +2795,8 @@ function applyActionResourceDrain(source,target,action,skill=null,execution=null
   return drained;
 }
 
-function applyResourceGain(target, resource, amount) {
-  if (isPuppetActor(target) || getUnitBattleForm(target)?.blockHealing) return {applied:true,gained:0};
+function applyResourceGain(target, resource, amount, allowSoulRecovery=false) {
+  if (isPuppetActor(target) || getUnitBattleForm(target)?.blockHealing && !allowSoulRecovery) return {applied:true,gained:0};
   const gain = Math.max(0, Number(amount) || 0);
   const normalizedResource = normalizeResourceReference(resource, "HP");
 
@@ -2901,10 +2942,11 @@ function actionTargetCooldownKey(action, skill) {
 function isActionTargetEligible(source, target, action, skill) {
   if (!canInteractIsolatedUnits(source,target)) return false;
   if (target?.fusedInto) return false;
+  if (isBlockedBySoulSmoke(source,target,action)) return false;
   if (source!==target && (target.activeEffects ?? []).some(effect=>effect.blockExternalTargeting)) return false;
   if (action.targetStatAboveSource && !(Number(target[action.targetStatAboveSource])>Number(source[action.targetStatAboveSource]))) return false;
   if (action.noDamageSeconds>0 && (source.undamagedTicks || 0)<action.noDamageSeconds*BASE_ATTACK_COOLDOWN) return false;
-  if (action.type === "heal" && (isPuppetActor(target) || getUnitBattleForm(target)?.blockHealing)) return false;
+  if (action.type === "heal" && (isPuppetActor(target) || getUnitBattleForm(target)?.blockHealing && !allowsSoulRecovery(source,target,skill))) return false;
   if (source.side !== target.side && (!isUnitBattleTargetable(target) || target.suspendedTicks>0)) return false;
   if (action.requiredTargetState && !hasBattleState(target,action.requiredTargetState)) return false;
   if (action.type === "heal" && blocksDirectHealing(target,action,skill)) return false;
@@ -2974,4 +3016,23 @@ function makeMimicSkill(unit,slot) {
   copy.resourceCosts=normalizeSkillResourceCosts(copy).map(cost=>({...cost,value:cost.value*(1-modifiers.reduce((sum,m)=>sum+(m.costReduction || 0),0)/100)}));
   copy.cooldown=Math.max(0,copy.cooldown-modifiers.reduce((sum,m)=>sum+(m.cooldownReduction || 0),0));
   return copy;
+}
+
+
+function hasSpellbladeOption(unit,suffix) {
+ const id="skill_class_spellblade_"+suffix;
+ return limitOptionalSkillIds(unit.skillIds).includes(id) && !isUnitSkillDisabled(unit,id);
+}
+function hasSpellbladeHarmony(unit) {
+ return (unit.skillIds ?? []).some(id=>getSkillById(id)?.spellbladeHarmony && !isUnitSkillDisabled(unit,getSkillById(id)))
+  && (unit.weaponAttackStates ?? []).some(state=>!state.weapon.virtual && ["oneHandSword","twoHandSword"].includes(state.weapon.weaponCategory));
+}
+function recoverSpellbladeResources(unit,spent) {
+ if (!hasSpellbladeHarmony(unit) || hasSpellbladeOption(unit,"balance")) return;
+ const totals=unit.spellbladeSpent ??= {ST:0,MP:0};
+ for (const [resource,other] of [["ST","MP"],["MP","ST"]]) {
+  totals[resource]+=spent[resource] || 0;
+  const amount=Math.floor(totals[resource]/10)*2;totals[resource]%=10;
+  if (amount>0) {const before=getUnitResourceCurrent(unit,other);setUnitResourceCurrent(unit,other,before+amount);publishBattleEvents([{type:"resource_refund",source:unit,target:unit,skill:getSkillById("skill_class_spellblade_harmony"),resource:other,amount:getUnitResourceCurrent(unit,other)-before}]);}
+ }
 }

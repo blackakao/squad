@@ -201,7 +201,7 @@ function renderTeamEditor() {
 }
 
 function getCharacterChoiceSkills(characterId, slot) {
-  return (characterJson[characterId]?.skillIds ?? []).map(getSkillById).filter(skill => skill?.slot === slot && isSkillExecutable(skill));
+  return (characterJson[characterId]?.skillIds ?? []).map(getSkillById).filter(skill => skill?.slot === slot && !skill.tabooChoice && isSkillExecutable(skill));
 }
 
 function renderChoiceSelect(skill, selectedOptionId, onchange, skillIds=[]) {
@@ -421,6 +421,7 @@ function createSquadFromCharacterIds(ids, side = "player", activeMemberCount = n
   return uniqueIds.map((id, index) => {
     const unit = createCharacter(characterJson[id], id, side, evaluation?.modifiers[index]);
     unit.skillSelections = {...(characterJson[id].skillSelections ?? {}), ...(skillSelections[id] ?? {})};
+    for(const skillId of characterJson[id].skillIds ?? []) if(getSkillById(skillId)?.tabooChoice) unit.skillSelections[skillId]=characterJson[id].skillSelections?.[skillId] || "none";
     unit.synergySources = evaluation?.sources[index] || [];
     unit.startsInReserve = index >= activeLimit;
     unit.squadActiveLimit = activeLimit;

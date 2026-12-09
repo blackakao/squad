@@ -716,6 +716,7 @@ function getLifeCycleFormLabel(unit) {
   const fusion=unit?.companionFusion;
   if (fusion) return `${fusion.effect.name} · ${fusion.effect.remainingTicks === null ? "상시 유지" : `${(fusion.effect.remainingTicks/BASE_ATTACK_COOLDOWN).toFixed(1)}초`}`;
   const form=getLifeCycleForm(unit);
+  if (form && isNewSoulReaper(unit)) return `${form.name} · HP ${Math.round(unit.hp/unit.maxHp*100)}%`;
   if (form) return `${form.name} · 육신 복귀 ${(Math.max(0,form.remainingTicks)/BASE_ATTACK_COOLDOWN).toFixed(1)}초`;
   return getLethalTransformationPassive(unit)?.passiveTrigger.lethalTransformation.bodyName || "";
 }
@@ -731,7 +732,9 @@ function tryEnterLethalTransformation(unit,context={}) {
   applyTransformation(unit,unit,{duration:config.duration,transform:config.transform},{...passive,triggered:true});
   const form=getUnitBattleForm(unit);
   if (form) {form.lifeCycle=true;form.dispellable=false;}
-  unit.hp=0;
+  unit.hp=isNewSoulReaper(unit) ? 1 : 0;
+  if (form && isNewSoulReaper(unit)) {form.remainingTicks=null;form.soulRegenTicks=0;}
+  recalculateBattleBuffs(unit);
   return Boolean(form);
 }
 
@@ -880,7 +883,7 @@ function updateAttributeBuffs(unit,restoreOnly=false) {
     unit.attributeBuffState=null;
   }
   if (restoreOnly) return;
-  const effects=[...(unit.activeEffects ?? []),...getSelectedOptionalStatEffects(unit),...getRobotStatEffects(unit),...getPuppetAttributeAura(unit)].flatMap(effect=>effect.kind === "buff" ? [effect,...getEffectStackBonuses(effect)] : [])
+  const effects=[...(unit.activeEffects ?? []),...getSelectedOptionalStatEffects(unit),...getRobotStatEffects(unit), ...getFairyHunterStatEffects(unit),...getPuppetAttributeAura(unit)].flatMap(effect=>effect.kind === "buff" ? [effect,...getEffectStackBonuses(effect)] : [])
     .filter(effect=>effect.mode === "attribute" && ["str","vit","agi","focus","int","wis"].includes(effect.stat));
   if (!effects.length) {
     unit.hp=Math.min(unit.hp,unit.maxHp);unit.mp=Math.min(unit.mp,unit.maxMp);unit.st=Math.min(unit.st,unit.maxSt);return;
@@ -1002,8 +1005,12 @@ function syncTemporaryAllegiance(unit) {
 }
 
 function recalculateBattleBuffs(unit) {
+  if (unit.soulBaseRange != null) {unit.attackRange=unit.soulBaseRange;unit.soulBaseRange=null;}
+  if (unit.soulBodyBaseSpeed != null) {unit.speed=unit.soulBodyBaseSpeed;unit.soulBodyBaseSpeed=null;}
+  if (unit.soulBodyBaseAtk != null) {unit.atk=unit.soulBodyBaseAtk;unit.soulBodyBaseAtk=null;}
   if (unit.companionUnscaledAttack != null) unit.atk=unit.companionUnscaledAttack;
   unit.activeEffects=(unit.activeEffects ?? []).filter(effect=>!effect.linkedEffectId || unit.activeEffects.some(parent=>parent.id === effect.linkedEffectId && parent.casterId === effect.casterId));
+  if (unit.spellbladeUnscaled) {Object.assign(unit,unit.spellbladeUnscaled);unit.spellbladeUnscaled=null;}
   restorePassiveStatConversion(unit);
   syncTemporaryAllegiance(unit);
   const traits=getBattleTraits(unit);unit.allowNegativeResistance=traits.allowNegativeResistance;unit.bodySizeMultiplier=traits.bodySizePercent/100;
@@ -1012,7 +1019,7 @@ function recalculateBattleBuffs(unit) {
   const previousMaxSt=Math.max(0,Number(unit.maxSt) || 0);
   const previousMaxMp=Math.max(0,Number(unit.maxMp) || 0);
   unit.effectBaseStats ??= {};
-  const buffs = [...(unit.activeEffects ?? []), ...getSelectedOptionalStatEffects(unit), ...getRobotStatEffects(unit), ...getSummonSynergyEffects(unit),...getDirectAttackerEffects(unit), ...getBattleFieldAuraEffects(unit)].flatMap(effect => {
+  const buffs = [...(unit.activeEffects ?? []), ...getSelectedOptionalStatEffects(unit), ...getRobotStatEffects(unit), ...getFairyHunterStatEffects(unit), ...getSummonSynergyEffects(unit),...getDirectAttackerEffects(unit), ...getBattleFieldAuraEffects(unit)].flatMap(effect => {
     if (effect.kind === "state" && effect.movementSpeedPercent != null && effect.movementSpeedPercent !== 100)
       return [{stat:"speed",value:effect.movementSpeedPercent-100,mode:"percent",stacks:effect.stacks ?? 1}];
     if((effect.kind === "buff" || effect.changeAllegiance) && ["flat","percent","override","convert","attack_rate_percent","cast_time_percent","attribute"].includes(effect.mode)) {
@@ -1070,13 +1077,19 @@ function recalculateBattleBuffs(unit) {
     : Math.min(Math.max(0,Number(unit.hp) || 0),unit.maxHp);
   if (unit.maxSt !== previousMaxSt) unit.st=Math.min(unit.maxSt,Math.max(0,Number(unit.st) || 0));
   if (unit.maxMp !== previousMaxMp) unit.mp=Math.min(unit.maxMp,Math.max(0,Number(unit.mp) || 0)+Math.max(0,unit.maxMp-previousMaxMp));
+  if (hasSpellbladeHarmony(unit)) {
+    const atk=unit.atk,magic=unit.magic,percent=hasSpellbladeOption(unit,"balance") ? .25 : .15;
+    unit.spellbladeUnscaled={atk,magic};unit.atk=atk+magic*percent;unit.magic=magic+atk*percent;
+  }
+  if (isNewSoulReaper(unit) && !getLifeCycleForm(unit)) {unit.soulBodyBaseAtk=unit.atk;unit.atk+=50;if(hasSoulOption(unit,"battle_maniac")){unit.soulBodyBaseSpeed=unit.speed;unit.speed*=1.1;}}
+  if(isNewSoulReaper(unit) && getLifeCycleForm(unit)){unit.soulBaseRange=unit.attackRange;unit.attackRange=5;}
   applyPassiveStatConversion(unit);
   if (unit.companionAttackMultiplier != null) {
     unit.companionUnscaledAttack=unit.atk;
     unit.atk*=unit.companionAttackMultiplier;
   }
   if (unit.lockedMovementSpeed != null) unit.speed=Math.min(Number(unit.speed) || 0,unit.lockedMovementSpeed);
-  if (getLifeCycleForm(unit)) unit.hp=0;
+  if (getLifeCycleForm(unit) && !isNewSoulReaper(unit)) unit.hp=0;
 }
 
 function clearBattleEffects(unit) {
@@ -1267,6 +1280,7 @@ function applyTimedEffectAction(source,target,action,skill,execution=null) {
   }
   if (existing) Object.assign(existing,instance);
   else target.activeEffects.push(instance);
+  if(action.type === "add_buff") tabooBuffCourtesy(source,target,action,skill);
   if (config.mode === "disguise") {
     const enemies=getActiveBattleEntities(target.side === "enemy" ? playerSquad : enemySquad);
     instance.disguisePortrait=enemies.sort((a,b)=>distance(target,a)-distance(target,b))[0]?.portrait ?? "";
@@ -1323,6 +1337,7 @@ function applyPeriodicEffect(target,effect) {
   } else if (periodic.type === "damage") {
     let actual=applyActionDamage(source,target,action,skill);
     for (const type of periodic.extraDamageTypes ?? []) if (target.alive) actual+=applyActionDamage(source,target,{...action,damageType:type},skill);
+    if(actual>0 && !effect.settlement) rewardFairyPeriodic(source,effect,skill);
     if (periodic.healDamagePercent>0 && actual>0 && source.alive) applyActionHeal(source,source,{healResource:"HP",periodic:true,coefficients:[{type:"fixed",value:actual*periodic.healDamagePercent/100}]},skill);
   }
   else applyActionHeal(source,target,action,skill);
@@ -1474,6 +1489,8 @@ function updateBattleEffects() {
   updateSummonSynergies();
   updatePuppetActors();
   updateRobotCycles();
+  updateSoulReapers();
+  updateFairyHunterCounts();
   [...playerSquad,...enemySquad].forEach(unit => {
     updateGuardianRuntime(unit);
     if (unit.companionFusion) syncCompanionFusionStats(unit);
@@ -1694,4 +1711,141 @@ function executePuppetDance(owner,skill) {
     const allies=getActiveBattleEntities(owner.side === "enemy" ? enemySquad : playerSquad).filter(unit=>distance(actor,unit)<=4*ATTACK_RANGE_UNIT);
     for (const ally of allies) if (owner.alive && damage>0) applyActionHeal(owner,ally,{healResource:"HP",area:4,coefficients:[{type:"fixed",value:damage}]},{...skill,triggered:true});
   }
+}
+
+
+function isNewSoulReaper(unit) {return getLethalTransformationPassive(unit)?.soulRole === "cycle";}
+function hasSoulOption(unit,suffix) {const id="skill_class_soul_reaper_"+suffix;return limitOptionalSkillIds(unit.skillIds).includes(id) && !isUnitSkillDisabled(unit,id);}
+function allowsSoulRecovery(source,target,skill) {return source===target && isNewSoulReaper(target) && skill?.soulRole === "extort";}
+function updateSoulReapers() {
+ for (const unit of [...playerSquad,...enemySquad]) {
+  if (!unit.alive || !isNewSoulReaper(unit)) continue;
+  const form=getLifeCycleForm(unit);
+  if (form && ++form.soulRegenTicks>=BASE_ATTACK_COOLDOWN) {form.soulRegenTicks=0;unit.hp=Math.min(unit.maxHp,unit.hp+unit.maxHp*.05*(unit.tabooRules?.has("dull") ? .5 : 1));}
+  if (form && unit.soulSeparation && unit.hp>=unit.maxHp) {removeSummonedBattleUnit(unit);continue;}
+ }
+}
+function isBlockedBySoulSmoke(source,target,action) {
+ if (source===target || source.side!==target.side || action.type==='create_field' || action.periodic) return false;
+ if (!(action.type==='heal' || action.type==='add_buff' && action.effect?.polarity!=='harmful')) return false;
+ return battleFields.some(field=>field.skill?.soulRole==='smoke' && target.side!==field.source.side && isUnitInsideBattleField(target,field) && !isUnitInsideBattleField(source,field));
+}
+function executeSoulSkill(source,target,skill) {
+ if (skill.soulRole==='share') {
+  if (!target?.alive || target===source) return;
+  const values={defense:source.defense || 0,resistance:source.resistance || 0,atk:target.atk || 0};
+  for(const stat of ['defense','resistance']) {
+   applyTimedEffectAction(source,target,normalizeSkillAction({type:'add_buff',target:'ally',duration:5,effect:{id:'soul_share_'+stat,name:'영혼 나누기',stat,mode:'flat',value:values[stat]}}),skill);
+   applyTimedEffectAction(source,source,normalizeSkillAction({type:'add_buff',target:'self',duration:5,effect:{id:'soul_share_self_'+stat,name:'영혼 나누기',stat,mode:'override',value:0,polarity:'harmful'}}),skill);
+  }
+  if(hasSoulOption(source,'inclusive_soul')) applyTimedEffectAction(source,source,normalizeSkillAction({type:'add_buff',target:'self',duration:5,effect:{id:'soul_share_atk',name:'포괄영혼',stat:'atk',mode:'flat',value:values.atk}}),skill);
+ } else if(skill.soulRole==='ascend') {
+  if(!getLifeCycleForm(source) || source.hp<source.maxHp)return;
+  const allies=[...playerSquad,...enemySquad].filter(unit=>unit!==source && unit.alive && !unit.isWaiting && !unit.isReserve && unit.side===source.side && !getUnitBattleForm(unit)?.blockHealing);
+  const amount=source.maxHp/Math.max(1,allies.length);
+  for(const ally of allies)applyActionHeal(source,ally,{healResource:'HP',coefficients:[{type:'fixed',value:amount}]},skill);
+  if(source.soulSeparation){removeSummonedBattleUnit(source);return;}
+  source.activeEffects=source.activeEffects.filter(effect=>!effect.lifeCycle);recalculateBattleBuffs(source);
+  publishBattleEvents([{type:'transform_end',source,target:source,skill,reason:'승천 완료'}]);
+ } else if(skill.soulRole==='separate') {
+  const ghost=!getLifeCycleForm(source);
+  const atk=source.soulBodyBaseAtk ?? source.atk;
+  const clone={name:source.name+' · '+(ghost?'영혼':'육신'),side:source.side,isSummon:true,owner:source,summoner:source,entityId:'soul_reaper_separation',summonTemplateName:'영혼분리',summonType:'temporary',soulSeparation:true,
+    maxHp:source.maxHp,maxMp:source.maxMp,maxSt:source.maxSt,baseBp:0,atk,magic:source.magic,defense:source.defense,resistance:source.resistance,
+    speed:source.speed,attackSpeed:source.attackSpeed,castSpeed:source.castSpeed,attackRange:source.attackRange,attackType:source.attackType,role:source.role,attributes:{...source.attributes},
+    skillIds:source.skillIds.filter(id=>!isUltimateSkill(getSkillById(id))),skillSelections:structuredClone(source.skillSelections ?? {}),weaponAttacks:structuredClone(source.weaponAttacks ?? []),portrait:source.portrait,x:source.x+COLLISION_DISTANCE,y:source.y};
+  resetUnitForBattle(clone);(source.side==='enemy'?enemySquad:playerSquad).push(clone);(source.summons ??= []).push(clone);registerBattleContribution(clone);applyTabooRulesToUnit(clone);
+  if(ghost){const passive=getLethalTransformationPassive(clone),config=passive.passiveTrigger.lethalTransformation;applyTransformation(clone,clone,{duration:0,transform:config.transform},passive);const form=getUnitBattleForm(clone);form.lifeCycle=true;form.dispellable=false;form.remainingTicks=null;form.soulRegenTicks=0;clone.hp=1;recalculateBattleBuffs(clone);}
+ }
+}
+
+
+let tabooActiveRules=new Set();
+let tabooRevivedSides=new Set();
+function filterTabooSkillIds(ids) {
+ let ultimateRule='';return ids.filter(id=>{const rule=getSkillById(id)?.tabooRule;if(!['feast','seal'].includes(rule))return true;if(ultimateRule && ultimateRule!==rule)return false;ultimateRule=rule;return true;});
+}
+function canSelectTabooChoice(slotId,optionId,selections,ids) {
+ if(optionId==='none')return true;
+ const other=ids.filter(id=>id!==slotId && getSkillById(id)?.tabooChoice).map(id=>selections[id] || 'none');
+ return !other.includes(optionId) && !(optionId==='feast' && other.includes('seal')) && !(optionId==='seal' && other.includes('feast'));
+}
+function initializeTabooRules() {
+ tabooActiveRules=new Set();tabooRevivedSides=new Set();
+ for(const unit of [...playerSquad,...enemySquad].filter(u=>!u.isSummon && !u.isReserve))
+  for(const id of resolveSelectedSkillIds(unit.skillIds,unit.skillSelections)) {const rule=getSkillById(id)?.tabooRule;if(rule && rule!=='none')tabooActiveRules.add(rule);}
+ for(const unit of [...playerSquad,...enemySquad]) {unit.tabooUltimateTicks={};applyTabooRulesToUnit(unit);}
+}
+function applyTabooRulesToUnit(unit) {
+ unit.tabooRules=tabooActiveRules;
+ if(unit.alive && tabooActiveRules.has('no_synergy')) applyRuleOverride(unit,unit,normalizeSkillAction({type:'override_rule',target:'self',duration:0,ruleOverride:{id:'taboo_no_synergy',disableTeamSynergies:true}}),{id:'taboo_rules',name:'금기술 · 조합불능'});
+}
+subscribeBattleEvent('battle_entry',(event,context)=>{if(context.target)applyTabooRulesToUnit(context.target);});
+subscribeBattleEvent('revive',(event,context)=>{if(context.target)applyTabooRulesToUnit(context.target);});
+subscribeBattleEvent('death',(event,context)=>{
+ const unit=context.target;if(!unit?.tabooImmediateRevive)return;unit.tabooImmediateRevive=false;
+ unit.revivalState={hpPercent:50,mpPercent:100,stPercent:100,position:'death'};activateWaitingUnit(unit,'revive');unit.revivalState=null;
+});
+subscribeBattleEvent('cast_complete',(event,context)=>{
+ const unit=context.source;if(unit?.tabooRules?.has('feast') && isUltimateSkill(getSkillById(event.skillId))) (unit.tabooUltimateTicks ??= {})[event.skillId]=combatEventTick;
+});
+function hasTabooOption(unit,suffix) {const id='skill_class_forbidden_'+suffix;return limitOptionalSkillIds(unit?.skillIds).includes(id) && !isUnitSkillDisabled(unit,id);}
+function tabooResourceGift(target,skill) {
+ if(!target?.alive)return;for(const resource of ['MP','ST']){const gain=applyResourceGain(target,resource,5);if(gain.gained>0)publishBattleEvents([{type:'resource_refund',source:target,target,skill,resource,amount:gain.gained}]);}
+}
+subscribeBattleEvent('heal',(event,context)=>{if(event.direct && context.source!==context.target && hasTabooOption(context.target,'thanks'))tabooResourceGift(context.source,getSkillById('skill_class_forbidden_thanks'));});
+function tabooBuffCourtesy(source,target,action,skill) {
+ if(source===target || source.side!==target.side || action.effect?.polarity==='harmful' || !hasTabooOption(target,'bystander'))return;
+ const key=String(source.effectCasterId)+':'+skill?.id;target.tabooBuffThanks ??= new Map();
+ if(target.tabooBuffThanks.get(key)===combatEventTick)return;target.tabooBuffThanks.set(key,combatEventTick);tabooResourceGift(source,skill);
+}
+subscribeBattleEvent('hit',(event,context)=>{
+ if(!(event.amount>0) || !context.target?.alive || context.source?.side===context.target.side)return;
+ const passive=(context.source.skillIds ?? []).map(getSkillById).find(s=>s?.tabooRole==='mark' && !isUnitSkillDisabled(context.source,s));
+ if(passive)applyTimedEffectAction(context.source,context.target,normalizeSkillAction({type:'add_buff',target:'enemy',duration:3,effect:{id:'taboo_void_mark',name:'공허 징표',mode:'received_damage_percent',value:120,polarity:'harmful',category:'magic'}}),passive);
+});
+function executeTabooCombine(source,target,skill) {
+ if(!target?.alive || target===source)return;
+ const duration=hasTabooOption(source,'perfect_match') ? 15 : 10;
+ const snapshot=Object.fromEntries(['str','vit','agi','focus','int','wis'].map(stat=>[stat,Number(source.attributes?.[stat]) || 0]));
+ for(const [stat,value] of Object.entries(snapshot)) {
+  for(const [unit,amount] of [[target,value],[source,-value]])applyTimedEffectAction(source,unit,normalizeSkillAction({type:'add_buff',target:unit===source?'self':'ally',duration,effect:{id:'taboo_combine_'+stat,name:'결합',stat,mode:'attribute',value:amount,polarity:unit===source?'harmful':'beneficial'}}),skill);
+ }
+}
+
+
+function hasFairyOption(unit,suffix) {const id='skill_class_fairy_hunter_'+suffix;return limitOptionalSkillIds(unit?.skillIds).includes(id) && !isUnitSkillDisabled(unit,id);}
+function modifyFairySkill(unit,skill) {
+ const result=structuredClone(skill);
+ if(result.id==='skill_class_fairy_hunter_butterfly_poison' && hasFairyOption(unit,'more_butterflies'))result.cooldown=5;
+ if(result.id==='skill_class_fairy_hunter_sharp_arrow' && hasFairyOption(unit,'blade_arrow'))for(const action of result.actions)if(action.effect?.tags?.includes('bleed'))action.duration=8;
+ return result;
+}
+function getOwnedFairyDots(source) {
+ return [...playerSquad,...enemySquad].filter(target=>target.alive && target.side!==source.side).flatMap(target=>(target.activeEffects ?? [])
+  .filter(effect=>effect.casterId===source.effectCasterId && effect.periodic?.type==='damage' && getSkillById(effect.skillId)?.className==='요정 사냥꾼').map(effect=>({target,effect})));
+}
+function getFairyHunterStatEffects(unit) {return hasFairyOption(unit,'absolute_value') ? [{kind:'buff',stat:'attackSpeed',mode:'attack_rate_percent',value:getOwnedFairyDots(unit).length*5,stacks:1}] : [];}
+function updateFairyHunterCounts() {
+ for(const unit of [...playerSquad,...enemySquad])if(unit.alive && hasFairyOption(unit,'absolute_value')){const count=getOwnedFairyDots(unit).length;if(unit.fairyDotCount!==count){unit.fairyDotCount=count;recalculateBattleBuffs(unit);}}
+}
+function rewardFairyPeriodic(source,effect,skill) {
+ if(!source.alive || getSkillById(effect.skillId)?.className!=='요정 사냥꾼')return;
+ if(effect.tags?.includes('poison') && hasFairyOption(source,'poison_cycle')) {const gain=applyResourceGain(source,'ST',1);if(gain.gained>0)publishBattleEvents([{type:'resource_refund',source,target:source,skill,resource:'ST',amount:gain.gained}]);}
+ if(effect.tags?.includes('bleed') && hasFairyOption(source,'bleed_value')) applyActionHeal(source,source,{healResource:'HP',periodic:true,coefficients:[{type:'fixed',value:30}]},skill);
+}
+function executeFinalSkillExtensions(source,target,skill) {
+ if(skill.hpCeilingPercent>0) {
+  if(!target?.alive || target.side===source.side || !canDirectlyTarget(source,target))return;
+  for(const unit of [source,target]) {const before=unit.hp;unit.hp=Math.min(unit.hp,unit.maxHp*skill.hpCeilingPercent/100);const amount=before-unit.hp;if(amount>0)publishBattleEvents([{type:'resource_drain',source,target:unit,skill,resource:'HP',amount,reason:'동귀어진 HP 조정'}]);}
+  return;
+ }
+ const rows=getOwnedFairyDots(source),double=hasFairyOption(source,'nature_tracking');
+ for(const {target,effect} of rows) {
+  const interval=Math.max(1,Math.ceil(effect.periodic.interval*BASE_ATTACK_COOLDOWN));
+  const remaining=effect.remainingTicks ?? 0,next=effect.nextPeriodicTick ?? interval;
+  const pulses=remaining>=next ? Math.floor((remaining-next)/interval)+1 : 0;
+  for(let i=0;i<pulses && target.alive;i++)applyPeriodicEffect(target,{...effect,settlement:true,periodicElapsedTicks:(effect.periodicElapsedTicks || 0)+next+i*interval,periodic:{...effect.periodic,resourceDrains:[]}});
+  if(target.alive && target.activeEffects.includes(effect)) {effect.remainingTicks=(effect.initialDurationTicks || remaining)*(double?2:1);effect.nextPeriodicTick=interval;effect.periodicElapsedTicks=0;}
+ }
 }

@@ -28,9 +28,9 @@ const SimulationFocusReport = (() => {
         const measured=stage.ranking.filter(r=>r.battles),min=measured.length?Math.min(...measured.map(r=>r.battles)):0,max=measured.length?Math.max(...measured.map(r=>r.battles)):0;
         return `<section><h4>${stage.teamSize} vs ${stage.teamSize} · ${number(stage.completed)} / ${number(stage.planned)}회</h4>
           <p>측정 세팅 ${measured.length}/${plan.variants.length}개 · 측정 세팅별 ${min}~${max}회 출전</p>
-          ${best?`<p><strong>${stage.provisional?'표본 부족 · 임시 최고 관측 후보':'표본 기준 충족 · 최고 관측 후보'}: ${html(best.variantId)}</strong> · ${number(best.winRate)}% (${best.wins}승/${best.battles}회) · 같은 최고 승률 ${stage.tiedBest}개</p><button type="button" data-focus-setting="${html(variant.id)}">${html(variant.id)}</button>`:'<p>미측정: 앞 단계에서 예산이 소진되었거나 작업이 중단되었습니다.</p>'}
+          ${best?`<p><strong>${stage.provisional?'표본 부족 · 임시 최고 관측 후보':'표본 기준 충족 · 최고 관측 후보'}: </strong> · ${number(best.winRate)}% (${best.wins}승/${best.battles}회) · 같은 최고 승률 ${stage.tiedBest}개</p><button type="button" class="simulation-setting-preview" data-focus-setting="${html(variant.id)}">${setting(plan,variant)}</button>`:'<p>미측정: 앞 단계에서 예산이 소진되었거나 작업이 중단되었습니다.</p>'}
           <p class="simulation-note">무승부·시간 초과도 승률 분모에 포함합니다. ${stage.provisional?'표본이 부족하므로 최적 세팅으로 확정하지 않습니다.':'표본 기준 충족만으로 통계적 우월성을 확정하지 않습니다.'} 예산이 회차 중 끝나면 세팅별 표본 수가 다를 수 있습니다.</p>
-          <div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>세팅</th><th>출전</th><th>승/패</th><th>무승부/시간 초과</th><th>승률</th><th>DPS</th><th>HPS</th><th>평균 생존(초)</th><th>표본</th></tr></thead><tbody>${stage.ranking.map(r=>`<tr><th><button type="button" data-focus-setting="${html(r.variantId)}">${html(r.variantId)}</button></th><td>${r.battles}</td><td>${r.wins}/${r.losses}</td><td>${r.draws}/${r.timeouts}</td><td>${r.winRate==null?'미측정':number(r.winRate)+'%'}</td><td>${number(r.dps)}</td><td>${number(r.hps)}</td><td>${number(r.survival)}</td><td>${r.lowSample?'부족':'충족'}</td></tr>`).join('')}</tbody></table></div></section>`;
+          <div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>세팅</th><th>출전</th><th>승/패</th><th>무승부/시간 초과</th><th>승률</th><th>DPS</th><th>HPS</th><th>평균 생존(초)</th><th>표본</th></tr></thead><tbody>${stage.ranking.map(r=>`<tr><th><button type="button" class="simulation-setting-preview" data-focus-setting="${html(r.variantId)}">${setting(plan,plan.variants.find(v=>v.id===r.variantId))}</button></th><td>${r.battles}</td><td>${r.wins}/${r.losses}</td><td>${r.draws}/${r.timeouts}</td><td>${r.winRate==null?'미측정':number(r.winRate)+'%'}</td><td>${number(r.dps)}</td><td>${number(r.hps)}</td><td>${number(r.survival)}</td><td>${r.lowSample?'부족':'충족'}</td></tr>`).join('')}</tbody></table></div></section>`;
       }).join('')}
       <dialog class="simulation-setting-dialog" aria-labelledby="simulationSettingTitle"><header><h4 id="simulationSettingTitle"></h4><button type="button" data-close-setting aria-label="세팅 상세 닫기">닫기</button></header><div data-setting-body></div></dialog>
       <p class="simulation-note">보고서는 관측 결과를 로컬에서 집계합니다. 생성형 AI·토큰 비용은 없으며 원본 캐릭터에 추천을 자동 적용하지 않습니다.</p>`;
@@ -40,7 +40,7 @@ const SimulationFocusReport = (() => {
     host.querySelectorAll('[data-focus-setting]').forEach(button=>button.addEventListener('click',()=>{
       const variant=run.focusPlan.variants.find(v=>v.id===button.dataset.focusSetting);
       if(!variant)return;
-      dialog.querySelector('h4').textContent=variant.id;
+      dialog.querySelector('h4').textContent=run.focusPlan.name;
       dialog.querySelector('[data-setting-body]').innerHTML=setting(run.focusPlan,variant);
       dialog.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{const fallback=document.createElement('span');fallback.className='icon-fallback';fallback.textContent=img.alt.slice(0,2)||'—';img.replaceWith(fallback);},{once:true}));
       dialog.showModal();

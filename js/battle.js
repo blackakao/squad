@@ -49,6 +49,8 @@ function resetUnitForBattle(unit) {
   unit.weaponAttackStates = (unit.weaponAttacks ?? []).map(weapon=>({weapon,cooldown:0,castTimer:0,target:null}));
   unit.skillCooldowns = {};
   unit.skillCooldownTotals = {};
+  unit.tabooBuffThanks=new Map();unit.tabooUltimateTicks={};unit.tabooRules=new Set();unit.tabooImmediateRevive=false;
+  unit.spellbladeSpent={ST:0,MP:0};
   unit.skillUseCounts = {};
   unit.combatCycle = null;
   unit.weaponDeployment=null;unit.weaponFlower=null;
@@ -220,6 +222,7 @@ function summonBattleUnits(source, action, skill, target = source) {
     if (suspension) {unit.suspensionEffectId=action.suspensionEffectId;unit.suspendedTicks=Math.max(1,suspension.remainingTicks ?? 1);}
     (unit.owner.summons ??= []).push(unit);
     squad.push(unit);
+    applyTabooRulesToUnit(unit);
     registerBattleContribution(unit);
     created.push(unit);
     if (action.initializeFieldsFromSkillId) {
@@ -494,7 +497,9 @@ function syncAliveState(unit, context = {}) {
       if (unit.channelAction) events.push(...finishBattleChannel(unit,"사망",{deferEvents:true}));
       unit.pendingAction=null;unit.castTimer=0;unit.castDuration=0;
       unit.isWaiting = false;
-      if (!context.preventRevival && !queueRepeatingRevival(unit) && !unit.isSummon && unit.revivesRemaining > 0) {
+      const tabooRevive=!context.preventRevival && !unit.isSummon && unit.tabooRules?.has("reuse") && !tabooRevivedSides.has(unit.side);
+      if (tabooRevive) {tabooRevivedSides.add(unit.side);unit.tabooImmediateRevive=true;}
+      if (!tabooRevive && !context.preventRevival && !queueRepeatingRevival(unit) && !unit.isSummon && unit.revivesRemaining > 0) {
         unit.revivesRemaining--;
         unit.reviveTicks = Math.max(1, Math.ceil(normalizeBattleRules(unit.battleRules).reviveDelay * BASE_ATTACK_COOLDOWN));
         unit.isWaiting = true;
@@ -817,6 +822,7 @@ function prepareBattleSession({ openScreen = true } = {}) {
   placeSquadForBattle(playerSquad, "player");
   placeSquadForBattle(enemySquad, "enemy");
 
+  initializeTabooRules();
   lastBattleDurationMs = 0;
   battleStartedAt = Date.now();
   battleStartedAtText = new Date(battleStartedAt).toISOString();
@@ -1233,6 +1239,11 @@ function resolveSkillTarget(unit, skill, allies, enemies) {
     const marked=getPendingTortureTarget(unit);
     if (marked) return skill.actions.some(action=>distance(unit,marked)<=getActionRangePixels(unit,action)) ? marked : null;
   }
+  if(skill.hpCeilingPercent>0) return enemies.filter(target=>target.alive && canDirectlyTarget(unit,target) && distance(unit,target)<=getActionRangePixels(unit,skill.actions[0])).sort((a,b)=>distance(unit,a)-distance(unit,b))[0] ?? null;
+  if(skill.settleOwnedDots) return getOwnedFairyDots(unit).length ? unit : null;
+  if (skill.tabooRole === "combine") return allies.filter(ally=>ally!==unit && ally.alive && canDirectlyTarget(unit,ally) && distance(unit,ally)<=getUnitRange(unit))[0] ?? null;
+  if (skill.soulRole === "ascend" || skill.soulRole === "separate") return unit;
+  if (skill.soulRole === "share") return allies.filter(ally=>ally!==unit && ally.alive && canDirectlyTarget(unit,ally) && distance(unit,ally)<=5*ATTACK_RANGE_UNIT)[0] ?? null;
   const independentActions=skill.actions.filter(action=>!skillActionUsesExecutionResults(action));
   const targetActions=independentActions.length ? independentActions : skill.actions.length ? skill.actions : normalizeSkillChannel(skill.channel).auraActions ?? [];
   for (const action of targetActions) {
@@ -1914,6 +1925,9 @@ function updateBattleFields() {
 }
 
 function dispatchSkillActions(source, preferredTarget, skill, allowProjectiles, forceProjectile = false, channelAction = null, resourceSpent = null) {
+  if(skill?.settleOwnedDots || skill?.hpCeilingPercent>0) {if(source?.alive)executeFinalSkillExtensions(source,preferredTarget,skill);return;}
+  if (skill?.tabooRole === "combine") {if(source?.alive)executeTabooCombine(source,preferredTarget,skill);return;}
+  if (["share","ascend","separate"].includes(skill?.soulRole)) {if(source?.alive) executeSoulSkill(source,preferredTarget,skill);return;}
   if (skill?.puppetDance) {executePuppetDance(source,skill);return;}
   if (skill?.weaponCommand) {applySkill(source,preferredTarget,skill,createSkillExecutionContext(resourceSpent));return;}
   if (skill?.barrageSkillId) {applySkill(source,preferredTarget,skill,{...createSkillExecutionContext(resourceSpent),barrageProjectiles:allowProjectiles});return;}

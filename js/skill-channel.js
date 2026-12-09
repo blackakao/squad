@@ -119,7 +119,7 @@ function refreshBattleChannelAura(source) {
   const skill=source.channelAction?.skill;
   if (!skill || !source.alive) return;
   for (const action of normalizeSkillChannel(skill.channel).auraActions ?? []) {
-    const targets=new Set(getSkillActionTargets(source,source,action,skill).filter(target=>target.alive));
+    const targets=new Set(getSkillActionTargets(source,skill.soulRole === "extort" ? source.channelAction.target : source,action,skill).filter(target=>target.alive));
     for (const target of [...playerSquad,...enemySquad]) {
       const matches=effect=>effect.id===action.effect.id && effect.skillId===skill.id && effect.casterId===source.effectCasterId;
       const has=(target.activeEffects ?? []).some(matches);

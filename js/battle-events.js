@@ -96,7 +96,7 @@ function publishBattleEvents(events) {
       damageType:event.damageType ?? null,resource:event.resource ?? null,moveType:event.moveType ?? null,
       resourceSpent:Object.freeze({...event.resourceSpent}),
       effectPolarity:event.effectPolarity ?? null,melee:event.melee === true,
-      periodic:Boolean(event.periodic),triggered:Boolean(event.triggered || event.skill?.triggered),reason:event.reason ?? null,depth:combatEventDepth});
+      direct:event.direct === true,periodic:Boolean(event.periodic),triggered:Boolean(event.triggered || event.skill?.triggered),reason:event.reason ?? null,depth:combatEventDepth});
     combatEventQueue.push({snapshot,source:event.source,target:event.target,depth:combatEventDepth});
   }
   if (combatEventDispatching) return;

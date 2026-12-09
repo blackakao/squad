@@ -6,6 +6,29 @@ const {createFocusPlan,createFocusSampler,summarizeFocus,focusMarkdown}=require(
 const {runSimulation}=require('../balance/simulator/service.cjs');
 const inputSnapshot=loadData(),targetMarkdown=fs.readFileSync(path.join(ROOT,'docs/balance/BALANCE_TARGETS.md'),'utf8');
 const characterId=Math.max(0,inputSnapshot.characters.findIndex(c=>c.name==='기사'));
+test('two-handed staff occupancy survives fixed equipment planning without allowing an independent offhand staff',()=>{
+  const data=structuredClone(inputSnapshot),id=data.characters.findIndex(c=>c.name==='마법사');
+  assert.ok(id>=0);
+  const engine=createEngine(data),current=engine.focusCatalog(id).character;
+  const plan=createFocusPlan(engine,{count:1,seed:1,focus:{characterId:id,candidateLimit:1,repeats:1,teamSize:1,varyStats:false,varySkills:false,varyEquipment:false}});
+  assert.equal(plan.variants[0].equipment.mainWeapon,current.equipment.mainWeapon);
+  assert.equal(plan.variants[0].equipment.subWeapon,current.equipment.mainWeapon);
+  assert.throws(()=>engine.normalizeFocus(id,{...plan.variants[0],equipment:{...current.equipment,mainWeapon:''}}),/착용/);
+  assert.deepEqual(engine.normalizeFocus(id,plan.variants[0]).equipment,plan.variants[0].equipment);
+});
+test('six optional skills produce exactly twenty triples and reject impossible triples',()=>{
+  const optionalSkills=Array.from({length:6},(_,i)=>({id:'optional-'+i,exclusiveSkillIds:[]}));
+  const catalog={name:'test',statMax:50,statTotal:150,stats:['str','vit','agi','focus','int','wis'].map(key=>({key})),
+    character:{attributes:{str:50,vit:50,agi:50,focus:0,int:0,wis:0},equipment:{},skillIds:[]},
+    fixedSkillIds:[],optionalSkills,skills:optionalSkills,slots:[]};
+  const engine={roster:[{},{}],focusCatalog:()=>catalog,normalizeFocus:(_id,v)=>v};
+  const options={count:20,seed:1,focus:{characterId:0,candidateLimit:200,repeats:1,teamSize:1,varyStats:false,varyEquipment:false,varySkills:true}};
+  const plan=createFocusPlan(engine,options);
+  assert.equal(plan.variants.length,20);assert.equal(plan.rawSpace,'20');
+  assert.ok(plan.variants.every(v=>v.skillIds.length===3));
+  catalog.optionalSkills=optionalSkills.slice(0,2);
+  assert.throws(()=>createFocusPlan(engine,options),/3개/);
+});
 const settings={count:12,teamSize:1,seed:321,maxSeconds:1,minSamples:2,workers:1,
   focus:{characterId,candidateLimit:2,repeats:2,varySkills:true,varyEquipment:true}};
 test('independent sizes spend the entire budget and unchecked settings stay current',()=>{
@@ -32,7 +55,7 @@ test('focus candidates use 50/50/50, valid skills/equipment, deterministic uniqu
   assert.notDeepEqual(plan.variants[0],plan.variants[1]);
   for(const variant of plan.variants){
     assert.deepEqual(Object.values(variant.attributes).sort((a,b)=>a-b),[0,0,0,50,50,50]);
-    assert.ok(variant.skillIds.filter(id=>engine.focusCatalog(characterId).optionalSkills.some(s=>s.id===id)).length<=3);
+    assert.ok(variant.skillIds.filter(id=>engine.focusCatalog(characterId).optionalSkills.some(s=>s.id===id)).length===3);
     const normalized=engine.normalizeFocus(characterId,variant);
     assert.deepEqual(normalized.equipment,variant.equipment);
   }

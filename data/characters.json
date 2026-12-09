@@ -556,6 +556,7 @@
   },
   {
     "name": "드루이드",
+    "entityGrade": 2,
     "hp": 2000,
     "mp": 200,
     "st": 150,
@@ -575,7 +576,10 @@
       "skill_class_druid_curse_break",
       "skill_class_druid_flower_garden",
       "skill_class_druid_life_seed",
-      "skill_class_druid_dramatic_cleanse"
+      "skill_class_druid_dramatic_cleanse",
+      "skill_class_druid_purity",
+      "skill_class_druid_germination",
+      "skill_class_druid_nature_network"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/character-008.png",
@@ -1723,7 +1727,13 @@
     "skillIds": [
       "skill_class_fairy_hunter_blood_and_poison",
       "skill_class_fairy_hunter_sharp_arrow",
-      "skill_class_fairy_hunter_butterfly_poison"
+      "skill_class_fairy_hunter_butterfly_poison",
+      "skill_class_fairy_hunter_poison_bomb",
+      "skill_class_fairy_hunter_blade_cloak",
+      "skill_class_fairy_hunter_nature_extinction",
+      "skill_class_fairy_hunter_poison_cycle",
+      "skill_class_fairy_hunter_bleed_value",
+      "skill_class_fairy_hunter_absolute_value"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/image-20261018143227844910.png",
@@ -1773,7 +1783,9 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "엘프",
-    "attackType": "physical"
+    "attackType": "physical",
+    "entityGrade": 2,
+    "customResources": []
   },
   {
     "name": "영혼수확자",
@@ -1792,7 +1804,11 @@
     "role": "healer",
     "skillIds": [
       "skill_class_soul_reaper_soul_and_body",
-      "skill_class_soul_reaper_black_assault"
+      "skill_class_soul_reaper_black_assault",
+      "skill_class_soul_reaper_smoke",
+      "skill_class_soul_reaper_shift",
+      "skill_class_soul_reaper_tetanus",
+      "skill_class_soul_reaper_separate"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/철엘프_영혼수확자.png",
@@ -1846,6 +1862,7 @@
   },
   {
     "name": "학자",
+    "entityGrade": 2,
     "hp": 2000,
     "mp": 150,
     "st": 150,
@@ -1918,9 +1935,7 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "누레아",
-    "attackType": "magic",
-    "entityGrade": 2,
-    "customResources": []
+    "attackType": "magic"
   },
   {
     "name": "정령술사",
@@ -2318,6 +2333,7 @@
   },
   {
     "name": "응원가",
+    "entityGrade": 2,
     "hp": 4500,
     "mp": 100,
     "st": 150,
@@ -2390,12 +2406,11 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "쀼랜드",
-    "attackType": "physical",
-    "entityGrade": 2,
-    "customResources": []
+    "attackType": "physical"
   },
   {
     "name": "광대",
+    "entityGrade": 2,
     "hp": 4500,
     "mp": 200,
     "st": 100,
@@ -2468,9 +2483,7 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "쀼랜드",
-    "attackType": "magic",
-    "entityGrade": 2,
-    "customResources": []
+    "attackType": "magic"
   },
   {
     "name": "조련사",
@@ -2554,6 +2567,7 @@
   },
   {
     "name": "마귀",
+    "entityGrade": 2,
     "hp": 2000,
     "mp": 200,
     "st": 100,
@@ -2626,9 +2640,7 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "소악마군단",
-    "attackType": "physical",
-    "entityGrade": 2,
-    "customResources": []
+    "attackType": "physical"
   },
   {
     "name": "암살자",
@@ -2808,7 +2820,8 @@
       "skill_class_duke_rapid_revival",
       "skill_class_duke_near_grave",
       "skill_class_duke_early_death",
-      "skill_class_duke_anxious_wait"
+      "skill_class_duke_anxious_wait",
+      "skill_class_duke_mutual_destruction"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/image-20261018142851901914.png",
@@ -2862,6 +2875,7 @@
   },
   {
     "name": "인형술사",
+    "entityGrade": 2,
     "hp": 2000,
     "mp": 150,
     "st": 150,
@@ -2934,9 +2948,7 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "중립지대",
-    "attackType": "physical",
-    "entityGrade": 2,
-    "customResources": []
+    "attackType": "physical"
   },
   {
     "name": "별소환사",
@@ -3017,6 +3029,7 @@
   },
   {
     "name": "복제술사",
+    "entityGrade": 2,
     "hp": 2000,
     "mp": 100,
     "st": 100,
@@ -3036,9 +3049,17 @@
       "skill_class_mimic_copy2",
       "skill_class_mimic_copy3",
       "skill_class_mimic_copy4",
-      "skill_class_mimic_self_clone"
+      "skill_class_mimic_self_clone",
+      "skill_class_mimic_frugal",
+      "skill_class_mimic_wide",
+      "skill_class_mimic_talkative"
     ],
-    "skillSelections": {},
+    "skillSelections": {
+      "skill_class_mimic_copy1": "skill_class_engineer_recoilless_cannon",
+      "skill_class_mimic_copy2": "skill_class_admiral_vortex",
+      "skill_class_mimic_copy3": "skill_class_fiend_chain_blast",
+      "skill_class_mimic_copy4": "skill_class_mage_area"
+    },
     "portrait": "",
     "attributes": {
       "str": 0,
@@ -3090,18 +3111,19 @@
   },
   {
     "name": "어정쩡 로봇",
-    "hp": 2000,
-    "mp": 100,
+    "entityGrade": 2,
+    "hp": 3500,
+    "mp": 170,
     "st": 100,
     "bp": 0,
-    "atk": 10,
-    "magic": 10,
+    "atk": 210,
+    "magic": 60,
     "speed": 1.2,
     "attackSpeed": 2,
     "castSpeed": 0.5,
-    "defense": 0,
-    "resistance": 0,
-    "attackRange": 1,
+    "defense": 21,
+    "resistance": 22,
+    "attackRange": 2,
     "role": "tank",
     "skillIds": [
       "skill_class_robot_cycle",
@@ -3121,19 +3143,22 @@
       "skill_class_robot_support_totem",
       "skill_class_robot_support_agility",
       "skill_class_robot_support_cleanse",
-      "skill_class_robot_helper"
+      "skill_class_robot_helper",
+      "skill_class_robot_module_r",
+      "skill_class_robot_module_p",
+      "skill_class_robot_accumulate"
     ],
     "skillSelections": {
       "skill_class_robot_cycle": "knight"
     },
     "portrait": "",
     "attributes": {
-      "str": 0,
-      "vit": 0,
+      "str": 50,
+      "vit": 30,
       "agi": 0,
       "focus": 0,
-      "int": 0,
-      "wis": 0
+      "int": 50,
+      "wis": 20
     },
     "equipmentRules": {
       "robotModeWeapons": true,
@@ -3152,27 +3177,185 @@
       "revivePosition": "death"
     },
     "equipment": {
-      "top": "",
-      "bottom": "",
+      "top": "item_basic_leather_top",
+      "bottom": "item_basic_leather_bottom",
       "accessory": "",
       "special": "",
-      "modeWeapon_knight": "",
-      "modeWeapon_assassin": "",
-      "modeWeapon_destroyer": "",
-      "modeWeapon_support": ""
+      "modeWeapon_knight": "item_basic_oneHandSword_mainWeapon",
+      "modeWeapon_assassin": "item_basic_단검_mainWeapon",
+      "modeWeapon_destroyer": "item_basic_staff_mainWeapon",
+      "modeWeapon_support": "item_basic_치유서_mainWeapon"
     },
     "equipmentSets": [
       {
         "name": "세트 1",
         "equipment": {
+          "top": "item_basic_leather_top",
+          "bottom": "item_basic_leather_bottom",
+          "accessory": "",
+          "special": "",
+          "modeWeapon_knight": "item_basic_oneHandSword_mainWeapon",
+          "modeWeapon_assassin": "item_basic_단검_mainWeapon",
+          "modeWeapon_destroyer": "item_basic_staff_mainWeapon",
+          "modeWeapon_support": "item_basic_치유서_mainWeapon"
+        }
+      }
+    ],
+    "activeEquipmentSet": 0,
+    "faction": "중립지대",
+    "attackType": "physical"
+  },
+  {
+    "name": "마검사",
+    "entityGrade": 2,
+    "hp": 3500,
+    "mp": 170,
+    "st": 100,
+    "bp": 0,
+    "atk": 210,
+    "magic": 60,
+    "speed": 1.2,
+    "attackSpeed": 2,
+    "castSpeed": 0.5,
+    "defense": 31,
+    "resistance": 22,
+    "attackRange": 3,
+    "role": "melee",
+    "skillIds": [
+      "skill_class_spellblade_harmony",
+      "skill_class_spellblade_strike",
+      "skill_class_spellblade_ranged",
+      "skill_class_spellblade_blessing",
+      "skill_class_spellblade_wave",
+      "skill_class_spellblade_supreme",
+      "skill_class_spellblade_protector",
+      "skill_class_spellblade_guardian_deity",
+      "skill_class_spellblade_all_magic"
+    ],
+    "skillSelections": {},
+    "portrait": "",
+    "attributes": {
+      "str": 50,
+      "vit": 30,
+      "agi": 0,
+      "focus": 0,
+      "int": 50,
+      "wis": 20
+    },
+    "equipmentRules": {
+      "extraWeaponSlots": 0,
+      "twoHandSingleSlot": false,
+      "sameTargetWeaponPenaltyPercent": 0
+    },
+    "battleRules": {
+      "entryDelay": 0,
+      "reviveCount": 0,
+      "reviveDelay": 0,
+      "reviveHpPercent": 50,
+      "reviveMpPercent": 100,
+      "reviveStPercent": 100,
+      "reviveInvulnerable": 0,
+      "revivePosition": "death"
+    },
+    "equipment": {
+      "mainWeapon": "item_basic_oneHandSword_mainWeapon",
+      "subWeapon": "item_basic_방패_subWeapon",
+      "top": "item_basic_leather_top",
+      "bottom": "item_basic_leather_bottom",
+      "accessory": "",
+      "special": ""
+    },
+    "equipmentSets": [
+      {
+        "name": "세트 1",
+        "equipment": {
+          "mainWeapon": "item_basic_oneHandSword_mainWeapon",
+          "subWeapon": "item_basic_방패_subWeapon",
+          "top": "item_basic_leather_top",
+          "bottom": "item_basic_leather_bottom",
+          "accessory": "",
+          "special": ""
+        }
+      }
+    ],
+    "activeEquipmentSet": 0,
+    "faction": "중립지대",
+    "attackType": "physical"
+  },
+  {
+    "name": "금기술사",
+    "entityGrade": 2,
+    "hp": 2000,
+    "mp": 100,
+    "st": 100,
+    "bp": 0,
+    "atk": 12,
+    "magic": 10,
+    "speed": 1,
+    "attackSpeed": 2,
+    "castSpeed": 0.5,
+    "defense": 0,
+    "resistance": 0,
+    "attackRange": 1,
+    "role": "ranged",
+    "skillIds": [
+      "skill_class_forbidden_mark",
+      "skill_class_taboo_attack",
+      "skill_class_forbidden_choice_1",
+      "skill_class_forbidden_choice_2",
+      "skill_class_forbidden_choice_3",
+      "skill_class_forbidden_combine",
+      "skill_class_forbidden_physicist",
+      "skill_class_forbidden_perfect_match",
+      "skill_class_forbidden_thanks"
+    ],
+    "skillSelections": {
+      "skill_class_forbidden_choice_1": "none",
+      "skill_class_forbidden_choice_2": "none",
+      "skill_class_forbidden_choice_3": "none"
+    },
+    "portrait": "",
+    "attributes": {
+      "str": 0,
+      "vit": 0,
+      "agi": 0,
+      "focus": 0,
+      "int": 0,
+      "wis": 0
+    },
+    "equipmentRules": {
+      "extraWeaponSlots": 0,
+      "twoHandSingleSlot": false,
+      "sameTargetWeaponPenaltyPercent": 0
+    },
+    "battleRules": {
+      "entryDelay": 0,
+      "reviveCount": 0,
+      "reviveDelay": 0,
+      "reviveHpPercent": 50,
+      "reviveMpPercent": 100,
+      "reviveStPercent": 100,
+      "reviveInvulnerable": 0,
+      "revivePosition": "death"
+    },
+    "equipment": {
+      "mainWeapon": "",
+      "subWeapon": "",
+      "top": "",
+      "bottom": "",
+      "accessory": "",
+      "special": ""
+    },
+    "equipmentSets": [
+      {
+        "name": "세트 1",
+        "equipment": {
+          "mainWeapon": "",
+          "subWeapon": "",
           "top": "",
           "bottom": "",
           "accessory": "",
-          "special": "",
-          "modeWeapon_knight": "",
-          "modeWeapon_assassin": "",
-          "modeWeapon_destroyer": "",
-          "modeWeapon_support": ""
+          "special": ""
         }
       }
     ],

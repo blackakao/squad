@@ -2019,7 +2019,7 @@ test('duke rusty nail is conditional and ticks only on the selected marked enemy
 
 test('duke data normalization preserves revival-only and conditional execution and optional choices remain limited to three',()=>{
  const e=dukeEngine(['near_grave','anxious_wait','early_death','more_unfair']),before=JSON.stringify(e.skillsJson);
- assert.equal(JSON.stringify(e.normalizeSkillJson(e.skillsJson)),before);assert.equal(e.getSkillsForClass('공작').length,11);assert.equal(e.getEquippedSkills(e.owner).length,3);
+ assert.equal(JSON.stringify(e.normalizeSkillJson(e.skillsJson)),before);assert.equal(e.getSkillsForClass('공작').length,12);assert.equal(e.getEquippedSkills(e.owner).length,3);
  assert.equal(e.runtime('unfair_damage').resourceCosts[0].value,10);assert.equal(e.runtime('bomb_necklace').activation.selfHpAtMost,20);
 });
 
@@ -2033,73 +2033,17 @@ function soulEngine() {
  e.enter=()=>e.hit(1000);return e;
 }
 
-test('soul reaper takes double body damage and lethal damage changes form without death or revive use',()=>{
- const e=soulEngine(),s=e.owner;s.revivesRemaining=2;e.hit(10);assert.equal(s.hp,980);
- e.enter();assert.equal(s.hp,0);assert.equal(s.alive,true);assert.equal(s.revivesRemaining,2);assert.equal(e.getBattleEvents('death').length,0);
- assert.equal(e.getLifeCycleForm(s).remainingTicks,600);assert.equal(e.getActiveBattleEntities(e.playerSquad).includes(s),false);
- assert.equal(e.canDirectlyTarget(e.enemy,s),false);assert.equal(e.canSquadContinueBattle(e.playerSquad),true);
- assert.equal(e.getEquippedSkills(s)[0].name,'영혼수확자 · 영혼입김');
- assert.ok(e.getLifeCycleFormLabel(s).includes('10.0초'));
-});
-
-test('soul reaper form blocks all incoming recovery damage and basic casts including periodic and proxy portions',()=>{
- const e=soulEngine(),s=e.owner;e.enter();s.mp=s.st=s.bp=0;
- for(const resource of ['HP','MP','ST','BP'])assert.equal(e.applyResourceGain(s,resource,100).gained,0);
- const heal=e.normalizeSkillAction({type:'heal',target:'ally',healResource:'HP',coefficients:[{type:'fixed',value:100}]});
- assert.equal(e.applyActionHeal(e.ally,s,heal),0);e.ally.hp=500;assert.equal(e.resolveSkillActionTarget(e.ally,heal,s),e.ally);
- e.hit(50);assert.equal(s.hp,0);assert.equal(s.alive,true);
- const periodic={damageType:'fixed',periodic:true,coefficients:[{type:'fixed',value:50}]};assert.equal(e.applyActionDamage(e.enemy,s,periodic),0);
- assert.equal(e.applyDamagePortion(e.enemy,s,periodic,null,100).actual,0);
- e.startCast(s,{type:'attack',target:e.enemy,skill:e.getUnitSkill(s)});assert.equal(s.pendingAction,null);
- assert.equal(e.applyActionResourceDrain(e.enemy,s,{drainResource:'HP',coefficients:[{type:'fixed',value:50}]}),0);
-});
-
-test('soul reaper returns after exactly ten seconds with full HP and body damage rules reset, then cycles again',()=>{
- const e=soulEngine(),s=e.owner;e.enter();
- for(let i=0;i<599;i++)e.updateBattleEffects();assert.equal(s.hp,0);assert.equal(e.getLifeCycleForm(s).remainingTicks,1);
- e.updateBattleEffects();assert.equal(s.hp,1000);assert.equal(e.getLifeCycleForm(s),undefined);assert.equal(e.isUnitBattleTargetable(s),true);
- assert.equal(e.getEquippedSkills(s)[0].name,'영혼수확자 · 검은습격');e.hit(10);assert.equal(s.hp,980);
- e.enter();assert.equal(e.getLifeCycleForm(s).remainingTicks,600);assert.equal(e.getBattleEvents('death').length,0);
+test('soul reaper remaining cooldown survives lethal transition and reset clears soul form',()=>{
+ const e=soulEngine(),s=e.owner;e.startCast(s,{type:'skill',target:e.enemy,skill:e.getEquippedSkills(s)[0]});e.enter();
+ assert.equal(s.pendingAction,null);assert.equal(e.enemy.hp,1000);assert.equal(s.skillCooldowns[e.soul('black_assault').id],300);
+ for(let i=0;i<60;i++)e.updateBattleEffects();assert.equal(s.skillCooldowns[e.soul('black_assault').id],300);
  e.resetUnitForBattle(s);assert.equal(e.getLifeCycleForm(s),undefined);assert.equal(s.hp,1000);
 });
-
-test('soul reaper uses attack and stun in body and heals through the real combat actor loop in soul',()=>{
- const e=soulEngine(),s=e.owner,base=e.getEquippedSkills(s)[0];
- e.startCast(s,{type:'skill',target:e.enemy,skill:base});for(let i=0;i<30;i++)e.updateCast(s);
- assert.equal(e.enemy.hp,870);assert.equal(e.enemy.activeEffects.find(f=>f.state==='stun').remainingTicks,180);
- assert.equal(s.skillCooldowns[base.id],300);e.enter();assert.equal(s.skillCooldowns[base.id],300);
- const soulSkill=e.getEquippedSkills(s)[0];assert.equal(soulSkill.id,base.id);assert.equal(soulSkill.castTime,1);assert.equal(soulSkill.cooldown,3);
- e.ally.hp=100;s.skillCooldowns[base.id]=0;for(const u of [e.ally,e.enemy,e.enemyAlly])u.commandOnly=true;
- e.updateCombat();assert.equal(s.castTimer,60);for(let i=0;i<60;i++)e.updateCombat();
- assert.equal(e.ally.hp,200);assert.equal(s.hp,0);assert.equal(s.skillCooldowns[base.id],180);assert.equal(e.enemy.hp,870);
-});
-
-test('soul reaper remaining cooldown survives both form transitions and interrupted casts never leak prior form effects',()=>{
- const e=soulEngine(),s=e.owner,base=e.getEquippedSkills(s)[0];e.startCast(s,{type:'skill',target:e.enemy,skill:base});
- e.enter();assert.equal(s.pendingAction,null);assert.equal(e.enemy.hp,1000);
- const cd=s.skillCooldowns[base.id];assert.equal(cd,300);
- for(let i=0;i<600;i++)e.updateBattleEffects();assert.equal(s.skillCooldowns[base.id],cd);
- e.enter();s.skillCooldowns[base.id]=0;e.ally.hp=100;e.startCast(s,{type:'skill',target:e.ally,skill:e.getEquippedSkills(s)[0]});
- e.getLifeCycleForm(s).remainingTicks=1;e.updateBattleEffects();assert.equal(s.pendingAction,null);assert.equal(e.ally.hp,100);assert.equal(s.hp,1000);
-});
-
 test('soul reaper allies keep combat alive but only soul forms cannot continue battle',()=>{
  const e=soulEngine();e.enter();assert.equal(e.canSquadContinueBattle(e.playerSquad),true);
  e.ally.hp=0;e.syncAliveState(e.ally);assert.equal(e.canSquadContinueBattle(e.playerSquad),false);
- // Two soul forms also cannot win or stall a battle without a combat-capable ally.
- e.ally.alive=true;e.ally.hp=1000;e.ally.skillIds=[e.soul('soul_and_body').id,e.soul('black_assault').id];e.hit(1000,e.ally);
- assert.equal(e.getLifeCycleForm(e.ally).remainingTicks,600);assert.equal(e.canSquadContinueBattle(e.playerSquad),false);
-});
-
-test('soul reaper definitions and state-specific skill UI preserve shared slot and countdown',()=>{
- const e=soulEngine(),s=e.owner;const before=JSON.stringify(e.skillsJson);assert.equal(JSON.stringify(e.normalizeSkillJson(e.skillsJson)),before);
- s.role='healer';s.attackType='physical';assert.equal(e.getBasicBattleSkill(s).id,'skill_basic_weapon_attack');
- assert.equal(e.getSkillsForClass('영혼수확자').length,2);assert.equal(e.soul('black_assault').actions[0].rangeMode,'mainWeapon');assert.equal(e.soul('soul_breath').actions[0].rangeMode,'mainWeapon');
- e.document={addEventListener(){}};e.recordImagePath=()=>'';e.getRoleLabel=String;e.getUnitDps=()=>0;
- vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js','ui-battle-view.js'),'utf8'),e);
- assert.ok(e.renderBattleSkillRow(s).includes('검은습격'));e.renderBattleEngineEvents=()=>{};e.enter();s.skillCooldowns[e.soul('black_assault').id]=120;s.skillCooldownTotals[e.soul('black_assault').id]=300;
- assert.ok(e.renderBattleSkillRow(s).includes('영혼입김'));assert.ok(!e.renderBattleSkillRow(s).includes('검은습격'));
- const html=e.renderStatus(e.playerSquad,()=> 'blue');assert.ok(html.includes('육신 복귀 10.0초'));assert.ok(html.includes('2초'));
+ e.ally.alive=true;e.ally.hp=1000;e.ally.skillIds=[e.soul('soul_and_body').id];e.hit(1000,e.ally);
+ assert.equal(e.getLifeCycleForm(e.ally).remainingTicks,null);assert.equal(e.canSquadContinueBattle(e.playerSquad),false);
 });
 
 function keratinEngine() {
@@ -5085,16 +5029,16 @@ test('fairy hunter butterfly poison stacks hp mp and st periodic drains',()=>{
  e.applySkill(hunter,target,poison);e.applySkill(hunter,target,poison);e.applySkill(hunter,target,poison);
  assert.equal(target.activeEffects.find(effect=>effect.id==='fairy_hunter_butterfly_poison').stacks,3);
  for(let tick=0;tick<180;tick++) e.updateBattleEffects();
- assert.deepEqual([target.hp,target.mp,target.st],[970,97,97]);
+ assert.deepEqual([target.hp,target.mp,target.st],[970,91,91]);
 });
 
 test('fairy hunter skill data keeps bleed poison and character assignment',()=>{
  const e=engine();const skills=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','skills.json'),'utf8')));const characters=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','characters.json'),'utf8'));
  const passive=skills.find(skill=>skill.id==='skill_class_fairy_hunter_blood_and_poison');const wound=skills.find(skill=>skill.id==='skill_class_fairy_hunter_sharp_arrow');const poison=skills.find(skill=>skill.id==='skill_class_fairy_hunter_butterfly_poison');
  assert.deepEqual(Array.from(passive.passiveTrigger.requiredTargetEffectTags),['bleed','poison']);assert.equal(passive.passiveTrigger.damageMultiplierPercent,130);
- assert.deepEqual([Array.from(wound.actions[0].effect.tags),wound.actions[0].effect.maxStacks,wound.actions[0].effect.periodic.interval],[['bleed'],1,1]);
- assert.deepEqual([Array.from(poison.actions[0].effect.tags),poison.actions[0].effect.maxStacks,Array.from(poison.actions[0].effect.periodic.resourceDrains,drain=>({resource:drain.resource,value:drain.value}))],[['poison'],3,[{resource:'MP',value:1},{resource:'ST',value:1}]]);
- assert.deepEqual(characters.find(character=>character.name==='요정 사냥꾼').skillIds,[passive.id,wound.id,poison.id]);
+ assert.deepEqual([Array.from(wound.actions[1].effect.tags),wound.actions[1].effect.maxStacks,wound.actions[1].effect.periodic.interval],[['bleed'],1,1]);
+ assert.deepEqual([Array.from(poison.actions[0].effect.tags),poison.actions[0].effect.maxStacks,Array.from(poison.actions[0].effect.periodic.resourceDrains,drain=>({resource:drain.resource,value:drain.value}))],[['poison'],3,[{resource:'ST',value:3},{resource:'MP',value:3}]]);
+ assert.deepEqual(characters.find(character=>character.name==='요정 사냥꾼').skillIds.filter(id=>!id.includes('poison_bomb')&&!id.includes('blade_cloak')&&!id.includes('nature_extinction')),[passive.id,wound.id,poison.id]);
 });
 
 test('line battle fields use corridor geometry and apply side-specific auras on entry and exit',()=>{
@@ -6301,4 +6245,192 @@ test('updated ultimates: mount lifetime expires and serum overheal is not redist
  s.hp=99;a.hp=1;blood.applySkill(s,s,blood.serum('blood_world'));
  blood.applyActionDamage(s,enemy,{type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:100}]},{id:'test'});
  for(let i=0;i<300;i++)blood.updateBattleFields();assert.equal(s.hp,100);assert.equal(a.hp,11);
+});
+
+
+function spellbladeEngine(options=[]) {
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
+ const s=unit(e),t=unit(e,'enemy',110);s.atk=100;s.magic=200;s.skillIds=['harmony','strike','ranged','blessing','wave','supreme',...options].map(id=>'skill_class_spellblade_'+id);
+ s.weaponAttackStates=[{weapon:{weaponCategory:'oneHandSword'}}];
+ return {e,s,t,skill:id=>e.getRuntimeSelectionSkill(s,e.getSkillById('skill_class_spellblade_'+id))};
+}
+test('spellblade harmony mutually scales without recursion and refunds cumulative actual costs',()=>{
+ const {e,s,skill}=spellbladeEngine();e.recalculateBattleBuffs(s);assert.equal(s.atk,130);assert.equal(s.magic,215);
+ e.recalculateBattleBuffs(s);assert.equal(s.atk,130);assert.equal(s.magic,215);
+ s.mp=20;s.st=50;for(let i=0;i<2;i++)e.spendSkillResourceCosts(s,{resourceCosts:[{resource:'MP',mode:'fixed',value:5}]});
+ assert.equal(s.mp,10);assert.equal(s.st,52);e.spendSkillResourceCosts(s,{resourceCosts:[{resource:'ST',mode:'fixed',value:10}]});assert.equal(s.mp,12);
+ s.weaponAttackStates=[];e.recalculateBattleBuffs(s);assert.equal(s.atk,100);assert.equal(s.magic,200);
+});
+test('spellblade balance is selected only and replaces recovery with twenty-five percent conversion',()=>{
+ const {e,s}=spellbladeEngine(['balance']);e.recalculateBattleBuffs(s);assert.equal(s.atk,150);assert.equal(s.magic,225);
+ s.mp=20;s.st=50;e.spendSkillResourceCosts(s,{resourceCosts:[{resource:'MP',mode:'fixed',value:10}]});assert.equal(s.st,50);
+});
+test('spellblade combos retain each stage resource range and self-healing optional',()=>{
+ const {e,s,skill}=spellbladeEngine(['long_battle','guardian_deity']);
+ for(let i=0;i<3;i++) {s.skillComboStages[skill('wave').id]=i;const stage=e.getRuntimeComboSkill(s,skill('wave'));assert.equal(stage.castTime,.5);assert.equal(stage.resourceCosts[0].value,i===2?15:5);}
+ s.skillComboStages[skill('strike').id]=2;const third=e.getRuntimeComboSkill(s,skill('strike'));assert.equal(third.actions[0].target,'self');assert.equal(third.actions[0].coefficients[0].value,80);assert.equal(third.resourceCosts[0].value,10);
+});
+test('spellblade field pulses damage and healing and supreme overrides negative defenses',()=>{
+ const {e,s,t,skill}=spellbladeEngine(['protector','cripple','all_magic']);t.hp=t.maxHp=1000;s.hp=20;
+ e.applySkill(s,s,skill('ranged'));for(let i=0;i<60;i++)e.updateBattleFields();assert.equal(t.hp,960);assert.equal(s.hp,30);
+ e.applySkill(s,s,skill('blessing'));assert.equal(s.defense,10);assert.ok(s.activeEffects.some(x=>x.mode==='barrier' && x.shieldInitial>0));
+ t.defense=-10;t.resistance=-20;t.speed=2;e.applySkill(s,t,skill('supreme'));assert.equal(t.defense,0);assert.equal(t.resistance,0);assert.ok(Math.abs(t.speed-.2)<1e-8);
+});
+test('spellblade definitions normalize and expose six basic skills and six options',()=>{
+ const {e,skill}=spellbladeEngine();for(const id of ['harmony','strike','ranged','blessing','wave','supreme'])assert.equal(e.isSkillExecutable(skill(id)),true,id);
+ const twice=e.normalizeSkillJson(e.skillsJson);assert.equal(JSON.stringify(twice.filter(x=>x.className==='마검사')),JSON.stringify(e.skillsJson.filter(x=>x.className==='마검사')));
+ assert.equal(e.getSkillsForClass('마검사').filter(x=>x.slot==='optional').length,6);
+});
+
+test('spellblade real combo casts spend each stage separately and start cooldown only after final stage',()=>{
+ const {e,s,t}=spellbladeEngine();s.skillIds=['skill_class_spellblade_strike'];t.hp=t.maxHp=1000;s.hp=10;
+ for(let stage=0;stage<3;stage++) {
+  assert.equal(e.tryUseReadySkill(s,e.playerSquad,e.enemySquad),true);assert.equal(s.castTimer,30);
+  for(let tick=0;tick<30;tick++)e.updateCast(s);
+  assert.equal(s.skillCooldowns.skill_class_spellblade_strike,stage===2?420:0);
+ }
+ assert.equal(s.st,90);assert.equal(s.mp,85);assert.equal(t.hp,740);assert.equal(s.hp,90);
+});
+
+
+function updatedSoul(options=[]) {
+ const e=soulEngine(),s=e.owner;s.skillIds=['soul_and_body','black_assault','smoke','shift','tetanus','separate',...options].map(id=>e.soul(id).id);e.recalculateBattleBuffs(s);
+ return {e,s,ally:e.ally,enemy:e.enemy,skill:id=>e.getEquippedSkills(s).find(x=>x.id===e.soul(id).id)};
+}
+test('updated soul lifecycle regenerates from one and waits for ascension with ally alive',()=>{
+ const {e,s,ally,skill}=updatedSoul();assert.equal(s.atk,150);assert.equal(e.getUnitIncomingRulePercent(s,'receivedDamagePercent'),130);
+ e.enter();assert.equal(s.hp,1);assert.equal(s.atk,100);assert.equal(e.isBattleDefeatState(s),true);
+ e.applyActionHeal(ally,s,{healResource:'HP',coefficients:[{type:'fixed',value:500}]},{id:'outside'});assert.equal(s.hp,1);
+ for(let i=0;i<60;i++)e.updateBattleEffects();assert.equal(s.hp,51);
+ for(let i=0;i<1140;i++)e.updateBattleEffects();assert.equal(s.hp,1000);assert.ok(e.getLifeCycleForm(s));
+ ally.hp=10;const asc=skill('tetanus');assert.equal(asc.soulRole,'ascend');e.applySkill(s,s,asc);assert.equal(ally.hp,1000);assert.equal(e.getLifeCycleForm(s),undefined);assert.equal(s.atk,150);
+});
+test('updated soul extortion drains both resources three times and heals only itself',()=>{
+ const {e,s,enemy,skill}=updatedSoul();s.skillIds=[e.soul('soul_and_body').id,e.soul('black_assault').id];e.enter();const extort=skill('black_assault');assert.equal(extort.soulRole,'extort');
+ assert.equal(e.tryUseReadySkill(s,e.playerSquad,e.enemySquad),true);for(let i=0;i<180;i++)e.updateBattleChannel(s);
+ assert.equal(enemy.st,85);assert.equal(enemy.mp,85);assert.equal(s.hp,91);
+});
+test('updated soul smoke blocks new outside beneficial targeting without removing existing buffs',()=>{
+ const {e,s,enemy}=updatedSoul();enemy.x=110;const healer=e.enemyAlly;healer.x=150;
+ e.applySkill(s,s,e.soul('smoke'));const heal=e.normalizeSkillAction({type:'heal',target:'ally'});
+ assert.equal(e.isActionTargetEligible(healer,enemy,heal,{id:'test'}),false);healer.x=115;assert.equal(e.isActionTargetEligible(healer,enemy,heal,{id:'test'}),true);
+ assert.equal(e.isActionTargetEligible(healer,enemy,{...heal,type:'create_field'},{id:'test'}),true);
+});
+test('updated soul separation summons opposite state and destroys it on its conversion boundary',()=>{
+ const {e,s}=updatedSoul();e.applySkill(s,s,e.soul('separate'));const ghost=e.playerSquad.find(x=>x.soulSeparation);assert.ok(ghost);assert.equal(ghost.hp,1);assert.equal(e.isBattleDefeatState(ghost),true);
+ for(let i=0;i<1200;i++)e.updateBattleEffects();assert.equal(ghost.alive,false);
+ e.enter();e.applySkill(s,s,e.soul('separate'));const body=e.playerSquad.find(x=>x.soulSeparation && x.alive);assert.ok(body);assert.equal(e.getLifeCycleForm(body),undefined);e.hit(10000,body);assert.equal(body.alive,false);
+});
+
+test('updated soul selected variants share defenses and attack without permanent stat loss',()=>{
+ const {e,s,ally,skill}=updatedSoul(['inclusive_soul','sweet_kiss','battle_maniac']);
+ assert.equal(e.getUnitIncomingRulePercent(s,'receivedDamagePercent'),120);s.defense=20;s.resistance=30;ally.hp=100;
+ e.enter();e.applySkill(s,ally,skill('shift'));assert.equal(s.defense,0);assert.equal(s.resistance,0);assert.equal(ally.defense,20);assert.equal(ally.resistance,30);assert.equal(s.atk,200);
+ assert.equal(skill('smoke').actions[0].coefficients[0].value,260);
+ for(let i=0;i<300;i++)e.updateBattleEffects();assert.equal(s.defense,20);assert.equal(s.resistance,30);assert.equal(s.atk,100);
+});
+test('updated soul robbery slows only channel target and clears on interruption',()=>{
+ const {e,s,enemy}=updatedSoul(['full_robbery']);s.skillIds=[e.soul('soul_and_body').id,e.soul('black_assault').id,e.soul('full_robbery').id];e.enter();enemy.speed=2;enemy.attackSpeed=2;e.tryUseReadySkill(s,e.playerSquad,e.enemySquad);
+ assert.equal(enemy.speed,1.6);assert.ok(enemy.attackSpeed>2);e.finishBattleChannel(s,'test');assert.equal(enemy.speed,2);assert.equal(enemy.attackSpeed,2);
+});
+
+test('updated soul automatic full-health ascension takes priority over zero-cooldown support',()=>{
+ const {e,s,ally}=updatedSoul();e.enter();s.hp=s.maxHp;ally.hp=10;
+ assert.equal(e.tryUseReadySkill(s,e.playerSquad,e.enemySquad),true);assert.equal(s.pendingAction.skill.soulRole,'ascend');assert.equal(s.castTimer,60);
+ for(let i=0;i<60;i++)e.updateCast(s);assert.equal(e.getLifeCycleForm(s),undefined);assert.equal(ally.hp,1000);
+});
+
+
+function forbiddenEngine(rules=[],options=[]) {
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
+ const s=unit(e),ally=unit(e,'player',110),enemy=unit(e,'enemy',120);s.skillIds=['mark','choice_1','choice_2','choice_3','combine',...options].map(id=>'skill_class_forbidden_'+id).concat('skill_class_taboo_attack');
+ s.skillSelections=Object.fromEntries(rules.map((r,i)=>['skill_class_forbidden_choice_'+(i+1),r]));e.initializeTabooRules();return {e,s,ally,enemy};
+}
+test('forbidden choices reject feast seal conflicts and duplicate selections and sanitize old selections',()=>{
+ const {e,s}=forbiddenEngine(['feast','seal','reuse']);assert.equal(s.tabooRules.has('feast'),true);assert.equal(s.tabooRules.has('seal'),false);
+ assert.equal(e.canSelectTabooChoice('skill_class_forbidden_choice_2','seal',s.skillSelections,s.skillIds),false);
+ assert.equal(e.canSelectTabooChoice('skill_class_forbidden_choice_2','feast',s.skillSelections,s.skillIds),false);
+});
+test('forbidden healing rules apply equally to both sides HP only and survive caster death',()=>{
+ const {e,s,ally,enemy}=forbiddenEngine(['dull']);s.hp=ally.hp=enemy.hp=10;s.magic=20;
+ const heal={healResource:'HP',coefficients:[{type:'fixed',value:20}]};e.applyActionHeal(s,ally,heal);e.applyActionHeal(enemy,enemy,heal);assert.equal(ally.hp,20);assert.equal(enemy.hp,20);
+ ally.mp=0;e.applyActionHeal(s,ally,{...heal,healResource:'MP'});assert.equal(ally.mp,20);
+ s.hp=0;e.syncAliveState(s);e.applyActionHeal(enemy,enemy,heal);assert.equal(enemy.hp,30);
+});
+test('forbidden reuse immediately revives first non-summon death once per side without spending personal revives',()=>{
+ const {e,s,ally,enemy}=forbiddenEngine(['reuse']);ally.revivesRemaining=1;ally.hp=0;e.syncAliveState(ally);assert.equal(ally.alive,true);assert.equal(ally.hp,50);assert.equal(ally.revivesRemaining,1);
+ ally.hp=0;e.syncAliveState(ally);assert.equal(ally.alive,false);enemy.hp=0;e.syncAliveState(enemy);assert.equal(enemy.alive,true);assert.equal(enemy.hp,50);
+});
+test('forbidden feast grants one extra ultimate with ten second delay and opposing seal blocks both',()=>{
+ const {e,s,enemy}=forbiddenEngine(['feast']);const ult=e.getSkillById('skill_class_sniper_destruction_arrow');s.skillUseCounts[ult.id]=1;
+ e.publishBattleEvents([{type:'cast_complete',source:s,target:enemy,skill:ult}]);assert.equal(e.getUltimateUseLimit(s,ult),2);assert.equal(e.canActivateSkill(s,ult),false);
+ vm.runInContext('combatEventTick+=600',e);assert.equal(e.canActivateSkill(s,ult),true);s.skillUseCounts[ult.id]=2;assert.equal(e.canActivateSkill(s,ult),false);
+ enemy.skillIds=['skill_class_forbidden_choice_1'];enemy.skillSelections={skill_class_forbidden_choice_1:'seal'};e.initializeTabooRules();assert.equal(e.canActivateSkill(s,ult),false);
+});
+test('forbidden arrow marks victim after damage and selected area enhancement affects only arrow',()=>{
+ const {e,s,enemy}=forbiddenEngine([],['void_land']);s.atk=s.magic=100;enemy.hp=enemy.maxHp=1000;
+ const arrow=e.getRuntimeSelectionSkill(s,e.getSkillById('skill_class_taboo_attack'));assert.equal(arrow.actions[0].area,3);e.applySkill(s,enemy,arrow);assert.equal(enemy.hp,960);assert.equal(e.getUnitIncomingRulePercent(enemy,'receivedDamagePercent'),120);
+});
+test('forbidden combine moves six attributes temporarily and reactive gifts do not recurse',()=>{
+ const {e,s,ally}=forbiddenEngine([],['perfect_match','thanks','bystander']);s.maxHp=1000;s.attributes={str:5,vit:4,agi:3,focus:2,int:1,wis:6};s.mp=s.st=0;ally.mp=ally.st=0;s.hp=10;
+ const combine=e.getSkillById('skill_class_forbidden_combine');e.applySkill(s,ally,combine);assert.equal(s.attributes.str,0);assert.equal(ally.attributes.str,5);assert.equal(s.activeEffects[0].remainingTicks,900);
+ e.applyActionHeal(ally,s,{healResource:'HP',coefficients:[{type:'fixed',value:5}]},{id:'healer'});assert.equal(ally.mp,5);assert.equal(ally.st,5);
+ e.applyTimedEffectAction(ally,s,e.normalizeSkillAction({type:'add_buff',target:'ally',duration:1,effect:{id:'test_buff',name:'test',stat:'atk',mode:'flat',value:1}}),{id:'buff'});assert.equal(ally.mp,10);assert.equal(ally.st,10);
+});
+
+test('forbidden no synergy suppresses both teams and removing rule owner before next battle clears global rules',()=>{
+ const {e,s,ally,enemy}=forbiddenEngine(['no_synergy']);
+ assert.ok(ally.runtimeRuleOverrides.some(r=>r.disableTeamSynergies));assert.ok(enemy.runtimeRuleOverrides.some(r=>r.disableTeamSynergies));
+ s.skillIds=[];for(const u of [s,ally,enemy])e.resetUnitForBattle(u);e.initializeTabooRules();assert.equal(ally.tabooRules.size,0);assert.equal(ally.runtimeRuleOverrides.length,0);
+});
+test('forbidden data exposes three choices and six optional enhancements with stable normalization',()=>{
+ const {e,s}=forbiddenEngine();const skills=e.getSkillsForClass('금기술사');assert.equal(skills.filter(s=>s.tabooChoice).length,3);assert.equal(skills.filter(s=>s.slot==='optional').length,6);
+ const twice=e.normalizeSkillJson(e.skillsJson);assert.equal(JSON.stringify(twice.filter(s=>s.className==='금기술사')),JSON.stringify(e.skillsJson.filter(s=>s.className==='금기술사')));
+ assert.equal(e.getEquippedSkills(s).some(s=>s.tabooRule),false);
+});
+
+test('forbidden healing reduction also affects soul natural HP regeneration',()=>{
+ const {e,s}=updatedSoul();const enemy=e.enemy;enemy.skillIds=['skill_class_forbidden_choice_1'];enemy.skillSelections={skill_class_forbidden_choice_1:'dull'};e.initializeTabooRules();e.enter();for(let i=0;i<60;i++)e.updateBattleEffects();assert.equal(s.hp,26);
+});
+
+
+function finalHunter(options=[]) {
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));const s=unit(e),t=unit(e,'enemy',110),other=unit(e,'player',120);s.atk=100;t.hp=t.maxHp=10000;s.skillIds=options.map(id=>'skill_class_fairy_hunter_'+id);
+ return {e,s,t,other,skill:id=>e.getRuntimeSelectionSkill(s,e.getSkillById('skill_class_fairy_hunter_'+id))};
+}
+test('final hunter arrow adds initial damage and twenty percent bleed with selected duration',()=>{
+ const {e,s,t,skill}=finalHunter(['blade_arrow','more_butterflies']);const arrow=skill('sharp_arrow');assert.equal(arrow.actions[1].duration,8);assert.equal(skill('butterfly_poison').cooldown,5);assert.equal(skill('butterfly_poison').resourceCosts[0].value,5);
+ e.applySkill(s,t,arrow);assert.equal(t.hp,9920);for(let i=0;i<60;i++)e.updateBattleEffects();assert.equal(t.hp,9900);
+});
+test('final hunter settlement counts remaining pulses refreshes base duration and excludes other casters',()=>{
+ const {e,s,t,other,skill}=finalHunter();e.applySkill(s,t,skill('sharp_arrow'));e.applySkill(other,t,skill('sharp_arrow'));for(let i=0;i<60;i++)e.updateBattleEffects();
+ const own=t.activeEffects.find(x=>x.casterId===s.effectCasterId),foreign=t.activeEffects.find(x=>x.casterId===other.effectCasterId),before=t.hp;
+ e.applySkill(s,s,skill('nature_extinction'));assert.equal(before-t.hp,80);assert.equal(own.remainingTicks,300);assert.equal(foreign.remainingTicks,240);
+});
+test('final hunter nature tracking refreshes twice original duration without exponential extension',()=>{
+ const {e,s,t,skill}=finalHunter(['nature_tracking','blade_arrow']);e.applySkill(s,t,skill('sharp_arrow'));e.applySkill(s,s,skill('nature_extinction'));const dot=t.activeEffects[0];assert.equal(dot.remainingTicks,960);e.applySkill(s,s,skill('nature_extinction'));assert.equal(dot.remainingTicks,960);
+});
+test('final hunter periodic rewards and active dot attack rate are conditional and settlement gives no pulse rewards',()=>{
+ const {e,s,t,skill}=finalHunter(['poison_cycle','bleed_value','absolute_value']);s.hp=10;s.st=0;e.applySkill(s,t,skill('sharp_arrow'));e.applySkill(s,t,skill('butterfly_poison'));e.updateFairyHunterCounts();assert.equal(s.effectAttackRateMultiplier,1.1);
+ for(let i=0;i<60;i++)e.updateBattleEffects();assert.equal(s.hp,40);assert.equal(s.st,0);
+ e.applySkill(s,s,skill('nature_extinction'));assert.equal(s.hp,40);assert.equal(s.st,0);
+ for(let i=0;i<180;i++)e.updateBattleEffects();assert.equal(s.st,1);
+});
+test('final hunter poison bomb area and cloak apply correct tagged effects',()=>{
+ const {e,s,t,skill}=finalHunter();e.applySkill(s,t,skill('poison_bomb'));assert.equal(t.hp,9950);e.updateBattleFields();assert.ok(t.activeEffects.some(x=>x.tags.includes('poison') && x.remainingTicks===600));
+ e.applySkill(s,t,skill('blade_cloak'));assert.ok(t.activeEffects.some(x=>x.tags.includes('bleed') && x.remainingTicks===300));
+});
+test('duke ultimate clamps both HP pools to thirty percent without damage or healing and respects opening lockout',()=>{
+ const {e,s,t}=finalHunter();s.hp=s.maxHp=1000;t.hp=t.maxHp=2000;s.bp=500;t.bp=500;const ult=e.getSkillById('skill_class_duke_mutual_destruction');
+ e.applySkill(s,t,ult);assert.equal(s.hp,300);assert.equal(t.hp,600);assert.equal(s.bp,500);assert.equal(t.bp,500);assert.equal(e.getBattleEvents('hit').length,0);
+ s.hp=100;t.hp=50;e.applySkill(s,t,ult);assert.equal(s.hp,100);assert.equal(t.hp,50);
+ vm.runInContext('combatEventTick=1799',e);assert.equal(e.canActivateSkill(s,ult),false);
+ vm.runInContext('combatEventTick=1800',e);assert.equal(e.canActivateSkill(s,ult),true);s.skillUseCounts[ult.id]=1;assert.equal(e.canActivateSkill(s,ult),false);
+});
+
+test('duke ultimate real cast chooses nearest enemy and applies HP ceiling on completion',()=>{
+ const {e,s,t,other}=finalHunter();s.skillIds=['skill_class_duke_mutual_destruction'];s.hp=s.maxHp=1000;t.hp=t.maxHp=2000;
+ const farther=unit(e,'enemy',140);farther.hp=farther.maxHp=1000;
+ assert.equal(e.tryUseReadySkill(s,e.playerSquad,e.enemySquad),true);assert.equal(s.pendingAction.target,t);assert.equal(s.castTimer,30);
+ for(let i=0;i<30;i++)e.updateCast(s);assert.equal(s.hp,300);assert.equal(t.hp,600);assert.equal(farther.hp,1000);
 });

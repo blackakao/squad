@@ -631,3 +631,31 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 ### 2026-12-07 궁극기 확장 필드
 
 스킬 액션에 `grantMount`(수신자 소유 임시 탈것), `targetHpAtLeast`(HP 비율 하한), `fieldDamageStorePercent`(영역 실제 피해 축적률), `fieldSplitStoredHealing`(만료 시 아군 균등 회복)을 지원한다. 기존 저장값은 각 필드 생략 시 비활성이다. 스킬 편집 저장에도 보존한다. [계약](SKILL_ENGINE.md#5개-직업-궁극기-추가화염술사-개편--2026-12-07).
+
+
+## 2026-12-09 — 마검사
+
+스킬 `spellbladeHarmony:true`는 검 착용 기반 교차 보정·실제 MP/ST 소비 누적 환급을 활성화한다. `combo.stages[]`는 선택적 `resourceCosts` 및 `castTime`을 지원하고 생략 시 기존 공통 설정을 유지한다.
+
+[상세 계약·검증](SKILL_ENGINE.md#마검사-전체-개편--2026-12-09).
+
+
+## 2026-12-09 — 영혼수확자
+
+스킬의 soulRole 필드를 정규화 및 편집 저장에 보존한다. cycle/smoke/extort/share/ascend/separate로 영혼수확자 상태·연막·회복 예외·능력치 나누기·승천·분신의 실행 규칙을 구분한다.
+
+[상세 계약·검증](SKILL_ENGINE.md#영혼수확자-전체-개편--2026-12-09).
+
+
+## 2026-12-09 — 금기술사
+
+스킬 tabooChoice(bool)/tabooRule(string)/tabooRole(string)을 정규화·편집 저장에 보존한다. 캐릭터의 skillSelections에 세 금기술 선택을 저장하며 팀 선택 덮어쓰기는 무시한다. 치유 이벤트 direct(bool)는 직접 치유 판별값이다.
+
+[상세 계약·검증](SKILL_ENGINE.md#금기술사-1차-구현--2026-12-09).
+
+
+## 2026-12-09 — 요정 사냥꾼·공작 궁극기
+
+스킬 settleOwnedDots(bool)는 자기 독/출혈 잔여 주기 정산·시간 갱신을, hpCeilingPercent(number)는 자신과 대상의 현재 HP를 최대 HP 대비 지정 비율 이하로 조정하는 궁극기를 지원한다. 편집 저장에 보존한다.
+
+[상세 계약·검증](SKILL_ENGINE.md#요정-사냥꾼-전체-개편공작-궁극기--2026-12-09).

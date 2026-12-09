@@ -236,6 +236,7 @@ subscribeBattleEvent("*",handlePassiveBattleEvent);
 // Count actual expenditure only; a threshold proc resets rather than carrying excess.
 function recordStConsumption(unit,amount) {
   if (!unit?.alive || !(unit.hp>0) || !(amount>0)) return;
+  recoverSpellbladeResources(unit,{ST:amount});
   unit.stConsumptionProgress ??= {};
   for (const base of resolveSelectedSkillIds(unit.skillIds,unit.skillSelections).map(getSkillById).filter(skill=>skill?.slot === "passive" && skill.stConsumptionGrowth && !isUnitSkillDisabled(unit,skill))) {
     const passive=getRuntimeSelectionSkill(unit,base),rule=passive.stConsumptionGrowth;

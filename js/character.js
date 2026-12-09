@@ -243,8 +243,8 @@ function renderCharacterSkillPicker(selectedSkillIds = null) {
   skills.filter(skill => skill.slot !== 'optional').forEach(skill => characterSkillSelection.add(skill.id));
   document.getElementById('characterChoicePanel').hidden = true;
   if (renderRobotSkillPicker(skills)) return;
-  const passive = skills.filter(skill => skill.slot === 'passive' || (isChoiceSkill(skill) && !skill.copyChoice));
-  const active = skills.filter(skill => skill.slot === 'active' || skill.slot === 'basic' || skill.copyChoice);
+  const passive = skills.filter(skill => skill.slot === 'passive' || (isChoiceSkill(skill) && !skill.copyChoice && !skill.tabooChoice));
+  const active = skills.filter(skill => skill.slot === 'active' || skill.slot === 'basic' || skill.copyChoice || skill.tabooChoice);
   const ultimate = skills.find(skill => skill.slot === 'ultimate') ?? active.find(isUltimateSkill);
   const basics = active.filter(skill => skill !== ultimate);
   characterSkillsEl.innerHTML = `<div class="character-passive-slot">${passive.length ? passive.map(skill => renderCharacterSkillBox(skill, '패시브')).join('') : renderCharacterSkillBox(null,'패시브')}</div>`
@@ -302,7 +302,8 @@ function openCharacterSkillChoice(button) {
   const selected = getChoiceSkillOption(skill, characterChoiceSelections[skill.id],getCharacterSelectedSkillIds());
   panel.innerHTML = `<h5>${escapeHtml(getSkillShortName(skill))} · 유형 선택</h5><div class="character-choice-options">${getAvailableSkillChoice(skill,getCharacterSelectedSkillIds()).options.map(option => {
     const target = getSkillById(option.skillId);
-    return `<button type="button" class="character-skill-box" data-option-id="${escapeHtml(option.id)}" aria-pressed="${selected?.id === option.id}" onclick="selectCharacterSkillChoice(this)">${recordImagePath(target?.icon) ? `<img src="${escapeHtml(target.icon)}" alt="">` : ''}<strong>${escapeHtml(option.label)}</strong><small>${escapeHtml(target?.description || '')}</small></button>`;
+    const blocked=skill.tabooChoice && !canSelectTabooChoice(skill.id,option.id,characterChoiceSelections,getCharacterSelectedSkillIds());
+    return `<button type="button" class="character-skill-box" data-option-id="${escapeHtml(option.id)}" ${blocked ? "disabled" : ""} aria-pressed="${selected?.id === option.id}" onclick="selectCharacterSkillChoice(this)">${recordImagePath(target?.icon) ? `<img src="${escapeHtml(target.icon)}" alt="">` : ''}<strong>${escapeHtml(option.label)}</strong><small>${escapeHtml(target?.description || '')}</small></button>`;
   }).join('') || '<p>등록된 선택지가 없습니다.</p>'}</div>`;
   panel.scrollIntoView({block:'nearest'});
 }
@@ -311,6 +312,7 @@ function selectCharacterSkillChoice(button) {
   const panel = document.getElementById('characterChoicePanel');
   const slot=getSkillById(panel.dataset.skillId);
   if (slot?.copyChoice && Object.entries(characterChoiceSelections).some(([id,value])=>id!==slot.id && getSkillById(id)?.copyChoice && value===button.dataset.optionId)) {alert('이미 다른 복제 슬롯에서 선택한 스킬입니다.');return;}
+  if (slot?.tabooChoice && !canSelectTabooChoice(slot.id,button.dataset.optionId,characterChoiceSelections,getCharacterSelectedSkillIds())) return;
   characterChoiceSelections[panel.dataset.skillId] = button.dataset.optionId;
   if(slot?.copyChoice) {renderCharacterSkillPicker();renderCharacterCurrentDetails();return;}
   panel.querySelectorAll('[data-option-id]').forEach(el => el.setAttribute('aria-pressed', String(el === button)));

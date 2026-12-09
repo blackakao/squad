@@ -15,9 +15,22 @@
 .simulation-setting-dialog::backdrop { background: #0006; }
 .simulation-setting-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .simulation-setting-icons { display: flex; flex-wrap: wrap; gap: 10px; }
+.simulation-setting-preview { display: block; min-width: 280px; max-width: 480px; text-align: left; font-weight: normal; }
+.simulation-setting-preview .simulation-setting-icons { gap: 6px; }
+.simulation-setting-preview .simulation-setting-icon { width: 30px; flex: 0 0 30px; }
+.simulation-setting-preview .simulation-setting-icon > span:not(.icon-fallback):not(.equipment-icon) { display: none; }
+.simulation-setting-preview p, .simulation-setting-preview h5 { margin: 4px 0; }
 .simulation-setting-icon { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; width: 82px; font-size: 12px; text-align: center; overflow-wrap: anywhere; }
 .simulation-setting-icon img, .simulation-setting-icon .icon-fallback { width: 36px; height: 36px; object-fit: contain; border-radius: 5px; background: #e9eef5; }
 .simulation-setting-icon .icon-fallback { display: grid; place-items: center; font-size: 18px; }
+.simulation-setting-icon .equipment-icon { box-sizing: border-box; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 5px; }
+.simulation-setting-icon .equipment-icon .category-icon { width: 100%; height: 100%; overflow: hidden; }
+.simulation-setting-icon .equipment-icon .category-icon img { width: 30px; height: 30px; }
+.simulation-setting-preview .simulation-setting-icon > img,
+.simulation-setting-preview .simulation-setting-icon .icon-fallback,
+.simulation-setting-preview .simulation-setting-icon .equipment-icon { box-sizing: border-box; width: 30px; height: 30px; flex: 0 0 30px; }
+.simulation-setting-preview .simulation-setting-icon .equipment-icon .category-icon img { width: 26px; height: 26px; }
+.simulation-setting-preview .simulation-setting-icon .icon-fallback { font-size: 13px; }
 #simulationPage input, #simulationPage select { min-height: 36px; max-width: 100%; }
 #simulationPage fieldset { border: 0; padding: 0; min-width: 0; }
 #simulationPage details { margin: 12px 0; }

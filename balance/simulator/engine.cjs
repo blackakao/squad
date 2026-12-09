@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCES = ['portrait/hair-colors', 'portrait/imported-catalog', 'portrait/catalog',
   'ui', 'category', 'battle-events', 'skill-channel', 'skill-passives', 'skill-effects',
-  'skill', 'rune', 'entity', 'equipment', 'monster', 'faction', 'character', 'synergy', 'team', 'stats', 'battle'];
+  'skill', 'rune', 'entity', 'equipment', 'robot', 'monster', 'faction', 'character', 'synergy', 'team', 'stats', 'battle'];
 
 function seededRandom(seed) {
   let state = seed >>> 0;
@@ -113,6 +113,8 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
       for(const slot of getCharacterEquipmentSlots(base)) {
         const item=getItemById(variant.equipment[slot.key]);
         if(item) {
+          // Equipping a two-handed main weapon already fills its paired slot.
+          if(equipment[slot.key]===item.id)continue;
           if(!canEquipItemToSlot(item,slot.key,base))throw new Error('착용할 수 없는 장비입니다.');
           if(equipment[slot.key]!==item.id)equipItemToSlot(equipment,item,slot.key,base);
         }

@@ -2,13 +2,13 @@
 const {seededRandom,fingerprint}=require('./engine.cjs');
 
 function combinations(values,max=3) {
-  const out=[[]];
+  const out=[];
   function add(start,selected) {
-    if(selected.length===max)return;
+    if(selected.length===max){out.push(selected.map(v=>v.id));return;}
     for(let i=start;i<values.length;i++) {
       const item=values[i];
       if(selected.some(other=>(item.exclusiveSkillIds || []).includes(other.id)||(other.exclusiveSkillIds || []).includes(item.id)))continue;
-      const next=[...selected,item];out.push(next.map(v=>v.id));add(i+1,next);
+      const next=[...selected,item];add(i+1,next);
     }
   }
   add(0,[]);return out;
@@ -22,6 +22,7 @@ function createFocusPlan(engine,settings) {
     attributes.push(Object.fromEntries(catalog.stats.map((stat,i)=>[stat.key,[a,b,c].includes(i)?50:0])));
   const skillSets=options.varySkills ? combinations(catalog.optionalSkills) :
     [character.skillIds.filter(id=>catalog.optionalSkills.some(s=>s.id===id))];
+  if(!skillSets.length)throw Error('선택 스킬 3개를 함께 사용할 수 있는 조합이 없습니다. 선택 스킬 변경을 해제하거나 등록 스킬을 확인해 주세요.');
   const dimensions=[options.varyStats===false?[character.attributes]:attributes,skillSets,...catalog.slots.map(slot=>options.varyEquipment ?
     ['',...slot.items.map(item=>item.id)] : [character.equipment[slot.key] || ''])];
   const space=dimensions.reduce((total,values)=>total*BigInt(values.length),1n);
@@ -57,7 +58,7 @@ function createFocusPlan(engine,settings) {
     skippedSizes:requestedSizes.filter(size=>!sizes.includes(size)),
     catalog:{stats:catalog.stats,skills:catalog.skills,slots:catalog.slots},
     notes:[options.varyEquipment?'장비 후보에는 미착용과 현재 등록된 착용 가능 아이템을 포함합니다. 양손 무기 규칙 적용 후 동일 세팅은 합칩니다.':'아이템은 현재 장착 상태로 고정합니다.',
-      options.varySkills?'선택 스킬 0~3개를 비교하며 상호 배타 규칙을 지킵니다. 고정 스킬의 선택 분기·룬은 현재 설정을 유지합니다.':'선택 스킬은 현재 설정으로 고정합니다. 선택 분기·룬도 유지합니다.',
+      options.varySkills?'선택 스킬을 정확히 3개씩 조합하며 상호 배타 규칙을 지킵니다. 고정 스킬의 선택 분기·룬은 현재 설정을 유지합니다.':'선택 스킬은 현재 설정으로 고정합니다. 선택 분기·룬도 유지합니다.',
       '분석 캐릭터의 장비 세트는 해당 세팅 1개로 고정합니다. 다른 캐릭터는 현재 저장된 세팅을 사용합니다.',
       '세팅 후보를 모두 측정했다고 전체 가능한 세팅을 탐색한 것은 아닙니다. 무작위로 선정한 후보 범위 안에서 비교합니다.']};
 }
