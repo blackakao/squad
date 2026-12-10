@@ -148,8 +148,8 @@
     "label": "한손도끼",
     "handType": "oneHand",
     "attackRange": 1,
-    "attackSpeed": 2.5,
-    "castSpeed": 1,
+    "attackSpeed": 1.4,
+    "castSpeed": 0.8,
     "attackType": "physical",
     "slotType": "both"
   },

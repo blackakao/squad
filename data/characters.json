@@ -27,7 +27,7 @@
       "skill_class_dancer_ghost_sword"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/character-001.png",
+    "portrait": "assets/images/portraits/class-20261210-검의무희.png",
     "attributes": {
       "str": 50,
       "vit": 50,
@@ -115,7 +115,7 @@
       "skill_class_knight_order"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/character-002.png",
+    "portrait": "assets/images/portraits/class-20261210-기사.png",
     "attributes": {
       "str": 50,
       "vit": 50,
@@ -192,7 +192,7 @@
       "skill_class_monk_swift_victory"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/character-003.png",
+    "portrait": "assets/images/portraits/class-20261210-승려.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -269,7 +269,7 @@
       "skill_class_priest_return"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/character-004.png",
+    "portrait": "assets/images/portraits/class-20261210-성직자.png",
     "attributes": {
       "str": 0,
       "vit": 0,
@@ -351,7 +351,7 @@
     "skillSelections": {
       "skill_class_mage_element_choice": "lightning"
     },
-    "portrait": "assets/images/portraits/character-005.png",
+    "portrait": "assets/images/portraits/class-20261210-마법사.png",
     "attributes": {
       "str": 0,
       "vit": 0,
@@ -428,7 +428,7 @@
       "skill_class_archer_bow_mastery"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/character-006.png",
+    "portrait": "assets/images/portraits/class-20261210-궁사.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -505,7 +505,7 @@
       "skill_class_engineer_do_it_all"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/character-007.png",
+    "portrait": "assets/images/portraits/class-20261210-갑사.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -582,7 +582,7 @@
       "skill_class_druid_nature_network"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/character-008.png",
+    "portrait": "assets/images/portraits/class-20261210-드루이드.png",
     "attributes": {
       "str": 0,
       "vit": 0,
@@ -659,7 +659,7 @@
       "skill_class_warlock_lightning_mage"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/character-009.png",
+    "portrait": "assets/images/portraits/class-20261210-흑마법사.png",
     "attributes": {
       "str": 0,
       "vit": 50,
@@ -736,7 +736,7 @@
       "skill_class_marine_air_raid"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018142752687048.png",
+    "portrait": "assets/images/portraits/class-20261210-해병.png",
     "attributes": {
       "str": 50,
       "vit": 50,
@@ -813,7 +813,7 @@
       "skill_class_medic_zombie"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018142815345651.png",
+    "portrait": "assets/images/portraits/class-20261210-의무병.png",
     "attributes": {
       "str": 0,
       "vit": 50,
@@ -890,7 +890,7 @@
       "skill_class_admiral_reload_again"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018142831313519.png",
+    "portrait": "assets/images/portraits/class-20261210-제독.png",
     "attributes": {
       "str": 0,
       "vit": 0,
@@ -967,7 +967,7 @@
       "skill_class_fire_explosive_ignite"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/슈련_화염술사.png",
+    "portrait": "assets/images/portraits/class-20261210-화염술사.png",
     "attributes": {
       "str": 0,
       "vit": 0,
@@ -1044,7 +1044,7 @@
       "skill_class_berserker_flame_afterimage"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018143144779692.png",
+    "portrait": "assets/images/portraits/class-20261210-광전사.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -1121,7 +1121,7 @@
       "skill_class_sniper_destruction_arrow"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018144259496185.png",
+    "portrait": "assets/images/portraits/class-20261210-저격수.png",
     "attributes": {
       "str": 0,
       "vit": 50,
@@ -1198,7 +1198,7 @@
       "skill_class_inquisitor_masochism"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/신성교단_수도승.png",
+    "portrait": "assets/images/portraits/class-20261210-이단심문관.png",
     "attributes": {
       "str": 50,
       "vit": 50,
@@ -1275,7 +1275,7 @@
       "skill_class_paladin_reflected_light"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018143037514085.png",
+    "portrait": "assets/images/portraits/class-20261210-성기사.png",
     "attributes": {
       "str": 50,
       "vit": 50,
@@ -1352,7 +1352,7 @@
       "skill_class_guardian_life_affinity"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018143206679619.png",
+    "portrait": "assets/images/portraits/class-20261210-수호자.png",
     "attributes": {
       "str": 50,
       "vit": 50,
@@ -1429,7 +1429,7 @@
       "skill_class_succubus_silent_cloud"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018143018253538.png",
+    "portrait": "assets/images/portraits/class-20261210-몽마.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -1506,7 +1506,7 @@
       "skill_class_executioner_reprieve"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/철엘프_집행가.png",
+    "portrait": "assets/images/portraits/class-20261210-집행가.png",
     "attributes": {
       "str": 50,
       "vit": 50,
@@ -1583,7 +1583,7 @@
       "skill_class_viking_rough_sea"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018143216522505.png",
+    "portrait": "assets/images/portraits/class-20261210-바이킹.png",
     "attributes": {
       "str": 50,
       "vit": 50,
@@ -1660,7 +1660,7 @@
       "skill_class_demon_minion_horde"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/소악마군단_악마.png",
+    "portrait": "assets/images/portraits/class-20261210-악마.png",
     "attributes": {
       "str": 0,
       "vit": 50,
@@ -1711,6 +1711,7 @@
   },
   {
     "name": "요정 사냥꾼",
+    "entityGrade": 2,
     "hp": 2000,
     "mp": 100,
     "st": 150,
@@ -1736,7 +1737,7 @@
       "skill_class_fairy_hunter_absolute_value"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018143227844910.png",
+    "portrait": "assets/images/portraits/class-20261210-요정 사냥꾼.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -1783,9 +1784,7 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "엘프",
-    "attackType": "physical",
-    "entityGrade": 2,
-    "customResources": []
+    "attackType": "physical"
   },
   {
     "name": "영혼수확자",
@@ -1811,7 +1810,7 @@
       "skill_class_soul_reaper_separate"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/철엘프_영혼수확자.png",
+    "portrait": "assets/images/portraits/class-20261210-영혼수확자.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -1888,7 +1887,7 @@
       "skill_class_scholar_memory"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/누레아_학자.png",
+    "portrait": "assets/images/portraits/class-20261210-학자.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -1974,7 +1973,7 @@
     "skillSelections": {
       "skill_class_spirit_choice": "heal"
     },
-    "portrait": "assets/images/portraits/image-20261018142930583045.png",
+    "portrait": "assets/images/portraits/class-20261210-정령술사.png",
     "attributes": {
       "str": 0,
       "vit": 0,
@@ -2030,14 +2029,14 @@
     "mp": 100,
     "st": 150,
     "bp": 0,
-    "atk": 70,
+    "atk": 470,
     "magic": 10,
     "speed": 2.2,
-    "attackSpeed": 1.5,
-    "castSpeed": 0,
-    "defense": 5,
+    "attackSpeed": 3,
+    "castSpeed": 0.5,
+    "defense": 35,
     "resistance": 0,
-    "attackRange": 1,
+    "attackRange": 2,
     "role": "melee",
     "skillIds": [
       "skill_class_magic_hunter_trivial_magic",
@@ -2051,7 +2050,7 @@
       "skill_class_magic_hunter_resource_exhaustion"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018144341983764.png",
+    "portrait": "assets/images/portraits/class-20261210-마법사냥꾼.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -2076,10 +2075,10 @@
       "revivePosition": "death"
     },
     "equipment": {
-      "mainWeapon": "",
-      "subWeapon": "",
-      "top": "",
-      "bottom": "",
+      "mainWeapon": "item_basic_twoHandSword_mainWeapon",
+      "subWeapon": "item_basic_twoHandSword_mainWeapon",
+      "top": "item_basic_plate_top",
+      "bottom": "item_basic_plate_bottom",
       "accessory": "",
       "special": ""
     },
@@ -2087,10 +2086,10 @@
       {
         "name": "세트 1",
         "equipment": {
-          "mainWeapon": "",
-          "subWeapon": "",
-          "top": "",
-          "bottom": "",
+          "mainWeapon": "item_basic_twoHandSword_mainWeapon",
+          "subWeapon": "item_basic_twoHandSword_mainWeapon",
+          "top": "item_basic_plate_top",
+          "bottom": "item_basic_plate_bottom",
           "accessory": "",
           "special": ""
         }
@@ -2128,7 +2127,7 @@
       "skill_class_serum_blood_world"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018142952761675.png",
+    "portrait": "assets/images/portraits/class-20261210-혈청형.png",
     "attributes": {
       "str": 0,
       "vit": 50,
@@ -2205,7 +2204,7 @@
       "skill_class_disease_already_happened"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/돌연변이_질병형.png",
+    "portrait": "assets/images/portraits/class-20261210-질병형.png",
     "attributes": {
       "str": 0,
       "vit": 50,
@@ -2282,7 +2281,7 @@
       "skill_class_keratin_noxious_gas"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/돌연변이_각질형.png",
+    "portrait": "assets/images/portraits/class-20261210-각질형.png",
     "attributes": {
       "str": 50,
       "vit": 50,
@@ -2359,7 +2358,7 @@
       "skill_class_cheer_encourage_myself"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/쀼랜드_응원가.png",
+    "portrait": "assets/images/portraits/class-20261210-응원가.png",
     "attributes": {
       "str": 0,
       "vit": 50,
@@ -2436,7 +2435,7 @@
       "skill_class_jester_frugality"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/쀼랜드_광대.png",
+    "portrait": "assets/images/portraits/class-20261210-광대.png",
     "attributes": {
       "str": 0,
       "vit": 50,
@@ -2516,7 +2515,7 @@
     "skillSelections": {
       "skill_class_tamer_choice": "raptor"
     },
-    "portrait": "assets/images/portraits/쀼랜드_조련사.png",
+    "portrait": "assets/images/portraits/class-20261210-조련사.png",
     "attributes": {
       "str": 0,
       "vit": 0,
@@ -2593,7 +2592,7 @@
       "skill_class_fiend_timid"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/소악마군단_마귀.png",
+    "portrait": "assets/images/portraits/class-20261210-마귀.png",
     "attributes": {
       "str": 0,
       "vit": 0,
@@ -2670,7 +2669,7 @@
       "skill_class_assassin_far_sighted"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/달빛교단_암살자.png",
+    "portrait": "assets/images/portraits/class-20261210-암살자.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -2747,7 +2746,7 @@
       "skill_class_rune_wisdom"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018143242049865.png",
+    "portrait": "assets/images/portraits/class-20261210-룬술사.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -2824,7 +2823,7 @@
       "skill_class_duke_mutual_destruction"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018142851901914.png",
+    "portrait": "assets/images/portraits/class-20261210-공작.png",
     "attributes": {
       "str": 50,
       "vit": 0,
@@ -2901,7 +2900,7 @@
       "skill_class_puppet_rollback_module"
     ],
     "skillSelections": {},
-    "portrait": "assets/images/portraits/image-20261018142844386332.png",
+    "portrait": "assets/images/portraits/class-20261210-인형술사.png",
     "attributes": {
       "str": 0,
       "vit": 0,
@@ -2978,7 +2977,7 @@
       "skill_class_star_dust_cloud"
     ],
     "skillSelections": {},
-    "portrait": "",
+    "portrait": "assets/images/portraits/class-20261210-별소환사.png",
     "attributes": {
       "str": 0,
       "vit": 50,
@@ -3031,16 +3030,16 @@
     "name": "복제술사",
     "entityGrade": 2,
     "hp": 2000,
-    "mp": 100,
+    "mp": 150,
     "st": 100,
     "bp": 0,
-    "atk": 10,
-    "magic": 10,
+    "atk": 70,
+    "magic": 60,
     "speed": 1.2,
     "attackSpeed": 2,
-    "castSpeed": 0.5,
-    "defense": 0,
-    "resistance": 0,
+    "castSpeed": 0,
+    "defense": 5,
+    "resistance": 5,
     "attackRange": 1,
     "role": "melee",
     "skillIds": [
@@ -3060,13 +3059,13 @@
       "skill_class_mimic_copy3": "skill_class_fiend_chain_blast",
       "skill_class_mimic_copy4": "skill_class_mage_area"
     },
-    "portrait": "",
+    "portrait": "assets/images/portraits/class-20261210-복제술사.png",
     "attributes": {
-      "str": 0,
+      "str": 50,
       "vit": 0,
       "agi": 0,
-      "focus": 0,
-      "int": 0,
+      "focus": 50,
+      "int": 50,
       "wis": 0
     },
     "equipmentRules": {
@@ -3151,7 +3150,7 @@
     "skillSelections": {
       "skill_class_robot_cycle": "knight"
     },
-    "portrait": "",
+    "portrait": "assets/images/portraits/class-20261210-어정쩡 로봇.png",
     "attributes": {
       "str": 50,
       "vit": 30,
@@ -3233,7 +3232,7 @@
       "skill_class_spellblade_all_magic"
     ],
     "skillSelections": {},
-    "portrait": "",
+    "portrait": "assets/images/portraits/class-20261210-마검사.png",
     "attributes": {
       "str": 50,
       "vit": 30,
@@ -3285,17 +3284,17 @@
   {
     "name": "금기술사",
     "entityGrade": 2,
-    "hp": 2000,
-    "mp": 100,
+    "hp": 4500,
+    "mp": 150,
     "st": 100,
     "bp": 0,
-    "atk": 12,
-    "magic": 10,
+    "atk": 22,
+    "magic": 60,
     "speed": 1,
     "attackSpeed": 2,
-    "castSpeed": 0.5,
-    "defense": 0,
-    "resistance": 0,
+    "castSpeed": 0,
+    "defense": 10,
+    "resistance": 10,
     "attackRange": 1,
     "role": "ranged",
     "skillIds": [
@@ -3314,13 +3313,13 @@
       "skill_class_forbidden_choice_2": "none",
       "skill_class_forbidden_choice_3": "none"
     },
-    "portrait": "",
+    "portrait": "assets/images/portraits/class-20261210-금기술사.png",
     "attributes": {
       "str": 0,
-      "vit": 0,
+      "vit": 50,
       "agi": 0,
-      "focus": 0,
-      "int": 0,
+      "focus": 50,
+      "int": 50,
       "wis": 0
     },
     "equipmentRules": {
