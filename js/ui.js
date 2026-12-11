@@ -342,6 +342,9 @@ let duelMonsterIds = {player: [], enemy: []};
 let duelSkillChoices = {player: {}, enemy: {}};
 let selectedBattleScreenTab = "status";
 let battleEventLogs = [];
+// Presentation-only consumers can be disabled by the headless simulator.
+// Combat events, contribution accounting and subscribers remain enabled.
+let battlePresentationEnabled = true;
 const portraitImageCache = new Map();
 const portraitDrafts = {
   monster: { dataUrl: "", cleared: false },
@@ -739,6 +742,7 @@ function formatBattleEventValue(value) {
 }
 
 function recordBattleActionLog(event) {
+  if (!battlePresentationEnabled) return;
   if (!['damaged', 'heal'].includes(event.type) || !(event.amount > 0)) return;
   battleEventLogs.push(event);
 }

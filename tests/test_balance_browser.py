@@ -5,6 +5,7 @@ Requires the existing Selenium/Chrome test environment.
 """
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -17,7 +18,7 @@ from http.server import ThreadingHTTPServer
 from selenium import webdriver
 from selenium.webdriver.support.ui import WebDriverWait
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get('BALANCE_BROWSER_ROOT', Path(__file__).resolve().parents[1])).resolve()
 sys.path.insert(0, str(ROOT))
 
 
@@ -79,7 +80,7 @@ Math.random=randomFactory(config.seed);
 Date.now=()=>virtualTime;
 window.setTimeout=()=>{};
 const events=[];
-const unsubscribe=subscribeBattleEvent('*',event=>events.push(JSON.parse(JSON.stringify(event))));
+let unsubscribe=()=>{};
 try {
   canvas.width=400;canvas.height=300;
   categoriesJson=normalizeCategoryJson(data.categories);
@@ -87,6 +88,8 @@ try {
   factionsJson=normalizeFactionJson(data.factions);
   entitiesJson=structuredClone(data.entities);
   skillsJson=normalizeSkillJson(data.skills);
+  runesJson=(data.runes ?? []).map(normalizeRune).filter(isRuneDefinitionValid);
+  synergiesJson=validateSynergies(data.synergies || []);
   characterJson=normalizeCombatJson(data.characters,[],'name');
   teamsJson=normalizeTeamJson(data.teams);
   nextSummonId=1;nextEffectCasterId=1;actionTargetCooldowns=new WeakMap();
@@ -96,6 +99,9 @@ try {
   let winner=null;
   battleResultSink=result=>{winner=result;};
   if (!prepareBattleSession({openScreen:false})) throw new Error('Preparation failed');
+  // engine.runBattle subscribes after preparation too; entry/setup events are
+  // outside both result traces, but still feed the real contribution collector.
+  unsubscribe=subscribeBattleEvent('*',event=>events.push(JSON.parse(JSON.stringify(event))));
   let ticks=0;
   while(isBattleRunning && ticks<Math.ceil(config.maxSeconds*60)) {
     virtualTime=1700000000000+(++ticks*1000/60);

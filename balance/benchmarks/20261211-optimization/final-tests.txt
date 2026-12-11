@@ -1,0 +1,1238 @@
+✔ shared service cancels at battle boundaries and preserves a zero-battle report (3628.4755ms)
+✔ real engine replays identical events after unrelated battles, without mutating input (52717.1303ms)
+✔ UI gameLoop schedule and direct ticks use the same damage, healing, skills and victory (27952.2759ms)
+✖ event accumulation includes the whole fight and isolates HP healing (58296.1686ms)
+✔ time limit never invents a winner and invalid teams do not silently shrink (857.9802ms)
+✖ real summon battles credit each owner and team exactly once, retaining direct and summon analysis (1694.2074ms)
+✖ 3v3 headless battles retain six character rows with both summon lifecycles and repeatable removal (15265.2493ms)
+✔ balanced sampler has disjoint teams, reproducible order and at most one appearance spread (123.2887ms)
+✔ aggregate has correct win denominators, unweighted DPS, medians and canonical combinations (8.5378ms)
+✔ reports retain unselected registered characters as unmeasured (763.8808ms)
+✔ undefined targets never evaluate; editing only the markdown changes evaluation (5.5708ms)
+✔ two-handed staff occupancy survives fixed equipment planning without allowing an independent offhand staff (833.3724ms)
+✔ six optional skills produce exactly twenty triples and reject impossible triples (2.0835ms)
+✔ independent sizes spend the entire budget and unchecked settings stay current (648.4374ms)
+✔ focus candidates use 50/50/50, valid skills/equipment, deterministic unique sampling without mutating input (498.867ms)
+✔ each candidate shares round conditions, target participates once, teams are disjoint and stages respect total budget (326.5413ms)
+✔ sequential and parallel focus runs have identical battles/reports and restore original character (52959.199ms)
+✔ partial focus summaries never infer wins for untested settings or stages (1462.7246ms)
+✔ fixed skills/equipment enumerate exactly twenty allocations and small rosters skip unsupported sizes (386.5975ms)
+✔ parallel completion preserves exact sequential seed, battle order and summary (25973.6067ms)
+✔ parallel cancellation drains in-flight battles and keeps unique ordered results (5585.1654ms)
+✔ worker initialization/source mismatch exits all workers with a failure (1165.0567ms)
+✔ pre-cancelled parallel jobs preserve empty results and worker settings reject invalid values (1208.1341ms)
+✔ serialization never stringifies a whole object/array and preserves JSON values (16.9027ms)
+✔ interrupted chunk write preserves existing destination and cleans temporary file (113.593ms)
+✔ monk spring sharing copies both buffs only for another ally in both dispatch paths (1554.0516ms)
+✔ monk forehead strike alternates completed casts and resets with the battle (579.8556ms)
+✔ monk talisman merchant grants two ultimate uses after unlock with ten seconds between them (409.8581ms)
+✔ monk warm season restores resources only to allies in the embrace area and respects optional limit (720.7262ms)
+✔ monk cycle heals from physical actual damage within five meters with selected conversion (1055.2893ms)
+✔ monk combo spends three stamina per stage and starts full cooldown after the fourth stage (695.2963ms)
+✔ admiral reload accumulates separately and fifth tidal wave is free instantaneous with cooldown preserved (1029.4741ms)
+✔ admiral reload again gives one additional instantaneous cast with normal MP cost and then resets (2971.2562ms)
+✔ admiral reload threshold follows current cast buffs and never applies to ultimate (958.9907ms)
+✔ admiral sea road applies real cast multipliers and black sea replaces ally aura and slows enemy casting (1483.5507ms)
+✔ admiral deadly vortex increases received damage only while inside its field (591.6126ms)
+✔ admiral wave consumes once on melee and transfers only remaining duration to slow with optional buff dispel (1237.69ms)
+✔ admiral despair wave knocks enemies radially from damage center and obeys ultimate limit (685.5ms)
+✔ admiral tidal bowling damages collisions on actual knockback path once and excludes distant enemies (719.8499ms)
+✔ admiral rotten wine only modifies natural regeneration and charges HP proportionally to actual recovery (1588.8714ms)
+✔ engineer cannon basic skill cannot be spammed as an active but remains a summon weapon (593.3428ms)
+✔ engineer aura counts only own living summons within five meters and updates after movement and death (588.8261ms)
+✔ engineer emergency reinstall fills shared entity caps without replacing or healing existing summons (712.8175ms)
+✔ engineer selected summon enhancements are independent and fourth optional never applies (1194.4106ms)
+✔ engineer turtle story moves only artillery and caps buffs while allowing movement slows (811.7895ms)
+✔ engineer focused fire tracks actual attack targets across changes stun deaths and other owners (1016.3088ms)
+✔ engineer ultimate obeys the opening lock and skills use their new stamina costs (658.5204ms)
+✔ tamer choices spawn exactly one persistent beast with two executable abilities (2207.9261ms)
+✔ tamer real entry event summons the selected beast and selected enhancements respect three slots and exclusivity (2060.1714ms)
+✔ tamer fusion pools current HP without free healing and separation preserves the remaining ratio (3234.6109ms)
+✔ tamer fusion receives area damage and healing only once and death kills both persistent actors (719.0112ms)
+✔ tamer legion fuses only the selected beast and revives one dead beast at a time preserving identity (767.5951ms)
+✔ tamer kill command uses beast ATK and heal reset ultimate also operate during fusion (4194.5757ms)
+✔ tamer permanent fusion persists while wolf skills retain their shared cooldown on separation (3119.1412ms)
+✔ tamer wolf coefficients elephant mitigation taunt and raptor controls match the design (3455.0553ms)
+✔ tamer fusion uses one beast-paced basic attack even when the owner equips two independent weapons (1024.4935ms)
+✔ tamer healing excludes injured owner outside fusion and respects the owner weapon range (1784.9834ms)
+✔ ultimate opening lock uses battle ticks, permits other skills, and resets each battle (805.0601ms)
+✔ paladin marks only one enemy per caster and adds thirty percent actual damage without recursive procs (1324.2672ms)
+✔ paladin judgement stun requires the prior mark and area auxiliary targets cannot steal the primary mark (1626.2043ms)
+✔ paladin punishment uses total actual damage including damage redirected to a protector (733.9523ms)
+✔ paladin stigmata forwards actual received damage and selected actual HP healing to the current mark (2988.7775ms)
+✔ paladin magic guardian costs only ten MP blocks magic once and preserves its two-second resistance buff (1234.8434ms)
+✔ paladin reflected light returns the blocked raw magic attack with the attacker resistance and never reflects twice (611.6379ms)
+✔ paladin flash blinds the next attack once including whole attack skills but leaves healing and old projectiles alone (694.8529ms)
+✔ paladin selected faith scripture dim light and holy judgement are gated by the three-choice limit (788.6753ms)
+✔ paladin divine protection uses eight-meter radius one-second cast and one use per battle (2669.3176ms)
+✔ medic veteran branches on damage type and shares one fifteen-second cooldown across both buffs (2132.4818ms)
+✔ medic first aid heals five percent per pulse at contact excludes self and selected agreement alone reduces damage (686.6892ms)
+✔ medic approaches injured allies for contact aid and does not start it outside contact range (503.9749ms)
+✔ medic endurance is self-only pays ten stamina and restores thirty while reducing damage for four seconds (636.1815ms)
+✔ medic overprescription shortens global overdose exclusion for every medic to twelve seconds (3211.3984ms)
+✔ medic stimulant reanimates a non-summon once per battle and expires despite healing and invulnerability (504.181ms)
+✔ medic stimulant permits early death and never selects summons or repeatedly revives the same corpse (545.997ms)
+✔ medic evacuation is a castable infinite-range ultimate with a strict ten-percent condition and rear teleport (442.2296ms)
+✔ priest smite scales with living allies bearing this caster blessing and ignores other casters (561.0935ms)
+✔ priest explosion resonance equals combined actual damage and HP healing and never recursively responds to itself (1101.3548ms)
+✔ priest holy barrier mitigation is linked to shield life and inner barrier regenerates the original amount once (796.6212ms)
+✔ priest inner barrier never regenerates from expiration dispel or replacement (4018.4108ms)
+✔ priest blessing returns exactly the MP paid after resource modifiers only on natural expiration (8377.249ms)
+✔ priest blessing refund excludes dispel death and the replaced application (29257.8591ms)
+✔ priest resurrection restores one dead ally with selected invulnerability and respects range and once per battle (1842.5641ms)
+✔ archer critical strengthens the fifth basic attack and active skills never advance its counter (1316.8514ms)
+✔ archer selected fourth-hit critical doubles only the empowered hit during archery and does not retarget a kill (8157.4749ms)
+✔ archer counted projectile is prepared once and keeps the empowered hit until impact (659.3256ms)
+✔ archer attached guard absorbs direct attacks with its own HP and is neither a summon nor ordinary BP (515.6987ms)
+✔ archer guard consumes three actual attacks not discarded remaining HP and ignores area periodic and reflected damage (1890.008ms)
+✔ archer endurance extends guard HP and character HP and rune blade still has damage priority (958.1271ms)
+✔ archer multishot has three targets or four with selected quadruple and bow mastery checks weapon type (958.3357ms)
+✔ archer sharp and concentrated shot affect only power shot and preserve target defense (916.6638ms)
+✔ archer push applies three-second slow and six-meter knockback only within two meters (2854.9649ms)
+✔ warlock instant casting charges only the final reduced time including focus flat and percent buffs (1022.5282ms)
+✔ warlock thrift changes the unit cost and insufficient HP skips skills before spending mana (1137.7748ms)
+✔ warlock basic and independent attacks use reduced casting HP and preserve attack intervals (2104.5774ms)
+✔ warlock demonic bite changes healing only and lightning chains to three unique targets (918.4993ms)
+✔ warlock dragon channels four pulses and removes its slow and selected mitigation on interruption (1327.5318ms)
+✔ warlock dark zone clamps resistance and selected armor debuff to zero and expires (3008.271ms)
+✔ warlock collapse heals the actual area damage and ultimate cannot be reused (1432.7142ms)
+✔ warlock fallen genius stats apply only when selected without accumulating bonus HP (764.2218ms)
+✔ spirits choose one type, enter with one and generate every seven seconds up to a shared cap of five (12331.4984ms)
+✔ spirit selected cap and production changes apply to all three types and birth shares the cap (9294.7653ms)
+✔ spirit king follows only selected spirits on spawn sacrifice and death without accumulation (1606.9976ms)
+✔ spirit holy sacrifice needs two spirits and improves coefficient and radius only when selected (2444.4117ms)
+✔ spirit quick command reduces all cast durations and unfair purification silences the circle (4438.3085ms)
+✔ spirit chaos consumes three on completion heals only its circle and is once per battle (1822.0422ms)
+✔ spirit sacrifice requires a living selected spirit and consumes exactly one only after a successful cast (1325.89ms)
+✔ spirit explosion and purification consume one and affect only the configured circles (1267.8672ms)
+✔ spirit actions reference the current owner magic and use no basic attacks or mana costs (1708.9728ms)
+✔ enhancement spirit buffs real strength and intelligence without drift and restores derived stats on dispel (755.9963ms)
+✔ knight mount is invisible and untargetable but still shares damage and appears under its owner (639.453ms)
+✔ cheer encourage heals own max HP two percent and buffs physical attack within four metres (1044.2857ms)
+✔ cheer passion channels five seconds granting equal actual basic damage only inside its aura (877.2936ms)
+✔ cheer cast modifier affects explicit skill fallback basic and independent weapon once, without changing an ongoing cast (533.1619ms)
+✔ cheer freedom cleanses dispellable physical and magic states then blocks new states for five seconds (756.9916ms)
+✖ cheer all cast time mode validates and round trips while legacy cast stat keeps explicit casts unchanged (965.1961ms)
+✔ runes choose exactly three distinct registry definitions and snapshot permanent independent installations (631.3705ms)
+✔ giant gift and mount runes use redesigned intervals and mount lasts two seconds (1514.8302ms)
+✔ flame rune remains fixed and continues after the owner dies until battle cleanup (962.7828ms)
+✔ rune strike advances only its owners runes on actual hits without changing repeat periods (918.675ms)
+✔ new rune definitions join the registry without class code and pending enemy placement waits for entry (1788.0416ms)
+✔ puppet master summons one permanent half-stat melee doll and links actual death to its owner (873.6858ms)
+✔ puppet healing curse tracks actual HP gains and absorbs only other casters healing with thirty second refresh (1661.1098ms)
+✔ puppet command uses doll position and attack power, healing and cursing only allies within five metres (1190.9085ms)
+✔ puppet cursed power heals fifty percent attack and buffs both offenses fifteen percent (1202.0884ms)
+✔ puppet cult echoes basic attacks exactly once without healing (692.265ms)
+✔ puppet dance strikes both circles with each actors attack power and keeps data executable (706.6637ms)
+✔ puppet curse dispels independently and never absorbs MP or a full HP alternative barrier (507.1027ms)
+✔ assassin first attack receives quick finish and pays triple ST, then never rearms from expiry alone (1220.2921ms)
+✔ assassin cannot begin an attack without enough stamina for the first triple cost and incoming hits also engage (372.7809ms)
+✔ assassin stealth resets the cycle, recovers ST while retreating, and reengages after the five-second pause (1146.305ms)
+✔ assassin evades already aimed direct casts and flying attacks but still takes area and periodic damage (266.9864ms)
+✔ assassin wound poison and selected sentence effects apply only while equipped and expire (1043.5626ms)
+✔ assassin wound poison is a dispellable harmful poison effect (389.9489ms)
+✔ assassin an old outgoing projectile does not break a newly activated stealth or rearm the cycle (419.8225ms)
+✔ assassin far sight increases ambush range and stuns the struck target (259.9681ms)
+✔ assassin rune blade uses final current attack regardless of coefficients armor immunity or damage proxies (196.8632ms)
+✔ assassin rune blade follows quick-finish attack, lasts ten seconds only with moon, and is once per battle (519.7714ms)
+✔ fire flame distributes ten percent over five seconds and bursts only the remaining budget on third stack (205.2133ms)
+✔ fire lizard registers its eight second total once and snapshots the caster magic (224.4928ms)
+✔ fire flame keeps caster and target pools separate and dispels without bursting (156.693ms)
+✔ fire flame excludes basic proc periodic reflected and zero damage and counts damage modifiers once (256.8159ms)
+✔ fire meditation restores ten percent of current missing mana on each of four pulses and interrupts on damage (231.7735ms)
+✖ fire revised data normalizes and equips all six skills with burst and zero cooldown attack ahead of fallback (237.318ms)
+✔ fire undying embers extends only the flame budget duration without adding any resource cost (606.5596ms)
+✔ fire parent lizards cost fifteen MP and create two snapshot effects but only one summed flame stack (563.4802ms)
+✔ fire parent lizard reapplication refreshes the pair and bursts once on the third cast (187.5057ms)
+✔ fire explosive ignite copies thirty percent within three metres and adds independent flame budgets (179.142ms)
+✔ fire clarity grants five intelligence and silence immunity only while selected and never accumulates (214.7139ms)
+✔ fire quick meditation channels three free thirteen-percent pulses and preserves damage interruption (161.0272ms)
+✔ fire explosion maniac permits exactly two ultimate casts without MP or cooldown (161.4692ms)
+✔ sniper solitude checks both sides at five metres including summons and ignores waiting or dead units (144.3457ms)
+✔ sniper shadow triggers at thirty percent and ends concealment and speed when attacking (137.7843ms)
+✔ sniper camouflage expires after five seconds without changing portraits (160.7578ms)
+✔ sniper focus grants flat range and cast reduction and survives actual or periodic damage (284.6223ms)
+✔ sniper revised skills remain executable after normalization (173.2787ms)
+✔ sniper shot compares start and completion target positions and freezes the bonus before projectile impact (766.3078ms)
+✔ sniper stationary bonus is never transferred to a replacement target (143.2201ms)
+✔ sniper falcon interrupts casts every three seconds with six pulses and expires at twenty seconds (184.4442ms)
+✔ sniper falcon friend permits exactly two casts before cooldown and interruption resets the pair (147.2251ms)
+✔ sniper focus reduces all casts and selected comfort heals current maximum HP each second (189.6264ms)
+✔ sniper siege bonus requires focus and includes exactly five metres (149.8565ms)
+✔ sniper focus extends each independent weapon range and shortens their casts (163.2904ms)
+✔ sniper optional stats require selected slots and crossbow equipment without stacking across weapons (273.4519ms)
+✔ ascetic chain stacks attack power and exact attack rate, granting movement only at ten (207.6285ms)
+✔ ascetic chain refreshes at the cap and restores every stat on five second timeout or dispel (272.6305ms)
+✔ ascetic chain excludes periodic reflected triggered and zero damage hits but accepts basic and active hits (141.2277ms)
+✔ ascetic attack rate applies to independent weapons without double counting the unit interval (158.2195ms)
+✔ ascetic exorcism executes physical magic physical with per-stage resources and chain growth (155.4501ms)
+✔ ascetic resource failure preserves combo stage and malformed stack bonuses stay unsupported (141.3375ms)
+✔ star gamma ray raises only radiance floor and light distance doubles weapon range without area expansion (155.7524ms)
+✔ star light speed compresses five tether ticks into one second and stops tracking hidden stars (228.9866ms)
+✔ star neutron collapse follows summoner deals five pulses and pays actual damage despite starforce (567.9525ms)
+✔ star neutron collapse stops on dispel has no cost on immune targets and can kill its caster (520.7101ms)
+✔ star ultimate resets skills creates one temporary star and waives only MP for six seconds (585.7789ms)
+✔ star dust cloud completes thirty seconds after ultimate with one permanent aura and gravity per star (2868.3187ms)
+✔ star dust schedule is cancelled by death or battle reset and fourth optional remains inactive (459.8254ms)
+✔ star ultimate repeats damage per star and absorption hides both including newly created stars (527.2797ms)
+✔ star companion enters once, never moves or attacks, and follows its own aura position (271.7097ms)
+✔ star resistance reductions stack per star and suspension removes only that star aura (166.6893ms)
+✔ star relocation damages every enemy on the path once and updates aura without moving the summoner (159.1816ms)
+✔ star tether tracks both endpoints, ticks once per second for five seconds, and stops after owner death (184.8271ms)
+✔ star radiance uses distance from each star with two meter steps and ten percent floor (153.4007ms)
+✔ star absorption suspends commands aura and gravity, grants damage immunity, then restores same star (287.4059ms)
+✔ star weak gravity drains actual MP and transfers the same amount capped by owner maximum (160.3159ms)
+✔ star suspension follows the linked immunity buff duration and ends on dispel (146.2017ms)
+✖ star redesign base costs weapon ranges optional gravity and ultimate roundtrip (135.1623ms)
+✔ succubus passive extends only basic hits and boosts damage against harmful states (181.8998ms)
+✔ succubus strike uses timed stacks per caster consumes three into sleep and respects weapon range (484.096ms)
+✔ succubus strike never stacks on immune or dead damage recipients (184.6641ms)
+✔ succubus nightmare requires any caster sleep and trauma drains five percent actual damage (142.8217ms)
+✔ succubus cloud moves at base speed fraction touches once and expires without a summon (167.9414ms)
+✔ succubus cloud speed and silence selections apply only while inside including concealed enemies (158.1233ms)
+✔ succubus disguise excludes direct heal and attacks but permits area healing boosted by espionage (142.7946ms)
+✔ succubus allegiance changes combat rosters permits area healing and restores after eight seconds (576.2429ms)
+✔ succubus allegiance restores original roster on dispel death and battle reset (180.6123ms)
+✔ succubus optional weapon bonuses cap at three selections and ultimate follows thirty second one use limit (167.0431ms)
+✔ succubus revised data normalizes twelve skills and replaces obsolete prebattle selection (169.274ms)
+✔ jester basic hits silence for two seconds slow own attack rate and never refund mana (174.4052ms)
+✔ jester disarm cancels basic casts and independent weapons while allowing active skills (189.437ms)
+✔ jester clones inherit exactly five percent, copy portrait, expire, and leave caster behind (151.1305ms)
+✔ jester spring reacts only to direct melee with armor distance slow and no damage loop (730.934ms)
+✔ jester spring respects collision boundary and stops reacting after three second expiry (170.082ms)
+✔ jester sheep affects enemies in radius blocks attacks without fleeing and restores after expiry or dispel (206.1563ms)
+✖ jester registered skills are executable and assigned without equipping reaction helper (172.553ms)
+✔ owner contribution survives repeated removal, groups templates and separates identical owners (22.0745ms)
+✔ persistent contribution includes healing resources kills after death but not owner HP or death (16.5439ms)
+✔ contribution is independent of the capped event history (143.1931ms)
+✔ equipment loadout and suppression replace item modifiers and effective attributes (9.4524ms)
+✔ item skill modifiers target individual coefficients, stack once and protect source skills (16.034ms)
+✔ item cooldown resource duration and range changes reach real engine execution (17.6435ms)
+✔ changed skill action or cost invalidates stale item targets without redirecting them (11.4152ms)
+✔ unsupported actions preserve their original payload and are locked (10.1685ms)
+✔ unsupported mixed skills do not partially execute or consume resources (13.7402ms)
+✔ unsupported weapon assignment falls back to an executable unit attack (9.2717ms)
+✔ duke revives repeatedly after ten seconds at the start position with full resources and preserved cooldowns (163.895ms)
+✔ duke selected grave and waiting modifiers use the recorded death position and eight-second delay (314.0634ms)
+✔ duke rapid revival triggers only on death, consumes sixty-second cooldown, and cannot keep a defeated side alive (285.536ms)
+✔ mixed soul reaper soul and duke revival are defeat states together while a living duke still counts (286.7936ms)
+✔ duke bomb checks HP and ST, explodes before forced suicide and bypasses BP and revival immunity (169.3453ms)
+✔ duke bomb rechecks HP and nearby enemies after cast, supports early-death selection, and has no empty-area suicide (307.8465ms)
+✔ duke unfair damage selected cost damage and rapid cooldown reductions apply only while equipped (328.6352ms)
+✔ duke nail transfers actual HP and BP damage including lethal hits but excludes costs and avoids cycles (272.3522ms)
+✔ duke rusty nail is conditional and ticks only on the selected marked enemy (398.9595ms)
+✔ duke data normalization preserves revival-only and conditional execution and optional choices remain limited to three (302.9799ms)
+✔ soul reaper remaining cooldown survives lethal transition and reset clears soul form (250.0331ms)
+✔ soul reaper allies keep combat alive but only soul forms cannot continue battle (223.4693ms)
+✔ keratin passive adds each melee hit before reflecting, steps every ten, caps at one hundred and resets (916.7121ms)
+✔ keratin passive ignores ranged periodic ally zero and reflected damage and cannot chain between owners (217.1217ms)
+✔ repulsive shield bursts once only when its own remaining amount is exhausted by enemy damage (176.7274ms)
+✔ repulsive shield expiry dispel refresh and friendly damage never explode (767.0989ms)
+✔ keratin molt uses three meter self area and independent defenses; pity chooses the higher offensive stat (597.4355ms)
+✔ keratin skill metadata preserves main weapon range, explicit exception, internal reaction and repeated normalization (488.8767ms)
+✔ serum optional enhancements are limited to three, conditional, and never cast as actions (256.1692ms)
+✔ serum regeneration switches at ten seconds and damage resets it; optional mana only when selected (284.0986ms)
+✔ serum transfusion spends five percent per pulse and heals actual HP spent at selected rate (464.455ms)
+✔ serum blood field counts enemies without damage and heals only at natural expiry (196.5583ms)
+✔ serum efficiency reduces only blood conversion payment and keeps mana recovery (464.1114ms)
+✔ serum channel stops on insufficient HP and interruption; dead field owner never receives stored healing (345.592ms)
+✔ serum definitions normalize repeatedly without losing optional, pulse, and field settings (615.18ms)
+✔ mage ice choice requires equipped unlock and respects the three optional limit (275.4704ms)
+✔ mage wind earth and ice entry bonuses stay exclusive and do not grow on recalculation (875.5542ms)
+✔ mage lightning magnetic copies damage conditionally and never duplicates explosion (499.8624ms)
+✔ mage timed barrier scales from magic copies thirty percent and leaves ordinary BP on expiry (482.9244ms)
+✔ mage regenerative barrier heals half generated amount and removes exactly one harmful effect (278.6445ms)
+✔ mage selected efficient arrow and numbing strike affect only selected skills and damage recipients (861.4548ms)
+✔ knight variants keep independent costs cooldowns and recheck mount at completion (437.7284ms)
+✔ knight charge uses actual collision-limited distance for damage and knockback (400.413ms)
+✔ knight optional defense toggles with mount and march buffs only one nearby ally (519.982ms)
+✔ knight pierce and spin honor weapon range selected debuff and both combo stages (924.4665ms)
+✔ zero cooldown blessings skip active recipients and return after expiry (42.0641ms)
+✔ spring energy keeps two stat effects but displays one icon (460.0297ms)
+✔ category dispel respects polarity, kind and undispellable effects from multiple casters (52.2062ms)
+✔ specific immunity blocks only matching new states and preserves existing effects and direct damage (45.3228ms)
+✔ harmful immunity allows beneficial buffs, blocks periodic effects and ends at expiry (55.9443ms)
+✔ immunity can refresh itself and be dispelled; removing immunity from its definition does not leave protection (39.0361ms)
+✔ legacy effect defaults and immunity configurations roundtrip without activating unknown categories (33.6306ms)
+✔ equipped passive triggers on hit, uses resources and cooldown, without interrupting casting (38.2583ms)
+✔ passive damage type filter converts only matching actual damage and selects the most injured ally in range (40.0619ms)
+✔ adaptive buffs choose the higher offense and multi-event passives require an effect from their caster (57.2633ms)
+✔ attacker and defender passives run on both sides without recursive retaliation (102.4064ms)
+✔ cast completion healing and kill conditions fire for their owner but never for a dead owner (63.1742ms)
+✔ passives require valid configuration resources targets and successful probability (42.7312ms)
+✔ periodic opt-in works but periodic effects created by passives cannot trigger another passive (82.6519ms)
+✔ damage publishes ordered hit, damaged and single death events with actual HP loss (33.4517ms)
+✔ barrier hit and actual resource healing publish independent event amounts (35.4123ms)
+✔ instant delayed and interrupted casts publish phases once, with completion before impact (36.1575ms)
+✔ periodic events preserve caster identity and previews are excluded (47.9764ms)
+✔ event listeners can unsubscribe and nested emissions are queued and bounded (90.1875ms)
+✔ periodic damage waits one interval and includes the final tick at expiration (53.8944ms)
+✔ refresh and stacking preserve the next periodic tick and cleanup cancels further ticks (55.8682ms)
+✔ periodic healing caps HP MP ST and adds BP without changing base stats (189.866ms)
+✔ periodic effects honor barrier and defense rules, keep caster attribution after caster death, and never revive (97.3441ms)
+✔ periodic data roundtrips and invalid timing is locked instead of silently running (94.9346ms)
+✔ buff stacks cap, refresh their shared duration and restore exact base stats on expiry (75.2259ms)
+✔ independent casters and flat/percent buffs use the original base and selective dispel (68.2566ms)
+✔ refresh never accumulates and death clears indefinite buffs including missing stat properties (64.8649ms)
+✔ stun interrupts casting, starts cooldown and blocks actions and movement until expiry (53.7139ms)
+✔ root blocks normal and skill movement while silence permits basic attacks and can be cleansed (62.3689ms)
+✔ effect schemas preserve valid settings while unknown states remain locked (42.563ms)
+✔ chains select nearest unvisited targets from each hit on either side and respect caps (78.5819ms)
+✔ healing chains skip full resources and enemy units (32.0595ms)
+✔ chain starts at projectile impact, overrides area and leaves a visual path (39.6814ms)
+✔ chain settings normalize safely and preserve disabled legacy area behavior (52.5888ms)
+✔ minimum range defaults safely and survives normalization (62.7335ms)
+✔ minimum and maximum boundaries are inclusive for damage healing and movement on either side (233.2932ms)
+✔ too-close targets prevent resource spending and are rechecked at cast completion (39.812ms)
+✔ minimum distance limits the area anchor rather than splash hits and excludes self effects (46.0055ms)
+✔ mixed damage and healing use separate projectiles and matching area indicators on either side (100.1303ms)
+✔ each action enforces its own range and one unavailable action does not block another (35.6293ms)
+✔ cast completion reselects dead or out-of-range targets without cancelling other actions (36.1096ms)
+✔ healing selects deficient HP MP and ST independently and self-centered healing includes allies (34.2474ms)
+✔ a projectile stays assigned to its action and a dead enemy does not cancel the healing projectile (30.4133ms)
+✔ explicit zero casts immediately, positive time waits, missing time inherits (56.8437ms)
+✔ area damage respects radius, team, alive state and target limit (72.2845ms)
+✔ self-centered allied area heals HP and grants BP without healing enemies (71.9719ms)
+✔ summons have independent stats, owner limits, expiry, records and can attack (88.0309ms)
+✔ enemy summons, unlimited lifetime and side cap work (288.0231ms)
+✔ new settings survive repeated normalization and invalid numbers are bounded (50.5111ms)
+✔ summons can spawn around a selected ally or enemy using action range (67.6268ms)
+✔ summons snapshot configured percentages of the owner current combat stats (85.955ms)
+✔ owned summon target group excludes allies and summons from other owners (66.7199ms)
+✔ summon commands hold release recall and dismiss only owned summons (124.939ms)
+✔ timed effects support area targeting, target caps and independent instances (132.0771ms)
+✔ area dispel counts only matching effect holders toward its target limit (79.3523ms)
+✔ self-centered area fires at caster on cast completion without a projectile (44.6332ms)
+✔ summoned healer uses own cast time and heals; surviving summons prevent defeat (40.1002ms)
+✔ next battle preparation removes old summons and projectiles (54.5303ms)
+✔ entity edits affect references but battle definitions stay frozen (39.1656ms)
+✔ healing summon moves toward an injured ally rather than the enemy (46.99ms)
+✔ entity preview has independent bounds when battle canvas is hidden (37.5425ms)
+✔ area telegraph follows its center and shares the hit-test radius (66.4359ms)
+✔ projectile area is visible until impact and instant casts have a fading ground mark (49.7743ms)
+✔ single target actions and Entity previews produce no ground marks (26.9497ms)
+✔ dash moves the caster and damages after movement without a projectile (37.7954ms)
+✔ description survives normalization and list summary preserves full text (73.4037ms)
+✔ monster carries equipped skill IDs into combat and uses them (53.8369ms)
+✔ channel waits for warmup, pulses four times, charges once and starts cooldown on completion (87.5865ms)
+✔ channel positive damage interrupts optionally, including barrier damage (74.6589ms)
+✔ channel stun interrupts regardless of damage option and cleanup cancels scheduled pulses (34.1815ms)
+✔ channel retargets after death and blocks a second cast (55.041ms)
+✔ channel completes without a pulse when duration is shorter than interval (31.1484ms)
+✔ target HP condition is inclusive, skips healthy targets and prevents resource spending without targets (43.608ms)
+✔ target cooldown separates targets, casters and actions and expires at its exact tick (38.3341ms)
+✔ global target cooldown blocks every caster and exposes a named expiring effect (210.4948ms)
+✔ area filters conditions before target cap and rechecks them at impact (29.914ms)
+✔ battle damage coefficient excludes overkill, includes barriers and resets between battles (33.7801ms)
+✔ movement coefficient measures actual movement in range units and respects root (60.3463ms)
+✔ target stack and owned summon coefficients evaluate per target and survive normalization (53.2604ms)
+✔ summons protect their owner from configured damage scopes until they die (54.9588ms)
+✔ summons transfer matching harmful states from their owner by priority (90.2452ms)
+✔ stat override deletes a stat and conversion snapshots an original stat without cycles (56.4977ms)
+✔ next skill modifier changes one active cast cost and cooldown then consumes itself (35.274ms)
+✔ next skill modifier cooldown survives interruption and ignores passive skills (48.2247ms)
+✔ multiple weapons keep independent cast timers cooldowns ranges and resource costs (51.01ms)
+✔ multiple weapons apply additive same-target concentration penalty to every weapon (43.5399ms)
+✔ custom resources normalize, initialize and pay skill costs without falling back to MP (24.6279ms)
+✔ custom resources support healing, draining and battle reset (29.7752ms)
+✔ waiting entrants prevent defeat and join after their configured delay (28.296ms)
+✔ revival delay postpones defeat, restores configured HP and exhausts its count (37.2872ms)
+✔ revival follow-up restores resources, returns home and blocks damage for exact duration (58.8478ms)
+✔ reserve members wait off field and reinforce permanent frontline losses in order (27.2502ms)
+✔ reserve swap exchanges a living unit while preserving hp resources and cooldowns (50.458ms)
+✔ revive ally action selects a permanent corpse and restores configured resources (55.8607ms)
+✔ temporary reserve reinforcement returns after its exact duration (51.459ms)
+✔ temporary reserve swap restores the withdrawn unit on expiry or early death (48.8299ms)
+✔ equipment set swap changes combat loadout while preserving current resources and cooldowns (27.8877ms)
+✔ side battle rules scale damage healing resource costs and skill cooldowns (54.0869ms)
+✔ rule override multiplies unit rules, refreshes by id and expires exactly (58.5277ms)
+✔ rule override disables active passive copied and basic skills until expiry (44.4813ms)
+✔ rule override can disable every current and future skill until expiry (38.5792ms)
+✔ rule override scales received damage and healing including a healing ban (48.0661ms)
+✔ rule override suppresses and restores equipment stats and weapon effects (50.7478ms)
+✔ copy skill targets waiting allies and creates an independent active snapshot (37.0903ms)
+✔ copy slots replace their previous skill and battle reset removes all copies (31.5391ms)
+✔ knockback and push move the target away while pull moves it toward the caster (90.0547ms)
+✔ forced movement ignores root but stops at units and battlefield boundaries (37.9815ms)
+✔ dash stops before occupied units and teleport rejects an occupied destination (32.0122ms)
+✔ a following action can heal from the previous action actual damage (32.2316ms)
+✔ execution damage sums area and preceding damage actions but previous damage resets after another action (34.5139ms)
+✔ result-dependent projectile skills resume later actions after impact (35.4688ms)
+✔ specific effect ID stack coefficient sums matching effects across casters only (32.3216ms)
+✔ actual healing from one action can convert into following damage without overheal (34.5938ms)
+✔ execution healing sums actual HP and resource recovery for later actions (35.1716ms)
+✔ an unavailable healing action contributes zero to result conversion (34.8195ms)
+✔ charged stat buff consumes once per matching event and restores the base stat (41.38ms)
+✔ damage immunity consumes configured hits before HP or barrier loss (35.3881ms)
+✔ guard charges ignore direct hits but are not consumed by DOT or field ticks (36.8479ms)
+✔ counter ignores one direct hit and retaliates only against melee without recursion (51.7643ms)
+✔ marine guard and viking counter data match class rules and assignments (88.1375ms)
+✔ knight mount and demon brute branch on owned summon state and proxy owner damage (166.2603ms)
+✔ demon minions intercept lethal hits and demon general uses an area basic attack (169.2375ms)
+✖ demon summon data and entity attack references match class rules (92.849ms)
+✔ demon legion buffs only owned summons and revised templates inherit owner magic (623.6425ms)
+✔ demon duty grants one percent magic and damage reduction per living owned summon without drift (630.9038ms)
+✔ demon brute variants use corrected half magic no lifetime and direct double magic command (1242.0674ms)
+✔ demon minions inherit weapon range and die on a single small direct or proxy hit (562.7809ms)
+✔ demon expiry rewards current summon magic and refunds only half of paid batch MP once (1115.7746ms)
+✔ demon general choice blocks recast while alive halves magic and removes lifetime (1058.0163ms)
+✔ demon king is once after thirty seconds and reduces owner damage only while alive (566.1572ms)
+✔ demon kings arrival triggers legion without extra cost and extends existing buffs by five seconds (710.1146ms)
+✔ demon optional fourth selection is inactive and forced removal never pays expiry rewards (589.9363ms)
+✔ guardian revised whirl uses stamina three meter area and optional six second cooldown (575.3756ms)
+✔ guardian raised shield reduces incoming damage and speed and blocks attacks and skills for three seconds (693.8266ms)
+✔ guardian devotion rejects self and transfers thirty percent of allied damage for five seconds (690.1963ms)
+✔ guardian ultimate restores thirty percent maximum HP barrier and taunts enemies within six meters (528.067ms)
+✔ guardian direct attacker defense counts unique single target attackers refreshes and expires at three seconds (1348.2206ms)
+✔ guardian raised shield blocks actives while preserving the direct attacker passive (713.7505ms)
+✔ guardian attacker defense excludes area chain periodic reflected and redirected hits (637.0866ms)
+✔ guardian effort stores actual reduced damage including barriers and starts cooldown only after release (1140.8685ms)
+✔ guardian true effort changes only stored component and snapshots projectile damage before clearing storage (929.0695ms)
+✔ guardian life affinity is conditional and tenacious life follows caster defenses and ends with devotion (1262.8452ms)
+✔ guardian to the end keeps corpse taunt whiffs without damage or living membership and releases at expiry (597.2367ms)
+✔ guardian ordinary taunt ends when caster dies and fourth optional does not enable corpse targeting (1030.261ms)
+✔ guardian storage and attacker history reset on death or battle initialization (528.7384ms)
+✔ common action priority selects ready skills before weapons for every role and weapon count (375.1554ms)
+✔ common action priority blocks weapons during skill casts and finishes committed weapon casts (40.7578ms)
+✔ armed support uses weapon damage while active skills cool down (32.35ms)
+✔ healing weapon chooses injured allies regardless of wielder role and idles without a valid target (31.3687ms)
+✔ mixed independent weapons choose enemy and ally targets separately (34.6751ms)
+✔ unarmed healer retains basic healing and active skill priority (38.4555ms)
+✔ saved serum staff produces basic attack casts between its class skills (4325.5005ms)
+✔ 3v3 roster remains fixed while persistent and temporary entities have distinct lifecycles (36.4148ms)
+✔ persistent repeated casts reuse stored slots including dead entities without imposing one pet per owner (35.784ms)
+✔ temporary 100 deaths dispatch before removal and release all targeting references (102.4324ms)
+✔ expiry, dismiss, nested summoners and battle teardown preserve ownership without retaining runtime summons (23.7139ms)
+✔ ten minutes of repeated temporary expiry keep runtime collections bounded (526.205ms)
+✔ field iteration cannot restore a removed temporary caster field (21.0645ms)
+✔ damage proxy splits actual damage between the protected unit and buff caster (15.8108ms)
+✔ damage proxy priority allocates the original damage until no remainder exists (17.0779ms)
+✔ damage proxy scope distinguishes basic and skill damage and never redirects recursively (16.9439ms)
+✔ damage reflect uses actual damage scopes and never reflects reflected damage (20.9829ms)
+✔ damage proxy recipients reflect only the damage each one actually receives (24.0947ms)
+✔ transformation applies temporary flat modifiers and restores exact stats at expiry (17.5997ms)
+✔ transformation percentage combines with buffs and a new form replaces the old form (19.0316ms)
+✔ transformation replaces active and basic attack skills then restores the original set (22.1488ms)
+✔ charged effects ignore periodic events by default and can opt in (35.6033ms)
+✔ actual skill resource spending is available by resource and total (24.4353ms)
+✔ resource result fields default to zero outside a paid skill execution (22.5745ms)
+✔ channel pulses reuse the one initial resource payment without paying again (26.9765ms)
+✔ passive actions receive their own actual resource payment result (19.4783ms)
+✔ resource drain clamps to the target balance and passes actual success to the next action (20.176ms)
+✔ area resource drain excludes empty targets before applying its target cap (17.1431ms)
+✔ HP resource drain bypasses barrier and can cause death with a resource event (20.2461ms)
+✔ resource drain projectiles resolve before result-dependent following actions (25.5767ms)
+✔ persistent damage field pulses at intervals including exact expiry and survives caster death (30.6106ms)
+✔ field stays at its creation point and reselects units inside the radius each pulse (21.9123ms)
+✔ self-centered field snapshots the caster position instead of the selected target (27.8316ms)
+✔ healing field honors resource deficit and maximum targets (27.3202ms)
+✔ resource drain field applies its selected resource and short fields may expire without a pulse (32.0625ms)
+✔ forced movement fields push and pull from their fixed center while respecting collisions (32.6977ms)
+✔ field movement settings normalize safely and reject unsupported movement modes (25.356ms)
+✔ fields apply independently timed buffs and states to current occupants (49.8994ms)
+✔ battle records preserve normalized event snapshots and cap legacy payloads (46.9294ms)
+✔ target maximum HP coefficients calculate healing from the selected target (25.2367ms)
+✔ channel damage scaling only applies while channeling and clears on finish (30.4856ms)
+✔ locked channels keep their first target instead of selecting another ally (31.4653ms)
+✔ medic and serum skill data use the approved channel and result-linked rules (55.0674ms)
+✔ actions can exclude their caster from allied target selection (26.7144ms)
+✔ result-linked self actions cannot make an ally-only skill castable without an ally (35.0005ms)
+✔ periodic coefficients snapshot caster stats, grow by interval and reject reapplication (152.4459ms)
+✖ disease skill data and self exclusions match their class rules (127.0271ms)
+✔ movement disease doubles movement ST cost and stuns once after ten metres (32.7569ms)
+✔ pain amplification counts only harmful effects with the disease tag (28.9537ms)
+✔ damage-trigger and custom-resource coefficients preserve references and calculate from runtime values (47.3411ms)
+✖ guardian redesigned effort and passive data preserve IDs and replace obsolete effort resource (417.4649ms)
+✔ guardian endurance reduces damage by recent unique attackers and expires them after three seconds (46.9494ms)
+✔ primary-anchored chains select only additional targets around the first target (34.2883ms)
+✔ weapon range multiplier cast vulnerability and conditional sniper retreat execute at runtime (32.2618ms)
+✖ archer and sniper skill data match their class rules (349.769ms)
+✔ combo skills advance per unit, wrap after completion and reset for battle (29.2585ms)
+✔ monk four strike and berserker fire strike data match their combo rules (56.2452ms)
+✔ weapon cooldown fallback approaches independent weapon range for melee supports and fighters (48.8432ms)
+✖ saved monk and berserker resume weapon hits during full combo cooldowns (1914.743ms)
+✔ combo users approach the ready stage action range instead of stalling at unit range (20.4512ms)
+✔ monk cycle and spring energy data match their class rules (341.6177ms)
+✔ priest resonance and blessing data match their class rules (294.7433ms)
+✔ teleport can place the caster behind the selected target without changing the default placement (19.6594ms)
+✔ assassin ambush and death sentence match their class rules (325.251ms)
+✔ prebattle selection modifiers change only their configured skills (349.5656ms)
+✔ lightning selection copies thirty percent to nearby secondary targets without rehitting the primary (492.148ms)
+✔ mage element choice data uses lightning by default and is assigned before its affected skills (574.4269ms)
+✔ scholar brain muscle continuously converts magic and resources without double counting (354.8947ms)
+✔ scholar fake barrier raises current and maximum HP then clips excess HP on expiry (440.6519ms)
+✖ scholar skill data remains physical and assigns passive four actives and ultimate (330.1759ms)
+✔ executioner excitement triggers only on basic attacks and routes full HP recovery to BP (439.4865ms)
+✖ executioner skill data matches excitement execute and bind rules (397.5793ms)
+✔ executioner blood barrier spends five percent maximum HP lasts five seconds and uses weapon default range (674.8329ms)
+✔ executioner optional axe bonus follows equipped category and crime city only reduces execute cooldown (1338.6227ms)
+✔ executioner smile heals current missing HP each second and resistance exists only during channel (507.0801ms)
+✔ executioner chewiness checks strict half HP before healing and affects only excitement (330.0311ms)
+✔ executioner vulnerable prisoner follows same caster root through dispel refresh and expiry (1215.1845ms)
+✔ executioner ultimate unlocks at thirty seconds requires strict twenty percent and fixed bonus equals actual physical damage (342.6052ms)
+✔ executioner kill chain permits unrestricted HP kills repeatedly but expires after five seconds (597.0346ms)
+✔ executioner chain permission is consumed by a nonlethal reuse and an admitted cast may finish after deadline (573.7067ms)
+✔ executioner physical lethal hit never spills its fixed bonus into another target (245.5993ms)
+✔ executioner reprieve accepts allied or other death only within five seconds after real ultimate damage (1443.9735ms)
+✔ executioner selections remain limited to three and death or battle reset clears chain eligibility (547.4921ms)
+✔ fairy hunter blood and poison multiplies damage only when both dot tags are present (245.4457ms)
+✔ fairy hunter butterfly poison stacks hp mp and st periodic drains (269.159ms)
+✖ fairy hunter skill data keeps bleed poison and character assignment (270.4051ms)
+✔ line battle fields use corridor geometry and apply side-specific auras on entry and exit (17.8591ms)
+✔ vortex field movement ST surcharge falls off by distance and ignores allies (18.4108ms)
+✖ admiral skills keep approved damage fields auras and character assignment (211.2307ms)
+✔ admiral sea road executes through AI cast resource cooldown and field aura runtime (244.6805ms)
+✔ engineer artillery summons enforce independent limits and recoilless cannon splash (65.8946ms)
+✔ engineer artillery data matches class cast cooldown entity stats and assignment (42.1338ms)
+✔ tag dispel removes only matching harmful dispellable effects and publishes one event per effect (18.2614ms)
+✖ druid cleanse skills remove typed debuffs and natural cleanse heals for every removal (252.1773ms)
+✖ druid cost classification overrides manual category supports mixed costs and free casting retains origin (209.8442ms)
+✖ druid purity and small gift reward each successful cleanse heal and never redirect full health healing (224.1952ms)
+✔ druid garden multiplies incoming ally and enemy healing by location and expires (309.7485ms)
+✔ druid seed activates once adds permanent max hp without double recovery and displays stacks (278.17ms)
+✔ druid germination grants eighty max hp without healing and seed expiry immunity lethal hits do not proc (599.0814ms)
+✔ druid options respect three cap main weapon range and ultimate cleanses only harmful dispellable effects once (222.3762ms)
+✖ druid redesigned twelve definitions preserve old IDs and connect six base skills (217.3013ms)
+✔ marine replaces basic attacks with a free fixed interval cannon and only selected reload changes it (210.0245ms)
+✔ marine expansion raises shield-only defense bash damage and future guard uses until expiry (559.6362ms)
+✔ marine guard blocks only physical direct attacks and removes its linked shell after the last block (267.8289ms)
+✔ marine boomerang respects the minimum range chains once per target and knocks every hit target back (267.6706ms)
+✖ marine cannon roar stuns only damaged targets and enlarges the splash (267.5401ms)
+✖ marine barrage fires one overlapping cannon per enemy and uses selected raid and roar modifiers (210.0593ms)
+✔ marine optional skills apply only three equipped choices and preserve extension metadata (239.3728ms)
+✔ dancer each sword uses its own equipment attack plus shared character attack without adding all equipped swords again (310.01ms)
+✔ dancer six independent swords use quarter damage and one MP per sword without spending ST (315.9701ms)
+✔ dancer focus uses only free swords and honors contact range and selected flying sword range (304.5041ms)
+✔ dancer ward reserves two swords until its physical blocks are consumed or its effect expires or is dispelled (607.477ms)
+✔ dancer body spends ST immediately reserves nothing while casting then reserves three swords and restores eight MP each second (580.2265ms)
+✔ dancer scatter excludes ward and body swords and recall pays ten MP per stage with full cooldown only after recall (284.4935ms)
+✔ dancer ghost sword uses the average power without an equipment slot and the optional limit gates the fourth choice (301.7106ms)
+✔ dancer selected sword healing and fixed damage apply per sword hit with no recursive bonus or mitigation (289.82ms)
+✔ dancer flower reclaims reserved and scattered swords while preserving buffs and assigns excess swords to nearest enemies (607.701ms)
+✔ dancer flower retargets dead enemies and clears reservations and deployment on death reset (392.5179ms)
+✔ berserker fire strike dual attacks use the revised three coefficients and four ST per stage (402.5808ms)
+✔ berserker blood scent pays current HP and selected heat doubles only the HP cost and cleanses harmful effects (2128.518ms)
+✔ berserker pain recovery receives full damage and heals the stored percentage only at its three-second natural expiry (1441.3239ms)
+✔ berserker pain recovery neither heals on dispel nor resurrects a dead character (665.1351ms)
+✔ berserker liberation only auto-casts on lethal damage after the thirty-second boundary and once per battle (1591.5898ms)
+✔ berserker liberation reacts to periodic lethal damage and does not interrupt an already running cast (597.344ms)
+✔ berserker afterglow waits five full seconds then repeats protection and buffs for three seconds without consuming another ultimate use or looping (3196.5899ms)
+✔ berserker afterglow is cancelled by death during the unprotected delay (1223.0644ms)
+✔ berserker dual wield qualification is conditional and flame afterimage changes only the magic packet (273.0853ms)
+✔ berserker interrupting strikes stop casts without adding a stun and options beyond the first three remain inactive (521.2067ms)
+✔ magic hunter depletion only rewards newly exhausted MP and holds its target (1419.317ms)
+✔ magic hunter trivial magic comparison refreshes without stacking (252.2996ms)
+✔ magic hunter throw clears BP and timed barriers then roots only when selected (200.9387ms)
+✔ magic hunter mirror returns MP skills once and excludes self basic free and outside casts (261.3765ms)
+✔ magic hunter resource recycling pays full MP only when ST is missing and selected (538.4335ms)
+✔ magic hunter hops move three meters and linked mental breakdown ends with weakness (248.0098ms)
+✔ magic hunter guard checks melee two handed category and optional limit (650.5912ms)
+✔ magic hunter mirror cast completion redirects the actual dispatch and hops share final cooldown (535.8585ms)
+✔ magic hunter actual basic hits proc MP drain and mirror optional increases enemy magic only (302.7746ms)
+✔ magic hunter definitions normalize idempotently (539.4098ms)
+✔ disease redesign passive actual basic proc heals actual damage and optional doubles periodic damage (858.9384ms)
+✔ disease redesign wound grows three percent after first pulse and lasts fifteen seconds (1014.073ms)
+✔ disease redesign pain counts only own unique disease debuffs and rechecks each pulse (203.5523ms)
+✔ disease redesign channel begins instantly pays once runs three seconds and heals actual damage (242.1839ms)
+✔ disease redesign weakening removes itself and linked attack reduction when movement triggers (206.0156ms)
+✔ disease redesign incurable has two damage types is permanent dispellable and ultimate gated (315.1217ms)
+✔ disease redesign relapse refreshes only own disease duration without resetting tick growth (460.4807ms)
+✔ disease redesign psychic virus transfers only actual MP and options obey three slot limit (624.3088ms)
+✔ disease redesign metadata normalizes repeatedly and all twelve definitions are supported (407.9086ms)
+✔ keratin redesign gas follows owner pays every second and cannot duplicate (240.4347ms)
+✔ keratin redesign gas optional trades coefficient for four meter radius (244.3572ms)
+✔ keratin redesign initial stacks cap and spike apply only when selected and once per entry (3166.543ms)
+✔ keratin redesign natural expiry reaction bursts once and dispel never bursts (970.3064ms)
+✔ keratin redesign swamp roots on entry only and reapplies after leaving (486.3139ms)
+✔ keratin redesign metamorphosis blocks external targeting heals self and keeps squad alive (437.1834ms)
+✔ keratin redesign metamorphosis cleans targeting on interruption and optional fourth is inactive (566.7417ms)
+✔ jester number prank reverses HP healing at full HP with barrier and excludes other resources (278.397ms)
+✔ jester number prank converts self healing to lethal damage and expires without duplicate healing (561.6007ms)
+✔ jester selected options strengthen only basics clone inheritance and linked disarm defenses (234.8576ms)
+✔ jester duration area savings selection limit and one use ultimate preserve normalization (453.0288ms)
+✔ cheer growth resets expenditure on proc discards excess and does not count recovery (217.972ms)
+✔ cheer initial stacks apply once and rest selection recovers two hundred without carrying overflow (306.5282ms)
+✔ cheer ST costs count basic independent and moving expenditure rather than enemy drains (260.301ms)
+✔ cheer ultimate interrupts active basic and independent casts shields allies and silences enemies once (1048.4083ms)
+✔ cheer selections change only intended healing magic speed and channel aura with three choice limit (540.8327ms)
+✔ cheer twelve definitions normalize preserve channel aura and growth beyond one thousand stacks (455.9114ms)
+✔ fiend destruction scales each explosion and restores recognized MP only when selected (444.563ms)
+✔ fiend chain explodes at every hop counts each blast and has no twenty hop cap (847.2127ms)
+✔ fiend meteor pulses four or five times at global targets and overlaps with fixed thirty percent (1043.2127ms)
+✔ fiend gravity pulls to the original center and recall replaces slow once per original target (501.5759ms)
+✔ fiend hellfire ticks twice counts the area once per tick and optional cap prevents fourth enhancement (515.515ms)
+✔ fiend small meteor uses weapon range seventy percent damage and half second stun (217.033ms)
+✖ fiend data normalizes repeatedly with twelve supported skills and preserves new execution rules (536.88ms)
+✔ fiend chain retains selected impact centers after earlier blasts kill a later anchor (235.9431ms)
+✔ fiend meteor cannot start before thirty seconds and interruption stops remaining pulses (250.9616ms)
+✔ scholar redesign applies physical coefficients stamina costs and contact ranges with selected overrides (307.2702ms)
+✔ scholar slight magic follows current attack including buffs and BP survives HP buff expiry (863.1753ms)
+✔ scholar ultimate preserves conversions passives and basic attacks while locking actives until expiry (766.9515ms)
+✔ scholar ultimate dispel removes proc and lock and never stuns from active or periodic damage (231.6245ms)
+✔ scholar selected stats healing and silence respect option limit and damage recipients (292.9857ms)
+✔ scholar twelve skill definitions survive repeated normalization with temporary buff rules (755.1727ms)
+✔ inquisitor torture applies debuffs only while channeling then direct basic consumes one aftermath (388.615ms)
+✔ inquisitor interrupted torture leaves no mark growth or instant token and restores effects (285.9549ms)
+✔ inquisitor body and food use actual selected duration and food damage only once (439.5515ms)
+✔ inquisitor aftermath is caster owned ignores skill summon periodic hits and reduction (312.4308ms)
+✔ inquisitor room isolates targeting damage healing AoE and effects while both remain battle entities (250.0306ms)
+✔ inquisitor room deals four aftershocks and leaves three debuffs for full ultimate duration (920.8656ms)
+✔ inquisitor selected channel reduction instant next basic growth and optional cap apply conditionally (514.0955ms)
+✔ inquisitor ultimate swift duration retains four pulses food option and death unlocks isolation (995.7985ms)
+✖ inquisitor definitions and renamed ascetic character preserve twelve skills and legacy definitions (517.1097ms)
+✔ inquisitor AI starts food at full HP pays stamina once and prioritizes followup (271.6396ms)
+✔ inquisitor isolation blocks preexisting external periodic and field movement costs and restores them (226.3233ms)
+✔ rune redesign word pulses all owned runes without resetting advancing or affecting another owner (213.6918ms)
+✔ rune redesign focus advances per elapsed tick including interruption without rounding gain (207.1754ms)
+✔ rune redesign release replaces normal pulses with five bursts and resets on end or interruption (390.5322ms)
+✔ rune redesign merchant uniform family and selection cap determine installation count and periods (983.9745ms)
+✔ rune redesign moon guard reduces damage and restores MP plus selected target HP every second (1492.8835ms)
+✔ rune redesign warrior requires actual melee weapon and wisdom modifies attributes once (240.8788ms)
+✔ rune redesign new buffs stun and pure interrupt use registry effects with no lingering silence (1320.8259ms)
+✔ rune redesign blessing heals on release start and rule fields survive repeated normalization (578.0972ms)
+✔ rune redesign selection UI shows four distinct slots and classified choices with merchant (258.9507ms)
+✔ rune redesign tyr interrupts a cast independently without damage stun or persistent state (241.4558ms)
+✔ viking passive size and negative resistance are stable and selected bonuses are conditional (71.6642ms)
+✔ viking counter blocks once and uses 150 percent melee retaliation with target fallback (69.0074ms)
+✔ viking horn gives full self and half ally buffs, selected shout range increases (83.1755ms)
+✔ viking threat interrupts and only damaged enemies receive selected stun (77.485ms)
+✔ viking ultimate prevents magical damage including periodic but permits physical and magical states (84.7043ms)
+✔ viking upheaval slows target area and body size affects movement and weapon reach (79.6931ms)
+✔ viking counter expires after five seconds and periodic damage does not consume it (190.4567ms)
+✔ viking ultimate is once after thirty seconds and selected options preserve unlimited immunity (76.9685ms)
+✔ viking optional skills honor the three skill cap and back shield requires its selection (92.8948ms)
+✔ succubus conversion cancels friendly fire casts and projectiles without ending the battle early (312.4843ms)
+✔ succubus conversion acts once per combat tick with the current team target pools (264.5723ms)
+✔ succubus disguise allows automatic healing and existing hostile projectiles while blocking new targeting (398.487ms)
+✔ succubus new effect fields survive editor rendering reading and normalization (402.7143ms)
+✔ succubus allegiance projectile cancels obsolete shots without skipping unrelated projectiles (324.0756ms)
+✔ druid costless effects fall back to category and tags alone do not override cost classification (282.2467ms)
+✔ druid natural cleanse ignores removing beneficial effects and enemy debuffs (232.09ms)
+✔ druid seed recovery benefits from garden once while growth cannot be dispelled (218.8407ms)
+✔ puppet revised doll blocks all healing and rolls back unmitigated actual damage (208.5337ms)
+✔ puppet shell rollback module and pistol apply only when selected (198.519ms)
+✔ puppet discord increases actual healing and doubles only curse accumulation (234.0161ms)
+✔ puppet marionette joins command and dance without inheriting the primary death link (228.6449ms)
+✔ puppet marionette expires and all six basic stat reductions restore outside curse aura (687.5893ms)
+✔ puppet fanatics adds attack rate without cult healing and twelve definitions normalize (234.7839ms)
+✔ mimic four prebattle slots preserve original icon effects and forbid duplicates or excluded skill categories (206.1567ms)
+✔ mimic indexed lookup matches catalog order after edits, rollback and nested changes (420.7384ms)
+✔ mimic selected lookup avoids constructing unrelated choice options (249.6505ms)
+✔ headless presentation gate keeps combat events but creates no display entries (19.4979ms)
+✔ selection runtime copies isolate nested payloads, shared actions and later battles (270.1605ms)
+✔ mimic optional enhancements affect only copied skills and cap at three (266.3ms)
+✔ mimic healing and cooldown options preserve fixed coefficient enhancement exclusion (206.4109ms)
+✔ mimic clone inherits selected spell slots at eighty percent without recursive ultimate and expires (267.9792ms)
+✔ mimic perfect creation grants full stats and ultimate uses the thirty second one use restriction (261.2978ms)
+✔ robot starts selected mode with exactly four active skills and swaps after 14.5 plus 0.5 seconds (6304.5412ms)
+✔ robot weighted selected mode golden transition and accumulated entries follow the full cycle (55817.435ms)
+✔ robot transformation interrupts casting channels and unfinished combos and blocks movement (234.0484ms)
+✔ robot R P K modules modify every configured mode skill without changing definitions (241.2129ms)
+✔ robot stealth empowers only the first basic attack and ultimate aura excludes self and ends with channel (218.4466ms)
+✔ robot support mode entry restores five percent and mode cooldowns keep ticking (425.5193ms)
+✔ robot data contains sixteen mode skills four weapon slots and no mimic candidates (225.6338ms)
+✔ robot entering modes swaps the active weapon range and attack profile without summing other loadouts (347.3647ms)
+✔ robot support mode approaches injured allies instead of chasing enemies (233.1135ms)
+✔ updated ultimates: knight gifts recipient mounts without resetting existing horse (231.6297ms)
+✔ updated ultimates: mage elemental modifiers and sniper inclusive HP threshold (742.9345ms)
+✔ updated ultimates: serum stores actual damage on both teams in fixed area and splits expiry healing (187.6774ms)
+✔ updated ultimates: fire new shock and ultimate share flame pools with optional second use (261.0239ms)
+✔ updated ultimates: mount lifetime expires and serum overheal is not redistributed (716.2751ms)
+✔ spellblade harmony mutually scales without recursion and refunds cumulative actual costs (252.2175ms)
+✔ spellblade balance is selected only and replaces recovery with twenty-five percent conversion (209.1432ms)
+✔ spellblade combos retain each stage resource range and self-healing optional (209.9957ms)
+✔ spellblade field pulses damage and healing and supreme overrides negative defenses (224.6576ms)
+✔ spellblade definitions normalize and expose six basic skills and six options (330.7517ms)
+✔ spellblade real combo casts spend each stage separately and start cooldown only after final stage (190.9309ms)
+✔ updated soul lifecycle regenerates from one and waits for ascension with ally alive (1850.5059ms)
+✔ updated soul extortion drains both resources three times and heals only itself (205.8133ms)
+✔ updated soul smoke blocks new outside beneficial targeting without removing existing buffs (178.7526ms)
+✔ updated soul separation summons opposite state and destroys it on its conversion boundary (3318.4719ms)
+✔ updated soul selected variants share defenses and attack without permanent stat loss (1557.3692ms)
+✔ updated soul robbery slows only channel target and clears on interruption (242.288ms)
+✔ updated soul automatic full-health ascension takes priority over zero-cooldown support (271.1066ms)
+✔ forbidden choices reject feast seal conflicts and duplicate selections and sanitize old selections (218.7117ms)
+✔ forbidden healing rules apply equally to both sides HP only and survive caster death (233.2857ms)
+✔ forbidden reuse immediately revives first non-summon death once per side without spending personal revives (200.5803ms)
+✔ forbidden feast grants one extra ultimate with ten second delay and opposing seal blocks both (195.5803ms)
+✔ forbidden arrow marks victim after damage and selected area enhancement affects only arrow (237.5813ms)
+✔ forbidden combine moves six attributes temporarily and reactive gifts do not recurse (528.799ms)
+✔ forbidden no synergy suppresses both teams and removing rule owner before next battle clears global rules (300.2751ms)
+✔ forbidden data exposes three choices and six optional enhancements with stable normalization (435.2933ms)
+✔ forbidden healing reduction also affects soul natural HP regeneration (383.3357ms)
+✔ final hunter arrow adds initial damage and twenty percent bleed with selected duration (235.7103ms)
+✔ final hunter settlement counts remaining pulses refreshes base duration and excludes other casters (192.5605ms)
+✔ final hunter nature tracking refreshes twice original duration without exponential extension (223.7359ms)
+✔ final hunter periodic rewards and active dot attack rate are conditional and settlement gives no pulse rewards (567.1789ms)
+✔ final hunter poison bomb area and cloak apply correct tagged effects (194.4848ms)
+✔ duke ultimate clamps both HP pools to thirty percent without damage or healing and respects opening lockout (206.1267ms)
+✔ duke ultimate real cast chooses nearest enemy and applies HP ceiling on completion (194.1822ms)
+ℹ tests 669
+ℹ suites 0
+ℹ pass 645
+ℹ fail 24
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 433105.5597
+
+✖ failing tests:
+
+test at tests\balance-simulator.test.cjs:44:1
+✖ event accumulation includes the whole fight and isolates HP healing (58296.1686ms)
+  AssertionError [ERR_ASSERTION]: exercise beyond the UI history limit
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\balance-simulator.test.cjs:46:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\balance-simulator.test.cjs:62:1
+✖ real summon battles credit each owner and team exactly once, retaining direct and summon analysis (1694.2074ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(damage>0)
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\balance-simulator.test.cjs:80:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\balance-simulator.test.cjs:93:1
+✖ 3v3 headless battles retain six character rows with both summon lifecycles and repeatable removal (15265.2493ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(deaths.every(event=>event.target.ownerId===0 && event.target.ownerEventId>0))
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\balance-simulator.test.cjs:110:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:830:1
+✖ cheer all cast time mode validates and round trips while legacy cast stat keeps explicit casts unchanged (965.1961ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:837:247)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:1094:1
+✖ fire revised data normalizes and equips all six skills with burst and zero cooldown attack ahead of fallback (237.318ms)
+  TypeError: Cannot read properties of null (reading 'skill')
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:1104:100)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\skill-engine.test.cjs:1566:1
+✖ star redesign base costs weapon ranges optional gravity and ultimate roundtrip (135.1623ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 7
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:1570:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:1773:1
+✖ jester registered skills are executable and assigned without equipping reaction helper (172.553ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:1778:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:3894:1
+✖ demon summon data and entity attack references match class rules (92.849ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_demon_duty',
+      'skill_class_demon_brute',
+      'skill_class_demon_summon_minions',
+      'skill_class_demon_summon_general',
+      'skill_class_demon_legion',
+      'skill_class_demon_king_ultimate',
+  +   'skill_class_demon_reliable_brute',
+  +   'skill_class_demon_great_general',
+  +   'skill_class_demon_minion_horde'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:3903:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_demon_duty', 'skill_class_demon_brute', 'skill_class_demon_summon_minions', 'skill_class_demon_summon_general', 'skill_class_demon_legion', 'skill_class_demon_king_ultimate', 'skill_class_demon_reliable_brute', 'skill_class_demon_great_general', 'skill_class_demon_minion_horde' ],
+    expected: [ 'skill_class_demon_duty', 'skill_class_demon_brute', 'skill_class_demon_summon_minions', 'skill_class_demon_summon_general', 'skill_class_demon_legion', 'skill_class_demon_king_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4628:1
+✖ disease skill data and self exclusions match their class rules (127.0271ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_disease_invisible_disease',
+      'skill_class_disease_virus',
+      'skill_class_disease_open_wound',
+      'skill_class_disease_weakening_disease',
+      'skill_class_disease_pain_amplification',
+      'skill_class_disease_incurable_ultimate',
+  +   'skill_class_disease_healing_disease',
+  +   'skill_class_disease_visible_disease',
+  +   'skill_class_disease_already_happened'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:4645:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_disease_invisible_disease', 'skill_class_disease_virus', 'skill_class_disease_open_wound', 'skill_class_disease_weakening_disease', 'skill_class_disease_pain_amplification', 'skill_class_disease_incurable_ultimate', 'skill_class_disease_healing_disease', 'skill_class_disease_visible_disease', 'skill_class_disease_already_happened' ],
+    expected: [ 'skill_class_disease_invisible_disease', 'skill_class_disease_virus', 'skill_class_disease_open_wound', 'skill_class_disease_weakening_disease', 'skill_class_disease_pain_amplification', 'skill_class_disease_incurable_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4694:1
+✖ guardian redesigned effort and passive data preserve IDs and replace obsolete effort resource (417.4649ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:4698:132)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4742:1
+✖ archer and sniper skill data match their class rules (349.769ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_sniper_solitude',
+      'skill_class_sniper_shadow',
+      'skill_class_sniper_mode',
+      'skill_class_sniper_falcon',
+      'skill_class_sniper_shot',
+  +   'skill_class_sniper_destruction_arrow'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:4750:251)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_sniper_solitude', 'skill_class_sniper_shadow', 'skill_class_sniper_mode', 'skill_class_sniper_falcon', 'skill_class_sniper_shot', 'skill_class_sniper_destruction_arrow' ],
+    expected: [ 'skill_class_sniper_solitude', 'skill_class_sniper_shadow', 'skill_class_sniper_mode', 'skill_class_sniper_falcon', 'skill_class_sniper_shot' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4787:1
+✖ saved monk and berserker resume weapon hits during full combo cooldowns (1914.743ms)
+  AssertionError [ERR_ASSERTION]: 승려 completes combo
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:4793:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4908:1
+✖ scholar skill data remains physical and assigns passive four actives and ultimate (330.1759ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_scholar_brain_muscle',
+      'skill_class_scholar_fake_arrow',
+      'skill_class_scholar_fake_barrier',
+      'skill_class_scholar_fake_explosion',
+      'skill_class_scholar_fake_smite',
+      'skill_class_scholar_great_strength_ultimate',
+  +   'skill_class_scholar_muscle_pig',
+  +   'skill_class_scholar_slight_magic',
+  +   'skill_class_scholar_memory'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:4912:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_scholar_brain_muscle', 'skill_class_scholar_fake_arrow', 'skill_class_scholar_fake_barrier', 'skill_class_scholar_fake_explosion', 'skill_class_scholar_fake_smite', 'skill_class_scholar_great_strength_ultimate', 'skill_class_scholar_muscle_pig', 'skill_class_scholar_slight_magic', 'skill_class_scholar_memory' ],
+    expected: [ 'skill_class_scholar_brain_muscle', 'skill_class_scholar_fake_arrow', 'skill_class_scholar_fake_barrier', 'skill_class_scholar_fake_explosion', 'skill_class_scholar_fake_smite', 'skill_class_scholar_great_strength_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4926:1
+✖ executioner skill data matches excitement execute and bind rules (397.5793ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_executioner_excitement',
+      'skill_class_executioner_execute',
+      'skill_class_executioner_bind',
+      'skill_class_executioner_blood_barrier',
+      'skill_class_executioner_smile',
+      'skill_class_executioner_execution_ultimate',
+  +   'skill_class_executioner_executioners_axe',
+  +   'skill_class_executioner_crime_city',
+  +   'skill_class_executioner_reprieve'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:4935:78)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_executioner_excitement', 'skill_class_executioner_execute', 'skill_class_executioner_bind', 'skill_class_executioner_blood_barrier', 'skill_class_executioner_smile', 'skill_class_executioner_execution_ultimate', 'skill_class_executioner_executioners_axe', 'skill_class_executioner_crime_city', 'skill_class_executioner_reprieve' ],
+    expected: [ 'skill_class_executioner_excitement', 'skill_class_executioner_execute', 'skill_class_executioner_bind', 'skill_class_executioner_blood_barrier', 'skill_class_executioner_smile', 'skill_class_executioner_execution_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5035:1
+✖ fairy hunter skill data keeps bleed poison and character assignment (270.4051ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_fairy_hunter_blood_and_poison',
+      'skill_class_fairy_hunter_sharp_arrow',
+      'skill_class_fairy_hunter_butterfly_poison',
+  +   'skill_class_fairy_hunter_poison_cycle',
+  +   'skill_class_fairy_hunter_bleed_value',
+  +   'skill_class_fairy_hunter_absolute_value'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5041:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_fairy_hunter_blood_and_poison', 'skill_class_fairy_hunter_sharp_arrow', 'skill_class_fairy_hunter_butterfly_poison', 'skill_class_fairy_hunter_poison_cycle', 'skill_class_fairy_hunter_bleed_value', 'skill_class_fairy_hunter_absolute_value' ],
+    expected: [ 'skill_class_fairy_hunter_blood_and_poison', 'skill_class_fairy_hunter_sharp_arrow', 'skill_class_fairy_hunter_butterfly_poison' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5065:1
+✖ admiral skills keep approved damage fields auras and character assignment (211.2307ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_admiral_reload',
+      'skill_class_admiral_tidal_wave',
+      'skill_class_admiral_vortex',
+      'skill_class_admiral_sea_road',
+      'skill_class_admiral_wave',
+      'skill_class_admiral_despair_ultimate',
+  +   'skill_class_admiral_salt_water',
+  +   'skill_class_admiral_rotten_wine',
+  +   'skill_class_admiral_reload_again'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5075:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_admiral_reload', 'skill_class_admiral_tidal_wave', 'skill_class_admiral_vortex', 'skill_class_admiral_sea_road', 'skill_class_admiral_wave', 'skill_class_admiral_despair_ultimate', 'skill_class_admiral_salt_water', 'skill_class_admiral_rotten_wine', 'skill_class_admiral_reload_again' ],
+    expected: [ 'skill_class_admiral_reload', 'skill_class_admiral_tidal_wave', 'skill_class_admiral_vortex', 'skill_class_admiral_sea_road', 'skill_class_admiral_wave', 'skill_class_admiral_despair_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5136:1
+✖ druid cleanse skills remove typed debuffs and natural cleanse heals for every removal (252.1773ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  180 !== 140
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5146:84)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 180,
+    expected: 140,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5162:1
+✖ druid cost classification overrides manual category supports mixed costs and free casting retains origin (209.8442ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  100 !== 70
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5167:115)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 100,
+    expected: 70,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5170:1
+✖ druid purity and small gift reward each successful cleanse heal and never redirect full health healing (224.1952ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  100 !== 71
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5173:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 100,
+    expected: 71,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5209:1
+✖ druid redesigned twelve definitions preserve old IDs and connect six base skills (217.3013ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5211:127)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5241:1
+✖ marine cannon roar stuns only damaged targets and enlarges the splash (267.5401ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9800 !== 9700
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5242:261)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9800,
+    expected: 9700,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5244:1
+✖ marine barrage fires one overlapping cannon per enemy and uses selected raid and roar modifiers (210.0593ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9480 !== 9220
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5246:48)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9480,
+    expected: 9220,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5682:1
+✖ fiend data normalizes repeatedly with twelve supported skills and preserves new execution rules (536.88ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5688:104)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5834:1
+✖ inquisitor definitions and renamed ascetic character preserve twelve skills and legacy definitions (517.1097ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  270 !== 70
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\tests\skill-engine.test.cjs:5836:194)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 270,
+    expected: 70,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

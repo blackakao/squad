@@ -1,0 +1,1 @@
+Frozen original source, corrected collection boundary: 3 real rendered fixtures and full event/contribution comparison passed. Python unittest OK, 197.700s.

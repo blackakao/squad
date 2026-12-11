@@ -2096,6 +2096,7 @@ function isMountedCompanion(unit) {
 }
 
 function collectBattleFloatingNumber(event, {source,target}) {
+  if (typeof battlePresentationEnabled !== "undefined" && !battlePresentationEnabled) return;
   if (isMountedCompanion(target)) return;
   if (!target || target.isEntityPreview || !(event.amount > 0)) return;
   if (event.type !== "damaged" && !(event.type === "heal" && event.resource === "HP")) return;

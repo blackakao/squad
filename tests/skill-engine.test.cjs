@@ -6105,6 +6105,68 @@ test('mimic four prebattle slots preserve original icon effects and forbid dupli
  const candidates=e.getMimicCandidates();assert(!candidates.some(s=>s.className==='인형술사'));assert(!candidates.some(s=>s.slot!=='active'));assert(!candidates.some(s=>s.actions.some(a=>a.type==='command_summon')));
  owner.magic=200;assert.equal(e.getEquippedSkills(owner).find(s=>s.mimicOriginal).actions[0].coefficients[0].field,'magic');
 });
+test('mimic indexed lookup matches catalog order after edits, rollback and nested changes',()=>{
+ const {e,original}=mimicEngine();
+ const expected=id=>e.getMimicCandidates().find(s=>s.id===id) ?? null;
+ const check=()=>{for(const id of [original.id,'missing'])assert.equal(e.getMimicCandidateById(id),expected(id));};
+ check();
+ original.actions[0].requiredOwnedSummonEntityId='pet';check();
+ delete original.actions[0].requiredOwnedSummonEntityId;check();
+ const rule=e.skillsJson.find(s=>s.mimicRule).mimicRule;
+ rule.excludedClasses.push(original.className);check();rule.excludedClasses.pop();check();
+ const duplicate=structuredClone(original);duplicate.internal=true;e.skillsJson.unshift(duplicate);check();
+ duplicate.internal=false;check();assert.equal(e.getMimicCandidateById(original.id),duplicate);
+ e.skillsJson.reverse();check();assert.equal(e.getMimicCandidateById(original.id),original);
+ const index=e.skillsJson.indexOf(original);e.skillsJson[index]={...original,internal:true};check();
+ e.skillsJson[index]=original;check();e.skillsJson.splice(index,1);check();
+ const previous=e.skillsJson;e.skillsJson=[];check();e.skillsJson=previous;check();
+ const oldId=duplicate.id;duplicate.id='renamed_mimic_spell';
+ assert.equal(e.getMimicCandidateById(oldId),expected(oldId));
+ assert.equal(e.getMimicCandidateById(duplicate.id),expected(duplicate.id));
+});
+
+test('mimic selected lookup avoids constructing unrelated choice options',()=>{
+ const {e,owner,original}=mimicEngine();const slot=e.mimic('copy1');owner.skillSelections[slot.id]=original.id;
+ e.getMimicCandidates=()=>{throw new Error('full catalog query on selected path');};
+ assert.equal(e.getMimicSelectedSkill(owner,slot),original);
+ assert.equal(e.getChoiceSkillOption(slot,original.id).skillId,original.id);
+ assert.equal(e.getChoiceSkillOption(slot,'missing'),null);
+});
+
+test('headless presentation gate keeps combat events but creates no display entries',()=>{
+ const e=engine(),source=unit(e),target=unit(e,'enemy',110);
+ const ui=fs.readFileSync(path.join(__dirname,'../js/ui.js'),'utf8');
+ const start=ui.indexOf('function recordBattleActionLog(event) {');
+ vm.runInContext(ui.slice(start,ui.indexOf('\n}',start)+2),e);
+ e.battlePresentationEnabled=false;e.battleEventLogs=[];
+ e.applySkill(source,target,skill(e,{type:'deal_damage',target:'enemy',coefficients:[{type:'fixed',value:10}]}));
+ assert.equal(target.hp,90);assert(e.getBattleEvents().some(x=>x.type==='damaged'));
+ assert.equal(e.battleEventLogs.length,0);assert.equal(vm.runInContext('battleFloatingNumbers.length',e),0);
+ e.battlePresentationEnabled=true;
+ e.applySkill(source,target,skill(e,{type:'deal_damage',target:'enemy',coefficients:[{type:'fixed',value:10}]}));
+ assert.equal(target.hp,80);assert(e.battleEventLogs.length>0);assert(vm.runInContext('battleFloatingNumbers.length',e)>0);
+});
+
+test('selection runtime copies isolate nested payloads, shared actions and later battles',()=>{
+ const e=monkEngine(['forehead_strike']),s=e.owner,base=e.monk('down_strike');
+ const before=JSON.stringify(base),first=e.getRuntimeSelectionSkill(s,base),expected=JSON.stringify(first);
+ first.actions[0].coefficients[0].value=999999;
+ assert.equal(JSON.stringify(e.getRuntimeSelectionSkill(s,base)),expected);
+ assert.equal(JSON.stringify(base),before);
+ const shared={...base,actions:[base.actions[0],base.actions[0]]};
+ const result=e.getRuntimeSelectionSkill(s,shared);
+ assert.notEqual(result.actions[0],result.actions[1]);
+ assert.notEqual(result.actions[0].coefficients,result.actions[1].coefficients);
+ assert.deepEqual(result.actions[0],result.actions[1]);
+ const linked={...base,actions:[{...base.actions[0]},{...base.actions[0]}]};
+ const separate=e.getRuntimeSelectionSkill(s,linked);
+ assert.notEqual(separate.actions[0].coefficients,separate.actions[1].coefficients);
+ e.resetUnitForBattle(s);assert.equal(JSON.stringify(base),before);
+ assert.equal(e.hasSharedSkillData({a:{value:1},b:{value:1}}),false);
+ const cyclic={};cyclic.self=cyclic;assert.equal(e.hasSharedSkillData(cyclic),true);
+ const nested={value:1};assert.equal(e.hasSharedSkillData({a:[nested],b:{nested}}),true);
+});
+
 test('mimic optional enhancements affect only copied skills and cap at three',()=>{
  const {e,owner,original}=mimicEngine(['frugal','wide','efficient','talkative']);owner.skillSelections[e.mimic('copy1').id]=original.id;
  const copy=e.getEquippedSkills(owner).find(s=>s.mimicOriginal);assert.equal(copy.resourceCosts[0].value,9);assert.equal(copy.actions[0].area,4);assert(Math.abs(copy.actions[0].coefficients[0].value-110)<1e-8);assert.equal(copy.actions[0].coefficients[1].value,10);assert.equal(copy.cooldown,10);

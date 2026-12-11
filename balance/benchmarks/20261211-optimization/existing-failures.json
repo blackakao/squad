@@ -1,0 +1,29 @@
+{
+  "names": [
+    "event accumulation includes the whole fight and isolates HP healing",
+    "real summon battles credit each owner and team exactly once, retaining direct and summon analysis",
+    "3v3 headless battles retain six character rows with both summon lifecycles and repeatable removal",
+    "cheer all cast time mode validates and round trips while legacy cast stat keeps explicit casts unchanged",
+    "fire revised data normalizes and equips all six skills with burst and zero cooldown attack ahead of fallback",
+    "star redesign base costs weapon ranges optional gravity and ultimate roundtrip",
+    "jester registered skills are executable and assigned without equipping reaction helper",
+    "demon summon data and entity attack references match class rules",
+    "disease skill data and self exclusions match their class rules",
+    "guardian redesigned effort and passive data preserve IDs and replace obsolete effort resource",
+    "archer and sniper skill data match their class rules",
+    "saved monk and berserker resume weapon hits during full combo cooldowns",
+    "scholar skill data remains physical and assigns passive four actives and ultimate",
+    "executioner skill data matches excitement execute and bind rules",
+    "fairy hunter skill data keeps bleed poison and character assignment",
+    "admiral skills keep approved damage fields auras and character assignment",
+    "druid cleanse skills remove typed debuffs and natural cleanse heals for every removal",
+    "druid cost classification overrides manual category supports mixed costs and free casting retains origin",
+    "druid purity and small gift reward each successful cleanse heal and never redirect full health healing",
+    "druid redesigned twelve definitions preserve old IDs and connect six base skills",
+    "marine cannon roar stuns only damaged targets and enlarges the splash",
+    "marine barrage fires one overlapping cannon per enemy and uses selected raid and roar modifiers",
+    "fiend data normalizes repeatedly with twelve supported skills and preserves new execution rules",
+    "inquisitor definitions and renamed ascetic character preserve twelve skills and legacy definitions"
+  ],
+  "exitCode": 1
+}

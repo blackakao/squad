@@ -507,8 +507,11 @@ function getAvailableSkillChoice(skill, skillIds = []) {
 }
 
 function getChoiceSkillOption(skill, optionId = "", skillIds = []) {
+  if (skill?.copyChoice) {
+    const candidate=getMimicCandidateById(optionId);
+    return candidate ? {id:candidate.id,skillId:candidate.id,label:candidate.name} : null;
+  }
   const choice = getAvailableSkillChoice(skill,skillIds);
-  if (skill?.copyChoice) return choice.options.find(option=>option.id===optionId) ?? null;
   return choice.options.find(option => option.id === optionId)
     ?? choice.options.find(option => option.id === choice.defaultOptionId)
     ?? choice.options[0] ?? null;
@@ -1098,8 +1101,24 @@ async function saveSkillJson() {
   }
 }
 
+let skillIdIndex = null;
+// Call after in-place catalog edits (including rollback). Replacing the array
+// on load/normalization is detected lazily; never cache unit-specific results.
+function invalidateSkillIdIndex() {
+  skillIdIndex = null;
+}
+
 function getSkillById(skillId) {
-  return skillsJson.find(skill => skill.id === skillId);
+  // Map uses SameValueZero; the old strict comparison never matched NaN.
+  if (Number.isNaN(skillId)) return undefined;
+  if (!skillIdIndex || skillIdIndex.source !== skillsJson || skillIdIndex.length !== skillsJson.length) {
+    const byId = new Map();
+    for (const skill of skillsJson) {
+      if (!byId.has(skill.id)) byId.set(skill.id, skill);
+    }
+    skillIdIndex = {source: skillsJson, length: skillsJson.length, byId};
+  }
+  return skillIdIndex.byId.get(skillId);
 }
 
 function normalizeItemSkillModifiers(source) {
@@ -1183,6 +1202,22 @@ function getSelectedSkillModifiers(unit, skill) {
       (selected.some(skill=>skill?.id === modifier.requiredChoiceSkillId) && getChoiceSkillOption(getSkillById(modifier.requiredChoiceSkillId),unit?.skillSelections?.[modifier.requiredChoiceSkillId],unit?.skillIds)?.id === modifier.requiredChoiceOptionId)));
 }
 
+// A tree cloned as part of a skill already belongs exclusively to this runtime
+// result. Graphs with shared/cyclic nodes retain the original per-action clone
+// boundary, since modifying one action must not change a sibling or channel.
+function hasSharedSkillData(value) {
+  if (!value || typeof value !== "object") return false;
+  const seen=new WeakSet(),pending=[value];
+  while (pending.length) {
+    const current=pending.pop();
+    if (seen.has(current)) return true;
+    seen.add(current);
+    // Scalar leaves need no recursive call or temporary traversal frame.
+    for (const child of Object.values(current)) if (child && typeof child === "object") pending.push(child);
+  }
+  return false;
+}
+
 function getRuntimeSelectionSkill(unit, skill) {
   if (skill?.robotMode) skill=applyRobotSkillModules(unit,skill);
   if(skill?.className === "요정 사냥꾼") skill=modifyFairySkill(unit,skill);
@@ -1231,8 +1266,9 @@ function getRuntimeSelectionSkill(unit, skill) {
   if (result.summonCost) result.summonCost.count=Math.max(1,result.summonCost.count+modifiers.reduce((sum,m)=>sum+m.summonCostAdd,0));
   if (result.passiveTrigger?.repeatInterval>0) result.passiveTrigger.repeatInterval=Math.max(1,result.passiveTrigger.repeatInterval+modifiers.reduce((sum,m)=>sum+m.repeatIntervalAdd,0));
   if (result.channel?.duration>0) result.channel.duration=Math.max(0,result.channel.duration+modifiers.reduce((sum,m)=>sum+m.channelDurationAdd,0));
+  const reuseActionCopies=!hasSharedSkillData(result);
   result.actions=(result.actions ?? []).map(action=>{
-    const next=structuredClone(action);
+    const next=reuseActionCopies ? action : structuredClone(action);
     if (next.rangeMode === "mainWeapon") next.rangeMultiplier=(next.rangeMultiplier ?? 100)*multiply("rangeMultiplierPercent")/100;
     if (next.distanceFalloff?.step>0) next.distanceFalloff.minimum=Math.max(next.distanceFalloff.minimum,...modifiers.map(m=>m.distanceFalloffMinimum));
     if (next.type === "create_field" && next.fieldEffect === "deal_damage") {next.duration*=multiply("fieldTimePercent")/100;next.fieldInterval*=multiply("fieldTimePercent")/100;}
@@ -1807,6 +1843,7 @@ function summarizeSkillDescription(skill) {
 }
 
 async function saveSkillFromForm(event) {
+  if (skillModalEl.classList.contains("skill-number-only")) return saveSkillNumberEditor(event);
   event?.preventDefault?.();
   logWarn("skill", "스킬 저장 버튼 동작이 시작되었습니다.", JSON.stringify({
     eventType: event?.type ?? "manual",
@@ -1910,6 +1947,7 @@ async function saveSkillFromForm(event) {
   } else {
     skillsJson.push(skill);
   }
+  invalidateSkillIdIndex();
 
   try {
     await saveSkillJson();
@@ -1966,6 +2004,7 @@ async function deleteSkillFromModal() {
   const monsterSkillIdsBeforeDelete = monsterJson.map(monster => Array.isArray(monster.skillIds) ? [...monster.skillIds] : monster.skillIds);
   const deletedIds = [skill.id];
   skillsJson.splice(index, 1);
+  invalidateSkillIdIndex();
   itemsJson.forEach(item => {
     if (deletedIds.includes(item.attackSkillId)) {
       item.attackSkillId = "";
@@ -2985,18 +3024,48 @@ function markActionTargetCooldown(source, target, action, skill) {
   actions.get(key).set(target, combatEventTick + Math.ceil(action.targetCooldown * BASE_ATTACK_COOLDOWN));
 }
 
-function getMimicCandidates() {
-  const rule=skillsJson.find(skill=>skill.mimicRule)?.mimicRule;
-  const blocked=new Set(rule?.excludedClasses ?? []);
+// Cache only catalog membership, never eligibility or per-unit combat state.
+// Reference validation also handles replacement, splice/push, reordering and rollback.
+let mimicCatalogIndex = null;
+function getMimicCatalogIndex() {
+  if (!mimicCatalogIndex || mimicCatalogIndex.catalog !== skillsJson
+      || mimicCatalogIndex.entries.length !== skillsJson.length
+      || !mimicCatalogIndex.entries.every((skill,index)=>skill === skillsJson[index] && skill.id === mimicCatalogIndex.ids[index])) {
+    const byId=new Map();
+    for (const skill of skillsJson) {
+      if (!byId.has(skill.id)) byId.set(skill.id,[]);
+      byId.get(skill.id).push(skill);
+    }
+    mimicCatalogIndex={catalog:skillsJson,entries:skillsJson.slice(),ids:skillsJson.map(skill=>skill.id),byId};
+  }
+  return mimicCatalogIndex;
+}
+function isMimicCandidate(skill,blocked) {
   const dependent=value=>value && typeof value === "object" && (value.type === "command_summon" || value.target === "summon" || value.originEntityId || value.requiredOwnedSummonEntityId || value.summonRequirement || value.companion || Object.values(value).some(child=>typeof child === "object" && dependent(child)));
-  return skillsJson.filter(skill=>skill.slot === "active" && !isUltimateSkill(skill) && !skill.internal && !skill.copyChoice && !blocked.has(skill.className) && isSkillExecutable(skill) && !dependent(skill) && !skill.actions.some(action=>action.type === "copy_skill"));
+  return skill.slot === "active" && !isUltimateSkill(skill) && !skill.internal && !skill.copyChoice && !blocked.has(skill.className) && isSkillExecutable(skill) && !dependent(skill) && !skill.actions.some(action=>action.type === "copy_skill");
+}
+function getMimicBlockedClasses() {
+  const rule=skillsJson.find(skill=>skill.mimicRule)?.mimicRule;
+  return new Set(rule?.excludedClasses ?? []);
+}
+function getMimicCandidates() {
+  const blocked=getMimicBlockedClasses();
+  return skillsJson.filter(skill=>isMimicCandidate(skill,blocked));
+}
+function getMimicCandidateById(id) {
+  const candidates=getMimicCatalogIndex().byId.get(id);
+  if (!candidates) return null;
+  const blocked=getMimicBlockedClasses();
+  // Re-evaluate nested definitions and exclusions even after in-place edits.
+  // Duplicate IDs retain the old filter(...).find(...) first eligible match.
+  return candidates.find(skill=>isMimicCandidate(skill,blocked)) ?? null;
 }
 function getMimicSelectedSkill(unit,slot) {
   const selected=unit?.skillSelections?.[slot.id];
   const slots=(unit?.skillIds ?? []).map(getSkillById).filter(skill=>skill?.copyChoice);
   const prior=slots.slice(0,Math.max(0,slots.findIndex(skill=>skill.id===slot.id)));
   if (!selected || prior.some(skill=>unit.skillSelections?.[skill.id]===selected)) return null;
-  return getMimicCandidates().find(skill=>skill.id===selected) ?? null;
+  return getMimicCandidateById(selected);
 }
 function makeMimicSkill(unit,slot) {
   const original=getMimicSelectedSkill(unit,slot);if(!original)return null;

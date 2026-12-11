@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Squad Auto Battle Prototype</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261211-types">
+</head>
+<body>
+
+<h2>스쿼드 자동전투 프로토타입</h2>
+
+<div class="nav">
+  <button onclick="showPage('battle')">전투</button>
+  <button onclick="showPage('simulation')">전투 테스트</button>
+  <button onclick="showPage('character')">캐릭터 관리</button>
+  <button onclick="window.location.href='character-viewer.html'">3D 캐릭터 제작</button>
+  <button onclick="showPage('team')">팀 편성</button>
+  <button onclick="showPage('synergy')">시너지 관리</button>
+  <button onclick="showPage('faction')">진영 관리</button>
+  <button onclick="showPage('stats')">스탯 관리</button>
+  <button onclick="showPage('equipment')">장비 착용</button>
+  <button onclick="showPage('item')">아이템 관리</button>
+  <button onclick="showPage('skill')">스킬 관리</button>
+  <button onclick="showPage('rune')">외부자원 관리</button>
+  <button onclick="showPage('category')">장비 카테고리 관리</button>
+  <button onclick="showPage('monster')">몬스터 관리</button>
+  <button onclick="showPage('icon')">아이콘 관리</button>
+  <button onclick="showPage('image')">이미지 생성</button>
+  <button onclick="showPage('record')">전투 기록</button>
+  <button onclick="showPage('layout')">페이지 조정</button>
+  <button onclick="showPage('log')">로그</button>
+</div>
+
+<div id="simulationPage" class="page hidden">
+  <header class="simulation-heading"><div><h3>전투 테스트</h3><p>현재 캐릭터와 장비로 반복 전투를 실행하고 승률·DPS·HPS를 비교합니다.</p></div><span class="simulation-tag">균형 무작위 편성</span></header>
+  <p id="simulationError" class="simulation-error" role="alert"></p>
+  <div role="tablist" aria-label="전투 분석 방식"><button type="button" id="simulationGeneralTab" role="tab" aria-selected="true" aria-controls="simulationGeneralPanel" onclick="SimulationPage.tab('general')">일반 전투 테스트</button><button type="button" id="simulationFocusTab" role="tab" aria-selected="false" aria-controls="simulationFocusPanel" onclick="SimulationPage.tab('focus')">캐릭터 집중 분석</button></div>
+  <div class="simulation-top">
+    <section class="panel" id="simulationGeneralPanel" role="tabpanel" aria-labelledby="simulationGeneralTab"><h4>실행 설정</h4>
+      <form id="simulationForm" onsubmit="SimulationPage.start(event)">
+        <fieldset id="simulationSettings">
+          <label for="simulationPreset">전투 횟수</label>
+          <div class="simulation-fields"><select id="simulationPreset" onchange="SimulationPage.preset(this.value)"><option value="100">100회</option><option value="1000">1,000회</option><option value="10000">10,000회</option><option value="custom">직접 입력</option></select><input aria-label="전투 횟수 직접 입력" id="simulationCount" type="number" min="1" max="10000" step="1" value="100" required oninput="document.getElementById('simulationPreset').value='custom'"></div>
+          <div class="simulation-fields"><label>전투 규모<select id="simulationTeamSize"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3" selected>3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option><option value="6">6 vs 6</option><option value="7">7 vs 7</option><option value="8">8 vs 8</option><option value="9">9 vs 9</option><option value="10">10 vs 10</option></select></label><label>Seed<input id="simulationSeed" type="number" min="0" max="4294967295" step="1" value="12345" required></label></div>
+          <p class="simulation-note">Seed는 무작위 편성과 전투 난수의 시작값입니다. 같은 데이터·엔진·조건·Seed로 결과를 재현합니다.</p>
+          <details><summary>상세 설정</summary><div class="simulation-fields"><label>전투 제한시간(초)<input id="simulationMaxSeconds" type="number" min="1" max="3600" value="600" required></label><label>최소 평가 표본<input id="simulationMinSamples" type="number" min="1" max="10000" value="30" required></label><label>동시 전투 계산<select id="simulationWorkers"><option value="0">자동 (CPU에 맞춰 최대 4개)</option><option value="1">1개 (순차)</option><option value="2">2개</option><option value="4">4개</option><option value="6">6개</option><option value="8">8개</option></select></label></div><p class="simulation-note">여러 CPU 코어에 독립 전투를 나눠 계산합니다. 값을 높이면 CPU·메모리 사용량도 늘며, 코어 수에 따라 더 느려질 수 있습니다. 중단 시 계산 중인 전투들까지 마치고 저장합니다.</p></details>
+          <button id="simulationStart" type="submit">시뮬레이션 시작</button>
+        </fieldset>
+      </form>
+      <p class="simulation-note">저장된 캐릭터의 현재 장비·스킬과 공용 스탯 시너지를 사용합니다. 저장 팀의 배율·기존 배율 시너지·예비대는 적용하지 않습니다. 한 번에 하나만 실행합니다.</p>
+    </section>
+    <section class="panel hidden" id="simulationFocusPanel" role="tabpanel" aria-labelledby="simulationFocusTab"><h4>캐릭터 집중 분석</h4>
+      <form onsubmit="SimulationPage.startFocus(event)"><fieldset id="simulationFocusSettings">
+        <label>분석 캐릭터<select id="simulationFocusCharacter" required></select></label>
+        <div class="simulation-fields"><label>전투 규모<select id="simulationFocusTeamSize"><option value="1">1 vs 1</option><option value="3">3 vs 3</option><option value="10">10 vs 10</option></select></label><label>총 전투 횟수<input id="simulationFocusCount" type="number" min="1" max="10000" value="1000" required></label><label>비교 세팅 후보 수 (최대 200)<input id="simulationFocusCandidates" type="number" min="1" max="200" value="100" required></label></div>
+        <p class="simulation-note">선택한 규모에서만 전체 횟수를 실행합니다. 후보들을 한 번씩 순환하며 반복 비교합니다. 스탯 변경 시 6종 중 3종에 50씩 투자하는 20가지 배분을 사용합니다.</p>
+        <div class="simulation-focus-toggles"><label><input id="simulationFocusStats" type="checkbox" checked>스탯 변경</label><label><input id="simulationFocusEquipment" type="checkbox" checked>아이템 변경</label><label><input id="simulationFocusSkills" type="checkbox" checked>선택 스킬 변경</label></div>
+        <p class="simulation-note">체크 해제한 항목은 현재 세팅을 유지합니다. 선택 분기·룬은 고정하고 분석 캐릭터의 장비 세트는 후보 1개로 고정합니다. 원본 캐릭터는 변경하지 않습니다.</p>
+        <div class="simulation-fields"><label>Seed<input id="simulationFocusSeed" type="number" min="0" max="4294967295" value="12345" required></label><label>전투 제한시간(초)<input id="simulationFocusMaxSeconds" type="number" min="1" max="3600" value="600" required></label><label>추천 최소 표본<input id="simulationFocusMinSamples" type="number" min="1" max="10000" value="30" required></label><label>동시 계산<select id="simulationFocusWorkers"><option value="0">자동</option><option value="1">1개</option><option value="2">2개</option><option value="4">4개</option><option value="8">8개</option></select></label></div>
+        <button type="button" onclick="SimulationPage.previewFocus()">후보·횟수 미리보기</button><button type="submit">선택 규모 분석 시작</button>
+        <div id="simulationFocusPreview" role="status"></div>
+      </fieldset></form>
+    </section>
+    <section class="panel"><h4>진행 상태</h4><div id="simulationProgress" aria-live="polite">실행 대기 중</div><progress id="simulationProgressBar" max="100" value="0" aria-label="완료 전투 비율"></progress><p id="simulationTiming">경과 — · 예상 잔여 —</p><button id="simulationCancel" type="button" disabled onclick="SimulationPage.cancel()">중단</button><p class="simulation-note">다른 메뉴로 이동하거나 새로고침해도 서버에서 계속 실행됩니다. 중단 시 현재 전투가 끝난 뒤 결과를 보존합니다.</p></section>
+  </div>
+  <section class="panel"><h4>결과</h4><div id="simulationResult">테스트를 시작하거나 아래 실행 기록을 선택하세요.</div></section>
+  <section class="panel"><details id="simulationTargets"><summary>목표 밸런스 편집</summary><p>비워 둔 값은 미정입니다. 저장한 목표는 다음 실행부터 적용하며, 과거 결과는 당시 목표로 비교합니다.</p><form onsubmit="SimulationPage.saveTargets(event)"><div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>지표</th><th>최소</th><th>최대</th></tr></thead><tbody id="simulationTargetRows"></tbody></table></div><button type="submit">목표 저장</button><span id="simulationTargetStatus" role="status"></span></form></details></section>
+  <section class="panel"><div class="simulation-heading"><h4>이전 실행 기록</h4><button type="button" onclick="SimulationPage.refresh()">새로고침</button></div><div id="simulationHistory" class="simulation-table-wrap">기록을 불러오는 중입니다.</div></section>
+</div>
+
+<div id="iconPage" class="page hidden">
+  <div class="panel">
+    <h3>동일 카테고리 아이콘 관리</h3>
+    <p>같은 분류의 단어에 대체 표시명과 아이콘을 지정합니다. 아이콘에 마우스를 올리면 이름이 표시됩니다.</p>
+    <p>선택 상자와 전투 로그는 원래 이름을 유지합니다. 해제하면 원래 텍스트로 돌아갑니다.</p>
+    <form id="iconMappingForm" class="icon-mapping-form" onsubmit="saveIconMapping(event)">
+      <label>분류<select name="group" onchange="updateIconTargets()"></select></label>
+      <label>대상 단어<select name="key" required onchange="selectIconMapping()"></select></label>
+      <label>대체 표시명<input name="label" maxlength="100" placeholder="비워두면 원래 이름" oninput="previewIconMapping()"></label>
+      <label>아이콘 경로<input name="icon" placeholder="assets/images/icons/example.png" oninput="previewIconMapping()"></label>
+      <label>또는 이미지 업로드 (최대 5MB)<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="previewIconMapping()"></label>
+      <label><span><input name="removeBackground" type="checkbox" checked onchange="previewIconMapping()"> 배경 자동 제거</span></label>
+      <label>제거 강도 <output id="iconToleranceValue">48</output><input name="backgroundTolerance" type="range" min="8" max="100" value="48" oninput="previewIconMapping()"></label>
+      <p class="icon-background-help">기존 아이콘에도 자동 적용됩니다. 원본은 보존합니다. 그림이 지워지면 강도를 낮추거나 해제하세요. 복잡한 배경은 남을 수 있습니다.</p>
+      <div>미리보기: <span id="iconMappingPreview" class="category-icon"></span></div>
+      <button type="submit">저장 / 적용</button>
+    </form>
+    <p id="iconMappingStatus" role="status" aria-live="polite"></p>
+    <table class="data-table"><thead><tr><th>분류</th><th>원래 단어</th><th>표시명</th><th>아이콘</th><th>관리</th></tr></thead><tbody id="iconMappingRows"></tbody></table>
+  </div>
+</div>
+
+<div id="root" class="page">
+  <div class="col left">
+    <div class="panel battle-mode-panel">
+      <h4>전투 테스트 편성</h4>
+      <p>각 진영 최대 10명 · 캐릭터와 몬스터 혼합 가능</p>
+      <div role="group" aria-label="양쪽 캐릭터 랜덤 조합">
+        <button type="button" onclick="randomizeBattleCharacters(3)">랜덤 3명</button>
+        <button type="button" onclick="randomizeBattleCharacters(5)">랜덤 5명</button>
+        <button type="button" onclick="randomizeBattleCharacters(10)">랜덤 10명</button>
+      </div>
+      <small>양쪽을 캐릭터만으로 새로 편성합니다.</small>
+    </div>
+    <div id="battleDuelPlayer" class="panel hidden"></div>
+    <div id="battleGroupSelection" class="panel char-panel">
+      <h4>아군 팀</h4>
+      <div id="battleTeamButtons"></div>
+      <h4>내 캐릭터</h4>
+      <div id="characters"></div>
+    </div>
+  </div>
+
+  <div class="col center">
+    <div class="panel battle-selection-panel">
+      <h4>선택 현황</h4>
+      <div id="battleSelectionSummary"></div>
+    </div>
+
+    <div class="panel control-panel">
+      <h4>조작</h4>
+      <button id="battleBtn" onclick="startBattle()">전투 시작</button>
+      <button onclick="openBattleScreenModal()">전투 화면 보기</button>
+      <button onclick="resetGame()">초기화</button>
+    </div>
+  </div>
+
+  <div class="col right">
+    <div class="panel enemy-control">
+      <h4 id="enemyControlTitle">적 추가</h4>
+      <div id="enemyButtons"></div>
+    </div>
+  </div>
+</div>
+
+<div id="synergyPage" class="page hidden">
+  <div class="panel">
+    <h4>시너지 관리</h4>
+    <p>편성된 캐릭터의 진영·계열로 활성화됩니다. 소환수는 인원과 적용 대상에서 제외합니다.</p>
+    <div class="data-toolbar">
+      <button type="button" onclick="openSynergyModal()">+ 시너지 추가</button>
+    </div>
+    <div class="table-responsive">
+      <table class="data-table"><thead><tr><th class="w-auto">이름</th><th>조건</th><th>단계 적용</th><th>인원·효과·대상</th><th>수정</th></tr></thead><tbody id="synergyTableBody"></tbody></table>
+    </div>
+  </div>
+</div>
+<div id="synergyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="synergyHeading">
+  <div class="modal-content synergy-modal-content">
+    <h3 id="synergyHeading">시너지 편집</h3>
+    <p>보정값은 기존 스탯 단위의 고정 가산입니다. 공격속도·시전속도는 시간 값이므로 증가하면 느려집니다.</p>
+    <form onsubmit="saveSynergyForm(event)"><fieldset id="synergyFormFields">
+      <label>이름<input id="synergyName" required maxlength="100"></label>
+      <div id="synergiesImageEditor"></div>
+      <div class="synergy-fields"><label>조건 유형<select id="synergyType" onchange="updateSynergyConditionOptions()"><option value="faction">진영</option><option value="role">계열</option></select></label><label>조건 대상<select id="synergyValue" required></select></label></div>
+      <label>단계 적용 방식<select id="synergyStacking"><option value="highest">충족한 최고 단계만 적용</option><option value="cumulative">충족한 모든 단계 합산</option></select></label>
+      <div id="synergyThresholds"></div><button type="button" onclick="addSynergyThreshold()">+ 단계 추가</button>
+      <div class="synergy-actions"><button type="button" id="synergyDelete" onclick="deleteSynergy()">삭제</button><button type="button" onclick="closeSynergyModal()">취소</button><button type="submit">저장</button></div>
+    </fieldset><p id="synergyError" role="alert"></p></form>
+  </div>
+</div>
+<div id="teamPage" class="page hidden">
+  <div class="panel">
+    <h4>팀 편성</h4>
+      <div class="team-list-panel">
+        <div class="data-toolbar">
+          <input id="teamName" placeholder="팀 이름">
+          <button onclick="addTeamFromInput()">팀 추가</button>
+          <button onclick="deleteSelectedTeam()">팀 삭제</button>
+        </div>
+        <div id="teamList"></div>
+      </div>
+    <div class="team-manager">
+      <div class="team-editor-panel">
+        <div class="team-editor-header">
+          <div>
+            <div id="teamSelectedName" class="stat-selected-name">팀을 선택하세요</div>
+            <div id="teamMemberSummary" class="stat-point-summary">0 / 10</div>
+          </div>
+          <button id="teamSaveButton" onclick="saveSelectedTeam()">저장</button>
+        </div>
+        <div class="combat-power-summary"><strong>팀 종합전투력</strong><span>—</span><small>팀 계산 기준 준비 중 · 개인 전투력은 캐릭터 목록에서 확인</small></div>
+        <p id="teamEditStatus" role="status" aria-live="polite"></p>
+        <div class="team-editor-scroll">
+          <section id="teamDropTarget" aria-label="현재 팀 편성, 캐릭터 놓기" ondragover="allowTeamCharacterDrop(event)" ondragleave="leaveTeamCharacterDrop(event)" ondrop="dropTeamCharacter(event)">
+            <h5>현재 팀 편성</h5>
+            <p class="text-body-secondary">오른쪽 캐릭터를 끌어 놓거나 눌러 편성하세요.</p>
+            <div id="teamMemberList" class="team-member-list"></div>
+          </section>
+          <section id="teamSynergyPreview" aria-live="polite"></section>
+        </div>
+      </div>
+      <div class="team-character-panel">
+        <h5>캐릭터 목록 <small id="teamCharacterCount"></small></h5>
+        <div id="teamCharacterList" tabindex="0" role="region" aria-label="편성할 캐릭터 목록"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="monsterPage" class="page hidden">
+  <div class="panel">
+    <h4>몬스터 관리</h4>
+    <div class="data-toolbar">
+      <button onclick="openMonsterModal()">추가</button>
+      <button onclick="deleteSelectedMonsters()">선택 삭제</button>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>선택</th>
+          <th>초상화</th>
+          <th>이름</th>
+          <th>HP</th>
+          <th>MP</th>
+          <th>ST</th>
+          <th>공격력</th>
+          <th>마력</th>
+          <th>이동속도</th>
+          <th>공격속도</th>
+          <th>시전속도</th>
+          <th>방어력</th>
+          <th>저항력</th>
+          <th>사정거리</th>
+          <th>계열</th>
+          <th>사용 스킬</th>
+          <th>수정</th>
+        </tr>
+      </thead>
+      <tbody id="monsterTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="characterPage" class="page hidden">
+  <div class="panel">
+    <h4>캐릭터 관리</h4>
+    <div class="data-toolbar">
+      <button type="button" onclick="openCharacterModal()">+ 캐릭터 추가</button>
+      <select id="characterRoleFilter" aria-label="캐릭터 계열 필터" onchange="changeCharacterRoleFilter(this.value)"></select>
+    </div>
+    <div class="table-responsive character-table-scroll" tabindex="0" role="region" aria-label="캐릭터 능력치 목록, 가로 스크롤 가능">
+    <table class="data-table character-table">
+      <colgroup><col class="character-name-column"><col class="character-category-column" span="2"><col span="6"><col class="character-speed-column" span="3"><col span="2"><col class="character-speed-column"></colgroup>
+      <thead>
+        <tr id="characterTableHeader"></tr>
+      </thead>
+      <tbody id="characterTableBody"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<div id="factionPage" class="page hidden">
+  <div class="panel">
+    <h4>진영 관리</h4>
+    <div class="data-toolbar">
+      <input id="factionName" placeholder="진영 이름">
+      <button onclick="addFactionFromInput()">추가</button>
+      <button onclick="deleteSelectedFactions()">선택 삭제</button>
+    </div>
+    <table class="data-table faction-table">
+      <thead>
+        <tr>
+          <th>선택</th>
+          <th>진영</th>
+          <th>캐릭터</th>
+          <th>수정</th>
+        </tr>
+      </thead>
+      <tbody id="factionTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="statsPage" class="page hidden">
+  <div class="panel">
+    <h4>스탯 관리</h4>
+    <div class="stat-manager">
+      <div class="stat-character-list">
+        <h5>캐릭터</h5>
+        <div id="statCharacterButtons"></div>
+      </div>
+      <div class="stat-editor">
+        <div class="stat-editor-header">
+          <div>
+            <div id="statSelectedName" class="stat-selected-name">캐릭터를 선택하세요</div>
+            <div id="statPointSummary" class="stat-point-summary">0 / 150</div>
+          </div>
+          <button type="button" onclick="resetSelectedCharacterStats()">초기화</button>
+        </div>
+        <div id="statRows" class="stat-rows"></div>
+        <div class="stat-actions">
+          <button type="button" onclick="saveSelectedCharacterStats()">적용</button>
+        </div>
+      </div>
+      <div class="stat-ability-preview">
+        <h5>적용 능력치</h5>
+        <div id="statAbilityPreview"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="recordPage" class="page hidden">
+  <div class="panel">
+    <h4>전투 기록</h4>
+    <div class="data-toolbar">
+      <button onclick="deleteSelectedBattleRecords()">선택 삭제</button>
+      <button onclick="clearBattleRecords()">기록 비우기</button>
+    </div>
+    <table class="data-table record-table">
+      <thead>
+        <tr>
+          <th>선택</th>
+          <th>전투일시</th>
+          <th>결과</th>
+          <th>A팀</th>
+          <th>B팀</th>
+          <th>소요시간</th>
+          <th>상세 이벤트</th>
+        </tr>
+      </thead>
+      <tbody id="recordTableBody"></tbody>
+    </table>
+    <div id="recordPagination" class="pagination"></div>
+  </div>
+</div>
+
+<div id="equipmentPage" class="page hidden">
+  <div class="panel">
+    <h4>장비 착용</h4>
+    <div class="equipment-manager">
+      <div class="stat-character-list">
+        <h5>캐릭터 선택</h5>
+        <div id="equipmentCharacterButtons"></div>
+      </div>
+      <div class="equipment-editor">
+        <h5>캐릭터 장비</h5>
+        <div id="equipmentSetControls" class="equipment-set-controls"></div>
+        <div id="equipmentCombatPower"></div>
+        <div id="equipmentSlotGrid" class="equipment-slot-grid"></div>
+        <p class="equipment-help">아이콘을 끌어 장착하거나, 인벤토리에서 선택 후 슬롯을 누르세요.</p>
+      </div>
+      <div class="stat-ability-preview equipment-inventory" ondragover="allowInventoryReturn(event)" ondragleave="this.classList.remove('drop-hover')" ondrop="returnEquipmentItem(event)">
+        <h5>인벤토리 <small id="equipmentItemCount"></small></h5>
+        <div class="data-toolbar">
+          <select id="equipmentItemSlotFilter" aria-label="장비 슬롯 필터" onchange="changeEquipmentItemSlotFilter(this.value)"></select>
+          <input type="search" id="equipmentItemSearch" aria-label="아이템 검색" placeholder="아이템 검색" oninput="renderEquipmentItemTable()">
+        </div>
+        <div id="equipmentItemTableBody" class="equipment-inventory-grid" aria-label="아이템 목록"></div>
+        <div id="equipmentItemDetail" class="equipment-item-detail" aria-live="polite">아이템을 선택하면 상세정보를 확인할 수 있습니다.</div>
+        <p class="equipment-help">장착된 아이콘을 이곳으로 끌어오면 해제됩니다.</p>
+      </div>
+    </div>
+    <details class="equipment-stats" open><summary>능력치 변화</summary><div id="equipmentAbilityPreview"></div></details>
+  </div>
+</div>
+
+<div id="itemPage" class="page hidden">
+  <div class="panel">
+    <h4>아이템 관리</h4>
+    <div class="data-toolbar">
+      <button type="button" onclick="openItemModal()">+ 아이템 추가</button>
+      <select id="itemSlotFilter" aria-label="아이템 슬롯 필터" onchange="changeItemSlotFilter(this.value)"></select>
+    </div>
+    <div class="table-responsive item-table-scroll" tabindex="0" role="region" aria-label="아이템 목록, 가로 스크롤 가능">
+      <table class="data-table item-table"><thead><tr id="itemTableHeader"></tr></thead><tbody id="itemTableBody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="skillPage" class="page hidden">
+  <div class="panel skill-manager-panel">
+    <div class="skill-manager-header">
+      <div>
+        <h4>스킬 관리</h4>
+        <p>스킬을 선택해 설명과 주요 수치를 한곳에서 수정합니다. 효과와 조건 구조는 유지됩니다.</p>
+      </div>
+      <div class="data-toolbar skill-manager-actions">
+        <span class="muted-text">등록된 스킬의 설명·수치 편집</span>
+      </div>
+    </div>
+    <div class="skill-list-filters" aria-label="스킬 목록 필터">
+      <label>검색<input id="skillSearch" type="search" placeholder="스킬 이름 또는 설명" oninput="renderSkillPage()"></label>
+      <label>클래스<select id="skillClassFilter" onchange="renderSkillPage()"><option value="all">전체 클래스</option></select></label>
+      <label>타입<select id="skillSlotFilter" onchange="renderSkillPage()"><option value="all">전체 타입</option><option value="basic">베이직</option><option value="active">액티브</option><option value="passive">패시브</option><option value="optional">선택 강화 (최대 3개)</option><option value="choice_team">팀편성 선택</option><option value="choice_prebattle">전투 직전 선택</option></select></label>
+    </div>
+    <div class="skill-list-shell">
+      <table class="data-table skill-table">
+        <thead>
+          <tr>
+            <th>이름</th>
+            <th>클래스</th>
+            <th>타입</th>
+            <th>스킬값 요약</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody id="skillTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="categoryPage" class="page hidden">
+  <div class="panel">
+    <h4>장비 카테고리 관리</h4>
+    <div class="data-toolbar" role="tablist" aria-label="장비 카테고리 관리">
+      <button id="categorySettingsTab" type="button" role="tab" aria-selected="true" aria-controls="categorySettingsPanel" onclick="showCategoryTab('settings')">카테고리 설정</button>
+      <button id="weaponDpsTab" type="button" role="tab" aria-selected="false" aria-controls="weaponDpsPanel" onclick="showCategoryTab('dps')">무기 DPS 계산 및 설정</button>
+    </div>
+    <div id="categorySettingsPanel" class="category-manager" role="tabpanel" aria-labelledby="categorySettingsTab">
+      <section>
+        <h5>무기 카테고리</h5>
+        <div class="data-toolbar">
+          <button onclick="openWeaponCategoryModal()">추가</button>
+          <button onclick="deleteSelectedWeaponCategories()">선택 삭제</button>
+        </div>
+        <table class="data-table category-table">
+          <thead>
+            <tr>
+              <th>선택</th>
+              <th>이름</th>
+              <th>착용 방식</th>
+              <th>사정거리</th>
+              <th>기본 공격속도</th>
+              <th>기본 시전속도</th>
+              <th>공격 타입</th>
+              <th>착용 가능 슬롯</th>
+              <th>수정</th>
+            </tr>
+          </thead>
+          <tbody id="weaponCategoryTableBody"></tbody>
+        </table>
+      </section>
+      <section>
+        <h5>방어구 카테고리</h5>
+        <div class="data-toolbar">
+          <button onclick="openArmorCategoryModal()">추가</button>
+          <button onclick="deleteSelectedArmorCategories()">선택 삭제</button>
+        </div>
+        <table class="data-table category-table">
+          <thead>
+            <tr>
+              <th>선택</th>
+              <th>이름</th>
+              <th>상의</th>
+              <th>하의</th>
+              <th>수정</th>
+            </tr>
+          </thead>
+          <tbody id="armorCategoryTableBody"></tbody>
+        </table>
+      </section>
+    </div>
+    <section id="weaponDpsPanel" class="hidden" role="tabpanel" aria-labelledby="weaponDpsTab">
+      <p>최종 DPS = 공격력(마력) ÷ (시전속도 + 공격속도). 속도는 초 단위 주기입니다. 스킬 계수·방어력·캐릭터 보정은 포함하지 않습니다.</p>
+      <form id="weaponDpsForm" onsubmit="saveWeaponDpsSettings(event)" oninput="updateWeaponDpsPreview(event)">
+        <div class="weapon-dps-scroll table-responsive">
+          <table class="data-table weapon-dps-table">
+            <thead><tr><th>장비명</th><th>공격력(마력)</th><th>시전속도</th><th>공격속도</th><th>최종 DPS</th><th>사정거리</th><th>적용스킬</th></tr></thead>
+            <tbody id="weaponDpsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="data-toolbar">
+          <button type="submit">설정 저장</button>
+          <button type="button" onclick="renderWeaponDpsTable()">변경 취소</button>
+          <span id="weaponDpsStatus" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+
+<div id="imagePage" class="page hidden">
+  <div class="panel image-generator-panel">
+    <h4>이미지 생성</h4>
+    <div class="image-generator">
+      <form id="imageGeneratorForm" class="image-generator-controls" novalidate onsubmit="generateImageFromPrompt(event)">
+        <div class="form-row">
+          <label for="imagePrompt">제시어</label>
+          <textarea id="imagePrompt" rows="5" required placeholder="예: 은빛 갑옷을 입은 숲의 기사, 전투 대기 자세"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="imageAssetName">저장 이름</label>
+          <input id="imageAssetName" placeholder="예: forest-knight">
+        </div>
+        <div class="form-row">
+          <label for="imageStylePreset">그림 스타일</label>
+          <select id="imageStylePreset" onchange="applyImageStylePreset(this.value)"></select>
+        </div>
+        <div class="form-row">
+          <label for="imageStylePrompt">스타일 세팅</label>
+          <textarea id="imageStylePrompt" rows="4"></textarea>
+        </div>
+        <fieldset class="image-style-library">
+          <legend>내 스타일 관리</legend>
+          <p>위 스타일 세팅을 이름과 함께 저장합니다.</p>
+          <div class="form-row">
+            <label for="savedImageStyle">저장된 스타일</label>
+            <select id="savedImageStyle" onchange="selectSavedImageStyle()"><option value="">스타일 선택</option></select>
+          </div>
+          <div class="form-row">
+            <label for="imageStyleName">스타일 이름</label>
+            <input id="imageStyleName" maxlength="80" placeholder="예: 수채화 캐릭터">
+          </div>
+          <div class="image-generator-actions">
+            <button id="imageStyleCreate" type="button" onclick="saveNamedImageStyle(false)" disabled>새 스타일로 저장</button>
+            <button id="imageStyleLoad" type="button" onclick="loadNamedImageStyle()" disabled>불러오기</button>
+            <button id="imageStyleUpdate" type="button" onclick="saveNamedImageStyle(true)" disabled>선택 스타일 수정</button>
+            <button id="imageStyleDelete" type="button" onclick="deleteNamedImageStyle()" disabled>삭제</button>
+            <button id="imageStyleRefresh" type="button" onclick="loadImageStyleLibrary()">목록 새로고침</button>
+          </div>
+          <p id="imageStyleLibraryStatus" role="status" aria-live="polite"></p>
+        </fieldset>
+        <div class="image-options-grid">
+          <div class="form-row">
+            <label for="imageProvider">AI</label>
+            <select id="imageProvider">
+              <option value="puter">Puter 무료</option>
+              <option value="pollinations">Pollinations</option>
+              <option value="huggingface">Hugging Face</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="imageModel">모델</label>
+            <input id="imageModel" placeholder="비워두면 기본 모델">
+          </div>
+          <div class="form-row">
+            <label for="imageWidth">가로</label>
+            <input id="imageWidth" type="number" min="256" max="1536" step="64" value="768">
+          </div>
+          <div class="form-row">
+            <label for="imageHeight">세로</label>
+            <input id="imageHeight" type="number" min="256" max="1536" step="64" value="768">
+          </div>
+          <div class="form-row">
+            <label for="imageSeed">시드</label>
+            <input id="imageSeed" type="number" min="0" max="2147483647" placeholder="랜덤">
+          </div>
+        </div>
+        <div class="image-generator-actions">
+          <button id="imageGenerateButton" type="submit">생성</button>
+          <button id="imageSaveButton" type="button" onclick="saveGeneratedImage()" disabled>이미지 폴더에 저장</button>
+          <button id="imageFolderButton" type="button" onclick="openGeneratedImageFolder()">폴더 열기</button>
+        </div>
+        <div id="imageActionStatus" role="status" aria-live="polite"></div>
+        <div class="image-usage-panel">
+          <div class="image-usage-header">
+            <h5>Puter 사용량</h5>
+            <button id="imageUsageRefreshButton" type="button" onclick="refreshPuterUsage()">새로고침</button>
+          </div>
+          <div class="image-usage-meter">
+            <div id="imageUsageMeterFill" class="image-usage-meter-fill"></div>
+          </div>
+          <div id="imageUsageSummary" class="image-usage-summary">사용량을 불러오세요.</div>
+        </div>
+      </form>
+      <div class="image-preview-panel">
+        <div id="imageGeneratorStatus" class="image-generator-status">프롬프트를 입력하고 생성하세요.</div>
+        <div class="image-preview-frame">
+          <img id="generatedImagePreview" alt="생성 이미지 미리보기">
+        </div>
+        <div id="generatedImagePath" class="generated-image-path"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="logPage" class="page hidden">
+  <div class="panel">
+    <h4>로그</h4>
+    <div class="data-toolbar">
+      <button onclick="clearAppLogs()">로그 비우기</button>
+    </div>
+    <table class="data-table log-table">
+      <thead>
+        <tr>
+          <th>시간</th>
+          <th>레벨</th>
+          <th>위치</th>
+          <th>내용</th>
+        </tr>
+      </thead>
+      <tbody id="logTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="layoutPage" class="page hidden">
+  <div class="panel">
+    <h4>페이지 조정</h4>
+    <div class="data-toolbar">
+      <label for="layoutPageFilter">페이지</label>
+      <select id="layoutPageFilter" onchange="changeLayoutPageFilter(this.value)"></select>
+      <button type="button" onclick="resetLayoutSettings()">기본값 복원</button>
+      <button type="button" onclick="saveLayoutSettings()">저장</button>
+    </div>
+    <div class="layout-editor">
+      <div id="layoutFrame" class="layout-frame"></div>
+      <div class="layout-control-panel">
+        <h5 id="layoutSelectionTitle">프레임을 선택하세요</h5>
+        <div id="layoutSelectionHint" class="empty-text">왼쪽 네모 영역을 클릭하면 해당 영역의 크기와 여백을 조정할 수 있습니다.</div>
+        <div id="layoutSelectedControls" class="layout-selected-controls"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="monsterModal" class="modal hidden">
+  <div class="modal-content">
+    <h4 id="monsterModalTitle">몬스터 추가</h4>
+    <form id="monsterForm" onsubmit="saveMonsterFromForm(event)">
+      <input type="hidden" id="monsterEditIndex">
+      <div class="form-row">
+        <label for="monsterLabel">이름</label>
+        <input id="monsterLabel" required placeholder="슬라임">
+      </div>
+      <div class="form-row">
+        <label for="monsterPortrait">초상화</label>
+        <input id="monsterPortrait" type="file" accept="image/*" onchange="previewPortraitFile('monster')">
+        <div class="portrait-editor">
+          <img id="monsterPortraitPreview" class="portrait-preview hidden" alt="몬스터 초상화 미리보기">
+          <button type="button" onclick="clearPortrait('monster')">초상화 제거</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="monsterHp">HP</label>
+        <input id="monsterHp" type="number" min="1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterMp">MP</label>
+        <input id="monsterMp" type="number" min="0" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterSt">ST</label>
+        <input id="monsterSt" type="number" min="0" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterAtk">공격력</label>
+        <input id="monsterAtk" type="number" min="1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterMagic">마력</label>
+        <input id="monsterMagic" type="number" min="0" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterSpeed">이동속도</label>
+        <input id="monsterSpeed" type="number" min="0.1" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterAttackSpeed">공격속도</label>
+        <input id="monsterAttackSpeed" type="number" min="0.1" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterCastSpeed">시전속도</label>
+        <input id="monsterCastSpeed" type="number" min="0" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterDefense">방어력</label>
+        <input id="monsterDefense" type="number" min="0" max="100" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterResistance">저항력</label>
+        <input id="monsterResistance" type="number" min="0" max="100" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterAttackRange">사정거리</label>
+        <input id="monsterAttackRange" type="number" min="1" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="monsterRole">계열</label>
+        <select id="monsterRole" required></select>
+        <label>개체 등급 (기본 2)<input id="monsterEntityGrade" type="number" min="1" max="10" step="1" value="2"></label>
+      </div>
+      <div class="form-row">
+        <label for="monsterSkills">사용 스킬</label>
+        <select id="monsterSkills" multiple size="6"></select>
+        <small>Ctrl/Command를 누른 채 여러 스킬을 선택할 수 있습니다.</small>
+      </div>
+      <div class="form-row">
+        <label>커스텀 자원</label>
+        <div id="monsterCustomResources" class="custom-resource-list"></div>
+        <button type="button" onclick="addCustomResourceRow(monsterCustomResourcesEl)">자원 추가</button>
+        <small>ID는 영문 소문자, 숫자, _, -만 사용합니다.</small>
+      </div>
+      <button type="submit">저장</button>
+      <button type="button" onclick="closeMonsterModal()">취소</button>
+    </form>
+  </div>
+</div>
+
+<div id="characterModal" class="modal hidden" onclick="if(event.target === this) requestCloseCharacterModal()">
+  <div class="modal-content">
+    <h4 id="characterModalTitle">캐릭터 추가</h4>
+    <form id="characterForm" onsubmit="saveCharacterFromForm(event)">
+      <input type="hidden" id="characterEditIndex">
+      <div class="character-business-card">
+        <div class="character-card-info">
+          <label><span id="characterCardFactionIcon"></span><span>진영</span><select id="characterFaction" required onchange="renderCharacterIdentity()"></select></label>
+          <label><span id="characterCardNameIcon"></span><span>이름</span><input id="characterName" required oninput="refreshCharacterSkillPicker(true);renderCharacterIdentity()"></label>
+          <label><span id="characterCardRoleIcon"></span><span>계열</span><select id="characterRole" required onchange="renderCharacterCurrentDetails();renderCharacterIdentity()"></select></label>
+        </div>
+        <button type="button" id="characterCardPortrait" class="character-card-portrait" aria-label="클래스 초상화 편집" onclick="requestCharacterPortraitEdit()"></button>
+      </div>
+      <div id="characterClosePrompt" class="character-close-prompt hidden" role="alertdialog" aria-label="변경사항 저장 확인">
+        <p>수정한 내용을 저장하시겠습니까?</p>
+        <button type="button" onclick="characterFormEl.requestSubmit()">저장 후 닫기</button>
+        <button type="button" onclick="closeCharacterModal()">저장하지 않고 닫기</button>
+        <button type="button" onclick="document.getElementById('characterClosePrompt').classList.add('hidden')">계속 편집</button>
+      </div>
+<div id="characterPortraitEditor" class="hidden">      <div class="form-row">
+        <label for="characterPortrait">초상화</label>
+        <input id="characterPortrait" type="file" accept="image/*" onchange="previewPortraitFile('character')">
+        <div class="portrait-editor">
+          <img id="characterPortraitPreview" class="portrait-preview hidden" alt="캐릭터 초상화 미리보기">
+          <button type="button" onclick="clearPortrait('character')">초상화 제거</button>
+        </div>
+      </div>
+</div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterHp">HP</label>
+        <input id="characterHp" type="number" min="1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterMp">MP</label>
+        <input id="characterMp" type="number" min="0" step="0.1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterSt">ST</label>
+        <input id="characterSt" type="number" min="0" step="0.1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterAtk">공격력</label>
+        <input id="characterAtk" type="number" min="1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterMagic">마력</label>
+        <input id="characterMagic" type="number" min="0" step="0.1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterSpeed">이동속도</label>
+        <input id="characterSpeed" type="number" min="0.1" step="0.1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterAttackSpeed">공격속도</label>
+        <input id="characterAttackSpeed" type="number" min="0.1" step="0.1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterCastSpeed">시전속도</label>
+        <input id="characterCastSpeed" type="number" min="0" step="0.1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterDefense">방어력</label>
+        <input id="characterDefense" type="number" min="0" max="100" step="0.1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterResistance">저항력</label>
+        <input id="characterResistance" type="number" min="-100000" max="100" step="0.1" disabled>
+      </div>
+      <div class="form-row character-derived-field hidden">
+        <label for="characterAttackRange">사정거리</label>
+        <input id="characterAttackRange" type="number" min="1" step="0.1" disabled>
+      </div>
+      <section class="character-detail-section"><h5>현재 능력치</h5><div id="characterCurrentStats" class="character-current-stats"></div></section>
+      <section class="character-detail-section"><h5>현재 착용장비</h5><div id="characterCurrentEquipment" class="character-current-equipment"></div></section>
+      <section class="character-detail-section"><h5>보유중인 스킬</h5><div id="characterSkills" class="character-skill-picker character-skill-boxes" role="group" aria-label="패시브·기본 스킬·궁극기"></div></section>
+      <section id="characterChoicePanel" class="character-detail-section" hidden></section>
+      <section class="character-detail-section"><h5>선택 스킬</h5><p id="characterOptionalCount" aria-live="polite"></p><div id="characterSelectedSkills" class="character-skill-picker character-skill-boxes" role="group" aria-label="선택 스킬 6개"></div></section>
+      <div class="character-modal-actions">
+        <button id="characterDeleteButton" class="hidden" type="button" onclick="deleteCharacterFromModal()">캐릭터 삭제</button>
+        <div class="character-modal-save-actions">
+          <button type="button" onclick="requestCloseCharacterModal()">취소</button>
+          <button type="submit">저장</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="itemModal" class="modal hidden">
+  <div class="modal-content item-modal-content">
+    <h4 id="itemModalTitle">아이템 추가</h4>
+    <form id="itemForm" onsubmit="saveItemFromForm(event)">
+      <input type="hidden" id="itemEditIndex">
+      <div class="item-editor-body">
+<section class="item-editor-section"><h5>기본 정보</h5><div class="item-form-grid"><div class="form-row">
+        <label for="itemName">이름</label>
+        <input id="itemName" required placeholder="장비 이름">
+      </div><div class="form-row">
+        <label for="itemSlot">슬롯</label>
+        <select id="itemSlot" required onchange="syncItemWeaponFields()"></select>
+      </div><div class="form-row item-weapon-field">
+        <label for="itemWeaponCategory">무기 카테고리</label>
+        <select id="itemWeaponCategory" onchange="syncItemWeaponFields()"></select>
+      </div><div class="form-row item-armor-field">
+        <label for="itemArmorCategory">방어구 카테고리</label>
+        <select id="itemArmorCategory"></select>
+      </div><div class="form-row item-weapon-field">
+        <label for="itemHandType">착용 방식</label>
+        <input id="itemHandType" disabled>
+      </div><div class="form-row item-weapon-field">
+        <label for="itemWeaponSlotType">착용 가능 슬롯</label>
+        <input id="itemWeaponSlotType" disabled>
+      </div><div class="form-row item-weapon-field">
+        <label for="itemAttackSkill">작동스킬</label>
+        <select id="itemAttackSkill"></select>
+      </div></div></section><section class="item-editor-section"><h5>주 능력치</h5><div class="item-form-grid"><div class="form-row"><label for="itemAtk">공격력</label><input id="itemAtk" type="number" step="0.1" value="0" required></div><div class="form-row"><label for="itemMagic">마력</label><input id="itemMagic" type="number" step="0.1" value="0" required></div><div class="form-row"><label for="itemDefense">방어력</label><input id="itemDefense" type="number" step="0.1" value="0" required></div><div class="form-row"><label for="itemResistance">저항력</label><input id="itemResistance" type="number" step="0.1" value="0" required></div><div class="form-row"><label for="itemAttackRange">사정거리</label><input id="itemAttackRange" type="number" step="0.1" value="0" required></div></div></section><section class="item-editor-section"><h5>부가 능력치</h5><div class="item-form-grid"><div class="form-row"><label for="itemHp">HP</label><input id="itemHp" type="number" step="0.1" value="0" required></div><div class="form-row"><label for="itemMp">MP</label><input id="itemMp" type="number" step="0.1" value="0" required></div><div class="form-row"><label for="itemSt">ST</label><input id="itemSt" type="number" step="0.1" value="0" required></div><div class="form-row"><label for="itemSpeed">이동속도</label><input id="itemSpeed" type="number" step="0.1" value="0" required></div><div class="form-row"><label for="itemAttackSpeed">공격속도</label><input id="itemAttackSpeed" type="number" step="0.1" value="0" required></div><div class="form-row"><label for="itemCastSpeed">시전속도</label><input id="itemCastSpeed" type="number" step="0.1" value="0" required></div></div></section>
+      <section class="item-editor-section"><h5>스탯 보정</h5><p>장착 중 기본 스탯에 더합니다. 0은 저장하지 않습니다.</p><div id="itemStatModifiers" class="item-form-grid"></div></section>
+      <section class="item-editor-section"><h5>스킬 보조</h5><p>선택한 수치에 더합니다. 감소는 음수로 입력합니다. 계수·자원 비용은 선택한 항목의 단위를 사용합니다.</p>
+        <div id="itemSkillModifiers"></div>
+        <button type="button" onclick="addItemSkillModifierRow()">+ 스킬 보조 추가</button>
+      </section>
+      <p class="item-category-note">무기의 사정거리·공격속도·시전속도는 장비 카테고리 설정을 사용합니다. 작동스킬은 기존 무기 공격 연결입니다.</p>
+      </div>
+      <div class="item-modal-actions"><button id="itemDeleteButton" type="button" onclick="deleteItemFromModal()">삭제</button><div><button type="button" onclick="closeItemModal()">취소</button><button type="submit">저장</button></div></div>
+    </form>
+  </div>
+</div>
+
+<div id="skillModal" class="modal hidden">
+  <div class="modal-content skill-modal-content">
+    <header class="skill-editor-header">
+      <div>
+        <span class="skill-editor-eyebrow">SKILL EDITOR</span>
+        <h4 id="skillModalTitle">스킬 추가</h4>
+        <p>기본 정보부터 액션까지 순서대로 확인하고 편집합니다.</p>
+      </div>
+      <div class="skill-editor-header-actions">
+        <button id="skillDeleteButton" class="skill-delete-button hidden" type="button" onclick="deleteSkillFromModal()">삭제</button>
+        <button type="button" onclick="closeSkillModal()">취소</button>
+        <button id="skillSaveButton" class="skill-primary-button" type="button" onclick="saveSkillFromForm(event)">저장</button>
+      </div>
+    </header>
+    <form id="skillForm" novalidate onsubmit="saveSkillFromForm(event)">
+      <input type="hidden" id="skillEditIndex">
+      <div class="skill-editor-sections">
+        <section class="skill-editor-section">
+          <div class="skill-editor-section-heading">
+            <span class="skill-editor-section-number">01</span>
+            <div><h5>기본 정보</h5><p>목록과 전투에서 스킬을 식별하는 정보입니다.</p></div>
+          </div>
+          <div class="skill-form-grid">
+            <div class="form-row"><label for="skillName">이름</label><input id="skillName" required placeholder="스킬 이름"></div>
+            <div class="form-row"><label for="skillClassName">클래스</label><select id="skillClassName" required></select></div>
+            <div class="form-row"><label for="skillSlot">타입</label><select id="skillSlot" required onchange="updateSkillTypeFields()"><option value="basic">베이직</option><option value="active">액티브</option><option value="passive">패시브</option><option value="optional">선택 강화 (최대 3개)</option><option value="choice_team">팀편성 선택</option><option value="choice_prebattle">전투 직전 선택</option></select></div>
+            <div id="skillsImageEditor" class="skill-form-field-wide"></div>
+            <div class="form-row skill-form-field-wide"><label for="skillDescription">설명</label><textarea id="skillDescription" rows="3" placeholder="스킬 효과와 특징을 입력하세요. 목록에는 요약해서 표시됩니다."></textarea></div>
+          </div>
+        </section>
+
+        <section class="skill-editor-section">
+          <div class="skill-editor-section-heading">
+            <span class="skill-editor-section-number">02</span>
+            <div><h5>발동 설정</h5><p>스킬이 언제, 얼마나 오래 실행되는지 설정합니다.</p></div>
+          </div>
+          <div class="skill-form-grid">
+            <div class="form-row"><label for="skillCooldown">전체 재사용대기시간</label><input id="skillCooldown" type="number" min="0" step="0.1" value="0" required></div>
+            <div id="skillComboCooldownField" class="form-row hidden"><label for="skillComboCooldown">연계 재사용대기시간</label><input id="skillComboCooldown" type="number" min="0" step="0.1" value="0.5"><small>다음 연계 단계로 넘어갈 때 적용됩니다.</small></div>
+            <div class="form-row"><label for="skillCastTime">시전시간(초)</label><input id="skillCastTime" type="number" min="0" step="0.1" placeholder="비워두면 유닛 시전시간, 0은 즉시시전"></div>
+            <div class="form-row"><label for="skillCastReceivedDamagePercent">시전 중 받는 피해 (%)</label><input id="skillCastReceivedDamagePercent" type="number" min="0" step="1" value="100"></div>
+          </div>
+          <div id="skillPassiveFields" class="skill-settings-card hidden">
+            <label>고립 판정 반경 (m)<input id="skillPassive_aloneRadius" type="number" min="0.1" step="0.1" value="5"></label>
+<label>교전 주기 설정 (JSON, 비우면 미사용)<textarea id="skillPassiveCombatCycle" rows="3"></textarea></label>
+<label>반복 부활 설정 (JSON, 비우면 미사용)<textarea id="skillPassiveRevival" rows="6" oninput="updateSkillTypeFields()"></textarea></label>
+<label>치명상 형태 전환 설정 (JSON, 비우면 미사용)<textarea id="skillPassiveLethalTransformation" rows="8" oninput="updateSkillTypeFields()"></textarea></label>
+<label>반복 발동 (초, 0: 사용 안 함)<input id="skillPassiveRepeatInterval" type="number" min="0" step="0.1" value="0"></label>
+<label>선택 룬 개수 (0: 미사용)<input id="skillPassiveRuneCount" type="number" min="0" max="10" value="0"></label><label>기본 룬 ID (쉼표 구분)<input id="skillPassiveDefaultRunes"></label>
+<label>HP 치유량만큼 저주 부여 (초, 0: 사용 안 함)<input id="skillPassiveHealingCurseDuration" type="number" min="0" step="1" value="0"></label>
+<label>고립 상실 불이익 (초)<input id="skillPassive_aloneLossDuration" type="number" min="0.1" step="0.1" value="2"></label>
+<label>고립 상실 시 받는 피해 (%)<input id="skillPassive_aloneLossDamagePercent" type="number" min="0" value="130"></label>
+<div class="skill-settings-card-title">패시브 발동 조건</div>
+            <div class="skill-form-grid">
+              <label>발동 이벤트<select id="skillPassiveEvent" multiple size="3"></select><small>여러 이벤트를 함께 선택할 수 있습니다.</small></label>
+              <label>발동 확률 (%)<input id="skillPassiveChance" type="number" min="0" max="100" step="0.1" value="100"></label>
+              <label>피해 유형<select id="skillPassiveDamageType"><option value="">전체</option><option value="physical">물리</option><option value="magic">마법</option><option value="fixed">고정</option></select></label>
+              <label class="skill-check-field skill-form-field-wide"><input id="skillPassiveTargetState" type="checkbox">해로운 상태이상 대상에게 피해 배율 적용</label>
+              <label>공격 적중 시 상태이상 연장 (초)<input id="skillPassiveStateExtension" type="number" min="0" step="0.1" value="0"></label>
+              <label class="skill-check-field skill-form-field-wide"><input id="skillPassivePreserveSleep" type="checkbox">자신의 공격은 수면을 깨우지 않음</label>
+              <label class="skill-check-field skill-form-field-wide"><input id="skillPassiveSkillOnly" type="checkbox">액티브 스킬 시전에만 발동</label>
+              <label class="skill-check-field skill-form-field-wide"><input id="skillPassiveMeleeOnly" type="checkbox">근접 직접 피해에만 발동 (공격 사거리 1m 이하)</label>
+              <label class="skill-check-field skill-form-field-wide"><input id="skillPassiveBasicAttackOnly" type="checkbox">기본 공격 적중에만 발동</label>
+              <label class="skill-check-field skill-form-field-wide"><input id="skillPassivePeriodic" type="checkbox">주기 피해·회복도 발동 조건에 포함</label>
+              <label class="skill-check-field skill-form-field-wide"><input id="skillPassiveMultiplePerTick" type="checkbox">같은 전투 틱의 모든 조건 이벤트에 각각 발동</label>
+              <label class="skill-form-field-wide">대상 필수 효과 태그<input id="skillPassiveRequiredTargetTags" placeholder="예: bleed, poison"><small>입력한 모든 해로운 효과 태그가 대상에게 있어야 조건부 피해 배율이 적용됩니다.</small></label>
+              <label>조건 충족 시 주는 피해 (%)<input id="skillPassiveDamageMultiplier" type="number" min="0" step="0.1" value="100"></label>
+              <label class="skill-check-field skill-form-field-wide"><input id="skillPassiveRecentAttackersEnabled" type="checkbox">최근 고유 공격자 수에 따른 받는 피해 감소</label>
+              <label>추적 시간 (초)<input id="skillPassiveRecentAttackersWindow" type="number" min="0.1" step="0.1" value="3"></label>
+              <label>감소 시작 공격자 수<input id="skillPassiveRecentAttackersThreshold" type="number" min="2" step="1" value="2"></label>
+              <label>최초 피해 감소 (%)<input id="skillPassiveRecentAttackersInitial" type="number" min="0" max="100" step="0.1" value="10"></label>
+              <label>추가 공격자당 감소 (%p)<input id="skillPassiveRecentAttackersAdditional" type="number" min="0" max="100" step="0.1" value="3"></label>
+              <label>최대 피해 감소 (%)<input id="skillPassiveRecentAttackersMax" type="number" min="0" max="100" step="0.1" value="25"></label>
+            </div>
+            <small>조건 충족 시 즉시 실행합니다. 아래 자원 소모와 쿨타임을 적용하며, 동일 패시브는 한 전투 틱에 한 번만 발동합니다. 패시브 효과로 다른 패시브를 연쇄 발동하지 않습니다. 기절·침묵 중에도 발동하지만 사망한 유닛은 발동하지 않습니다.</small>
+          </div>
+          <label>조건·사후 자폭·부활 전용·쿨다운 감소 설정 (JSON)<textarea id="skillExecutionRules" rows="5" oninput="updateSkillTypeFields()"></textarea></label>
+          <label id="skillOptionalFields" class="hidden">선택 강화 설정 (JSON)<textarea id="skillOptionalModifier" rows="8"></textarea></label>
+          <div id="skillChoiceFields" class="skill-settings-card hidden">
+            <div class="skill-settings-card-title">선택 스킬 설정</div>
+            <p>기존 스킬을 선택지로 연결합니다. 선택하지 않으면 기본 선택지가 전투에 적용됩니다.</p>
+            <div id="skillChoiceOptions" class="skill-choice-options"></div>
+            <button type="button" onclick="addSkillChoiceOptionRow()">+ 선택지 추가</button>
+          </div>
+          <details id="skillChannelDisclosure" class="skill-editor-disclosure">
+            <summary>고급 설정 · 채널링</summary>
+            <fieldset id="skillChannelFields">
+              <legend>채널링</legend>
+              <div class="skill-form-grid">
+                <label>매회 자원 비용 (JSON)<input id="skillChannelPulseCosts" placeholder='[{"resource":"HP","mode":"maxPercent","value":5}]'></label>
+                <label>채널 시작 액션 (JSON)<textarea id="skillChannelStartActions" rows="3" placeholder="[]"></textarea></label>
+                <label>유지시간 (초, 0: 사용 안 함)<input id="skillChannelDuration" type="number" min="0" step="0.1" value="0"></label>
+                <label>적용 간격 (초)<input id="skillChannelInterval" type="number" min="0.01" step="0.01" value="1"></label>
+                <label>받는 피해 비율 (%)<input id="skillChannelReceivedDamagePercent" type="number" min="0" step="1" value="100"></label>
+                <label class="skill-check-field skill-form-field-wide"><input id="skillChannelDamage" type="checkbox" checked>피해를 받으면 채널링 중단</label>
+                <label class="skill-check-field skill-form-field-wide"><input id="skillChannelLockTarget" type="checkbox">처음 선택한 대상을 채널링 종료까지 고정</label>
+              </div>
+              <small>일반 시전 후 첫 간격이 지나면 액션을 반복합니다. 자원은 시작 시 한 번 소모하며, 쿨타임은 완료·중단 시 시작합니다. 받는 피해 비율은 채널링 중에만 적용됩니다. 기절·사망은 항상 중단하며 침묵은 장착 스킬의 채널링을 중단합니다.</small>
+            </fieldset>
+          </details>
+        </section>
+
+        <section class="skill-editor-section">
+          <div class="skill-editor-section-heading skill-editor-section-heading-actions">
+            <span class="skill-editor-section-number">03</span>
+            <div><h5>비용</h5><p>스킬 사용 시 한 번 소모할 자원을 설정합니다.</p></div>
+            <button type="button" onclick="addSkillResourceCostRow(this)">+ 자원 소모 추가</button>
+          </div>
+          <label>완료 시 소모할 소환수 수 (0: 미사용)<input id="skillSummonCostCount" type="number" min="0" max="20" value="0"></label><label>소모 Entity ID<input id="skillSummonCostEntity"></label><label>소모 종류 선택 스킬 ID<input id="skillSummonCostChoice"></label>
+          <div class="skill-resource-cost"><div id="skillResourceCosts" class="skill-resource-cost-list"></div></div>
+        </section>
+
+        <section class="skill-editor-section skill-editor-section-actions">
+          <div class="skill-editor-section-heading skill-editor-section-heading-actions">
+            <span class="skill-editor-section-number">04</span>
+            <div><h5>액션</h5><p>대상 조건, 적용 범위와 실제 효과를 순서대로 설정합니다.</p></div>
+            <button class="skill-primary-button" type="button" onclick="addSkillActionRow()">+ 액션 추가</button>
+          </div>
+          <div id="skillActions" class="skill-actions"></div>
+        </section>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="battleScreenModal" class="modal hidden">
+  <div class="battle-screen-modal-content">
+    <div class="battle-screen-header">
+      <h4>전투 화면</h4>
+      <div class="battle-screen-actions">
+        <button id="abortBattleBtn" type="button" onclick="abortBattle()" disabled>전투 중단</button>
+        <button id="quickBattleResultBtn" type="button" onclick="showImmediateBattleResult()">결과 바로 보기</button>
+        <span class="battle-speed-label">배속</span>
+        <button onclick="setSpeed(1)">x1</button>
+        <button onclick="setSpeed(2)">x2</button>
+        <button onclick="setSpeed(4)">x4</button>
+        <button type="button" onclick="closeBattleScreenModal()">닫기</button>
+      </div>
+    </div>
+    <div class="battle-screen-tabs" role="tablist" aria-label="전투 화면 탭">
+      <button id="battleStatusTabBtn" type="button" class="active" onclick="showBattleScreenTab('status')">전투 화면</button>
+      <button id="battleLogTabBtn" type="button" onclick="showBattleScreenTab('log')">전투 로그</button>
+    </div>
+    <div id="battleStatusPanel" class="battle-screen-tab-panel">
+      <div class="battle-screen-layout">
+        <div class="battle-side-panel">
+          <h4>아군 상태</h4>
+          <div id="playerStatus"></div>
+        </div>
+        <div class="battle-field-panel">
+          <canvas id="battleCanvas"></canvas>
+        </div>
+        <div class="battle-side-panel">
+          <h4 id="enemyStatusTitle">적 상태</h4>
+          <div id="enemyStatus"></div>
+        </div>
+      </div>
+    </div>
+    <div id="battleLogPanel" class="battle-screen-tab-panel battle-log-panel hidden">
+      <div id="battleEventLogList" class="battle-event-log-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="weaponCategoryModal" class="modal hidden">
+  <div class="modal-content">
+    <h4 id="weaponCategoryModalTitle">무기 카테고리 추가</h4>
+    <form id="weaponCategoryForm" onsubmit="saveWeaponCategoryFromForm(event)">
+      <input type="hidden" id="weaponCategoryEditIndex">
+      <div class="form-row">
+        <label for="weaponCategoryName">이름</label>
+        <input id="weaponCategoryName" required placeholder="한손검">
+      </div>
+      <div class="form-row">
+        <label for="weaponCategoryHandType">착용 방식</label>
+        <select id="weaponCategoryHandType" required></select>
+      </div>
+      <div class="form-row">
+        <label for="weaponCategoryAttackRange">사정거리</label>
+        <input id="weaponCategoryAttackRange" type="number" min="1" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="weaponCategoryAttackSpeed">기본 공격속도</label>
+        <input id="weaponCategoryAttackSpeed" type="number" min="0.1" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="weaponCategoryCastSpeed">기본 시전속도</label>
+        <input id="weaponCategoryCastSpeed" type="number" min="0" step="0.1" required>
+      </div>
+      <div class="form-row">
+        <label for="weaponCategoryAttackType">공격 타입</label>
+        <select id="weaponCategoryAttackType" required></select>
+      </div>
+      <div class="form-row">
+        <label for="weaponCategorySlotType">착용 가능 슬롯</label>
+        <select id="weaponCategorySlotType" required></select>
+      </div>
+      <button type="submit">저장</button>
+      <button type="button" onclick="closeWeaponCategoryModal()">취소</button>
+    </form>
+  </div>
+</div>
+
+<div id="armorCategoryModal" class="modal hidden">
+  <div class="modal-content">
+    <h4 id="armorCategoryModalTitle">방어구 카테고리 추가</h4>
+    <form id="armorCategoryForm" onsubmit="saveArmorCategoryFromForm(event)">
+      <input type="hidden" id="armorCategoryEditIndex">
+      <div class="form-row">
+        <label for="armorCategoryName">이름</label>
+        <input id="armorCategoryName" required placeholder="판금">
+      </div>
+      <button type="submit">저장</button>
+      <button type="button" onclick="closeArmorCategoryModal()">취소</button>
+    </form>
+  </div>
+</div>
+
+<section id="runePage" class="page hidden">
+  <div class="panel">
+  <h4>외부자원 관리</h4>
+  <p>소환수의 능력치·초상화·주소환수 표시와 룬의 발동 효과를 관리합니다. 소환 수·유지시간·소환자 능력치 계승은 연결된 스킬에서 설정합니다.</p>
+  <div class="data-toolbar"><label>종류 <select id="externalResourceGroup" onchange="renderExternalResources()"><option value="spirit">정령술사 · 정령</option><option value="beast">조련사 · 야수</option><option value="rune">룬술사 · 룬</option><option value="engineer">갑사 · 소환수</option><option value="puppet">인형술사 · 인형</option><option value="demon">악마 · 소환수</option></select></label></div>
+  <div id="externalEntityPanel"><button type="button" onclick="addExternalResource()">소환수 추가</button><div class="external-resource-list" id="externalResourceList"></div></div>
+  <div id="externalRunePanel" class="hidden"><h5>룬</h5><p>고정 위치에서 주기적으로 발동합니다. 연결 스킬의 시전시간·비용·재사용은 사용하지 않습니다.</p>
+  <button type="button" onclick="editRune()">새 룬</button>
+  <form id="runeForm" onsubmit="saveRune(event)">
+    <input name="editIndex" type="hidden" value="-1">
+    <label>ID<input name="id" required pattern="[a-z0-9_-]{1,80}"></label>
+    <label>이름<input name="name" required></label>
+    <label>분류<select name="family"><option value="myth">신화룬</option><option value="apocalypse">종말룬</option><option value="">기타</option></select></label>
+    <label>반경 (m)<input name="radius" type="number" min="0.001" max="100000" step="any" value="15" required></label>
+    <label>발동 주기 (초)<input name="interval" type="number" min="0.016667" max="100000" step="any" value="10" required></label>
+    <label>최초 설치 위치<select name="installationSide"><option value="ally">본체 위치 (아군)</option><option value="enemy">가장 가까운 적의 최초 위치</option></select></label>
+    <label>색상<input name="color" type="color" value="#a78bfa"></label>
+    <label>발동효과 스킬<select id="runeEffectSkill" name="effectSkillId" required></select></label>
+    <button type="submit">룬 저장</button>
+  </form>
+  <table><thead><tr><th>이름</th><th>반경</th><th>주기</th><th>설치</th><th>발동효과</th><th>관리</th></tr></thead><tbody id="runeList"></tbody></table>
+  </div></div>
+</section>
+<script src="js/logger.js?v=20260818-save-click2"></script>
+<script src="js/portrait/hair-colors.js?v=20261007-parts1"></script>
+<script src="js/portrait/imported-catalog.js?v=20261009-equipment1"></script>
+<script src="js/portrait/catalog.js?v=20261007-parts1"></script>
+<script src="js/ui.js?v=20261207-robot-final"></script>
+<script src="js/ui-portrait-editor.js?v=20261104-refactor1"></script>
+<script src="js/ui-battle-view.js?v=20261207-robot-final"></script>
+<script src="js/ui-page-navigation.js?v=20261104-refactor1"></script>
+<script src="js/portrait/bridge.js?v=20260929-bald1"></script>
+<script src="js/api.js?v=20260914-image-assets"></script>
+<script src="js/record-images.js?v=20261106-entity-portraits"></script>
+<script src="js/category.js?v=20261005-icons"></script>
+<script src="js/battle-events.js?20261118-berserker"></script>
+<script src="js/skill-channel.js?20261118-paladin"></script>
+<script src="js/skill-passives.js?20261118-paladin"></script>
+<script src="js/skill-effects.js?v=20261209-hunter-duke"></script>
+  <script src="js/skill.js?v=20261211-numbers-v2"></script>
+<script src="js/rune.js?v=20261107-rune-mount-ui"></script>
+<script src="js/skill-number-editor.js?v=20261211-types"></script>
+<script src="js/skill-editor-view.js?v=20261211-numbers-v2"></script>
+<script src="js/entity.js?v=20261207-ultimates"></script>
+<script src="js/layout.js?v=20260817-layout"></script>
+<script src="js/combat-power.js?v=20261014-v1"></script>
+<script src="js/combat-power-ui.js?v=20261014-v1"></script>
+<script src="js/equipment.js?v=20261207-robot-final"></script>
+<script src="js/equipment-editor-view.js?v=20261207-robot-final"></script>
+<script src="js/monster.js?v=20261018-duel"></script>
+<script src="js/faction.js?v=20261005-icons"></script>
+<script src="js/character.js?v=20261209-forbidden"></script>
+<script src="js/synergy.js?v=20261011-v1"></script>
+<script src="js/synergy-ui.js?v=20261015-record-images"></script>
+<script src="js/team.js?20261112-mage"></script>
+<script src="js/stats.js?v=20261014-cp-v1"></script>
+<script src="js/record.js?v=20261118-paladin"></script>
+<script src="js/battle.js?v=20261209-hunter-duke"></script>
+<script src="https://js.puter.com/v2/"></script>
+<script src="js/image-generator.js?v=20261005-image-actions"></script>
+<script src="js/icon-background.js?v=20261009"></script>
+<script src="js/icons.js?v=20261009-icon-background"></script>
+<script src="js/expected-dps.js?20261118-dancer"></script>
+<script src="js/robot.js?v=20261207-robot-final"></script>
+<script src="js/main.js?v=20261107-rune-mount-ui"></script>
+<script src="js/simulation-analysis.js?v=20261107-combinations"></script>
+<script src="js/simulation-focus.js?v=20261210"></script>
+<script src="js/simulation.js?v=20261122-focus"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/bootstrap-ui.js?v=20261011-simulation"></script>
+
+</body>
+</html>

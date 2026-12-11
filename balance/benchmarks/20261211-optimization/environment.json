@@ -1,0 +1,99 @@
+{
+  "node": "v24.21.0",
+  "platform": "win32",
+  "cpus": [
+    {
+      "model": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+      "speed": 1498,
+      "times": {
+        "user": 211125,
+        "nice": 0,
+        "sys": 169734,
+        "idle": 268515,
+        "irq": 10718
+      }
+    },
+    {
+      "model": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+      "speed": 1498,
+      "times": {
+        "user": 218765,
+        "nice": 0,
+        "sys": 140484,
+        "idle": 290031,
+        "irq": 5734
+      }
+    },
+    {
+      "model": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+      "speed": 1498,
+      "times": {
+        "user": 241640,
+        "nice": 0,
+        "sys": 154421,
+        "idle": 253218,
+        "irq": 5796
+      }
+    },
+    {
+      "model": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+      "speed": 1498,
+      "times": {
+        "user": 245156,
+        "nice": 0,
+        "sys": 136437,
+        "idle": 267687,
+        "irq": 4609
+      }
+    },
+    {
+      "model": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+      "speed": 1498,
+      "times": {
+        "user": 228125,
+        "nice": 0,
+        "sys": 165031,
+        "idle": 256125,
+        "irq": 5906
+      }
+    },
+    {
+      "model": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+      "speed": 1498,
+      "times": {
+        "user": 215140,
+        "nice": 0,
+        "sys": 149031,
+        "idle": 285109,
+        "irq": 5234
+      }
+    },
+    {
+      "model": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+      "speed": 1498,
+      "times": {
+        "user": 238125,
+        "nice": 0,
+        "sys": 148640,
+        "idle": 262515,
+        "irq": 5046
+      }
+    },
+    {
+      "model": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+      "speed": 1498,
+      "times": {
+        "user": 247734,
+        "nice": 0,
+        "sys": 134109,
+        "idle": 267437,
+        "irq": 4296
+      }
+    }
+  ],
+  "memory": 8309071872,
+  "createdAt": "2026-12-11T14:15:38.843Z",
+  "dataHash": "7be93caf12468fc24b5ee76cace938712cfe119f21fc3db19955ab3f01326be2",
+  "tasksHash": "8c0a58f5860114d9f89592485c2c18b423727f7d23421333ce3f4022144d6b18",
+  "pilotNote": "First eight tasks preserved exactly as initially measured; cases 3 and 4 include star summoner, not the later targeted mimic substitution. Cases 8+ use verified mimic ID 39."
+}

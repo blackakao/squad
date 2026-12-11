@@ -1,0 +1,585 @@
+✖ event accumulation includes the whole fight and isolates HP healing (26455.6247ms)
+✖ real summon battles credit each owner and team exactly once, retaining direct and summon analysis (1801.2183ms)
+✖ 3v3 headless battles retain six character rows with both summon lifecycles and repeatable removal (8563.7785ms)
+✖ cheer all cast time mode validates and round trips while legacy cast stat keeps explicit casts unchanged (583.4558ms)
+✖ fire revised data normalizes and equips all six skills with burst and zero cooldown attack ahead of fallback (511.8012ms)
+✖ star redesign base costs weapon ranges optional gravity and ultimate roundtrip (536.3397ms)
+✖ jester registered skills are executable and assigned without equipping reaction helper (413.5015ms)
+✖ demon summon data and entity attack references match class rules (56.2116ms)
+✖ disease skill data and self exclusions match their class rules (92.9753ms)
+✖ guardian redesigned effort and passive data preserve IDs and replace obsolete effort resource (368.039ms)
+✖ archer and sniper skill data match their class rules (262.5236ms)
+✖ saved monk and berserker resume weapon hits during full combo cooldowns (1950.9044ms)
+✖ scholar skill data remains physical and assigns passive four actives and ultimate (303.4101ms)
+✖ executioner skill data matches excitement execute and bind rules (444.1017ms)
+✖ fairy hunter skill data keeps bleed poison and character assignment (433.1412ms)
+✖ admiral skills keep approved damage fields auras and character assignment (454.6639ms)
+✖ druid cleanse skills remove typed debuffs and natural cleanse heals for every removal (483.8571ms)
+✖ druid cost classification overrides manual category supports mixed costs and free casting retains origin (518.0366ms)
+✖ druid purity and small gift reward each successful cleanse heal and never redirect full health healing (463.1077ms)
+✖ druid redesigned twelve definitions preserve old IDs and connect six base skills (395.8182ms)
+✖ marine cannon roar stuns only damaged targets and enlarges the splash (434.9696ms)
+✖ marine barrage fires one overlapping cannon per enemy and uses selected raid and roar modifiers (497.9092ms)
+✖ fiend data normalizes repeatedly with twelve supported skills and preserves new execution rules (1103.7377ms)
+✖ inquisitor definitions and renamed ascetic character preserve twelve skills and legacy definitions (879.5771ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 0
+ℹ fail 24
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37302.7826
+
+✖ failing tests:
+
+test at tests\balance-simulator.test.cjs:44:1
+✖ event accumulation includes the whole fight and isolates HP healing (26455.6247ms)
+  AssertionError [ERR_ASSERTION]: exercise beyond the UI history limit
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\balance-simulator.test.cjs:46:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\balance-simulator.test.cjs:62:1
+✖ real summon battles credit each owner and team exactly once, retaining direct and summon analysis (1801.2183ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(damage>0)
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\balance-simulator.test.cjs:80:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\balance-simulator.test.cjs:93:1
+✖ 3v3 headless battles retain six character rows with both summon lifecycles and repeatable removal (8563.7785ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(deaths.every(event=>event.target.ownerId===0 && event.target.ownerEventId>0))
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\balance-simulator.test.cjs:110:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:830:1
+✖ cheer all cast time mode validates and round trips while legacy cast stat keeps explicit casts unchanged (583.4558ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:837:247)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:1094:1
+✖ fire revised data normalizes and equips all six skills with burst and zero cooldown attack ahead of fallback (511.8012ms)
+  TypeError: Cannot read properties of null (reading 'skill')
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:1104:100)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8)
+
+test at tests\skill-engine.test.cjs:1566:1
+✖ star redesign base costs weapon ranges optional gravity and ultimate roundtrip (536.3397ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 7
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:1570:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:1773:1
+✖ jester registered skills are executable and assigned without equipping reaction helper (413.5015ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:1778:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:3894:1
+✖ demon summon data and entity attack references match class rules (56.2116ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_demon_duty',
+      'skill_class_demon_brute',
+      'skill_class_demon_summon_minions',
+      'skill_class_demon_summon_general',
+      'skill_class_demon_legion',
+      'skill_class_demon_king_ultimate',
+  +   'skill_class_demon_reliable_brute',
+  +   'skill_class_demon_great_general',
+  +   'skill_class_demon_minion_horde'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:3903:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_demon_duty', 'skill_class_demon_brute', 'skill_class_demon_summon_minions', 'skill_class_demon_summon_general', 'skill_class_demon_legion', 'skill_class_demon_king_ultimate', 'skill_class_demon_reliable_brute', 'skill_class_demon_great_general', 'skill_class_demon_minion_horde' ],
+    expected: [ 'skill_class_demon_duty', 'skill_class_demon_brute', 'skill_class_demon_summon_minions', 'skill_class_demon_summon_general', 'skill_class_demon_legion', 'skill_class_demon_king_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4628:1
+✖ disease skill data and self exclusions match their class rules (92.9753ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_disease_invisible_disease',
+      'skill_class_disease_virus',
+      'skill_class_disease_open_wound',
+      'skill_class_disease_weakening_disease',
+      'skill_class_disease_pain_amplification',
+      'skill_class_disease_incurable_ultimate',
+  +   'skill_class_disease_healing_disease',
+  +   'skill_class_disease_visible_disease',
+  +   'skill_class_disease_already_happened'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:4645:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_disease_invisible_disease', 'skill_class_disease_virus', 'skill_class_disease_open_wound', 'skill_class_disease_weakening_disease', 'skill_class_disease_pain_amplification', 'skill_class_disease_incurable_ultimate', 'skill_class_disease_healing_disease', 'skill_class_disease_visible_disease', 'skill_class_disease_already_happened' ],
+    expected: [ 'skill_class_disease_invisible_disease', 'skill_class_disease_virus', 'skill_class_disease_open_wound', 'skill_class_disease_weakening_disease', 'skill_class_disease_pain_amplification', 'skill_class_disease_incurable_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4694:1
+✖ guardian redesigned effort and passive data preserve IDs and replace obsolete effort resource (368.039ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:4698:132)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4742:1
+✖ archer and sniper skill data match their class rules (262.5236ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_sniper_solitude',
+      'skill_class_sniper_shadow',
+      'skill_class_sniper_mode',
+      'skill_class_sniper_falcon',
+      'skill_class_sniper_shot',
+  +   'skill_class_sniper_destruction_arrow'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:4750:251)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_sniper_solitude', 'skill_class_sniper_shadow', 'skill_class_sniper_mode', 'skill_class_sniper_falcon', 'skill_class_sniper_shot', 'skill_class_sniper_destruction_arrow' ],
+    expected: [ 'skill_class_sniper_solitude', 'skill_class_sniper_shadow', 'skill_class_sniper_mode', 'skill_class_sniper_falcon', 'skill_class_sniper_shot' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4787:1
+✖ saved monk and berserker resume weapon hits during full combo cooldowns (1950.9044ms)
+  AssertionError [ERR_ASSERTION]: 승려 completes combo
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:4793:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4908:1
+✖ scholar skill data remains physical and assigns passive four actives and ultimate (303.4101ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_scholar_brain_muscle',
+      'skill_class_scholar_fake_arrow',
+      'skill_class_scholar_fake_barrier',
+      'skill_class_scholar_fake_explosion',
+      'skill_class_scholar_fake_smite',
+      'skill_class_scholar_great_strength_ultimate',
+  +   'skill_class_scholar_muscle_pig',
+  +   'skill_class_scholar_slight_magic',
+  +   'skill_class_scholar_memory'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:4912:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_scholar_brain_muscle', 'skill_class_scholar_fake_arrow', 'skill_class_scholar_fake_barrier', 'skill_class_scholar_fake_explosion', 'skill_class_scholar_fake_smite', 'skill_class_scholar_great_strength_ultimate', 'skill_class_scholar_muscle_pig', 'skill_class_scholar_slight_magic', 'skill_class_scholar_memory' ],
+    expected: [ 'skill_class_scholar_brain_muscle', 'skill_class_scholar_fake_arrow', 'skill_class_scholar_fake_barrier', 'skill_class_scholar_fake_explosion', 'skill_class_scholar_fake_smite', 'skill_class_scholar_great_strength_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:4926:1
+✖ executioner skill data matches excitement execute and bind rules (444.1017ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_executioner_excitement',
+      'skill_class_executioner_execute',
+      'skill_class_executioner_bind',
+      'skill_class_executioner_blood_barrier',
+      'skill_class_executioner_smile',
+      'skill_class_executioner_execution_ultimate',
+  +   'skill_class_executioner_executioners_axe',
+  +   'skill_class_executioner_crime_city',
+  +   'skill_class_executioner_reprieve'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:4935:78)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_executioner_excitement', 'skill_class_executioner_execute', 'skill_class_executioner_bind', 'skill_class_executioner_blood_barrier', 'skill_class_executioner_smile', 'skill_class_executioner_execution_ultimate', 'skill_class_executioner_executioners_axe', 'skill_class_executioner_crime_city', 'skill_class_executioner_reprieve' ],
+    expected: [ 'skill_class_executioner_excitement', 'skill_class_executioner_execute', 'skill_class_executioner_bind', 'skill_class_executioner_blood_barrier', 'skill_class_executioner_smile', 'skill_class_executioner_execution_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5035:1
+✖ fairy hunter skill data keeps bleed poison and character assignment (433.1412ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_fairy_hunter_blood_and_poison',
+      'skill_class_fairy_hunter_sharp_arrow',
+      'skill_class_fairy_hunter_butterfly_poison',
+  +   'skill_class_fairy_hunter_poison_cycle',
+  +   'skill_class_fairy_hunter_bleed_value',
+  +   'skill_class_fairy_hunter_absolute_value'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5041:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_fairy_hunter_blood_and_poison', 'skill_class_fairy_hunter_sharp_arrow', 'skill_class_fairy_hunter_butterfly_poison', 'skill_class_fairy_hunter_poison_cycle', 'skill_class_fairy_hunter_bleed_value', 'skill_class_fairy_hunter_absolute_value' ],
+    expected: [ 'skill_class_fairy_hunter_blood_and_poison', 'skill_class_fairy_hunter_sharp_arrow', 'skill_class_fairy_hunter_butterfly_poison' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5065:1
+✖ admiral skills keep approved damage fields auras and character assignment (454.6639ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'skill_class_admiral_reload',
+      'skill_class_admiral_tidal_wave',
+      'skill_class_admiral_vortex',
+      'skill_class_admiral_sea_road',
+      'skill_class_admiral_wave',
+      'skill_class_admiral_despair_ultimate',
+  +   'skill_class_admiral_salt_water',
+  +   'skill_class_admiral_rotten_wine',
+  +   'skill_class_admiral_reload_again'
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5075:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skill_class_admiral_reload', 'skill_class_admiral_tidal_wave', 'skill_class_admiral_vortex', 'skill_class_admiral_sea_road', 'skill_class_admiral_wave', 'skill_class_admiral_despair_ultimate', 'skill_class_admiral_salt_water', 'skill_class_admiral_rotten_wine', 'skill_class_admiral_reload_again' ],
+    expected: [ 'skill_class_admiral_reload', 'skill_class_admiral_tidal_wave', 'skill_class_admiral_vortex', 'skill_class_admiral_sea_road', 'skill_class_admiral_wave', 'skill_class_admiral_despair_ultimate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5136:1
+✖ druid cleanse skills remove typed debuffs and natural cleanse heals for every removal (483.8571ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  180 !== 140
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5146:84)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 180,
+    expected: 140,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5162:1
+✖ druid cost classification overrides manual category supports mixed costs and free casting retains origin (518.0366ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  100 !== 70
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5167:115)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 100,
+    expected: 70,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5170:1
+✖ druid purity and small gift reward each successful cleanse heal and never redirect full health healing (463.1077ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  100 !== 71
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5173:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 100,
+    expected: 71,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5209:1
+✖ druid redesigned twelve definitions preserve old IDs and connect six base skills (395.8182ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5211:127)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5241:1
+✖ marine cannon roar stuns only damaged targets and enlarges the splash (434.9696ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9800 !== 9700
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5242:261)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9800,
+    expected: 9700,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5244:1
+✖ marine barrage fires one overlapping cannon per enemy and uses selected raid and roar modifiers (497.9092ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9480 !== 9220
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5246:48)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9480,
+    expected: 9220,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5682:1
+✖ fiend data normalizes repeatedly with twelve supported skills and preserves new execution rules (1103.7377ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5688:104)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\skill-engine.test.cjs:5834:1
+✖ inquisitor definitions and renamed ascetic character preserve twelve skills and legacy definitions (879.5771ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  270 !== 70
+  
+      at TestContext.<anonymous> (C:\Users\park\Desktop\project\balance\benchmarks\20261211-optimization\baseline-runtime\tests\skill-engine.test.cjs:5836:194)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 270,
+    expected: 70,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

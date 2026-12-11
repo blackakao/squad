@@ -1,0 +1,1 @@
+{"entityId": "mimic_clone", "name": "복제술사의 분신", "description": "15초간 선택된 복제 스킬과 일반 공격을 사용하는 분신.", "role": "melee", "ai": "melee", "attackType": "physical", "summonType": "temporary", "stats": {"hp": 1, "mp": 0, "st": 0, "atk": 0, "magic": 0, "defense": 0, "resistance": 0, "speed": 1, "attackSpeed": 1, "castTime": 0, "attackRange": 1}}

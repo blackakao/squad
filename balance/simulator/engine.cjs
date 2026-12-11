@@ -72,7 +72,8 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
   context.inputData = structuredClone(data);
   vm.runInContext(`
     updateBattleButton = () => {};
-    clearBattleEventLogs = () => {};
+    battlePresentationEnabled = false;
+    clearBattleEventLogs = () => { battleEventLogs = []; };
     showSkillBubble = () => {};
     showSkillAreaImpact = () => {};
     showSkillChainImpact = () => {};

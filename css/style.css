@@ -2419,3 +2419,27 @@ div.character-skill-fixed { cursor: default; }
 @media (max-width: 620px) { .synergy-fields { grid-template-columns: 1fr; } }
 
 .robot-mode-skills{grid-column:1/-1;min-width:0;padding:10px;border:1px solid #475569;border-radius:8px}.robot-mode-skill-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:600px){.robot-mode-skill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Skill management is a non-structural balance editor. */
+.skill-number-only .skill-editor-sections,
+.skill-number-only #skillDeleteButton {display:none !important;}
+#skillNumberEditor {padding:20px;}
+.skill-number-help {color:var(--text-muted,#a5afc1);margin:0 0 18px;}
+.skill-number-description {display:flex;flex-direction:column;gap:8px;}
+.skill-number-description textarea {width:100%;box-sizing:border-box;resize:vertical;}
+.skill-number-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.skill-number-grid label {display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--border-color,#384253);border-radius:8px;min-width:0;}
+.skill-number-grid label span {font-size:13px;line-height:1.5;overflow-wrap:anywhere;}
+.skill-number-grid input {width:100%;box-sizing:border-box;padding:9px;}
+@media(max-width:600px){#skillNumberEditor{padding:12px}.skill-number-grid{grid-template-columns:1fr}}
+
+.skill-type-field{border:1px solid var(--border-color,#b7c1ce);border-radius:8px;padding:12px;min-width:0}
+.skill-type-segments{display:flex;gap:0;margin:8px 0}
+.skill-type-segments label{position:relative;flex:1;cursor:pointer}
+.skill-type-segments input{position:absolute;opacity:0;width:1px;height:1px}
+.skill-type-segments span{display:block;padding:9px;text-align:center;border:1px solid #9caabd}
+.skill-type-segments input:checked+span{background:#1769e0;color:white;border-color:#1769e0}
+.skill-type-segments input:focus-visible+span{outline:2px solid #111;outline-offset:2px}
+.skill-cost-amount{display:flex;flex-direction:column;gap:6px}
+
+.skill-number-grid .skill-type-segments label{padding:0;border:0;border-radius:0;display:block}

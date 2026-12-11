@@ -1,0 +1,1 @@
+Real browser gameLoop including rendering: 3 fixtures, full events and contribution comparison passed. Python unittest: OK, 90.249s.

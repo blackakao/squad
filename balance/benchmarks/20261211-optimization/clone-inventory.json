@@ -1,0 +1,392 @@
+[
+  {
+    "file": "js/battle-events.js",
+    "line": 57,
+    "function": "getBattleContribution",
+    "code": "const row = structuredClone(entry?.row || {direct:emptyBattleContribution(),summon:emptyBattleContribution(),groups:[]});"
+  },
+  {
+    "file": "js/battle.js",
+    "line": 279,
+    "function": "createSummonedBattleUnit",
+    "code": "if (skill?.selfClone) {unit.role=source.role;unit.ai=source.ai || source.role;unit.skillIds=(source.skillIds ?? []).filter(id=>!isUltimateSkill(getSkillById(id)));unit.skillSelections=structuredClone(source.skillSelections ?? {});unit.portrait=source.portrait;unit.attackType=source.attackType;unit.attackRange=source.attackRange;unit.attackSpeed=sou"
+  },
+  {
+    "file": "js/battle.js",
+    "line": 812,
+    "function": "prepareBattleSession",
+    "code": "battleEntitySnapshot = structuredClone(entitiesJson);"
+  },
+  {
+    "file": "js/battle.js",
+    "line": 1455,
+    "function": "resolveSkillCast",
+    "code": "for (const row of skill.delayedActions ?? []) (unit.delayedSkillActions ??= []).push({remainingTicks:Math.max(1,Math.ceil(row.delay*BASE_ATTACK_COOLDOWN)),actions:structuredClone(row.actions),skill});"
+  },
+  {
+    "file": "js/battle.js",
+    "line": 1605,
+    "function": "getIndependentWeaponSkill",
+    "code": "const skill=structuredClone(getRuntimeItemSkill(unit,base));"
+  },
+  {
+    "file": "js/battle.js",
+    "line": 1736,
+    "function": "createBattleField",
+    "code": "const snapshot=structuredClone(definition);snapshot._actionIndex=skill?.actions?.indexOf(action) ?? -1;"
+  },
+  {
+    "file": "js/battle.js",
+    "line": 2021,
+    "function": "prepareCountedBasicAttack",
+    "code": "const result=structuredClone(skill);result._basicCyclePrepared=true;"
+  },
+  {
+    "file": "js/battle.js",
+    "line": 2026,
+    "function": "prepareCountedBasicAttack",
+    "code": "for(let i=1;i<repeats;i++) result.actions.push(...structuredClone(extra));"
+  },
+  {
+    "file": "js/character.js",
+    "line": 110,
+    "function": "openCharacterModal",
+    "code": "characterChoiceSelections = structuredClone(character?.skillSelections ?? {});"
+  },
+  {
+    "file": "js/character.js",
+    "line": 177,
+    "function": "saveCharacterFromForm",
+    "code": "...structuredClone(previousCharacter ?? {}),"
+  },
+  {
+    "file": "js/character.js",
+    "line": 183,
+    "function": "saveCharacterFromForm",
+    "code": "skillSelections: structuredClone(characterChoiceSelections),"
+  },
+  {
+    "file": "js/character.js",
+    "line": 184,
+    "function": "saveCharacterFromForm",
+    "code": "equipmentRules: structuredClone(previousCharacter?.equipmentRules ?? normalizeEquipmentRules()),"
+  },
+  {
+    "file": "js/character.js",
+    "line": 185,
+    "function": "saveCharacterFromForm",
+    "code": "battleRules: structuredClone(previousCharacter?.battleRules ?? normalizeBattleRules()),"
+  },
+  {
+    "file": "js/character.js",
+    "line": 186,
+    "function": "saveCharacterFromForm",
+    "code": "customResources: structuredClone(previousCharacter?.customResources ?? []),"
+  },
+  {
+    "file": "js/character.js",
+    "line": 326,
+    "function": "renderCharacterCurrentDetails",
+    "code": "const character = applyCharacterStatAbilities({...structuredClone(saved), name: characterNameEl.value.trim(), role: characterRoleEl.value,"
+  },
+  {
+    "file": "js/character.js",
+    "line": 327,
+    "function": "renderCharacterCurrentDetails",
+    "code": "skillIds: getCharacterSelectedSkillIds(), skillSelections: structuredClone(characterChoiceSelections)});"
+  },
+  {
+    "file": "js/character.js",
+    "line": 456,
+    "function": "createCharacter",
+    "code": "skillSelections: structuredClone(derivedCharacter.skillSelections ?? {}),"
+  },
+  {
+    "file": "js/entity.js",
+    "line": 205,
+    "function": "copyEntityFromAction",
+    "code": "const copy = structuredClone(original);"
+  },
+  {
+    "file": "js/equipment.js",
+    "line": 602,
+    "function": "deleteItemFromModal",
+    "code": "const cleaned=structuredClone(rawCharacters);"
+  },
+  {
+    "file": "js/expected-dps.js",
+    "line": 5,
+    "function": "createDpsPreviewUnit",
+    "code": "const build = applyCharacterStatAbilities({...structuredClone(character), runtimeSynergyModifiers:{}});"
+  },
+  {
+    "file": "js/expected-dps.js",
+    "line": 9,
+    "function": "createDpsPreviewUnit",
+    "code": "customResources:createBattleCustomResources(build.customResources), skillSelections:structuredClone(build.skillSelections ?? {}),"
+  },
+  {
+    "file": "js/expected-dps.js",
+    "line": 135,
+    "function": "getWeaponDpsPreviews",
+    "code": "const draft=structuredClone(character);"
+  },
+  {
+    "file": "js/expected-dps.js",
+    "line": 157,
+    "function": "updateCharacterSkillDpsTooltip",
+    "code": "const draft={...structuredClone(saved || {}),name:characterNameEl.value.trim(),role:characterRoleEl.value,"
+  },
+  {
+    "file": "js/expected-dps.js",
+    "line": 159,
+    "function": "updateCharacterSkillDpsTooltip",
+    "code": "skillSelections:structuredClone(characterChoiceSelections),"
+  },
+  {
+    "file": "js/record.js",
+    "line": 40,
+    "function": "normalizeRecordJson",
+    "code": "...(member.contribution ? {eventId:member.eventId,contribution:structuredClone(member.contribution),"
+  },
+  {
+    "file": "js/record.js",
+    "line": 53,
+    "function": "normalizeRecordJson",
+    "code": "activeSynergies: structuredClone(record.activeSynergies || {player:[], enemy:[]}),"
+  },
+  {
+    "file": "js/record.js",
+    "line": 276,
+    "function": "createBattleRecord",
+    "code": "activeSynergies: typeof activeBattleSynergies === \"undefined\" ? {player:[], enemy:[]} : structuredClone(activeBattleSynergies),"
+  },
+  {
+    "file": "js/robot.js",
+    "line": 69,
+    "function": "applyRobotSkillModules",
+    "code": "const copy=structuredClone(skill);copy._robotModulesApplied=true;const id=skill.id.replace(\"skill_class_robot_\",\"\");"
+  },
+  {
+    "file": "js/rune.js",
+    "line": 41,
+    "function": "resetBattleRunes",
+    "code": "battleRuneCatalog=runesJson.map(rune=>({...structuredClone(rune),effectSkill:structuredClone(getRuneEffectSkill(rune))}));"
+  },
+  {
+    "file": "js/rune.js",
+    "line": 46,
+    "function": "installRuneLoadout",
+    "code": "battleRuneCatalog ??= runesJson.map(rune=>({...structuredClone(rune),effectSkill:structuredClone(getRuneEffectSkill(rune))}));"
+  },
+  {
+    "file": "js/rune.js",
+    "line": 55,
+    "function": "installRuneLoadout",
+    "code": "const installed=structuredClone(definition);installed.interval=Math.max(1/BASE_ATTACK_COOLDOWN,installed.interval-reduction);"
+  },
+  {
+    "file": "js/skill-channel.js",
+    "line": 48,
+    "function": "startBattleChannel",
+    "code": "skill=structuredClone(skill);"
+  },
+  {
+    "file": "js/skill-effects.js",
+    "line": 703,
+    "function": "getFormSkill",
+    "code": "return {...structuredClone(next),id:skill.id,formVariantId:next.id,internal:false,icon:next.icon || skill.icon,damageStorageFollowup:true,actions:next.actions.map(action=>({...structuredClone(action),coefficients:action.coefficients.map(c=>c.field === \"storedDamage\" ? {type:\"fixed\",value:unit.damageStorage.amount*percent/100} : c)}))};"
+  },
+  {
+    "file": "js/skill-effects.js",
+    "line": 1756,
+    "function": "executeSoulSkill",
+    "code": "skillIds:source.skillIds.filter(id=>!isUltimateSkill(getSkillById(id))),skillSelections:structuredClone(source.skillSelections ?? {}),weaponAttacks:structuredClone(source.weaponAttacks ?? []),portrait:source.portrait,x:source.x+COLLISION_DISTANCE,y:source.y};"
+  },
+  {
+    "file": "js/skill-effects.js",
+    "line": 1819,
+    "function": "modifyFairySkill",
+    "code": "const result=structuredClone(skill);"
+  },
+  {
+    "file": "js/skill-number-editor.js",
+    "line": 85,
+    "function": "saveSkillNumberEditor",
+    "code": "const changed=structuredClone(previous);"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 302,
+    "function": "normalizeSkillExecutionRules",
+    "code": "return {...(skill.robotCycle ? {robotCycle:structuredClone(skill.robotCycle)} : {}),...(skill.robotMode ? {robotMode:String(skill.robotMode)} : {}),...(skill.copyChoice ? {copyChoice:true} : {}),...(skill.mimicRule ? {mimicRule:structuredClone(skill.mimicRule)} : {}),...(skill.selfClone ? {selfClone:true} : {}),...(skill.puppetRule ? {puppetRule:st"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 383,
+    "function": "normalizeSelectionModifier",
+    "code": "...(modifier.puppetModifier ? {puppetModifier:structuredClone(modifier.puppetModifier)} : {}),...(modifier.robotModifier ? {robotModifier:structuredClone(modifier.robotModifier)} : {}),...(modifier.mimicModifier ? {mimicModifier:structuredClone(modifier.mimicModifier)} : {}),seedGrowthOnly:modifier.seedGrowthOnly === true,backShieldSlot:modifier.ba"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 990,
+    "function": "normalizeSkillCombo",
+    "code": "...(stage.resourceCosts ? {resourceCosts:structuredClone(stage.resourceCosts)} : {}),"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 1153,
+    "function": "getRuntimeItemSkill",
+    "code": "result ??= structuredClone(skill);"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 1203,
+    "function": "getRuntimeSelectionSkill",
+    "code": "if (skill?.id === \"skill_class_taboo_attack\" && hasTabooOption(unit,\"void_land\")) {skill=structuredClone(skill);for(const action of skill.actions ?? [])action.area=3;}"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 1206,
+    "function": "getRuntimeSelectionSkill",
+    "code": "skill=structuredClone(skill);for (const action of skill.actions ?? []) if (action.type === \"heal\") {action.target=\"self\";for(const coefficient of action.coefficients ?? []) coefficient.value*=2;}"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 1210,
+    "function": "getRuntimeSelectionSkill",
+    "code": "const result=structuredClone(skill);"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 1222,
+    "function": "getRuntimeSelectionSkill",
+    "code": "if (result.channel?.duration>0) result.channel.startActions=[...(result.channel.startActions ?? []),...modifiers.flatMap(m=>m.channelStartActions).map(action=>structuredClone(action))];"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 1250,
+    "function": "getRuntimeSelectionSkill",
+    "code": "const next=reuseActionCopies ? action : structuredClone(action);"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 1338,
+    "function": "getRuntimeSelectionSkill",
+    "code": "if (percent>0) for (const stat of [\"defense\",\"resistance\"]) result.actions.push({...structuredClone(action),effect:{id:`${action.effect.id}_${stat}`,name:action.effect.name,stat,sourceStat:stat,mode:\"convert\",sourceCasterStat:true,value:percent,linkedEffectId:action.effect.id,polarity:\"beneficial\"}});"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 1340,
+    "function": "getRuntimeSelectionSkill",
+    "code": "result.actions.push(...modifiers.flatMap(modifier=>modifier.additionalActions).map(action=>structuredClone(action)));"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 1468,
+    "function": "copyUnitSkill",
+    "code": "const copy = structuredClone(original);"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 2250,
+    "function": "applyBattleEquipmentLoadout",
+    "code": "if (applied.attributes) target.attributes=structuredClone(applied.attributes);"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 2251,
+    "function": "applyBattleEquipmentLoadout",
+    "code": "target.itemSkillModifiers=structuredClone(applied.itemSkillModifiers ?? []);"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 2252,
+    "function": "applyBattleEquipmentLoadout",
+    "code": "target.weaponAttacks=structuredClone(applied.weaponAttacks ?? []);"
+  },
+  {
+    "file": "js/skill.js",
+    "line": 3049,
+    "function": "makeMimicSkill",
+    "code": "const copy=structuredClone(original);copy.id=slot.id;copy.mimicOriginal=original.id;copy.slot=\"active\";"
+  },
+  {
+    "file": "js/team.js",
+    "line": 76,
+    "function": "snapshotActiveBattleSideRules",
+    "code": "return structuredClone(activeBattleSideRules);"
+  },
+  {
+    "file": "balance/simulator/build-context.cjs",
+    "line": 13,
+    "function": "module",
+    "code": "context.data = structuredClone(data);"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 72,
+    "function": "createEngine",
+    "code": "context.inputData = structuredClone(data);"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 82,
+    "function": "createEngine",
+    "code": "entitiesJson = structuredClone(inputData.entities);"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 93,
+    "function": "createEngine",
+    "code": "globalThis.getSimulationSynergies = () => structuredClone(activeBattleSynergies);"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 102,
+    "function": "createEngine",
+    "code": "return {characterId:id,name:character.name,character:structuredClone(character),"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 122,
+    "function": "createEngine",
+    "code": "return {attributes:createCharacterAttributes(variant.attributes),skillIds,equipment,skillSelections:structuredClone(base.skillSelections)};"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 160,
+    "function": "createEngine",
+    "code": "if(focus)previous=context.focusApply(focus.characterId,structuredClone(focus.variant));"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 169,
+    "function": "createEngine",
+    "code": "if (trace) events.push(structuredClone(event));"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 194,
+    "function": "createEngine",
+    "code": "const contribution = structuredClone(context.getBattleContribution(unit,duration));"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 208,
+    "function": "createEngine",
+    "code": "return {runBattle,roster:structuredClone(context.roster),"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 209,
+    "function": "createEngine",
+    "code": "focusCatalog:id=>structuredClone(context.focusCatalog(id)),"
+  },
+  {
+    "file": "balance/simulator/engine.cjs",
+    "line": 210,
+    "function": "createEngine",
+    "code": "normalizeFocus:(id,variant)=>structuredClone(context.focusNormalize(id,structuredClone(variant))),"
+  }
+]

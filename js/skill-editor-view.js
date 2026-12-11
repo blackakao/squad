@@ -77,7 +77,7 @@ function captureSkillFormState() {
     checked: field.checked,
     selected: field instanceof HTMLSelectElement && field.multiple ? [...field.selectedOptions].map(option => option.value) : undefined
   }));
-  return JSON.stringify({ fields, icon: getRecordImageSelection("skills") });
+  return JSON.stringify({ fields, icon: skillModalEl.classList.contains("skill-number-only") ? "" : getRecordImageSelection("skills") });
 }
 
 function isSkillFormDirty() {
@@ -85,38 +85,13 @@ function isSkillFormDirty() {
 }
 
 function openSkillModal(index = "") {
-  const skill = skillsJson[index];
-  skillModalTitleEl.innerText = skill ? "스킬 수정" : "스킬 추가";
-  skillEditIndexEl.value = skill ? index : "";
-  skillNameEl.value = skill?.name ?? "";
-  const classNames = getAssignableSkillClassNames();
-  const selectedClass = inferSkillClassName(skill) || "공용";
-  skillClassNameEl.innerHTML = [...new Set(["공용", ...classNames, selectedClass])].map(className => `<option value="${escapeHtml(className)}">${escapeHtml(className)}</option>`).join("");
-  skillClassNameEl.value = selectedClass;
-  openRecordImageEditor('skills', skill?.icon);
-  skillDescriptionEl.value = skill?.description ?? "";
-  skillSlotEl.value = skill?.slot ?? "active";
-  skillCooldownEl.value = skill?.cooldown ?? 0;
-  const combo=normalizeSkillCombo(skill?.combo);
-  skillComboCooldownEl.value=combo?.stepCooldown ?? 0.5;
-  skillComboCooldownFieldEl.classList.toggle("hidden",!combo);
-  skillCastTimeEl.value = skill?.castTime ?? "";
-  skillCastReceivedDamagePercentEl.value = skill?.castReceivedDamagePercent ?? 100;
-  document.getElementById("skillExecutionRules").value=JSON.stringify(normalizeSkillExecutionRules(skill),null,2);
-  renderPassiveTriggerForm(skill);
-  document.getElementById("skillOptionalModifier").value=JSON.stringify(skill?.selectionModifier ?? {targetSkillIds:[]},null,2);
-  renderSkillChoiceOptions(skill?.choice);
-  renderSkillChannelForm(skill);
-  const channelDisclosure = document.getElementById("skillChannelDisclosure");
-  if (channelDisclosure) channelDisclosure.open = Number(skill?.channel?.duration ?? 0) > 0;
-  renderSkillResourceCostsToForm(skill?.resourceCosts ?? normalizeSkillResourceCosts(skill));
-  document.getElementById("skillSummonCostCount").value=skill?.summonCost?.count ?? 0;
-  document.getElementById("skillSummonCostEntity").value=skill?.summonCost?.entityId ?? "";
-  document.getElementById("skillSummonCostChoice").value=skill?.summonCost?.choiceSkillId ?? "";
-  renderSkillActionRows(skill?.actions ?? [createDefaultAction()]);
-  skillDeleteButtonEl?.classList.toggle("hidden", !skill || isDefaultSkill(skill.id));
+  const skill=skillsJson[index];
+  if (!skill) return;
+  skillEditIndexEl.value=String(index);
+  skillNameEl.value=skill.name;
+  renderSkillNumberEditor(skill);
   skillModalEl.classList.remove("hidden");
-  skillFormInitialState = captureSkillFormState();
+  skillFormInitialState=captureSkillFormState();
 }
 
 function getChoiceTargetSkillOptions(selected = "") {
