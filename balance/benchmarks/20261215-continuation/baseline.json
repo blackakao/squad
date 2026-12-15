@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-15T14:23:45.544Z",
+  "commit": "e57de8b13ddeee00cc3dc13e8574924c022e31e3",
+  "node": "v24.21.0",
+  "cpu": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+  "memory": 8309071872,
+  "inputHash": "7be93caf12468fc24b5ee76cace938712cfe119f21fc3db19955ab3f01326be2",
+  "sources": {
+    "js/portrait/hair-colors.js": "43147391cc68a9f7fcd7ecfc8798b1f00b118c83803c9a2e4a0ea4f7583ebeef",
+    "js/portrait/imported-catalog.js": "9a0d93c2e11f158ed6647aafa23bb61f185ebf5d2ac9151bbcfb981ddf10352e",
+    "js/portrait/catalog.js": "7fb23314262c73f0ba46a85a00200da7ccf667ac5d5af03bd443e47d11b0d148",
+    "js/ui.js": "6ba85ea130afac4fb4a8286388d7da0d33eb6c61ea02e0121d0a71466d559080",
+    "js/category.js": "e272f2cea89dfbd3b0243abcc3ca5595aedfb5e35c8cb7e30fcb09b5daf4a0cb",
+    "js/battle-events.js": "500f6d370848a99f352b3282b1c389f2aca47d5899d1160412a8d1039f2af574",
+    "js/skill-channel.js": "09cfdc5ca7ef98a868642e18f325ef7260e49e6a60c5e71bec5ff557e0205fe3",
+    "js/skill-passives.js": "a9bbcd5eaaf6c9901eac55a402f03ca7fb83ff07a6c6d13b46bf1fc8903365ab",
+    "js/skill-effects.js": "d8f8e076776dfd0e9bf85ff1b79e503b2dde7113bea423d0fa3d32c0253f2729",
+    "js/skill.js": "f05b9e2562ade36a41ac8d03debd88d72959010bcfeafa3981bb74b9bd50a736",
+    "js/rune.js": "4400496c8ba0823c8edb358a049b1cd7bb7683905f8148d8ca5cc3c785d40bf3",
+    "js/entity.js": "1c8c1f54db454e44b5e38c8c8e4d57ef598a986d12a04c82f5ddca2d22e754ac",
+    "js/equipment.js": "622dcbf55a653a5091d8e35b7a6e407d3d9caf2f033c0c493242c972499866df",
+    "js/robot.js": "789f0afe30fffc2dc1dad7fca5a76c21f264f1887d332f88ef03d9d9fea76ffe",
+    "js/monster.js": "540e6bb207d0b6eb330ed90abe113027c946088f61b71eda72658f285eda4a5e",
+    "js/faction.js": "ecbd78f896f894198d08b55cc391364af017a1ab515485ed3a3469715d867f42",
+    "js/character.js": "83ebff29f9d1f5ebdd207996db475ed79973fb7444ff67830048860dc4dac238",
+    "js/synergy.js": "75ee8f06d65d7b7eafe887792d485af1d1ee6781832371aabfa940b190c2f6ea",
+    "js/team.js": "817251eb35321b32c90070c3552a91237f2b8cc94945b9c3f4aa1900e7d387e5",
+    "js/stats.js": "631d68a540a873d69b61e77ac2c6c3cae17482e6e8123d7d9e75f131197dc549",
+    "js/battle.js": "c9eebc3657e8ebbc4934368d4b8ba77dfc6c053d0ed2d923a265de7244ff9533"
+  },
+  "thousandBattleApproval": false
+}

@@ -41,7 +41,7 @@ function renderBattleSkillRow(unit) {
     const reloadText=reload ? ` · 장전 ${unit.reloadCharges?.[skill.id] ?? 0}초 · 다음 시전 ${reload.seconds.toFixed(1)}초${reload.free ? " · MP 무료" : reload.bonus ? " · 추가 즉시시전" : ""}` : "";
     const chainText=skill.killChain ? isKillChainOpen(unit,skill) ? ` · 재처형 ${Math.ceil((unit.killChainWindows.get(skill.id)-combatEventTick)/BASE_ATTACK_COOLDOWN*10)/10}초 · HP 제한 없음` : (unit.skillUseCounts?.[skill.id] || 0)>0 ? " · 재사용 종료" : ` · 대상 HP ${skill.killChain.initialTargetHpBelow}% 미만` : "";
     const tooltip = `${skill.name}${chainText}${ultimateText}${reloadText}${conversionText}${comboText}${effortText}${weaponText}${activationText}${remaining > 0 ? ` · ${seconds}초` : ""}`;
-    return `<span class="battle-skill-tooltip" data-tooltip="${escapeHtml(tooltip)}" tabindex="0" aria-label="${escapeHtml(tooltip)}">
+    return `<span class="battle-skill-tooltip" data-status-key="skill:${escapeHtml(skill.id)}" data-tooltip="${escapeHtml(tooltip)}" tabindex="0" aria-label="${escapeHtml(tooltip)}">
       <span class="battle-skill-icon" aria-hidden="true">
         ${icon ? `<img src="${escapeHtml(icon)}" alt="" onerror="this.hidden=true">` : `<span class="battle-skill-placeholder">${escapeHtml(String(skill.name).slice(0, 1))}</span>`}
         ${remaining > 0 ? `<span class="battle-skill-cooldown" style="--cooldown-angle:${angle}deg"></span><span class="battle-skill-time">${seconds}</span>` : ""}
@@ -53,14 +53,17 @@ function renderBattleSkillRow(unit) {
 }
 
 let battleSkillTooltipEl = null;
+let battleSkillTooltipTarget = null;
 
 function hideBattleSkillTooltip() {
+  battleSkillTooltipTarget = null;
   if (battleSkillTooltipEl) battleSkillTooltipEl.hidden = true;
 }
 
 function showBattleSkillTooltip(target, clientX, clientY) {
   const label = target?.dataset?.tooltip;
   if (!label) return hideBattleSkillTooltip();
+  battleSkillTooltipTarget = target;
   if (!battleSkillTooltipEl) {
     battleSkillTooltipEl = document.createElement("div");
     battleSkillTooltipEl.className = "battle-skill-floating-tooltip";
@@ -98,6 +101,13 @@ const MAIN_SUMMON_STATUS_ENTITY_IDS = new Set([
   'demon_brute'
 ]);
 
+const battleStatusUnitKeys = new WeakMap();
+let nextBattleStatusUnitKey = 0;
+function getBattleStatusUnitKey(unit) {
+  if (!battleStatusUnitKeys.has(unit)) battleStatusUnitKeys.set(unit, ++nextBattleStatusUnitKey);
+  return battleStatusUnitKeys.get(unit);
+}
+
 function renderStatus(units, colorResolver, summonRows = false) {
   return units.filter(unit => summonRows ? unit.isSummon : !unit.isSummon).map(unit => {
     const companions = summonRows ? [] : units.filter(summon => summon.isSummon && !summon.removed && !summon.fusedInto
@@ -132,7 +142,7 @@ function renderStatus(units, colorResolver, summonRows = false) {
     const reviveProtectionText = unit.reviveInvulnerableTicks > 0 ? ` · 부활 무적 ${(unit.reviveInvulnerableTicks / BASE_ATTACK_COOLDOWN).toFixed(1)}초` : "";
 
     return `
-      <div class="unit-status${summonRows ? ' main-summon-status' : ''}">
+      <div data-status-key="unit:${getBattleStatusUnitKey(unit)}" class="unit-status${summonRows ? ' main-summon-status' : ''}">
         <div>${summonRows ? `<span class="main-summon-label">↳ 주소환수 · ${escapeHtml((unit.owner ?? unit.summoner)?.name ?? '')}</span> ` : ''}${escapeHtml(unit.name)} (${getRoleLabel(unit.role)})${!unit.alive ? ' · 전투 불능' : unit.suspendedTicks>0 ? ' · 일시 비활성' : ''}${reviveProtectionText}${defeatStateText}${formText ? ` · ${escapeHtml(formText)}` : ""}</div>
         <div class="hp-track">
           <div class="hp-fill" style="width:${hpRatio}%; background:${colorResolver(unit)};"></div>
@@ -161,9 +171,84 @@ function renderStatus(units, colorResolver, summonRows = false) {
   }).join("");
 }
 
-function updateStatusUI() {
-  playerStatusEl.innerHTML = renderStatus(playerSquad, unit => getRoleColor(unit.role));
-  enemyStatusEl.innerHTML = renderStatus(enemySquad, () => "red");
+// Patch only changed presentation values. Keys retain unit/skill identity when
+// summons, forms or cooldown overlays change; no combat state is cached here.
+function patchBattleStatusChildren(parent, desired) {
+  const key = node => node.nodeType === 1
+    ? node.getAttribute("data-status-key") || `${node.tagName}:${node.classList[0] || ""}`
+    : `node:${node.nodeType}`;
+  const old = Array.from(parent.childNodes);
+  const used = new Set();
+  let cursor = parent.firstChild;
+  for (const next of Array.from(desired.childNodes)) {
+    const match = old.find(node => !used.has(node) && node.nodeType === next.nodeType && key(node) === key(next));
+    const node = match || next.cloneNode(true);
+    if (match) {
+      used.add(node);
+      if (node.nodeType === 1) {
+        for (const attr of Array.from(node.attributes)) {
+          // Preserve the image error fallback until its source changes.
+          if (attr.name === "hidden" && node.tagName === "IMG" && node.getAttribute("src") === next.getAttribute("src")) continue;
+          if (!next.hasAttribute(attr.name)) node.removeAttribute(attr.name);
+        }
+        for (const attr of next.attributes) if (node.getAttribute(attr.name) !== attr.value) node.setAttribute(attr.name, attr.value);
+        patchBattleStatusChildren(node, next);
+      } else if (node.nodeValue !== next.nodeValue) node.nodeValue = next.nodeValue;
+    }
+    if (node !== cursor) parent.insertBefore(node, cursor);
+    cursor = node.nextSibling;
+  }
+  for (const node of old) if (!used.has(node)) node.remove();
+}
+
+const battleStatusPanelCache = new WeakMap();
+function updateBattleStatusPanel(panel, html) {
+  const tokens = html.match(/<[^>]+>|[^<]+/g) || [];
+  const shape = token => token[0] !== "<" ? "text" : token.startsWith("</") ? token
+    : `${token.match(/^<([^\s>]+)/)?.[1]}:${token.match(/data-status-key="([^"]*)"/)?.[1] || ""}:${token.match(/class="([^" ]*)/)?.[1] || ""}`;
+  const previous = battleStatusPanelCache.get(panel);
+  const template = document.createElement("template");
+  if (previous && previous.tokens.length === tokens.length && tokens.every((token, i) => shape(token) === shape(previous.tokens[i]))) {
+    const textDecoder = document.createElement("textarea");
+    tokens.forEach((token, i) => {
+      if (token === previous.tokens[i] || token.startsWith("</")) return;
+      const node = previous.nodes[i];
+      if (node.nodeType === 3) {
+        textDecoder.innerHTML = token;
+        if (node.nodeValue !== textDecoder.value) node.nodeValue = textDecoder.value;
+      } else {
+        template.innerHTML = token;
+        const next = template.content.firstChild;
+        for (const attr of Array.from(node.attributes)) {
+          if (attr.name === "hidden" && node.tagName === "IMG" && node.getAttribute("src") === next.getAttribute("src")) continue;
+          if (!next.hasAttribute(attr.name)) node.removeAttribute(attr.name);
+        }
+        for (const attr of next.attributes) if (node.getAttribute(attr.name) !== attr.value) node.setAttribute(attr.name, attr.value);
+      }
+    });
+    previous.tokens = tokens;
+    return;
+  }
+  template.innerHTML = html;
+  patchBattleStatusChildren(panel, template.content);
+  const walker = document.createTreeWalker(panel, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  const nodes = tokens.map(token => token.startsWith("</") ? null : walker.nextNode());
+  battleStatusPanelCache.set(panel, {tokens, nodes});
+}
+
+const BATTLE_STATUS_REFRESH_MS = 100;
+let lastBattleStatusRefreshAt = -Infinity;
+function updateStatusUI(force = true) {
+  const now = performance.now();
+  // Only ordinary playback is rate limited. Lifecycle/UI callers stay immediate.
+  if (!force && isBattleRunning && now - lastBattleStatusRefreshAt < BATTLE_STATUS_REFRESH_MS) return;
+  lastBattleStatusRefreshAt = now;
+  updateBattleStatusPanel(playerStatusEl, renderStatus(playerSquad, unit => getRoleColor(unit.role)));
+  updateBattleStatusPanel(enemyStatusEl, renderStatus(enemySquad, () => "red"));
+  if (battleSkillTooltipTarget && battleSkillTooltipEl && !battleSkillTooltipEl.hidden) {
+    if (!battleSkillTooltipTarget.isConnected) hideBattleSkillTooltip();
+    else battleSkillTooltipEl.textContent = battleSkillTooltipTarget.dataset.tooltip;
+  }
 }
 
 
@@ -185,12 +270,16 @@ function renderBattleEventLogs() {
   if (!battleEventLogs.length || rendered > battleEventLogs.length) {
     list.innerHTML = '';
     list.dataset.renderedCount = '0';
-    list.scrollTop = 0;
+    if (selectedBattleScreenTab === "log") list.scrollTop = 0;
   }
+  // Keep event data current, but do not build hidden rows or force layout in
+  // the combat tick. Opening the log tab calls this function to catch up.
+  if (selectedBattleScreenTab !== "log") return;
   const count = Number(list.dataset.renderedCount) || 0;
   const pending = battleEventLogs.slice(count).reverse();
   if (!pending.length) return;
-  const previousTop = list.scrollTop, previousHeight = list.scrollHeight;
+  const previousTop = list.scrollTop;
+  const previousHeight = previousTop > 0 ? list.scrollHeight : 0;
   list.insertAdjacentHTML('afterbegin', pending.map(renderBattleActionLogRow).join(''));
   list.dataset.renderedCount = String(battleEventLogs.length);
   if (previousTop > 0) list.scrollTop = previousTop + list.scrollHeight - previousHeight;

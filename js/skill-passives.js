@@ -123,6 +123,11 @@ function updateRepeatingPassives(unit) {
     applyActionHeal(unit,unit,{healResource:rule.to,coefficients:[{type:"fixed",value:rule.gain}]},option);
   }
   for (const base of resolveSelectedSkillIds(unit.skillIds,unit.skillSelections).map(getSkillById)) {
+    // Selection modifiers only adjust an existing positive repeat interval.
+    // Copy slots can replace the entire skill, so retain their runtime path.
+    // Do not cache transformed objects across ticks or passive applications:
+    // the preceding passive may change resources, effects or equipment.
+    if (base?.slot !== "passive" || (!base.copyChoice && !(Number(base.passiveTrigger?.repeatInterval)>0))) continue;
     const passive=base?.slot === "passive" ? getRuntimeSelectionSkill(unit,base) : base;
     const seconds=Number(passive?.passiveTrigger?.repeatInterval) || 0;
     if (passive?.slot !== "passive" || !(seconds>0) || !isSkillExecutable(passive) || isUnitSkillDisabled(unit,passive)) continue;

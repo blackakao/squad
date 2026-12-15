@@ -741,6 +741,7 @@ async function finishBattle(result) {
   lastBattleDurationMs = battleStartedAt ? Date.now() - battleStartedAt : lastBattleDurationMs;
   lastResolvedBattleResult = result;
   isBattleRunning = false;
+  resetBattlePlayback();
   if (battleResultSink) {
     battleResultSink(result);
     clearBattleSummons();
@@ -828,6 +829,7 @@ function prepareBattleSession({ openScreen = true } = {}) {
   battleStartedAtText = new Date(battleStartedAt).toISOString();
   lastResourceUpdateAt = battleStartedAt;
   isBattleRunning = true;
+  resetBattlePlayback();
   [...playerSquad, ...enemySquad].filter(unit => unit.alive).forEach(unit => {
     publishBattleEvents([{type:"battle_entry",source:unit,target:unit}]);
   });
@@ -861,6 +863,7 @@ function abortBattle() {
   lastBattleDurationMs = battleStartedAt ? Date.now() - battleStartedAt : lastBattleDurationMs;
   isBattleRunning = false;
   battleStartedAt = null;
+  resetBattlePlayback();
   battleStartedAtText = "";
   lastResourceUpdateAt = null;
   updateBattleButton();
@@ -877,6 +880,7 @@ function toggleBattle() {
 }
 
 function setSpeed(speed) {
+  accrueBattleTicks(performance.now());
   gameSpeed = speed;
   log(`배속 x${speed}`);
 }
@@ -945,8 +949,8 @@ function updateMovement() {
   updateSummonSynergies();
 }
 
-function getContactSupportApproach(unit) {
-  for (const skill of getEquippedSkills(unit)) {
+function getContactSupportApproach(unit, skills = getEquippedSkills(unit)) {
+  for (const skill of skills) {
     if ((unit.skillCooldowns?.[skill.id] || 0)>0 || !canPaySkillResourceCosts(unit,skill)) continue;
     for (const action of skill.actions.filter(a=>a.contactRange && a.target === "ally")) {
       const target=resolveSkillActionTarget(unit,{...action,contactRange:false,unlimitedRange:true},null,skill);
@@ -987,7 +991,11 @@ function moveUnit(unit, targets) {
   if (!charm && !hasBattleState(unit,"flee") && !(taunt && !taunt.alive) && unit.isSummon && unit.ai === "healer") {
     targets = getSummonSquad(unit).filter(candidate => candidate !== unit && candidate.alive && candidate.hp < candidate.maxHp);
   }
-  const contactSupport=!charm && !hasBattleState(unit,"flee") && !supportForm && !(taunt && !taunt.alive) ? getContactSupportApproach(unit) : null;
+  // Reuse runtime skill construction only within this movement decision.
+  // No state/effect processing occurs until the decision has finished.
+  let movementSkills;
+  const getMovementSkills = () => movementSkills ??= getEquippedSkills(unit);
+  const contactSupport=!charm && !hasBattleState(unit,"flee") && !supportForm && !(taunt && !taunt.alive) ? getContactSupportApproach(unit,getMovementSkills()) : null;
   if (contactSupport) targets=[contactSupport.target];
   const marked=!charm && !taunt && !hasBattleState(unit,"flee") ? getPendingTortureTarget(unit) : null;
   if (marked) targets=[marked];
@@ -1007,13 +1015,13 @@ function moveUnit(unit, targets) {
   }
 
   const speed = (unit.speed ?? ROLE_STATS[unit.role]?.speedMultiplier ?? 1) * (unit.exhausted ? EXHAUSTED_MOVE_MULTIPLIER : 1);
-  const readySkill=getEquippedSkills(unit).map(skill=>getRuntimeComboSkill(unit,skill)).find(skill =>
+  const readySkill=getMovementSkills().map(skill=>getRuntimeComboSkill(unit,skill)).find(skill =>
     (Number(unit.skillCooldowns?.[skill.id]) || 0) <= 0
     && canPaySkillResourceCosts(unit,skill,getNextSkillModifier(unit).resourceCostPercent)
     && skill.actions.some(action=>action.target === "enemy"));
   const weaponRanges=(unit.weaponAttackStates ?? []).map(state=>getIndependentWeaponRange(unit,state.weapon)*ATTACK_RANGE_UNIT).filter(range=>range>0);
   const basicRange=!getBasicAttackReplacement(unit) && weaponRanges.length>1 ? Math.min(getUnitRange(unit),...weaponRanges) : getUnitRange(unit);
-  const supportAction=supportForm ? getEquippedSkills(unit).flatMap(skill=>skill.actions).find(action=>action.type === "heal" && action.target === "ally") : null;
+  const supportAction=supportForm ? getMovementSkills().flatMap(skill=>skill.actions).find(action=>action.type === "heal" && action.target === "ally") : null;
   const desiredRange=(contactSupport ? COLLISION_DISTANCE : charm ? COLLISION_DISTANCE : supportAction ? getActionRangePixels(unit,supportAction) : readySkill
     ? Math.min(getUnitRange(unit),...readySkill.actions.filter(action=>action.target === "enemy").map(action=>getActionRangePixels(unit,action)))
     : basicRange)+getUnitSizeRangeBonus(unit,target);
@@ -2461,6 +2469,7 @@ function resetGame() {
   if (typeof resetBattleRunes === "function") resetBattleRunes();
   isBattleRunning = false;
   gameSpeed = 1;
+  resetBattlePlayback();
   playerSquad = [];
   enemySquad = [];
   activeBattleSideBaseRules = { player: normalizeTeamBattleRules(), enemy: normalizeTeamBattleRules() };
@@ -2490,12 +2499,51 @@ function resetGame() {
 }
 
 let lastGameLoopAt = performance.now();
+const BATTLE_TICK_BUDGET_MS = 8;
+let pendingBattleTicks = 0;
+let battleTickFraction = 0;
+let battleLoopTimer = null;
+let battleLoopGeneration = 0;
 
-function runBattleTick() {
+function scheduleBattlePlayback(delay = BATTLE_FRAME_MS) {
+  // Headless simulations drive ticks directly and provide no browser timers.
+  if (typeof window.setTimeout !== "function") return;
+  if (battleLoopTimer !== null) window.clearTimeout(battleLoopTimer);
+  const generation = battleLoopGeneration;
+  battleLoopTimer = window.setTimeout(() => {
+    if (generation !== battleLoopGeneration) return;
+    battleLoopTimer = null;
+    gameLoop();
+  }, delay);
+}
+
+function resetBattlePlayback() {
+  battleLoopGeneration++;
+  pendingBattleTicks = 0;
+  battleTickFraction = 0;
+  lastGameLoopAt = performance.now();
+  scheduleBattlePlayback();
+}
+
+function accrueBattleTicks(now) {
+  const elapsed = Math.max(0, now - lastGameLoopAt);
+  lastGameLoopAt = now;
+  if (!isBattleRunning || isImmediateBattleResolving) {
+    pendingBattleTicks = 0;
+    battleTickFraction = 0;
+    return;
+  }
+  const due = battleTickFraction + elapsed / BATTLE_FRAME_MS * gameSpeed;
+  const whole = Math.floor(due + 1e-9);
+  pendingBattleTicks += whole;
+  battleTickFraction = Math.max(0, due - whole);
+}
+
+function runBattleTick(tickCount = gameSpeed) {
   if (isBattleRunning) {
     updateResources();
 
-    for (let i = 0; i < gameSpeed; i++) {
+    for (let i = 0; i < tickCount; i++) {
       if (!isBattleRunning) {
         break;
       }
@@ -2520,21 +2568,17 @@ function runBattleTick() {
 }
 
 function gameLoop() {
-  const now = performance.now();
-  const elapsed = Math.max(0, now - lastGameLoopAt);
-  lastGameLoopAt = now;
-  const tickCount = Math.max(1, Math.min(MAX_BATTLE_TICKS_PER_LOOP, Math.floor(elapsed / BATTLE_FRAME_MS) || 1));
-
-  for (let tick = 0; tick < tickCount; tick++) {
-    runBattleTick();
-    if (!isBattleRunning) {
-      break;
-    }
+  accrueBattleTicks(performance.now());
+  const started = performance.now();
+  while (isBattleRunning && !isImmediateBattleResolving && pendingBattleTicks > 0) {
+    pendingBattleTicks--;
+    runBattleTick(1);
+    if (performance.now() - started >= BATTLE_TICK_BUDGET_MS) break;
   }
-
+  if (!isBattleRunning) updateEffects();
   draw();
-  updateStatusUI();
-  window.setTimeout(gameLoop, BATTLE_FRAME_MS);
+  updateStatusUI(false);
+  scheduleBattlePlayback(pendingBattleTicks > 0 ? 0 : BATTLE_FRAME_MS);
 }
 
 
