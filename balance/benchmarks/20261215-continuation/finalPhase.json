@@ -1,0 +1,105 @@
+{
+  "label": "finalPhase",
+  "mode": "profile",
+  "count": 1,
+  "workers": 1,
+  "root": "C:\\workspace\\squard\\squad",
+  "engineHash": "555d24fa59c1b334c6c2932849f8da9d46f4dd0acdcd6d878c40d5be5fa3e5db",
+  "group": "all",
+  "maxSeconds": 600,
+  "taskHash": "22c13424f96d66e165984a4c4253bf3991d52528d2ed3123ad09a9662aec29ab",
+  "wallSeconds": 2.8203901,
+  "cpuSeconds": 3.547,
+  "meanMs": 2535.2806,
+  "medianMs": 2535.2806,
+  "p95Ms": 2535.2806,
+  "maxMs": 2535.2806,
+  "ticksPerSecond": 575.09774977582,
+  "virtualSpeed": 9.584962496263667,
+  "battlesPerMinute": 21.273652889364488,
+  "rssMean": 121184628.36363636,
+  "rssMax": 132284416,
+  "cpuMeanCores": 1.2576274466429307,
+  "cpuMaxCores": 1.5461839189736182,
+  "results": [
+    {
+      "battleId": "perf-3",
+      "scenario": "mimic",
+      "hash": "ca99311d14f973d258db76965bd56d22b08763806dae6d34f6b7048ce2173e59",
+      "rng": 120,
+      "ms": 2535.2806,
+      "ticks": 1622,
+      "duration": 27.033333333333335,
+      "cpuMs": 2438,
+      "heap": 31292864,
+      "rss": 132390912,
+      "gcCount": 9,
+      "gcMs": 6.575700000394136,
+      "diagnostic": {
+        "randomCalls": 120,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 0
+    }
+  ],
+  "samples": [
+    {
+      "seconds": 0.25290039999999997,
+      "rss": 100139008,
+      "cpuCores": 0.9292195662798478
+    },
+    {
+      "seconds": 0.5172623000000001,
+      "rss": 103714816,
+      "cpuCores": 1.180200323874204
+    },
+    {
+      "seconds": 0.7678365,
+      "rss": 109195264,
+      "cpuCores": 1.432709353157668
+    },
+    {
+      "seconds": 1.0199194,
+      "rss": 123637760,
+      "cpuCores": 1.241655026977236
+    },
+    {
+      "seconds": 1.2723674999999999,
+      "rss": 126169088,
+      "cpuCores": 1.362656324210799
+    },
+    {
+      "seconds": 1.5229137,
+      "rss": 125554688,
+      "cpuCores": 1.18141883612683
+    },
+    {
+      "seconds": 1.7883068999999998,
+      "rss": 126304256,
+      "cpuCores": 1.1190942345169357
+    },
+    {
+      "seconds": 2.039353,
+      "rss": 128225280,
+      "cpuCores": 1.1830496470568541
+    },
+    {
+      "seconds": 2.2927988999999998,
+      "rss": 127893504,
+      "cpuCores": 1.294161791530265
+    },
+    {
+      "seconds": 2.5465199,
+      "rss": 129912832,
+      "cpuCores": 1.418881369693482
+    },
+    {
+      "seconds": 2.7987538,
+      "rss": 132284416,
+      "cpuCores": 1.5461839189736182
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "baseline-runtime": {
+    "loop": {
+      "hash": "9fd316cdee27e19ddf7d50ddc42ec0d3beb274f961f5e16df5bb5bb9c90e7960",
+      "ticks": 876,
+      "heal": 1.0000000000002842
+    },
+    "tick": {
+      "hash": "1b3a50717a1b5b1a895d89046877b57e65b78cf2711fb6707215f938d3f9d3df",
+      "ticks": 876,
+      "heal": 1.0166667480471574
+    }
+  },
+  "current": {
+    "loop": {
+      "hash": "9fd316cdee27e19ddf7d50ddc42ec0d3beb274f961f5e16df5bb5bb9c90e7960",
+      "ticks": 876,
+      "heal": 1.0000000000002842
+    },
+    "tick": {
+      "hash": "1b3a50717a1b5b1a895d89046877b57e65b78cf2711fb6707215f938d3f9d3df",
+      "ticks": 876,
+      "heal": 1.0166667480471574
+    }
+  }
+}

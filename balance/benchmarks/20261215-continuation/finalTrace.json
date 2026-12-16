@@ -1,0 +1,305 @@
+{
+  "label": "finalTrace",
+  "mode": "trace",
+  "count": 6,
+  "workers": 6,
+  "root": "C:\\workspace\\squard\\squad",
+  "engineHash": "555d24fa59c1b334c6c2932849f8da9d46f4dd0acdcd6d878c40d5be5fa3e5db",
+  "group": "all",
+  "maxSeconds": 600,
+  "taskHash": "6fea2199a8a20d0ceffafa6f3e7241da51e23cad96ebe6d29f54864d674d8180",
+  "wallSeconds": 7.647634200000001,
+  "cpuSeconds": 29.093,
+  "meanMs": 3897.4819666666667,
+  "medianMs": 3663.903,
+  "p95Ms": 7423.8998,
+  "maxMs": 7423.8998,
+  "ticksPerSecond": 1295.5640582286217,
+  "virtualSpeed": 21.59273430381036,
+  "battlesPerMinute": 47.07338120330075,
+  "rssMean": 397867784.82758623,
+  "rssMax": 451186688,
+  "cpuMeanCores": 3.8041829981878577,
+  "cpuMaxCores": 8.558003265372419,
+  "results": [
+    {
+      "battleId": "perf-2",
+      "scenario": "ordinary10",
+      "hash": "96b8552db708bf32bc013b8fe87abd06e7621517d0b9fc8ad7098c0b8777fc99",
+      "rng": 120,
+      "ms": 7423.8998,
+      "ticks": 3812,
+      "duration": 63.53333333333333,
+      "cpuMs": 7157,
+      "heap": 61805224,
+      "rss": 386334720,
+      "gcCount": 9,
+      "gcMs": 6.876999999862164,
+      "diagnostic": {
+        "randomCalls": 120,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 1
+    },
+    {
+      "battleId": "perf-3",
+      "scenario": "mimic",
+      "hash": "d26834adf03363b10bddaa1c55ef09dde14710a965b6ea46a581852d75ebe34c",
+      "rng": 120,
+      "ms": 2903.7702,
+      "ticks": 1622,
+      "duration": 27.033333333333335,
+      "cpuMs": 2718,
+      "heap": 36020992,
+      "rss": 432775168,
+      "gcCount": 9,
+      "gcMs": 6.59830000018701,
+      "diagnostic": {
+        "randomCalls": 120,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 4
+    },
+    {
+      "battleId": "perf-4",
+      "scenario": "mimicBoth",
+      "hash": "fbe7303f4cd10814b2c7b0a41ae299237880857e2a75c270e830c2c9527947d5",
+      "rng": 120,
+      "ms": 2281.4458,
+      "ticks": 814,
+      "duration": 13.566666666666666,
+      "cpuMs": 2187,
+      "heap": 30900344,
+      "rss": 451305472,
+      "gcCount": 9,
+      "gcMs": 7.478099999716505,
+      "diagnostic": {
+        "randomCalls": 120,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 0
+    },
+    {
+      "battleId": "perf-5",
+      "scenario": "summons",
+      "hash": "20e7b0d68804d032490e95dd11de96434c2f92e16a9b55c748b83a9322bd3b96",
+      "rng": 120,
+      "ms": 3663.903,
+      "ticks": 1392,
+      "duration": 23.2,
+      "cpuMs": 3516,
+      "heap": 38771096,
+      "rss": 412520448,
+      "gcCount": 9,
+      "gcMs": 6.511799999745563,
+      "diagnostic": {
+        "randomCalls": 120,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 2
+    },
+    {
+      "battleId": "perf-6",
+      "scenario": "buffs",
+      "hash": "2b9dc187244bc131e3a653f88cced492442981c8d3c0cc82e0c36fdf116b9e73",
+      "rng": 120,
+      "ms": 3095.7862,
+      "ticks": 918,
+      "duration": 15.3,
+      "cpuMs": 2860,
+      "heap": 31028752,
+      "rss": 418091008,
+      "gcCount": 9,
+      "gcMs": 7.109199999831617,
+      "diagnostic": {
+        "randomCalls": 120,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 5
+    },
+    {
+      "battleId": "perf-7",
+      "scenario": "random",
+      "hash": "28181f996f2bde779119dc8913970158abbcb14a1f51e48780684b7fed979971",
+      "rng": 120,
+      "ms": 4016.0868,
+      "ticks": 1350,
+      "duration": 22.5,
+      "cpuMs": 3796,
+      "heap": 42033176,
+      "rss": 393424896,
+      "gcCount": 9,
+      "gcMs": 6.376600000075996,
+      "diagnostic": {
+        "randomCalls": 120,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 3
+    }
+  ],
+  "samples": [
+    {
+      "seconds": 0.2537175,
+      "rss": 302112768,
+      "cpuCores": 6.649127474454856
+    },
+    {
+      "seconds": 0.5154186,
+      "rss": 341868544,
+      "cpuCores": 7.70344488425918
+    },
+    {
+      "seconds": 0.7764608,
+      "rss": 420806656,
+      "cpuCores": 8.558003265372419
+    },
+    {
+      "seconds": 1.0379764,
+      "rss": 428384256,
+      "cpuCores": 7.169744367066437
+    },
+    {
+      "seconds": 1.3032294999999998,
+      "rss": 428347392,
+      "cpuCores": 6.186544096939868
+    },
+    {
+      "seconds": 1.5667452000000002,
+      "rss": 432238592,
+      "cpuCores": 7.532758010243787
+    },
+    {
+      "seconds": 1.8259241,
+      "rss": 438083584,
+      "cpuCores": 7.473602210673789
+    },
+    {
+      "seconds": 2.0893002000000003,
+      "rss": 445415424,
+      "cpuCores": 6.287586459059873
+    },
+    {
+      "seconds": 2.3506852,
+      "rss": 451186688,
+      "cpuCores": 5.979685138779966
+    },
+    {
+      "seconds": 2.6128706999999998,
+      "rss": 425070592,
+      "cpuCores": 5.957613979415337
+    },
+    {
+      "seconds": 2.8740592,
+      "rss": 431480832,
+      "cpuCores": 6.041613623877003
+    },
+    {
+      "seconds": 3.1329794,
+      "rss": 421548032,
+      "cpuCores": 5.735357843845323
+    },
+    {
+      "seconds": 3.3920469,
+      "rss": 403181568,
+      "cpuCores": 4.404257577658338
+    },
+    {
+      "seconds": 3.6513781,
+      "rss": 405110784,
+      "cpuCores": 3.736534593600769
+    },
+    {
+      "seconds": 3.9095986,
+      "rss": 390496256,
+      "cpuCores": 3.388576817100115
+    },
+    {
+      "seconds": 4.169134,
+      "rss": 393080832,
+      "cpuCores": 2.3465007085738616
+    },
+    {
+      "seconds": 4.4277233,
+      "rss": 383442944,
+      "cpuCores": 1.3883018361548574
+    },
+    {
+      "seconds": 4.688420700000001,
+      "rss": 379990016,
+      "cpuCores": 1.2006257062786203
+    },
+    {
+      "seconds": 4.9487034,
+      "rss": 380252160,
+      "cpuCores": 1.198696647913981
+    },
+    {
+      "seconds": 5.2075836,
+      "rss": 381308928,
+      "cpuCores": 1.0893069458382658
+    },
+    {
+      "seconds": 5.467314600000001,
+      "rss": 381321216,
+      "cpuCores": 1.0202863732092058
+    },
+    {
+      "seconds": 5.725515100000001,
+      "rss": 381681664,
+      "cpuCores": 1.1463959209993788
+    },
+    {
+      "seconds": 5.984290900000001,
+      "rss": 382480384,
+      "cpuCores": 1.391165634499051
+    },
+    {
+      "seconds": 6.2432973,
+      "rss": 382808064,
+      "cpuCores": 1.204603438370638
+    },
+    {
+      "seconds": 6.5028442,
+      "rss": 384135168,
+      "cpuCores": 1.2059477497130564
+    },
+    {
+      "seconds": 6.7640308000000005,
+      "rss": 384237568,
+      "cpuCores": 1.0184289699394993
+    },
+    {
+      "seconds": 7.0223126,
+      "rss": 385851392,
+      "cpuCores": 1.389954692897449
+    },
+    {
+      "seconds": 7.2816545,
+      "rss": 386260992,
+      "cpuCores": 1.2647397123256965
+    },
+    {
+      "seconds": 7.5412384,
+      "rss": 385982464,
+      "cpuCores": 1.3868348537794544
+    }
+  ]
+}

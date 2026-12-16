@@ -4,6 +4,39 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 
+test('selection preparation isolates pending casts and rechecks live inputs',()=>{
+  const e=engine(),u=unit(e);
+  e.isBattleRunning=true;
+  const skill={id:'base',cooldown:1,actions:[{type:'deal_damage',coefficients:[{type:'fixed',value:10}]}]};
+  const option={id:'option',slot:'optional',selectionModifier:e.normalizeSelectionModifier({
+    cooldownAdd:2,coefficientSelfHpBelow:50,coefficientPercent:200,alternatingDamagePercent:25
+  })};
+  e.skillsJson=[skill,option];
+  u.skillIds=['base','option'];
+  const select=()=>e.getRuntimeSelectionSkill(u,skill);
+  const movement=select(),pending=select();
+  assert.notEqual(movement.actions[0],pending.actions[0]);
+  movement.actions[0].coefficients[0].value=123;
+  assert.equal(pending.actions[0].coefficients[0].value,10);
+  u.hp=25;
+  u.skillUseCounts={base:1};
+  assert.equal(select().actions[0].coefficients[0].value,25);
+  const live=e.normalizeSelectionModifier({cooldownAdd:4});
+  u.activeEffects=[{skillModifiers:[live]}];
+  assert.equal(select().cooldown,7);
+  live.cooldownAdd=5;
+  assert.equal(select().cooldown,8);
+  u.activeEffects=[];
+  assert.equal(select().cooldown,3);
+  option.selectionModifier.cooldownAdd=6;
+  e.invalidateSkillIdIndex();
+  assert.equal(select().cooldown,7);
+  u.skillIds.pop();
+  assert.equal(select().cooldown,1);
+  assert.equal(pending.cooldown,3);
+  assert.equal(skill.actions[0].coefficients[0].value,10);
+});
+
 function monkEngine(options=[]) {
  const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
  e.monk=id=>e.getSkillById('skill_class_monk_'+id);const s=e.owner=unit(e),t=e.target=unit(e,'enemy',130);

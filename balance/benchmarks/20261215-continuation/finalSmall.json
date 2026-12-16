@@ -1,0 +1,279 @@
+{
+  "label": "finalSmall",
+  "mode": "plain",
+  "count": 3,
+  "workers": 1,
+  "root": "C:\\workspace\\squard\\squad",
+  "engineHash": "555d24fa59c1b334c6c2932849f8da9d46f4dd0acdcd6d878c40d5be5fa3e5db",
+  "group": "all",
+  "maxSeconds": 600,
+  "taskHash": "55b06c7df3746e15e6bdc2cf2306511c566a53052bdf4b65f20766f2d8f3fb61",
+  "wallSeconds": 9.648379199999999,
+  "cpuSeconds": 11.859,
+  "meanMs": 3152.1377666666667,
+  "medianMs": 2340.6938999999998,
+  "p95Ms": 6101.2034,
+  "maxMs": 6101.2034,
+  "ticksPerSecond": 996.851367533316,
+  "virtualSpeed": 16.6141894588886,
+  "battlesPerMinute": 18.655983172800674,
+  "rssMean": 157588839.7837838,
+  "rssMax": 191651840,
+  "cpuMeanCores": 1.2291183580346843,
+  "cpuMaxCores": 1.5643172696783039,
+  "results": [
+    {
+      "battleId": "perf-0",
+      "scenario": "ordinary1",
+      "hash": "ec7a7dc12c8db3875f632d0c0dccde33e559c73a0d19b93ad6adf79f196edb3d",
+      "rng": 8,
+      "ms": 2340.6938999999998,
+      "ticks": 4929,
+      "duration": 82.15,
+      "cpuMs": 2313,
+      "heap": 38211360,
+      "rss": 125071360,
+      "gcCount": 9,
+      "gcMs": 7.226600000169128,
+      "diagnostic": {
+        "randomCalls": 8,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 0
+    },
+    {
+      "battleId": "perf-1",
+      "scenario": "ordinary5",
+      "hash": "cda96d15b76e4e90f0c655c935f30b4b350c4de0595242043582e63a1f74f533",
+      "rng": 60,
+      "ms": 1014.5160000000001,
+      "ticks": 877,
+      "duration": 14.616666666666667,
+      "cpuMs": 1015,
+      "heap": 48916048,
+      "rss": 132067328,
+      "gcCount": 86,
+      "gcMs": 42.988400001078844,
+      "diagnostic": {
+        "randomCalls": 60,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 0
+    },
+    {
+      "battleId": "perf-2",
+      "scenario": "ordinary10",
+      "hash": "5717232d679ff16c85f3b90bb5bc2ce77fcce36d8a69cef19d9aa6a4df59c7b6",
+      "rng": 120,
+      "ms": 6101.2034,
+      "ticks": 3812,
+      "duration": 63.53333333333333,
+      "cpuMs": 6032,
+      "heap": 42775968,
+      "rss": 191668224,
+      "gcCount": 114,
+      "gcMs": 53.67820000066422,
+      "diagnostic": {
+        "randomCalls": 120,
+        "logs": 0,
+        "floating": 0,
+        "calls": null
+      },
+      "termination": "victory",
+      "worker": 0
+    }
+  ],
+  "samples": [
+    {
+      "seconds": 0.24981379999999997,
+      "rss": 94277632,
+      "cpuCores": 1.3089749245237854
+    },
+    {
+      "seconds": 0.5108852,
+      "rss": 96489472,
+      "cpuCores": 1.5589604989286456
+    },
+    {
+      "seconds": 0.7720758,
+      "rss": 97935360,
+      "cpuCores": 1.5544204117606069
+    },
+    {
+      "seconds": 1.0279164,
+      "rss": 115924992,
+      "cpuCores": 1.3445872156334844
+    },
+    {
+      "seconds": 1.2861889000000002,
+      "rss": 116674560,
+      "cpuCores": 1.3938766225595058
+    },
+    {
+      "seconds": 1.5475752999999999,
+      "rss": 117993472,
+      "cpuCores": 1.132423110001133
+    },
+    {
+      "seconds": 1.8061814000000003,
+      "rss": 119721984,
+      "cpuCores": 1.392078531790239
+    },
+    {
+      "seconds": 2.0688199,
+      "rss": 121843712,
+      "cpuCores": 1.1917521612406416
+    },
+    {
+      "seconds": 2.3286881,
+      "rss": 123846656,
+      "cpuCores": 1.0197477028739959
+    },
+    {
+      "seconds": 2.5873488,
+      "rss": 126939136,
+      "cpuCores": 1.2062133907470272
+    },
+    {
+      "seconds": 2.8458037,
+      "rss": 129224704,
+      "cpuCores": 1.3890237716522318
+    },
+    {
+      "seconds": 3.1059811,
+      "rss": 131530752,
+      "cpuCores": 1.5643172696783039
+    },
+    {
+      "seconds": 3.3639457999999998,
+      "rss": 131125248,
+      "cpuCores": 1.0892963262027713
+    },
+    {
+      "seconds": 3.6235764,
+      "rss": 132591616,
+      "cpuCores": 1.201707348825601
+    },
+    {
+      "seconds": 3.8815072,
+      "rss": 151613440,
+      "cpuCores": 1.0933165019454827
+    },
+    {
+      "seconds": 4.1405108,
+      "rss": 171360256,
+      "cpuCores": 1.2084774111247873
+    },
+    {
+      "seconds": 4.4006226999999996,
+      "rss": 172462080,
+      "cpuCores": 1.1379717729177332
+    },
+    {
+      "seconds": 4.6619529,
+      "rss": 172867584,
+      "cpuCores": 1.377567537161796
+    },
+    {
+      "seconds": 4.9219827,
+      "rss": 174157824,
+      "cpuCores": 1.2613938863930199
+    },
+    {
+      "seconds": 5.1820110999999995,
+      "rss": 181456896,
+      "cpuCores": 1.1421829307875635
+    },
+    {
+      "seconds": 5.4405109000000005,
+      "rss": 180076544,
+      "cpuCores": 1.145068584192326
+    },
+    {
+      "seconds": 5.6999915,
+      "rss": 177008640,
+      "cpuCores": 1.0829325968877832
+    },
+    {
+      "seconds": 5.960927300000001,
+      "rss": 181964800,
+      "cpuCores": 1.0807256037692021
+    },
+    {
+      "seconds": 6.2224937,
+      "rss": 178880512,
+      "cpuCores": 1.135466940707982
+    },
+    {
+      "seconds": 6.4795102,
+      "rss": 183230464,
+      "cpuCores": 1.0349530088535184
+    },
+    {
+      "seconds": 6.7392392,
+      "rss": 182124544,
+      "cpuCores": 1.4438125892757436
+    },
+    {
+      "seconds": 6.9984605,
+      "rss": 182837248,
+      "cpuCores": 0.9644269201643532
+    },
+    {
+      "seconds": 7.2572617,
+      "rss": 185950208,
+      "cpuCores": 1.1475990064961064
+    },
+    {
+      "seconds": 7.5125611,
+      "rss": 184967168,
+      "cpuCores": 1.1633399843477898
+    },
+    {
+      "seconds": 7.7737096,
+      "rss": 185425920,
+      "cpuCores": 1.0760161364128062
+    },
+    {
+      "seconds": 8.0328816,
+      "rss": 190058496,
+      "cpuCores": 1.327303875418643
+    },
+    {
+      "seconds": 8.291154899999999,
+      "rss": 189251584,
+      "cpuCores": 1.3280505572972514
+    },
+    {
+      "seconds": 8.552610199999998,
+      "rss": 188702720,
+      "cpuCores": 1.1359494338037914
+    },
+    {
+      "seconds": 8.8134397,
+      "rss": 189247488,
+      "cpuCores": 1.200017636041928
+    },
+    {
+      "seconds": 9.0707858,
+      "rss": 189607936,
+      "cpuCores": 1.332835430573852
+    },
+    {
+      "seconds": 9.330897,
+      "rss": 189763584,
+      "cpuCores": 1.2609991419054563
+    },
+    {
+      "seconds": 9.5914731,
+      "rss": 191651840,
+      "cpuCores": 1.1397821979836287
+    }
+  ]
+}

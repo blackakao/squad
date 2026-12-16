@@ -1,0 +1,40 @@
+{
+  "task": {
+    "teamA": [
+      25,
+      32,
+      37,
+      38,
+      39,
+      1,
+      4,
+      6,
+      11,
+      22
+    ],
+    "teamB": [
+      38,
+      3,
+      5,
+      7,
+      8,
+      10,
+      12,
+      13,
+      14,
+      16
+    ],
+    "seed": 5316567,
+    "battleId": "perf-4",
+    "scenario": "mimicBoth",
+    "maxSeconds": 600
+  },
+  "result": {
+    "winner": "패배",
+    "visibility": "visible",
+    "frames": 729,
+    "paintMs": 995.6000000014901,
+    "elapsedMs": 20133.799999999814,
+    "ticks": 1201
+  }
+}

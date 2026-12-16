@@ -4,13 +4,26 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),Modu
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
 const {performance,PerformanceObserver}=require('node:perf_hooks');
 const crypto=require('node:crypto'),inspector=require('node:inspector');
-const ROOT="C:\\Users\\park\\Desktop\\project";
+const ROOT=path.resolve(__dirname,'../../..');
 const DIR=path.join(ROOT,'balance/benchmarks/20261215-continuation');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const write=(name,value)=>fs.writeFileSync(path.join(DIR,name),JSON.stringify(value,null,2),{flag:'wx'});
 function diagnosticEngine(root,mode) {
   const filename=path.join(root,'balance/simulator/engine.cjs');
   let source=fs.readFileSync(filename,'utf8');
+  if(mode==='isolation') source=source.replace('return {runBattle,roster:', 'return {context,runBattle,roster:');
+  // perf-3 finishes at tick 1622. Named stack frames separate logical thirds,
+  // independent of changes in time spent per tick or profiler startup.
+  if(mode==='profile' && process.env.PHASE_TICKS) {
+    const end=Number(process.env.PHASE_TICKS);
+    if(!Number.isSafeInteger(end) || end<3) throw Error('Invalid PHASE_TICKS');
+    source=source.replace('let ticks = 0;',`let ticks = 0;
+      function earlyPhase(){context.runBattleTick();}
+      function middlePhase(){context.runBattleTick();}
+      function latePhase(){context.runBattleTick();}`)
+      .replace('else context.runBattleTick();',`else if(ticks<=${end}/3) earlyPhase();
+        else if(ticks<=2*${end}/3) middlePhase(); else latePhase();`);
+  }
   // Diagnostics are injected ONLY into this benchmark's module instance, equally for both revisions.
   source=source.replace('let random = seededRandom(0);','let random = seededRandom(0); let randomCalls=0;')
     .replace('math.random = () => random();','math.random = () => {randomCalls++;return random();};')
@@ -25,6 +38,41 @@ function diagnosticEngine(root,mode) {
             const start=benchClock();try{return original(...args);}finally{benchCalls[key].count++;benchCalls[key].ms+=benchClock()-start;}};
         }
       \`,context);},runBattle,roster:`);
+  if(mode==='trace') source=source
+    .replace('let randomCalls=0;', 'let randomCalls=0, draws=[];')
+    .replace('randomCalls++;return random();','randomCalls++;const v=random();draws.push([time,v]);return v;')
+    .replace('if (trace) result.events = events;',`if(trace){
+      result.events=events;
+      result.draws=draws; draws=[];
+      result.state=context.simState().units.map(u=>[u.id,u.hp,u.mp,u.st,u.skillUseCounts]);
+    }`);
+  if(mode==='trace') source=source
+    .replace('function runBattle({','async function runBattle({')
+    .replace(/      \/\/ gameLoop is also[\s\S]*?      const timedOut =/, `
+      const tick=context.runBattleTick;
+      let frame=0;
+      context.runBattleTick=(count=1)=>{
+        if(count!==1) throw Error('Expected single logical tick');
+        for(const [unit,row] of rows) if(unit.alive) row.survivalTime+=1/60;
+        time=1700000000000+(++ticks*1000/60);
+        tick(1);
+        if(errors.length) throw Error(errors.join('\\n'));
+      };
+      try {
+        if(drive==='tick') {
+          while(context.simRunning() && ticks<maxTicks) context.runBattleTick();
+        } else {
+          vm.runInContext('draw=()=>{}; updateStatusUI=()=>{}; alert=()=>{}; scheduleBattlePlayback=()=>{};',context);
+          if(drive==='instant') context.setTimeout=setImmediate;
+          if(drive==='instant') await context.showImmediateBattleResult();
+          else {
+            vm.runInContext('gameSpeed='+Number(drive)+';lastGameLoopAt=0;',context);
+            context.performance.now=()=>frame*1000/60;
+            while(context.simRunning() && ticks<maxTicks && frame<maxTicks+2) {frame++;context.gameLoop();}
+          }
+        }
+      } finally {context.runBattleTick=tick;}
+      const timedOut =`);
   const mod=new Module(filename,module);mod.filename=filename;mod.paths=Module._nodeModulePaths(path.dirname(filename));mod._compile(source,filename);
   const e=mod.exports.createEngine(JSON.parse(fs.readFileSync(path.join(DIR,'input.json'),'utf8')));
   if(mode==='calls')e.instrument();
@@ -38,6 +86,7 @@ async function workerMain() {
   const engine=diagnosticEngine(root,mode),session=new inspector.Session();
   const post=method=>new Promise((resolve,reject)=>session.post(method,(e,r)=>e?reject(e):resolve(r)));
   if(mode==='profile'){session.connect();await post('Profiler.enable');await post('Profiler.start');}
+  let completed=0;
   parentPort.on('message',async task=>{
     try {
       if(task===null) {
@@ -45,15 +94,19 @@ async function workerMain() {
         observer.disconnect();parentPort.postMessage({done:true});parentPort.close();return;
       }
       const start=performance.now(),cpu=process.threadCpuUsage();
-      const result=engine.runBattle(task),ms=performance.now()-start,used=process.threadCpuUsage(cpu);
+      const result=await engine.runBattle(task),ms=performance.now()-start,used=process.threadCpuUsage(cpu);
       const diagnostic=engine.diagnostic();
       if(mode==='calls'||mode==='memory')diagnostic.logBytes=engine.logBytes();
-      if((mode==='memory'||mode==='soak') && global.gc)global.gc();
+      completed++;
+      const collected=mode==='memory'||mode==='soak'||(mode==='long' && completed%10===0);
+      if(collected && global.gc)global.gc();
       await new Promise(resolve=>setImmediate(resolve));
       const memory=process.memoryUsage();
       parentPort.postMessage({battleId:task.battleId,scenario:task.scenario,hash:hash(result),rng:diagnostic.randomCalls,ms,
         ticks:result.ticks,duration:result.duration,cpuMs:(used.user+used.system)/1000,heap:memory.heapUsed,rss:memory.rss,
-        gcCount,gcMs,diagnostic,termination:result.termination});
+        gcCount,gcMs,diagnostic,termination:result.termination,
+        ...(mode==='long'?{completed,collected,winner:result.winner,
+          replayHash:task.referenceId?hash({...result,battleId:task.referenceId}):undefined}:{})});
     } catch(error){parentPort.postMessage({error:error.stack});}
   });
   parentPort.postMessage({ready:true,engineHash:engine.engineHash});
@@ -89,7 +142,7 @@ async function main() {
   if(label==='init'){init();return;}
   if(!/^[\w-]+$/.test(label))throw new Error('Invalid label');
   const count=Number(countArg),workers=Number(workersArg);
-  if(!Number.isInteger(count)||count<1||count>1000||!Number.isInteger(workers)||workers<1||workers>16||!['plain','trace','profile','calls','loop','memory','soak'].includes(mode))throw new Error('Invalid arguments');
+  if(!Number.isInteger(count)||count<1||count>1000||!Number.isInteger(workers)||workers<1||workers>16||!['plain','trace','profile','calls','loop','memory','soak','long'].includes(mode))throw new Error('Invalid arguments');
   if(fs.existsSync(path.join(DIR,label+'.json')))throw new Error('Label already used');
   const root=rootArg==='current'?ROOT:path.join(DIR,rootArg);
   const offset=Number(offsetArg);
@@ -98,6 +151,14 @@ async function main() {
   if(limit!==null && (!Number.isFinite(limit)||limit<=0||limit>600))throw new Error('Invalid diagnostic duration limit');
   if(!['all','ten'].includes(group))throw new Error('Invalid fixture group');
   const sourceTasks=JSON.parse(fs.readFileSync(path.join(DIR,'tasks.json'),'utf8')).filter(t=>group==='all'||t.teamA.length===10);
+  if(mode==='long') {
+    if(!global.gc || group!=='ten' || count!==1000 || sourceTasks.length!==750) throw Error('Expected --expose-gc and 750 preserved 10v10 fixtures');
+    const sample=require('../../simulator/runner.cjs').createSampler(require('./input.json').characters.length,10,20261216);
+    for(let i=0;i<238;i++) sourceTasks.push({...sample(),battleId:'perf-'+(1000+i),scenario:'extended',maxSeconds:600});
+    for(const t of sourceTasks.slice(0,12)) sourceTasks.push({...t,referenceId:t.battleId,battleId:'perf-'+(1000+sourceTasks.length-750),scenario:'replay'});
+    if(sourceTasks.some(t=>t.teamA.length!==10 || t.teamB.length!==10)) throw Error('Invalid team size');
+    write(label+'-tasks.json',sourceTasks);
+  }
   if(offset+count>sourceTasks.length)throw new Error('Not enough fixtures in group');
   const tasks=sourceTasks.slice(offset,offset+count).map(t=>({...t,...(limit===null?{}:{maxSeconds:limit}),trace:mode==='trace',drive:mode==='loop'?'loop':'tick'}));
   const results=[],pool=[],samples=[];let next=0,engineHash;
@@ -110,7 +171,12 @@ async function main() {
       if(message.error){reject(new Error(message.error));return;}
       if(message.done){resolve();return;}
       if(message.ready)engineHash=message.engineHash;
-      else {message.worker=index;results.push(message);if(results.length%10===0||count<10)console.log(`${label} ${results.length}/${count} ${((performance.now()-start)/1000).toFixed(1)}s`);}
+      else {
+        message.worker=index;
+        if(mode==='long') message.finishedSeconds=(performance.now()-start)/1000;
+        results.push(message);
+        if(results.length%10===0||count<10)console.log(`${label} ${results.length}/${count} ${((performance.now()-start)/1000).toFixed(1)}s`);
+      }
       worker.postMessage(next<tasks.length?tasks[next++]:null);
     });
   })));}finally{clearInterval(timer);for(const worker of pool)await worker.terminate();}
@@ -124,4 +190,6 @@ async function main() {
     cpuMeanCores:(cpu.user+cpu.system)/1e6/wallSeconds,cpuMaxCores:Math.max(...samples.map(s=>s.cpuCores)),results,samples};
   write(label+'.json',summary);console.log(JSON.stringify({label,wallSeconds,meanMs:summary.meanMs,p95Ms:summary.p95Ms}));
 }
-if(isMainThread)main().catch(e=>{console.error(e);process.exitCode=1;});else workerMain().catch(e=>{console.error(e);process.exitCode=1;});
+if(!isMainThread) workerMain().catch(e=>{console.error(e);process.exitCode=1;});
+else if(require.main===module) main().catch(e=>{console.error(e);process.exitCode=1;});
+else module.exports={diagnosticEngine,hash,write,ROOT};

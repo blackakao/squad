@@ -1,0 +1,1650 @@
+{
+  "tables": [
+    [
+      {
+        "from": 0,
+        "to": 5004.6,
+        "first": 1,
+        "last": 253,
+        "ticks": 253,
+        "tps": 50.55,
+        "q0": 0,
+        "q1": 36,
+        "delta": 36,
+        "rate": 7.19,
+        "p95": 46.3
+      },
+      {
+        "from": 5004.6,
+        "to": 10003.3,
+        "first": 254,
+        "last": 569,
+        "ticks": 316,
+        "tps": 63.22,
+        "q0": 36,
+        "q1": 19,
+        "delta": -17,
+        "rate": -3.4,
+        "p95": 42.3
+      },
+      {
+        "from": 10003.3,
+        "to": 15013.6,
+        "first": 570,
+        "last": 734,
+        "ticks": 165,
+        "tps": 32.93,
+        "q0": 19,
+        "q1": 155,
+        "delta": 136,
+        "rate": 27.14,
+        "p95": 61
+      },
+      {
+        "from": 15013.6,
+        "to": 20012.9,
+        "first": 735,
+        "last": 929,
+        "ticks": 195,
+        "tps": 39.01,
+        "q0": 155,
+        "q1": 261,
+        "delta": 106,
+        "rate": 21.2,
+        "p95": 50.8
+      },
+      {
+        "from": 20012.9,
+        "to": 25001.3,
+        "first": 930,
+        "last": 1236,
+        "ticks": 307,
+        "tps": 61.54,
+        "q0": 261,
+        "q1": 253,
+        "delta": -8,
+        "rate": -1.6,
+        "p95": 50.9
+      },
+      {
+        "from": 25001.3,
+        "to": 30006.4,
+        "first": 1237,
+        "last": 1657,
+        "ticks": 421,
+        "tps": 84.11,
+        "q0": 253,
+        "q1": 132,
+        "delta": -121,
+        "rate": -24.18,
+        "p95": 49.5
+      },
+      {
+        "from": 30006.4,
+        "to": 35019.6,
+        "first": 1658,
+        "last": 2045,
+        "ticks": 388,
+        "tps": 77.4,
+        "q0": 132,
+        "q1": 44,
+        "delta": -88,
+        "rate": -17.55,
+        "p95": 45.6
+      },
+      {
+        "from": 35019.6,
+        "to": 40015.3,
+        "first": 2046,
+        "last": 2378,
+        "ticks": 333,
+        "tps": 66.66,
+        "q0": 44,
+        "q1": 11,
+        "delta": -33,
+        "rate": -6.61,
+        "p95": 47.2
+      },
+      {
+        "from": 40015.3,
+        "to": 45010.9,
+        "first": 2379,
+        "last": 2688,
+        "ticks": 310,
+        "tps": 62.05,
+        "q0": 11,
+        "q1": 1,
+        "delta": -10,
+        "rate": -2,
+        "p95": 42.3
+      },
+      {
+        "from": 45010.9,
+        "to": 49801.5,
+        "first": 2689,
+        "last": 2976,
+        "ticks": 288,
+        "tps": 60.12,
+        "q0": 1,
+        "q1": 0,
+        "delta": -1,
+        "rate": -0.21,
+        "p95": 43.4
+      }
+    ],
+    [
+      {
+        "from": 0,
+        "to": 5000.5,
+        "first": 1,
+        "last": 259,
+        "ticks": 259,
+        "tps": 51.79,
+        "q0": 0,
+        "q1": 34,
+        "delta": 34,
+        "rate": 6.8,
+        "p95": 58.9
+      },
+      {
+        "from": 5000.5,
+        "to": 10027.6,
+        "first": 260,
+        "last": 527,
+        "ticks": 268,
+        "tps": 53.31,
+        "q0": 34,
+        "q1": 67,
+        "delta": 33,
+        "rate": 6.56,
+        "p95": 44.2
+      },
+      {
+        "from": 10027.6,
+        "to": 15009.9,
+        "first": 528,
+        "last": 732,
+        "ticks": 205,
+        "tps": 41.15,
+        "q0": 67,
+        "q1": 162,
+        "delta": 95,
+        "rate": 19.07,
+        "p95": 45.9
+      },
+      {
+        "from": 15009.9,
+        "to": 20011.1,
+        "first": 733,
+        "last": 958,
+        "ticks": 226,
+        "tps": 45.19,
+        "q0": 162,
+        "q1": 236,
+        "delta": 74,
+        "rate": 14.8,
+        "p95": 47
+      },
+      {
+        "from": 20011.1,
+        "to": 25011.9,
+        "first": 959,
+        "last": 1347,
+        "ticks": 389,
+        "tps": 77.79,
+        "q0": 236,
+        "q1": 147,
+        "delta": -89,
+        "rate": -17.8,
+        "p95": 42.2
+      },
+      {
+        "from": 25011.9,
+        "to": 30004.9,
+        "first": 1348,
+        "last": 1783,
+        "ticks": 436,
+        "tps": 87.32,
+        "q0": 147,
+        "q1": 10,
+        "delta": -137,
+        "rate": -27.44,
+        "p95": 47.1
+      },
+      {
+        "from": 30004.9,
+        "to": 35018.9,
+        "first": 1784,
+        "last": 2095,
+        "ticks": 312,
+        "tps": 62.23,
+        "q0": 10,
+        "q1": 0,
+        "delta": -10,
+        "rate": -1.99,
+        "p95": 45.6
+      },
+      {
+        "from": 35018.9,
+        "to": 40033.2,
+        "first": 2096,
+        "last": 2395,
+        "ticks": 300,
+        "tps": 59.83,
+        "q0": 0,
+        "q1": 0,
+        "delta": 0,
+        "rate": 0,
+        "p95": 45.8
+      },
+      {
+        "from": 40033.2,
+        "to": 40430.1,
+        "first": 2396,
+        "last": 2417,
+        "ticks": 22,
+        "tps": 55.43,
+        "q0": 0,
+        "q1": 2,
+        "delta": 2,
+        "rate": 5.04,
+        "p95": 44.9
+      }
+    ],
+    [
+      {
+        "from": 0,
+        "to": 5005.5,
+        "first": 1,
+        "last": 267,
+        "ticks": 267,
+        "tps": 53.34,
+        "q0": 0,
+        "q1": 27,
+        "delta": 27,
+        "rate": 5.39,
+        "p95": 50.9
+      },
+      {
+        "from": 5005.5,
+        "to": 10011.3,
+        "first": 268,
+        "last": 521,
+        "ticks": 254,
+        "tps": 50.74,
+        "q0": 27,
+        "q1": 73,
+        "delta": 46,
+        "rate": 9.19,
+        "p95": 45.4
+      },
+      {
+        "from": 10011.3,
+        "to": 15016.1,
+        "first": 522,
+        "last": 717,
+        "ticks": 196,
+        "tps": 39.16,
+        "q0": 73,
+        "q1": 176,
+        "delta": 103,
+        "rate": 20.58,
+        "p95": 45.5
+      },
+      {
+        "from": 15016.1,
+        "to": 20005.6,
+        "first": 718,
+        "last": 955,
+        "ticks": 238,
+        "tps": 47.7,
+        "q0": 176,
+        "q1": 239,
+        "delta": 63,
+        "rate": 12.63,
+        "p95": 48.2
+      },
+      {
+        "from": 20005.6,
+        "to": 25008.9,
+        "first": 956,
+        "last": 1345,
+        "ticks": 390,
+        "tps": 77.95,
+        "q0": 239,
+        "q1": 150,
+        "delta": -89,
+        "rate": -17.79,
+        "p95": 44.1
+      },
+      {
+        "from": 25008.9,
+        "to": 30013.4,
+        "first": 1346,
+        "last": 1792,
+        "ticks": 447,
+        "tps": 89.32,
+        "q0": 150,
+        "q1": 3,
+        "delta": -147,
+        "rate": -29.37,
+        "p95": 49.7
+      },
+      {
+        "from": 30013.4,
+        "to": 35040.1,
+        "first": 1793,
+        "last": 2096,
+        "ticks": 304,
+        "tps": 60.48,
+        "q0": 3,
+        "q1": 0,
+        "delta": -3,
+        "rate": -0.6,
+        "p95": 58.8
+      },
+      {
+        "from": 35040.1,
+        "to": 40006.4,
+        "first": 2097,
+        "last": 2354,
+        "ticks": 258,
+        "tps": 51.95,
+        "q0": 0,
+        "q1": 38,
+        "delta": 38,
+        "rate": 7.65,
+        "p95": 57.5
+      },
+      {
+        "from": 40006.4,
+        "to": 45033.1,
+        "first": 2355,
+        "last": 2675,
+        "ticks": 321,
+        "tps": 63.86,
+        "q0": 38,
+        "q1": 21,
+        "delta": -17,
+        "rate": -3.38,
+        "p95": 52.9
+      },
+      {
+        "from": 45033.1,
+        "to": 45190.1,
+        "first": 2676,
+        "last": 2690,
+        "ticks": 15,
+        "tps": 95.54,
+        "q0": 21,
+        "q1": 15,
+        "delta": -6,
+        "rate": -38.22,
+        "p95": 24
+      }
+    ]
+  ],
+  "peak": {
+    "from": 10003.3,
+    "to": 15013.6,
+    "first": 570,
+    "last": 734,
+    "ticks": 165,
+    "tps": 32.93,
+    "q0": 19,
+    "q1": 155,
+    "delta": 136,
+    "rate": 27.14,
+    "p95": 61
+  },
+  "profiles": [
+    {
+      "wall": {
+        "a": 10020.3,
+        "b": 15003.7,
+        "first": 495,
+        "last": 683,
+        "q0": 96,
+        "q1": 206,
+        "rate": 22.07,
+        "calc": 2452.7,
+        "canvas": 428.7,
+        "ui": 540.2,
+        "wait": 1557.6,
+        "delay": 0,
+        "between": 1555.1,
+        "other": 6.7,
+        "tickSamples": 1496,
+        "selection": 771,
+        "movement": 486,
+        "combat": 285,
+        "count": 3018,
+        "self": [
+          [
+            "(program):0",
+            611
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            474
+          ],
+          [
+            "(idle):0",
+            294
+          ],
+          [
+            "hasSharedSkillData:1208",
+            84
+          ],
+          [
+            "?:213",
+            71
+          ],
+          [
+            "getSkillById:1111",
+            64
+          ],
+          [
+            "limitOptionalSkillIds:521",
+            58
+          ],
+          [
+            "patchBattleStatusChildren:176",
+            57
+          ],
+          [
+            "normalizeSkillAction:806",
+            54
+          ],
+          [
+            "?:3044",
+            50
+          ],
+          [
+            "structuredClone:0",
+            39
+          ],
+          [
+            "fillText:0",
+            34
+          ],
+          [
+            "normalizeSkillChannel:1",
+            30
+          ],
+          [
+            "?:1270",
+            28
+          ],
+          [
+            "normalizeSkillEffect:80",
+            28
+          ]
+        ],
+        "inclusive": [
+          [
+            "(root):0",
+            3018
+          ],
+          [
+            "?:2519",
+            2085
+          ],
+          [
+            "gameLoop:49",
+            2081
+          ],
+          [
+            "gameLoop:2576",
+            2075
+          ],
+          [
+            "runBattleTick:27",
+            1497
+          ],
+          [
+            "runBattleTick:2548",
+            1496
+          ],
+          [
+            "getEquippedSkills:1426",
+            982
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            813
+          ],
+          [
+            "?:1435",
+            794
+          ],
+          [
+            "updateMovement:946",
+            734
+          ],
+          [
+            "moveUnit:963",
+            724
+          ],
+          [
+            "getMovementSkills:997",
+            632
+          ],
+          [
+            "(program):0",
+            611
+          ],
+          [
+            "updateCombat:1105",
+            574
+          ],
+          [
+            "takeAction:1124",
+            541
+          ]
+        ],
+        "stacks": [
+          [
+            "(root):0 > (program):0",
+            611
+          ],
+          [
+            "(root):0 > (idle):0",
+            294
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            148
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            131
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            104
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > ?:213",
+            71
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            34
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            27
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            25
+          ],
+          [
+            "(root):0 > (garbage collector):0",
+            25
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > ?:1220 > getRuntimeComboSkill:1443 > normalizeSkillCombo:986 > ?:988 > normalizeSkillAction:806",
+            25
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            23
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            22
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205",
+            19
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            19
+          ]
+        ]
+      },
+      "ticks": {
+        "a": 11777.2,
+        "b": 16345,
+        "first": 570,
+        "last": 734,
+        "q0": 126,
+        "q1": 235,
+        "rate": 23.86,
+        "calc": 2290.4,
+        "canvas": 367.7,
+        "ui": 504.9,
+        "wait": 1401.9,
+        "delay": 0,
+        "between": 1400.3,
+        "other": 4.5,
+        "tickSamples": 1359,
+        "selection": 710,
+        "movement": 416,
+        "combat": 294,
+        "count": 2708,
+        "self": [
+          [
+            "(program):0",
+            518
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            395
+          ],
+          [
+            "(idle):0",
+            291
+          ],
+          [
+            "hasSharedSkillData:1208",
+            76
+          ],
+          [
+            "?:3044",
+            60
+          ],
+          [
+            "limitOptionalSkillIds:521",
+            59
+          ],
+          [
+            "?:213",
+            59
+          ],
+          [
+            "patchBattleStatusChildren:176",
+            57
+          ],
+          [
+            "getSkillById:1111",
+            53
+          ],
+          [
+            "normalizeSkillAction:806",
+            47
+          ],
+          [
+            "fillText:0",
+            37
+          ],
+          [
+            "structuredClone:0",
+            34
+          ],
+          [
+            "normalizeSkillChannel:1",
+            29
+          ],
+          [
+            "getSelectedSkillModifiers:1193",
+            28
+          ],
+          [
+            "normalizeSkillEffect:80",
+            26
+          ]
+        ],
+        "inclusive": [
+          [
+            "(root):0",
+            2708
+          ],
+          [
+            "gameLoop:49",
+            1871
+          ],
+          [
+            "?:2519",
+            1870
+          ],
+          [
+            "gameLoop:2576",
+            1867
+          ],
+          [
+            "runBattleTick:27",
+            1360
+          ],
+          [
+            "runBattleTick:2548",
+            1359
+          ],
+          [
+            "getEquippedSkills:1426",
+            931
+          ],
+          [
+            "?:1435",
+            735
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            732
+          ],
+          [
+            "updateMovement:946",
+            654
+          ],
+          [
+            "moveUnit:963",
+            647
+          ],
+          [
+            "getMovementSkills:997",
+            567
+          ],
+          [
+            "updateCombat:1105",
+            545
+          ],
+          [
+            "takeAction:1124",
+            519
+          ],
+          [
+            "(program):0",
+            518
+          ]
+        ],
+        "stacks": [
+          [
+            "(root):0 > (program):0",
+            518
+          ],
+          [
+            "(root):0 > (idle):0",
+            291
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            149
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            109
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            81
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > ?:213",
+            59
+          ],
+          [
+            "(root):0 > (garbage collector):0",
+            26
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            25
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            24
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            23
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205",
+            20
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            19
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176",
+            19
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > ?:1220 > getRuntimeComboSkill:1443 > normalizeSkillCombo:986 > ?:988 > normalizeSkillAction:806",
+            18
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176",
+            17
+          ]
+        ]
+      }
+    },
+    {
+      "wall": {
+        "a": 10018.4,
+        "b": 15012.9,
+        "first": 564,
+        "last": 763,
+        "q0": 29,
+        "q1": 129,
+        "rate": 20.02,
+        "calc": 2435,
+        "canvas": 382.3,
+        "ui": 530.7,
+        "wait": 1642.8,
+        "delay": 0,
+        "between": 1640.4,
+        "other": 6.1,
+        "tickSamples": 1413,
+        "selection": 783,
+        "movement": 485,
+        "combat": 298,
+        "count": 2924,
+        "self": [
+          [
+            "(program):0",
+            640
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            495
+          ],
+          [
+            "(idle):0",
+            296
+          ],
+          [
+            "hasSharedSkillData:1208",
+            76
+          ],
+          [
+            "patchBattleStatusChildren:176",
+            69
+          ],
+          [
+            "?:213",
+            68
+          ],
+          [
+            "getSkillById:1111",
+            62
+          ],
+          [
+            "normalizeSkillAction:806",
+            57
+          ],
+          [
+            "limitOptionalSkillIds:521",
+            53
+          ],
+          [
+            "structuredClone:0",
+            40
+          ],
+          [
+            "?:3044",
+            33
+          ],
+          [
+            "?:3059",
+            32
+          ],
+          [
+            "updateBattleStatusPanel:205",
+            29
+          ],
+          [
+            "?:1270",
+            29
+          ],
+          [
+            "fillText:0",
+            28
+          ]
+        ],
+        "inclusive": [
+          [
+            "(root):0",
+            2924
+          ],
+          [
+            "?:2519",
+            1967
+          ],
+          [
+            "gameLoop:49",
+            1967
+          ],
+          [
+            "gameLoop:2576",
+            1963
+          ],
+          [
+            "runBattleTick:27",
+            1414
+          ],
+          [
+            "runBattleTick:2548",
+            1413
+          ],
+          [
+            "getEquippedSkills:1426",
+            964
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            814
+          ],
+          [
+            "?:1435",
+            801
+          ],
+          [
+            "updateMovement:946",
+            696
+          ],
+          [
+            "moveUnit:963",
+            686
+          ],
+          [
+            "(program):0",
+            640
+          ],
+          [
+            "getMovementSkills:997",
+            609
+          ],
+          [
+            "updateCombat:1105",
+            540
+          ],
+          [
+            "takeAction:1124",
+            513
+          ]
+        ],
+        "stacks": [
+          [
+            "(root):0 > (program):0",
+            640
+          ],
+          [
+            "(root):0 > (idle):0",
+            296
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            147
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            143
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            129
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > ?:213",
+            67
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205",
+            29
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            24
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            24
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > ?:1220 > getRuntimeComboSkill:1443 > normalizeSkillCombo:986 > ?:988 > normalizeSkillAction:806",
+            24
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176",
+            23
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            23
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            21
+          ],
+          [
+            "(root):0 > (garbage collector):0",
+            21
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            20
+          ]
+        ]
+      },
+      "ticks": {
+        "a": 10149.1,
+        "b": 14250.3,
+        "first": 570,
+        "last": 734,
+        "q0": 32,
+        "q1": 114,
+        "rate": 19.99,
+        "calc": 2004.4,
+        "canvas": 320,
+        "ui": 446.7,
+        "wait": 1326.9,
+        "delay": 0,
+        "between": 1324.7,
+        "other": 5.4,
+        "tickSamples": 1176,
+        "selection": 661,
+        "movement": 406,
+        "combat": 255,
+        "count": 2408,
+        "self": [
+          [
+            "(program):0",
+            506
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            420
+          ],
+          [
+            "(idle):0",
+            249
+          ],
+          [
+            "hasSharedSkillData:1208",
+            66
+          ],
+          [
+            "patchBattleStatusChildren:176",
+            59
+          ],
+          [
+            "getSkillById:1111",
+            56
+          ],
+          [
+            "?:213",
+            55
+          ],
+          [
+            "normalizeSkillAction:806",
+            47
+          ],
+          [
+            "limitOptionalSkillIds:521",
+            46
+          ],
+          [
+            "structuredClone:0",
+            34
+          ],
+          [
+            "?:3044",
+            27
+          ],
+          [
+            "updateBattleStatusPanel:205",
+            26
+          ],
+          [
+            "?:1270",
+            24
+          ],
+          [
+            "?:3059",
+            24
+          ],
+          [
+            "normalizeSkillChannel:1",
+            23
+          ]
+        ],
+        "inclusive": [
+          [
+            "(root):0",
+            2408
+          ],
+          [
+            "?:2519",
+            1636
+          ],
+          [
+            "gameLoop:49",
+            1636
+          ],
+          [
+            "gameLoop:2576",
+            1632
+          ],
+          [
+            "runBattleTick:27",
+            1176
+          ],
+          [
+            "runBattleTick:2548",
+            1176
+          ],
+          [
+            "getEquippedSkills:1426",
+            803
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            685
+          ],
+          [
+            "?:1435",
+            673
+          ],
+          [
+            "updateMovement:946",
+            578
+          ],
+          [
+            "moveUnit:963",
+            569
+          ],
+          [
+            "(program):0",
+            506
+          ],
+          [
+            "getMovementSkills:997",
+            505
+          ],
+          [
+            "updateCombat:1105",
+            456
+          ],
+          [
+            "takeAction:1124",
+            433
+          ]
+        ],
+        "stacks": [
+          [
+            "(root):0 > (program):0",
+            506
+          ],
+          [
+            "(root):0 > (idle):0",
+            249
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            131
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            119
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            106
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > ?:213",
+            54
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205",
+            26
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            22
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            21
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > ?:1220 > getRuntimeComboSkill:1443 > normalizeSkillCombo:986 > ?:988 > normalizeSkillAction:806",
+            21
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            21
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176",
+            20
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            18
+          ],
+          [
+            "(root):0 > (garbage collector):0",
+            17
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            16
+          ]
+        ]
+      }
+    },
+    {
+      "wall": {
+        "a": 10039.3,
+        "b": 15000.5,
+        "first": 434,
+        "last": 618,
+        "q0": 162,
+        "q1": 275,
+        "rate": 22.78,
+        "calc": 2289.6,
+        "canvas": 360,
+        "ui": 703.9,
+        "wait": 1603.6,
+        "delay": 0,
+        "between": 1601.3,
+        "other": 6.4,
+        "tickSamples": 1294,
+        "selection": 697,
+        "movement": 471,
+        "combat": 226,
+        "count": 2830,
+        "self": [
+          [
+            "(program):0",
+            660
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            469
+          ],
+          [
+            "(idle):0",
+            242
+          ],
+          [
+            "hasSharedSkillData:1208",
+            80
+          ],
+          [
+            "patchBattleStatusChildren:176",
+            80
+          ],
+          [
+            "normalizeSkillAction:806",
+            78
+          ],
+          [
+            "?:213",
+            72
+          ],
+          [
+            "getSkillById:1111",
+            63
+          ],
+          [
+            "limitOptionalSkillIds:521",
+            61
+          ],
+          [
+            "(garbage collector):0",
+            41
+          ],
+          [
+            "updateBattleStatusPanel:205",
+            38
+          ],
+          [
+            "structuredClone:0",
+            38
+          ],
+          [
+            "fillText:0",
+            34
+          ],
+          [
+            "normalizeSkillEffect:80",
+            33
+          ],
+          [
+            "getSelectedSkillModifiers:1193",
+            26
+          ]
+        ],
+        "inclusive": [
+          [
+            "(root):0",
+            2830
+          ],
+          [
+            "?:2519",
+            1886
+          ],
+          [
+            "gameLoop:49",
+            1885
+          ],
+          [
+            "gameLoop:2576",
+            1883
+          ],
+          [
+            "runBattleTick:27",
+            1295
+          ],
+          [
+            "runBattleTick:2548",
+            1294
+          ],
+          [
+            "getEquippedSkills:1426",
+            845
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            734
+          ],
+          [
+            "?:1435",
+            709
+          ],
+          [
+            "updateMovement:946",
+            682
+          ],
+          [
+            "moveUnit:963",
+            672
+          ],
+          [
+            "(program):0",
+            660
+          ],
+          [
+            "getMovementSkills:997",
+            595
+          ],
+          [
+            "updateCombat:1105",
+            422
+          ],
+          [
+            "takeAction:1124",
+            405
+          ]
+        ],
+        "stacks": [
+          [
+            "(root):0 > (program):0",
+            660
+          ],
+          [
+            "(root):0 > (idle):0",
+            242
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            137
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            136
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            126
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > ?:213",
+            72
+          ],
+          [
+            "(root):0 > (garbage collector):0",
+            41
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205",
+            38
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > ?:1220 > getRuntimeComboSkill:1443 > normalizeSkillCombo:986 > ?:988 > normalizeSkillAction:806",
+            32
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            30
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            29
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176",
+            28
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176",
+            25
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            22
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            22
+          ]
+        ]
+      },
+      "ticks": {
+        "a": 13302.6,
+        "b": 18608.5,
+        "first": 569,
+        "last": 734,
+        "q0": 224,
+        "q1": 376,
+        "rate": 28.65,
+        "calc": 2544.7,
+        "canvas": 385.7,
+        "ui": 705.9,
+        "wait": 1666.6,
+        "delay": 0,
+        "between": 1664.2,
+        "other": 5.4,
+        "tickSamples": 1439,
+        "selection": 773,
+        "movement": 482,
+        "combat": 291,
+        "count": 3012,
+        "self": [
+          [
+            "(program):0",
+            697
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            472
+          ],
+          [
+            "(idle):0",
+            229
+          ],
+          [
+            "limitOptionalSkillIds:521",
+            88
+          ],
+          [
+            "patchBattleStatusChildren:176",
+            86
+          ],
+          [
+            "hasSharedSkillData:1208",
+            84
+          ],
+          [
+            "normalizeSkillAction:806",
+            79
+          ],
+          [
+            "?:213",
+            76
+          ],
+          [
+            "getSkillById:1111",
+            66
+          ],
+          [
+            "structuredClone:0",
+            46
+          ],
+          [
+            "updateBattleStatusPanel:205",
+            44
+          ],
+          [
+            "(garbage collector):0",
+            36
+          ],
+          [
+            "?:3059",
+            34
+          ],
+          [
+            "makeMimicSkill:3081",
+            30
+          ],
+          [
+            "?:1270",
+            29
+          ]
+        ],
+        "inclusive": [
+          [
+            "(root):0",
+            3012
+          ],
+          [
+            "?:2519",
+            2049
+          ],
+          [
+            "gameLoop:49",
+            2048
+          ],
+          [
+            "gameLoop:2576",
+            2046
+          ],
+          [
+            "runBattleTick:27",
+            1440
+          ],
+          [
+            "runBattleTick:2548",
+            1439
+          ],
+          [
+            "getEquippedSkills:1426",
+            971
+          ],
+          [
+            "getRuntimeSelectionSkill:1221",
+            816
+          ],
+          [
+            "?:1435",
+            784
+          ],
+          [
+            "updateMovement:946",
+            709
+          ],
+          [
+            "moveUnit:963",
+            698
+          ],
+          [
+            "(program):0",
+            697
+          ],
+          [
+            "getMovementSkills:997",
+            617
+          ],
+          [
+            "updateCombat:1105",
+            528
+          ],
+          [
+            "takeAction:1124",
+            508
+          ]
+        ],
+        "stacks": [
+          [
+            "(root):0 > (program):0",
+            697
+          ],
+          [
+            "(root):0 > (idle):0",
+            229
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            141
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            133
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221",
+            111
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > ?:213",
+            76
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205",
+            44
+          ],
+          [
+            "(root):0 > (garbage collector):0",
+            36
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176",
+            29
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            28
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:948 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > ?:1346 > getRuntimeSelectionSkill:1221",
+            28
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > ?:1220 > getRuntimeComboSkill:1443 > normalizeSkillCombo:986 > ?:988 > normalizeSkillAction:806",
+            27
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateMovement:946 > ?:947 > moveUnit:963 > getMovementSkills:997 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            26
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > runBattleTick:27 > runBattleTick:2548 > updateCombat:1105 > takeAction:1124 > tryUseReadySkill:1214 > getEquippedSkills:1426 > ?:1435 > getRuntimeSelectionSkill:1221 > hasSharedSkillData:1208",
+            25
+          ],
+          [
+            "(root):0 > ?:2519 > gameLoop:49 > gameLoop:2576 > updateStatusUI:33 > updateStatusUI:241 > updateBattleStatusPanel:205 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176 > patchBattleStatusChildren:176",
+            23
+          ]
+        ]
+      }
+    }
+  ]
+}

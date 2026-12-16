@@ -1,0 +1,560 @@
+[
+  {
+    "mode": "A",
+    "full": false,
+    "teams": {
+      "player": [
+        6,
+        3,
+        38,
+        28,
+        21,
+        27,
+        13,
+        17,
+        39,
+        15
+      ],
+      "enemy": [
+        0,
+        12,
+        23,
+        32,
+        4,
+        31,
+        10,
+        41,
+        21,
+        15
+      ]
+    },
+    "visibility": [
+      {
+        "ms": 0.10000000009313226,
+        "state": "visible"
+      }
+    ],
+    "marks": [
+      {
+        "ms": 0,
+        "tick": 0,
+        "pending": 0
+      },
+      {
+        "ms": 5016,
+        "tick": 250,
+        "pending": 40
+      },
+      {
+        "ms": 15028.300000000047,
+        "tick": 704,
+        "pending": 187
+      }
+    ],
+    "result": null,
+    "initial": {
+      "seconds": 5.016,
+      "tps": 49.84051036682616,
+      "qps": 7.974481658692185,
+      "canvasP95": 51.4000000001397,
+      "callbackP95": 33.300000000046566,
+      "callbackMax": 80.30000000004657,
+      "frames": 148,
+      "callbacks": 147,
+      "meanTicks": 1.7006802721088434,
+      "maxTicks": 5,
+      "peakPending": 63
+    },
+    "steady": {
+      "seconds": 10.012300000000046,
+      "tps": 45.34422660128022,
+      "qps": 14.681941212308793,
+      "canvasP95": 49.699999999953434,
+      "callbackP95": 36.5,
+      "callbackMax": 60.5,
+      "frames": 350,
+      "callbacks": 350,
+      "meanTicks": 1.2971428571428572,
+      "maxTicks": 3,
+      "peakPending": 187
+    },
+    "total": {
+      "seconds": 15.028300000000046,
+      "tps": 46.84495252290664,
+      "qps": 12.443190513897076,
+      "canvasP95": 50.9000000001397,
+      "callbackP95": 34.300000000046566,
+      "callbackMax": 80.30000000004657,
+      "frames": 498,
+      "callbacks": 497,
+      "meanTicks": 1.4164989939637826,
+      "maxTicks": 5,
+      "peakPending": 187
+    }
+  },
+  {
+    "mode": "B",
+    "full": false,
+    "teams": {
+      "player": [
+        6,
+        3,
+        38,
+        28,
+        21,
+        27,
+        13,
+        17,
+        39,
+        15
+      ],
+      "enemy": [
+        0,
+        12,
+        23,
+        32,
+        4,
+        31,
+        10,
+        41,
+        21,
+        15
+      ]
+    },
+    "visibility": [
+      {
+        "ms": 0.10000000009313226,
+        "state": "visible"
+      }
+    ],
+    "marks": [
+      {
+        "ms": 0,
+        "tick": 0,
+        "pending": 0
+      },
+      {
+        "ms": 5003.600000000093,
+        "tick": 227,
+        "pending": 65
+      },
+      {
+        "ms": 15038.300000000047,
+        "tick": 668,
+        "pending": 227
+      }
+    ],
+    "result": null,
+    "initial": {
+      "seconds": 5.003600000000093,
+      "tps": 45.36733551842589,
+      "qps": 12.990646734351026,
+      "canvasP95": 73.5,
+      "callbackP95": 50.699999999953434,
+      "callbackMax": 72.79999999981374,
+      "frames": 127,
+      "callbacks": 126,
+      "meanTicks": 1.8015873015873016,
+      "maxTicks": 2,
+      "peakPending": 65
+    },
+    "steady": {
+      "seconds": 10.034699999999953,
+      "tps": 43.94750216747906,
+      "qps": 16.14398038805353,
+      "canvasP95": 81.89999999990687,
+      "callbackP95": 56.9000000001397,
+      "callbackMax": 84.0999999998603,
+      "frames": 256,
+      "callbacks": 256,
+      "meanTicks": 1.72265625,
+      "maxTicks": 2,
+      "peakPending": 227
+    },
+    "total": {
+      "seconds": 15.038300000000046,
+      "tps": 44.41991448501479,
+      "qps": 15.09479129954844,
+      "canvasP95": 77.4000000001397,
+      "callbackP95": 56.39999999990687,
+      "callbackMax": 84.0999999998603,
+      "frames": 383,
+      "callbacks": 382,
+      "meanTicks": 1.7486910994764397,
+      "maxTicks": 2,
+      "peakPending": 227
+    }
+  },
+  {
+    "mode": "A",
+    "full": false,
+    "teams": {
+      "player": [
+        6,
+        3,
+        38,
+        28,
+        21,
+        27,
+        13,
+        17,
+        39,
+        15
+      ],
+      "enemy": [
+        0,
+        12,
+        23,
+        32,
+        4,
+        31,
+        10,
+        41,
+        21,
+        15
+      ]
+    },
+    "visibility": [
+      {
+        "ms": 0,
+        "state": "visible"
+      }
+    ],
+    "marks": [
+      {
+        "ms": 0,
+        "tick": 0,
+        "pending": 0
+      },
+      {
+        "ms": 5009.199999999953,
+        "tick": 157,
+        "pending": 136
+      },
+      {
+        "ms": 15009.199999999953,
+        "tick": 542,
+        "pending": 351
+      }
+    ],
+    "result": null,
+    "initial": {
+      "seconds": 5.009199999999954,
+      "tps": 31.342330112593118,
+      "qps": 27.150043919188946,
+      "canvasP95": 70.69999999995343,
+      "callbackP95": 47,
+      "callbackMax": 134,
+      "frames": 110,
+      "callbacks": 109,
+      "meanTicks": 1.4403669724770642,
+      "maxTicks": 4,
+      "peakPending": 136
+    },
+    "steady": {
+      "seconds": 10,
+      "tps": 38.5,
+      "qps": 21.5,
+      "canvasP95": 76.30000000004657,
+      "callbackP95": 56.89999999990687,
+      "callbackMax": 81.0999999998603,
+      "frames": 279,
+      "callbacks": 279,
+      "meanTicks": 1.3799283154121864,
+      "maxTicks": 3,
+      "peakPending": 351
+    },
+    "total": {
+      "seconds": 15.009199999999954,
+      "tps": 36.11118513978104,
+      "qps": 23.38565679716448,
+      "canvasP95": 76.0999999998603,
+      "callbackP95": 53.5999999998603,
+      "callbackMax": 134,
+      "frames": 389,
+      "callbacks": 388,
+      "meanTicks": 1.3969072164948453,
+      "maxTicks": 4,
+      "peakPending": 351
+    }
+  },
+  {
+    "mode": "B",
+    "full": false,
+    "teams": {
+      "player": [
+        6,
+        3,
+        38,
+        28,
+        21,
+        27,
+        13,
+        17,
+        39,
+        15
+      ],
+      "enemy": [
+        0,
+        12,
+        23,
+        32,
+        4,
+        31,
+        10,
+        41,
+        21,
+        15
+      ]
+    },
+    "visibility": [
+      {
+        "ms": 0.19999999995343387,
+        "state": "visible"
+      }
+    ],
+    "marks": [
+      {
+        "ms": 0,
+        "tick": 0,
+        "pending": 0
+      },
+      {
+        "ms": 5045.09999999986,
+        "tick": 254,
+        "pending": 40
+      },
+      {
+        "ms": 15050.799999999814,
+        "tick": 701,
+        "pending": 194
+      }
+    ],
+    "result": null,
+    "initial": {
+      "seconds": 5.04509999999986,
+      "tps": 50.34588016094964,
+      "qps": 7.928485064716479,
+      "canvasP95": 64.30000000004657,
+      "callbackP95": 41.5,
+      "callbackMax": 73.39999999990687,
+      "frames": 133,
+      "callbacks": 132,
+      "meanTicks": 1.9242424242424243,
+      "maxTicks": 2,
+      "peakPending": 58
+    },
+    "steady": {
+      "seconds": 10.005699999999953,
+      "tps": 44.6745355147568,
+      "qps": 15.391227000609724,
+      "canvasP95": 70.9000000001397,
+      "callbackP95": 49,
+      "callbackMax": 103,
+      "frames": 250,
+      "callbacks": 250,
+      "meanTicks": 1.788,
+      "maxTicks": 2,
+      "peakPending": 194
+    },
+    "total": {
+      "seconds": 15.050799999999814,
+      "tps": 46.57559731044255,
+      "qps": 12.889680282775826,
+      "canvasP95": 66.9000000001397,
+      "callbackP95": 45.60000000009313,
+      "callbackMax": 103,
+      "frames": 383,
+      "callbacks": 382,
+      "meanTicks": 1.8350785340314135,
+      "maxTicks": 2,
+      "peakPending": 194
+    }
+  },
+  {
+    "mode": "A",
+    "full": false,
+    "teams": {
+      "player": [
+        6,
+        3,
+        38,
+        28,
+        21,
+        27,
+        13,
+        17,
+        39,
+        15
+      ],
+      "enemy": [
+        0,
+        12,
+        23,
+        32,
+        4,
+        31,
+        10,
+        41,
+        21,
+        15
+      ]
+    },
+    "visibility": [
+      {
+        "ms": 0,
+        "state": "visible"
+      }
+    ],
+    "marks": [
+      {
+        "ms": 0,
+        "tick": 0,
+        "pending": 0
+      },
+      {
+        "ms": 5002.899999999907,
+        "tick": 225,
+        "pending": 69
+      },
+      {
+        "ms": 15018.199999999953,
+        "tick": 661,
+        "pending": 235
+      }
+    ],
+    "result": null,
+    "initial": {
+      "seconds": 5.002899999999907,
+      "tps": 44.97391512922589,
+      "qps": 13.792000639629272,
+      "canvasP95": 51.9000000001397,
+      "callbackP95": 32.10000000009313,
+      "callbackMax": 71.5999999998603,
+      "frames": 144,
+      "callbacks": 143,
+      "meanTicks": 1.5734265734265733,
+      "maxTicks": 6,
+      "peakPending": 83
+    },
+    "steady": {
+      "seconds": 10.015300000000046,
+      "tps": 43.533393907321596,
+      "qps": 16.57464079957657,
+      "canvasP95": 53.299999999813735,
+      "callbackP95": 32.89999999990687,
+      "callbackMax": 79.80000000004657,
+      "frames": 353,
+      "callbacks": 353,
+      "meanTicks": 1.2351274787535411,
+      "maxTicks": 3,
+      "peakPending": 235
+    },
+    "total": {
+      "seconds": 15.018199999999954,
+      "tps": 44.013263906460296,
+      "qps": 15.647680813945794,
+      "canvasP95": 52.5,
+      "callbackP95": 32.89999999990687,
+      "callbackMax": 79.80000000004657,
+      "frames": 497,
+      "callbacks": 496,
+      "meanTicks": 1.3326612903225807,
+      "maxTicks": 6,
+      "peakPending": 235
+    }
+  },
+  {
+    "mode": "B",
+    "full": false,
+    "teams": {
+      "player": [
+        6,
+        3,
+        38,
+        28,
+        21,
+        27,
+        13,
+        17,
+        39,
+        15
+      ],
+      "enemy": [
+        0,
+        12,
+        23,
+        32,
+        4,
+        31,
+        10,
+        41,
+        21,
+        15
+      ]
+    },
+    "visibility": [
+      {
+        "ms": 0,
+        "state": "visible"
+      }
+    ],
+    "marks": [
+      {
+        "ms": 0,
+        "tick": 0,
+        "pending": 0
+      },
+      {
+        "ms": 5007.899999999907,
+        "tick": 294,
+        "pending": 1
+      },
+      {
+        "ms": 15021.09999999986,
+        "tick": 825,
+        "pending": 71
+      }
+    ],
+    "result": null,
+    "initial": {
+      "seconds": 5.007899999999907,
+      "tps": 58.70724255676141,
+      "qps": 0.19968449849238576,
+      "canvasP95": 50.60000000009313,
+      "callbackP95": 35.39999999990687,
+      "callbackMax": 69.69999999995343,
+      "frames": 149,
+      "callbacks": 148,
+      "meanTicks": 1.9864864864864864,
+      "maxTicks": 2,
+      "peakPending": 59
+    },
+    "steady": {
+      "seconds": 10.013199999999953,
+      "tps": 53.03000039947295,
+      "qps": 6.99077218072148,
+      "canvasP95": 57.5,
+      "callbackP95": 42.89999999990687,
+      "callbackMax": 67.60000000009313,
+      "frames": 293,
+      "callbacks": 293,
+      "meanTicks": 1.8122866894197953,
+      "maxTicks": 2,
+      "peakPending": 71
+    },
+    "total": {
+      "seconds": 15.02109999999986,
+      "tps": 54.92274200957371,
+      "qps": 4.726684463854222,
+      "canvasP95": 55.10000000009313,
+      "callbackP95": 42.4000000001397,
+      "callbackMax": 69.69999999995343,
+      "frames": 442,
+      "callbacks": 441,
+      "meanTicks": 1.870748299319728,
+      "maxTicks": 2,
+      "peakPending": 71
+    }
+  }
+]

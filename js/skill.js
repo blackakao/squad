@@ -1218,6 +1218,16 @@ function hasSharedSkillData(value) {
   return false;
 }
 
+// Only original catalog definitions with selection-only modifiers can use a
+// private template. Re-resolve modifiers first (choices can change in place).
+const selectionPreparations = new WeakMap();
+
+function applySelectionCoefficients(unit, skill, next, modifiers) {
+  const coefficientPercent=modifiers.filter(m=>(!m.coefficientSelfHpBelow || unit.hp/Math.max(1,unit.maxHp)*100<m.coefficientSelfHpBelow) && (!m.coefficientDamageType || (next.type === "deal_damage" && m.coefficientDamageType === next.damageType))).reduce((value,m)=>value*m.coefficientPercent/100,100);
+  const alternatingPercent=next.type === "deal_damage" && (unit.skillUseCounts?.[skill.id] || 0)%2 === 1 ? 100+modifiers.reduce((sum,m)=>sum+m.alternatingDamagePercent,0) : 100;
+  next.coefficients=(next.coefficients ?? []).map(coefficient=>({...coefficient,value:coefficient.value*coefficientPercent/100*alternatingPercent/100+(next.type === "heal" && coefficient.type === "calculated" && coefficient.field === "magic" ? modifiers.reduce((sum,m)=>sum+m.healCoefficientAdd,0) : 0)}));
+}
+
 function getRuntimeSelectionSkill(unit, skill) {
   if (skill?.robotMode) skill=applyRobotSkillModules(unit,skill);
   if(skill?.className === "요정 사냥꾼") skill=modifyFairySkill(unit,skill);
@@ -1228,6 +1238,34 @@ function getRuntimeSelectionSkill(unit, skill) {
   }
   const modifiers=getSelectedSkillModifiers(unit,skill);
   if (!modifiers.length && !skill?.killChain) return skill;
+  // Forms, item variants, copies and combo stages can have the same ID but
+  // different actions. Proxy actions copy already-adjusted coefficients.
+  const prepare=typeof isBattleRunning !== "undefined" && isBattleRunning
+    && !skill.killChain && !skill.combo && !skill.robotMode && !skill.copiedFrom
+    && !skill.formVariantId && !skill.mimicOriginal && skill.className !== "요정 사냥꾼"
+    && getSkillById(skill.id) === skill
+    && !unit.activeEffects?.some(effect=>effect.skillModifiers?.length)
+    && !modifiers.some(m=>m.requiredMeleeWeapon)
+    && !skill.actions?.some(action=>action.effect?.mode === "damage_proxy");
+  if (prepare) {
+    let entries=selectionPreparations.get(unit);
+    if (!entries) selectionPreparations.set(unit,entries=new WeakMap());
+    let entry=entries.get(skill);
+    if (!entry || entry.index !== skillIdIndex || entry.modifiers.length !== modifiers.length
+        || modifiers.some((m,i)=>m!==entry.modifiers[i])) {
+      entry={index:skillIdIndex,modifiers,template:prepareSelectionSkill(unit,skill,modifiers,true)};
+      entries.set(skill,entry);
+    }
+    // Never expose the template to movement, pending casts or effect handlers.
+    const runtime=structuredClone(entry.template);
+    // Appended modifier actions do not receive the base action adjustment.
+    for (let i=0;i<(skill.actions?.length ?? 0);i++) applySelectionCoefficients(unit,skill,runtime.actions[i],modifiers);
+    return runtime;
+  }
+  return prepareSelectionSkill(unit,skill,modifiers,false);
+}
+
+function prepareSelectionSkill(unit,skill,modifiers,deferCoefficients) {
   const result=structuredClone(skill);
   if (result.robotCycle) for (const modifier of modifiers) Object.assign(result.robotCycle,modifier.robotModifier ?? {});
   if (result.puppetRule) for (const m of modifiers) Object.assign(result.puppetRule,m.puppetModifier ?? {});
@@ -1328,9 +1366,7 @@ function getRuntimeSelectionSkill(unit, skill) {
         next.transform.distanceDamageMinRange=m.transformDamageMinRange;
       }
     }
-    const coefficientPercent=modifiers.filter(m=>(!m.coefficientSelfHpBelow || unit.hp/Math.max(1,unit.maxHp)*100<m.coefficientSelfHpBelow) && (!m.coefficientDamageType || (next.type === "deal_damage" && m.coefficientDamageType === next.damageType))).reduce((value,m)=>value*m.coefficientPercent/100,100);
-    const alternatingPercent=next.type === "deal_damage" && (unit.skillUseCounts?.[skill.id] || 0)%2 === 1 ? 100+modifiers.reduce((sum,m)=>sum+m.alternatingDamagePercent,0) : 100;
-    next.coefficients=(next.coefficients ?? []).map(coefficient=>({...coefficient,value:coefficient.value*coefficientPercent/100*alternatingPercent/100+(next.type === "heal" && coefficient.type === "calculated" && coefficient.field === "magic" ? modifiers.reduce((sum,m)=>sum+m.healCoefficientAdd,0) : 0)}));
+    if (!deferCoefficients) applySelectionCoefficients(unit,skill,next,modifiers);
     if (next.area > 0) next.area=next.area*multiply("areaPercent")/100+modifiers.reduce((sum,m)=>sum+m.areaAdd,0);
     if (next.type === "move" && next.moveType === "Knockback") next.distanceAdd=(next.distanceAdd || 0)+modifiers.reduce((sum,m)=>sum+m.knockbackDistanceAdd,0);
     if (next.type === "create_field") {
@@ -1425,7 +1461,8 @@ function getUnitIncomingRulePercent(unit,key) {
 
 function getEquippedSkills(unit) {
   const transform=(unit?.activeEffects ?? []).find(effect=>effect.kind === "transform");
-  const equippedIds=[...(transform?.skillIds?.length ? transform.skillIds : unit?.skillIds ?? []),...(unit?.companionFusion?.beast.skillIds ?? [])];
+  const baseIds=transform?.skillIds?.length ? transform.skillIds : unit?.skillIds ?? [];
+  const equippedIds=unit?.companionFusion ? [...baseIds,...(unit.companionFusion.beast.skillIds ?? [])] : baseIds;
   const equipped = resolveSelectedSkillIds(equippedIds, unit?.skillSelections)
     .map(id=>{const skill=getSkillById(id);return skill?.copyChoice ? makeMimicSkill(unit,skill) : skill;})
     .filter(skill => skill && (typeof isRobotSkillAllowed !== "function" || isRobotSkillAllowed(unit,skill)) && !isDefaultSkill(skill.id) && skill.slot !== "basic" && skill.slot !== "passive" && skill.slot !== "optional" && (!skill.internal || unit?.isSummon || unit?.companionFusion?.beast.skillIds.includes(skill.id)) && !skill.revivalOnly && !skill.lethalActivation && isSkillExecutable(skill) && !isUnitSkillDisabled(unit,skill));
@@ -2122,13 +2159,15 @@ function resolveSkillActionTarget(source, action, preferredTarget = null, skill 
       && (!action.targetSummonEntityId || unit.entityId === action.targetSummonEntityId)) : ownSquad;
   const minimumRange = getActionMinimumRangePixels(action);
   let candidates = pool.filter(unit => {
-    const targetDistance = distance(action._origin ?? source, unit);
+    if (!unit.alive) return false;
     if (skill?.slot === "active" && Number(skill.cooldown) === 0 && action.type === "transform"
       && (unit.activeEffects ?? []).some(effect=>effect.kind === "transform" && effect.id === action.transform?.id)) return false;
     if (skill?.slot === "active" && Number(skill.cooldown) === 0 && action.type === "add_buff"
       && (unit.activeEffects ?? []).some(effect=>effect.kind === "buff" && effect.id === action.effect?.id
         && (effect.remainingTicks === null || effect.remainingTicks > 0))) return false;
-    return unit.alive && (selfArea || canDirectlyTarget(source,unit)) && isActionTargetEligible(source, unit, action, skill) && targetDistance >= minimumRange && targetDistance <= range+(selfArea ? 0 : getUnitSizeRangeBonus(source,unit));
+    if ((!selfArea && !canDirectlyTarget(source,unit)) || !isActionTargetEligible(source,unit,action,skill)) return false;
+    const targetDistance = distance(action._origin ?? source, unit);
+    return targetDistance >= minimumRange && targetDistance <= range+(selfArea ? 0 : getUnitSizeRangeBonus(source,unit));
   });
   if (action.type === "swap_equipment_set") {
     const setIndex=Math.max(0,Math.min(2,Math.floor(Number(action.equipmentSetIndex)||1)-1));
@@ -2145,7 +2184,15 @@ function resolveSkillActionTarget(source, action, preferredTarget = null, skill 
     candidates.sort((a, b) => getUnitResourceCurrent(a, action.healResource) / Math.max(1, getUnitResourceMax(a, action.healResource)) - getUnitResourceCurrent(b, action.healResource) / Math.max(1, getUnitResourceMax(b, action.healResource)) || distance(source, a) - distance(source, b));
   } else {
     if (drainedResource) candidates = candidates.filter(unit => getUnitResourceCurrent(unit, action.drainResource) > 0);
-    candidates.sort((a, b) => distance(source, a) - distance(source, b));
+    if (candidates.includes(preferredTarget)) return preferredTarget;
+    if (requirePreferred || candidates.length < 2) return requirePreferred ? null : candidates[0] ?? null;
+    // Stable nearest: keep the first candidate on equal distances.
+    let nearest=candidates[0], best=distance(source,nearest);
+    for (let i=1;i<candidates.length;i++) {
+      const d=distance(source,candidates[i]);
+      if (d<best) { nearest=candidates[i]; best=d; }
+    }
+    return nearest;
   }
   return candidates.includes(preferredTarget) ? preferredTarget : requirePreferred ? null : candidates[0] ?? null;
 }

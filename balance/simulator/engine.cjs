@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCES = ['portrait/hair-colors', 'portrait/imported-catalog', 'portrait/catalog',
   'ui', 'category', 'battle-events', 'skill-channel', 'skill-passives', 'skill-effects',
-  'skill', 'rune', 'entity', 'equipment', 'robot', 'monster', 'faction', 'character', 'synergy', 'team', 'stats', 'battle'];
+  'skill', 'rune', 'entity', 'equipment', 'robot', 'monster', 'faction', 'character', 'synergy', 'team', 'stats', 'battle', 'simulation-skills'];
 
 function seededRandom(seed) {
   let state = seed >>> 0;
@@ -88,6 +88,7 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
     const simulationSkillIndex = new Map();
     for (const skill of skillsJson) if (!simulationSkillIndex.has(skill.id)) simulationSkillIndex.set(skill.id, skill);
     getSkillById = skillId => simulationSkillIndex.get(skillId);
+    installSimulationSkillCache(skillsJson);
     characterJson = normalizeCombatJson(inputData.characters, [], 'name');
     teamsJson = normalizeTeamJson(inputData.teams);
     synergiesJson = validateSynergies(inputData.synergies || []);
@@ -178,7 +179,8 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
     const maxTicks = Math.ceil(maxSeconds * 60);
     try {
       // gameLoop is also available to compare the UI scheduler against direct ticks.
-      if (drive === 'loop') vm.runInContext('lastGameLoopAt = performance.now(); draw=()=>{}; updateStatusUI=()=>{}; window.setTimeout=()=>{};', context);
+      // No browser timer in this realm: scheduleBattlePlayback already skips it.
+      if (drive === 'loop') vm.runInContext('lastGameLoopAt = performance.now(); draw=()=>{}; updateStatusUI=()=>{};', context);
       while (context.simRunning() && ticks < maxTicks) {
         for (const [unit,row] of rows) if (unit.alive) row.survivalTime += 1 / 60;
         time = 1700000000000 + (++ticks * 1000 / 60);

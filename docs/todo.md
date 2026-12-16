@@ -1,5 +1,13 @@
 # TODO
 
+- [x] 일반 전투 [선택 보정 준비 단계 재사용](battle-selection-prep-20261216.md) 및 고정 시간 동등성·실제 시계 3쌍 확인.
+
+- [x] 전투 시뮬레이션 추가 최적화, 10대10 100회·Worker 7종·일반 재생 분리 [측정](balance/PERFORMANCE_CONTINUATION_20261215.md#2026-12-16-재개-결과).
+- [x] Worker 12개 10대10 [1,000회 장기 검증](balance/PERFORMANCE_CONTINUATION_20261215.md#2026-12-16-승인-후-10대10-1000회-장기-검증) 완료.
+- [ ] Date.now 자원 입력 정합성 별도 조사.
+
+- [x] 8ms 자연 종료 3회·5초별 대기 및 최대 증가 구간 CPU 재현 3회. [런타임 스킬 보정 경로 진단](battle-tick-windows-20261216.md).
+- [x] 기존 전투 루프 대기 틱 예산 교대 3쌍 비교 및 A 자연 종료 확인. Canvas 간격 악화로 [B 미적용](battle-tick-budget-20261216.md).
 - [x] 틱/rAF 화면 분리 A/B 교대 3회 진단: Canvas 간격 악화·대기 개선 불일치로 미적용. [실험 결과](battle-raf-20261215.md).
 
 - [x] 틱 외 화면/타이머 비용 진단 및 일반 재생 상태창 10Hz 적용. [재검증·남은 처리량 한계](battle-cadence-20261215.md).

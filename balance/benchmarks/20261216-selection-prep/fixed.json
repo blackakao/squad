@@ -1,0 +1,199 @@
+[
+  {
+    "teams": {
+      "player": [
+        6,
+        3,
+        38,
+        28,
+        21,
+        27,
+        13,
+        17,
+        39,
+        15
+      ],
+      "enemy": [
+        0,
+        12,
+        23,
+        32,
+        4,
+        31,
+        10,
+        41,
+        21,
+        15
+      ]
+    },
+    "visibility": [
+      "visible"
+    ],
+    "stats": {
+      "other": {
+        "calls": 709,
+        "ms": 26.5,
+        "outer": 709
+      },
+      "move": {
+        "calls": 9180,
+        "ms": 473.7999999891035,
+        "outer": 7695
+      },
+      "act": {
+        "calls": 6238,
+        "ms": 328.50000000325963,
+        "outer": 5356
+      }
+    },
+    "changes": {
+      "pairs": 5356,
+      "sameInput": 4764,
+      "modified": 4311,
+      "sharedModified": 0,
+      "mutated": 0,
+      "sameModifiers": 5356,
+      "hp": 42,
+      "resources": 0,
+      "effects": 15,
+      "form": 0,
+      "copies": 0,
+      "uses": 0,
+      "modifiers": 0
+    },
+    "events": {
+      "count": 3252,
+      "hash": "21882c370c0bcd92849f831acdb24277af15d2bd5a25484308bc58bfa70cd687"
+    },
+    "casts": {
+      "count": 421,
+      "hash": "b73d868c48c3f0dab55d6222f4887378018fea2a900732974b8000ca8b404b14"
+    },
+    "damage": {
+      "count": 1496,
+      "hash": "a1a88677463b4c4ac6d094bac48bc1e77eb48564c44852b6a53b0d494f629ace"
+    },
+    "targets": {
+      "count": 11557,
+      "hash": "fa061dcc0e9106903d34bb78e58ca305cff92feda1c56f8e53f0d85b05b4d01a"
+    },
+    "tick": 2317,
+    "result": "승리",
+    "cpu": {
+      "self": 488.1259999999998,
+      "inclusive": 811.0649999999999,
+      "helpers": 0,
+      "samples": 1405
+    },
+    "variantHash": "95cb0a02bb56bcc7d491870ebc4eea36facf0c4b38f7f6fe15a2916eeb460306",
+    "values": [
+      10,
+      10,
+      20,
+      25,
+      4,
+      7
+    ],
+    "hash": "3fba45549888520ae1acf546a4b7aa01ecc678173e898a3dcc3102570c1a7075",
+    "mode": "A"
+  },
+  {
+    "teams": {
+      "player": [
+        6,
+        3,
+        38,
+        28,
+        21,
+        27,
+        13,
+        17,
+        39,
+        15
+      ],
+      "enemy": [
+        0,
+        12,
+        23,
+        32,
+        4,
+        31,
+        10,
+        41,
+        21,
+        15
+      ]
+    },
+    "visibility": [
+      "visible"
+    ],
+    "stats": {
+      "other": {
+        "calls": 709,
+        "ms": 21.099999996833503,
+        "outer": 709
+      },
+      "move": {
+        "calls": 9180,
+        "ms": 383.0999999954365,
+        "outer": 7695
+      },
+      "act": {
+        "calls": 6238,
+        "ms": 271.5999999982305,
+        "outer": 5356
+      }
+    },
+    "changes": {
+      "pairs": 5356,
+      "sameInput": 4764,
+      "modified": 4311,
+      "sharedModified": 0,
+      "mutated": 0,
+      "sameModifiers": 5356,
+      "hp": 42,
+      "resources": 0,
+      "effects": 15,
+      "form": 0,
+      "copies": 0,
+      "uses": 0,
+      "modifiers": 0,
+      "sameEntry": 3431
+    },
+    "events": {
+      "count": 3252,
+      "hash": "21882c370c0bcd92849f831acdb24277af15d2bd5a25484308bc58bfa70cd687"
+    },
+    "casts": {
+      "count": 421,
+      "hash": "b73d868c48c3f0dab55d6222f4887378018fea2a900732974b8000ca8b404b14"
+    },
+    "damage": {
+      "count": 1496,
+      "hash": "a1a88677463b4c4ac6d094bac48bc1e77eb48564c44852b6a53b0d494f629ace"
+    },
+    "targets": {
+      "count": 11557,
+      "hash": "fa061dcc0e9106903d34bb78e58ca305cff92feda1c56f8e53f0d85b05b4d01a"
+    },
+    "tick": 2317,
+    "result": "승리",
+    "cpu": {
+      "self": 335.12000000000035,
+      "inclusive": 660.3920000000013,
+      "helpers": 140.54600000000005,
+      "samples": 1160
+    },
+    "variantHash": "95cb0a02bb56bcc7d491870ebc4eea36facf0c4b38f7f6fe15a2916eeb460306",
+    "values": [
+      10,
+      10,
+      20,
+      25,
+      4,
+      7
+    ],
+    "hash": "3fba45549888520ae1acf546a4b7aa01ecc678173e898a3dcc3102570c1a7075",
+    "mode": "B"
+  }
+]

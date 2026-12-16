@@ -1,0 +1,336 @@
+{
+  "counts": {
+    "A": 507,
+    "B": 493
+  },
+  "issues": [],
+  "replays": [
+    [
+      8,
+      1
+    ],
+    [
+      9,
+      6
+    ],
+    [
+      11,
+      10
+    ],
+    [
+      3,
+      9
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      6,
+      5
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      0,
+      3
+    ]
+  ],
+  "seconds": 444.66447990000006,
+  "perMinute": 134.93319730303915,
+  "ticksPerSecond": 3674.3546513259507,
+  "peakMiB": 1477.27,
+  "cpuCores": 12.619312433639697,
+  "estimate10000Seconds": 4446.644799000001,
+  "windows": [
+    {
+      "through": 100,
+      "seconds": 39.71,
+      "perMinute": 151.1,
+      "ticksPerSecond": 3899.61,
+      "cpuMsPerTick": 2.87,
+      "rssMiB": 1292.62,
+      "peakMiB": 1477.27
+    },
+    {
+      "through": 200,
+      "seconds": 44.15,
+      "perMinute": 135.91,
+      "ticksPerSecond": 3575.8,
+      "cpuMsPerTick": 3.37,
+      "rssMiB": 1386.71,
+      "peakMiB": 1416.88
+    },
+    {
+      "through": 300,
+      "seconds": 45.23,
+      "perMinute": 132.67,
+      "ticksPerSecond": 3619.09,
+      "cpuMsPerTick": 3.39,
+      "rssMiB": 1383.84,
+      "peakMiB": 1402.48
+    },
+    {
+      "through": 400,
+      "seconds": 44.25,
+      "perMinute": 135.58,
+      "ticksPerSecond": 3517.13,
+      "cpuMsPerTick": 3.48,
+      "rssMiB": 1398.33,
+      "peakMiB": 1407.71
+    },
+    {
+      "through": 500,
+      "seconds": 45.19,
+      "perMinute": 132.78,
+      "ticksPerSecond": 3565.49,
+      "cpuMsPerTick": 3.54,
+      "rssMiB": 1405.99,
+      "peakMiB": 1421.3
+    },
+    {
+      "through": 600,
+      "seconds": 46.82,
+      "perMinute": 128.14,
+      "ticksPerSecond": 3429.02,
+      "cpuMsPerTick": 3.49,
+      "rssMiB": 1400.13,
+      "peakMiB": 1411.02
+    },
+    {
+      "through": 700,
+      "seconds": 40.99,
+      "perMinute": 146.37,
+      "ticksPerSecond": 3764.95,
+      "cpuMsPerTick": 3.17,
+      "rssMiB": 1388.55,
+      "peakMiB": 1407.84
+    },
+    {
+      "through": 800,
+      "seconds": 43.02,
+      "perMinute": 139.48,
+      "ticksPerSecond": 3895.09,
+      "cpuMsPerTick": 3.16,
+      "rssMiB": 1367.54,
+      "peakMiB": 1392.73
+    },
+    {
+      "through": 900,
+      "seconds": 47.91,
+      "perMinute": 125.24,
+      "ticksPerSecond": 3589.87,
+      "cpuMsPerTick": 3.28,
+      "rssMiB": 1357.37,
+      "peakMiB": 1376.05
+    },
+    {
+      "through": 1000,
+      "seconds": 47.39,
+      "perMinute": 126.6,
+      "ticksPerSecond": 3930.84,
+      "cpuMsPerTick": 3.16,
+      "rssMiB": 1361.07,
+      "peakMiB": 1394.35
+    }
+  ],
+  "workers": [
+    {
+      "worker": 0,
+      "battles": 77,
+      "heaps": [
+        17.03,
+        16.89,
+        17.22,
+        17.42,
+        17.78,
+        17.62,
+        18.05
+      ],
+      "deltaMiB": 1.02
+    },
+    {
+      "worker": 1,
+      "battles": 82,
+      "heaps": [
+        16.68,
+        16.91,
+        17.46,
+        17.82,
+        17.74,
+        17.54,
+        17.63,
+        18.12
+      ],
+      "deltaMiB": 1.44
+    },
+    {
+      "worker": 2,
+      "battles": 87,
+      "heaps": [
+        16.67,
+        17.27,
+        17.45,
+        17.99,
+        17.32,
+        17.79,
+        17.92,
+        17.77
+      ],
+      "deltaMiB": 1.1
+    },
+    {
+      "worker": 3,
+      "battles": 85,
+      "heaps": [
+        16.76,
+        17.17,
+        17.4,
+        17.84,
+        17.85,
+        17.57,
+        17.69,
+        17.86
+      ],
+      "deltaMiB": 1.1
+    },
+    {
+      "worker": 4,
+      "battles": 86,
+      "heaps": [
+        16.45,
+        17.02,
+        17.45,
+        17.61,
+        17.37,
+        17.67,
+        17.56,
+        17.66
+      ],
+      "deltaMiB": 1.21
+    },
+    {
+      "worker": 5,
+      "battles": 81,
+      "heaps": [
+        17.48,
+        17.29,
+        17.14,
+        17.42,
+        17.87,
+        17.98,
+        17.95,
+        18.2
+      ],
+      "deltaMiB": 0.72
+    },
+    {
+      "worker": 6,
+      "battles": 75,
+      "heaps": [
+        18.45,
+        17.39,
+        17.54,
+        17.92,
+        17.64,
+        17.86,
+        17.86
+      ],
+      "deltaMiB": -0.59
+    },
+    {
+      "worker": 7,
+      "battles": 89,
+      "heaps": [
+        16.58,
+        17.12,
+        17.03,
+        17.56,
+        17.54,
+        17.6,
+        17.89,
+        17.9
+      ],
+      "deltaMiB": 1.32
+    },
+    {
+      "worker": 8,
+      "battles": 81,
+      "heaps": [
+        17.07,
+        17.23,
+        17.51,
+        17.67,
+        17.69,
+        18.09,
+        18.23,
+        18.13
+      ],
+      "deltaMiB": 1.06
+    },
+    {
+      "worker": 9,
+      "battles": 83,
+      "heaps": [
+        16.76,
+        17.15,
+        17.59,
+        17.68,
+        17.88,
+        17.59,
+        18.14,
+        18.02
+      ],
+      "deltaMiB": 1.26
+    },
+    {
+      "worker": 10,
+      "battles": 90,
+      "heaps": [
+        16.92,
+        17.26,
+        17.39,
+        17.92,
+        17.56,
+        17.83,
+        18.08,
+        17.84,
+        18.06
+      ],
+      "deltaMiB": 1.14
+    },
+    {
+      "worker": 11,
+      "battles": 84,
+      "heaps": [
+        16.5,
+        16.83,
+        17.19,
+        17.36,
+        17.32,
+        17.55,
+        17.77,
+        17.9
+      ],
+      "deltaMiB": 1.4
+    }
+  ]
+}

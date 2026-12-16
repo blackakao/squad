@@ -1015,10 +1015,16 @@ function moveUnit(unit, targets) {
   }
 
   const speed = (unit.speed ?? ROLE_STATS[unit.role]?.speedMultiplier ?? 1) * (unit.exhausted ? EXHAUSTED_MOVE_MULTIPLIER : 1);
-  const readySkill=getMovementSkills().map(skill=>getRuntimeComboSkill(unit,skill)).find(skill =>
-    (Number(unit.skillCooldowns?.[skill.id]) || 0) <= 0
-    && canPaySkillResourceCosts(unit,skill,getNextSkillModifier(unit).resourceCostPercent)
-    && skill.actions.some(action=>action.target === "enemy"));
+  let readySkill;
+  for (const base of getMovementSkills()) {
+    if ((Number(unit.skillCooldowns?.[base.id]) || 0) > 0) continue;
+    const skill=getRuntimeComboSkill(unit,base);
+    if (canPaySkillResourceCosts(unit,skill,getNextSkillModifier(unit).resourceCostPercent)
+        && skill.actions.some(action=>action.target === "enemy")) {
+      readySkill=skill;
+      break;
+    }
+  }
   const weaponRanges=(unit.weaponAttackStates ?? []).map(state=>getIndependentWeaponRange(unit,state.weapon)*ATTACK_RANGE_UNIT).filter(range=>range>0);
   const basicRange=!getBasicAttackReplacement(unit) && weaponRanges.length>1 ? Math.min(getUnitRange(unit),...weaponRanges) : getUnitRange(unit);
   const supportAction=supportForm ? getMovementSkills().flatMap(skill=>skill.actions).find(action=>action.type === "heal" && action.target === "ally") : null;

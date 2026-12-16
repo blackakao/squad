@@ -1,0 +1,95 @@
+[
+  {
+    "mode": "A",
+    "full": true,
+    "teams": {
+      "player": [
+        6,
+        3,
+        38,
+        28,
+        21,
+        27,
+        13,
+        17,
+        39,
+        15
+      ],
+      "enemy": [
+        0,
+        12,
+        23,
+        32,
+        4,
+        31,
+        10,
+        41,
+        21,
+        15
+      ]
+    },
+    "visibility": [
+      {
+        "ms": 0.09999999986030161,
+        "state": "visible"
+      }
+    ],
+    "marks": [
+      {
+        "ms": 0,
+        "tick": 0,
+        "pending": 0
+      },
+      {
+        "ms": 5032.59999999986,
+        "tick": 232,
+        "pending": 57
+      },
+      {
+        "ms": 48080.09999999986,
+        "tick": 2586,
+        "pending": 0
+      }
+    ],
+    "result": "승리",
+    "initial": {
+      "seconds": 5.03259999999986,
+      "tps": 46.099431705282846,
+      "qps": 11.326153479315183,
+      "canvasP95": 55.699999999953434,
+      "callbackP95": 34.800000000046566,
+      "callbackMax": 67,
+      "frames": 140,
+      "callbacks": 139,
+      "meanTicks": 1.669064748201439,
+      "maxTicks": 5,
+      "peakPending": 80
+    },
+    "steady": {
+      "seconds": 43.0475,
+      "tps": 54.68377954585051,
+      "qps": -1.3241187060804924,
+      "canvasP95": 49,
+      "callbackP95": 29.199999999953434,
+      "callbackMax": 62.5999999998603,
+      "frames": 1607,
+      "callbacks": 1607,
+      "meanTicks": 1.4648413192283758,
+      "maxTicks": 5,
+      "peakPending": 467
+    },
+    "total": {
+      "seconds": 48.08009999999986,
+      "tps": 53.785245870953005,
+      "qps": 0,
+      "canvasP95": 49.300000000046566,
+      "callbackP95": 29.4000000001397,
+      "callbackMax": 67,
+      "frames": 1747,
+      "callbacks": 1746,
+      "meanTicks": 1.4810996563573884,
+      "maxTicks": 5,
+      "peakPending": 467
+    }
+  }
+]
