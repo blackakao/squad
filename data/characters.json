@@ -344,12 +344,12 @@
       "skill_class_mage_element_wind",
       "skill_class_mage_element_earth",
       "skill_class_mage_explosive",
-      "skill_class_mage_forbidden_ice",
       "skill_class_mage_efficient_arrow",
-      "skill_class_mage_explosion"
+      "skill_class_mage_explosion",
+      "skill_class_mage_regenerative_barrier"
     ],
     "skillSelections": {
-      "skill_class_mage_element_choice": "lightning"
+      "skill_class_mage_element_choice": "earth"
     },
     "portrait": "assets/images/portraits/class-20261210-마법사.png",
     "attributes": {
@@ -2020,7 +2020,8 @@
     ],
     "activeEquipmentSet": 0,
     "faction": "누레아",
-    "attackType": "magic"
+    "attackType": "magic",
+    "customResources": []
   },
   {
     "name": "마법사냥꾼",
@@ -2508,12 +2509,12 @@
       "skill_class_tamer_heal",
       "skill_class_tamer_reset",
       "skill_class_tamer_unleash_ultimate",
-      "skill_class_tamer_raptor_power",
       "skill_class_tamer_strong_heal",
-      "skill_class_tamer_aggression"
+      "skill_class_tamer_aggression",
+      "skill_class_tamer_one_body"
     ],
     "skillSelections": {
-      "skill_class_tamer_choice": "raptor"
+      "skill_class_tamer_choice": "elephant"
     },
     "portrait": "assets/images/portraits/class-20261210-조련사.png",
     "attributes": {
@@ -3041,7 +3042,7 @@
     "defense": 5,
     "resistance": 5,
     "attackRange": 1,
-    "role": "melee",
+    "role": "special",
     "skillIds": [
       "skill_class_mimic_life",
       "skill_class_mimic_copy1",
@@ -3123,7 +3124,7 @@
     "defense": 21,
     "resistance": 22,
     "attackRange": 2,
-    "role": "tank",
+    "role": "special",
     "skillIds": [
       "skill_class_robot_cycle",
       "skill_class_robot_knight_strike",
@@ -3219,7 +3220,7 @@
     "defense": 31,
     "resistance": 22,
     "attackRange": 3,
-    "role": "melee",
+    "role": "special",
     "skillIds": [
       "skill_class_spellblade_harmony",
       "skill_class_spellblade_strike",
@@ -3309,9 +3310,9 @@
       "skill_class_forbidden_thanks"
     ],
     "skillSelections": {
-      "skill_class_forbidden_choice_1": "none",
-      "skill_class_forbidden_choice_2": "none",
-      "skill_class_forbidden_choice_3": "none"
+      "skill_class_forbidden_choice_1": "reuse",
+      "skill_class_forbidden_choice_2": "feast",
+      "skill_class_forbidden_choice_3": "no_synergy"
     },
     "portrait": "assets/images/portraits/class-20261210-금기술사.png",
     "attributes": {

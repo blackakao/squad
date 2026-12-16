@@ -3,10 +3,18 @@ function renderBattleSkillRow(unit) {
   if (typeof getSkillById !== "function") return "";
   const transform = (unit?.activeEffects ?? []).find(effect => effect.kind === "transform");
   const ids = [...(transform?.skillIds?.length ? transform.skillIds : unit?.skillIds ?? []),...(unit?.companionFusion?.beast.skillIds ?? [])];
-  const skills = [
+  const candidates = [
     ...(Array.isArray(ids) ? ids.map(getSkillById).filter(Boolean).map(skill=>{const form=getFormSkill(unit,skill);return form.copyChoice ? getRuntimeSelectionSkill(unit,form) : form;}) : []),
     ...(Array.isArray(unit?.runtimeCopiedSkills) ? unit.runtimeCopiedSkills : [])
-  ].filter(skill => !isDefaultSkill(skill.id) && (!skill.robotMode || (typeof getRobotModeId === "function" && skill.robotMode===getRobotModeId(unit))));
+  ].filter(skill => skill && !isDefaultSkill(skill.id) && ["passive", "active", "ultimate"].includes(skill.slot) && (!skill.robotMode || (typeof getRobotModeId === "function" && skill.robotMode===getRobotModeId(unit))));
+  const uniqueSkills = candidates.filter((skill, index) => candidates.findIndex(candidate => candidate.id === skill.id) === index);
+  // Presentation only: one passive, three actives, then one ultimate.
+  // Keep equipped order within each category; optional/choice skills stay active in combat.
+  const skills = [
+    ...uniqueSkills.filter(skill => skill.slot === "passive" && !isUltimateSkill(skill)).slice(0, 1),
+    ...uniqueSkills.filter(skill => skill.slot === "active" && !isUltimateSkill(skill)).slice(0, 3),
+    ...uniqueSkills.filter(isUltimateSkill).slice(0, 1)
+  ];
   if (!skills.length) return "";
   return `<div class="battle-skill-row" aria-label="${escapeHtml(unit.name)} 장착 스킬">${skills.map(skill => {
     let remaining = Math.max(0, Number(unit.skillCooldowns?.[skill.id]) || 0);

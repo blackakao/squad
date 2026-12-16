@@ -943,6 +943,12 @@ button.selected,
 .character-skill-box[aria-pressed="true"] { opacity: 1; border-color: #2563eb; background: #eff6ff; }
 .character-skill-box:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .character-passive-slot { display: grid; gap: 6px; min-width: 0; }
+#characterSkills { align-items: start; }
+#characterSkills .character-skill-box { height: 148px; min-height: 148px; overflow: hidden; }
+#characterSkills .character-skill-selectable { background: #e5f5c9; border-color: #91b85a; opacity: 1; }
+.character-rune-mosaic { display: grid; grid-template-columns: repeat(var(--rune-columns), minmax(0, 1fr)); grid-auto-rows: 1fr; width: 48px; height: 48px; gap: 2px; overflow: hidden; }
+.character-rune-mosaic > span { min-width: 0; min-height: 0; overflow: hidden; font-size: 9px; background: #fff; }
+#characterSkills .character-rune-mosaic img { width: 100%; height: 100%; object-fit: contain; }
 .character-skill-fixed { opacity: 1; }
 div.character-skill-fixed { cursor: default; }
 .character-choice-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }

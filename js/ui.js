@@ -698,7 +698,7 @@ function normalizeCombatJson(items, defaults, nameKey) {
         attackRange: normalizeCombatValue(item.attackRange, getDefaultAbility(role, "attackRange"), 1),
         role,
         skillIds: Array.isArray(item.skillIds) ? [...new Set(item.skillIds.map(String).filter(Boolean))] : [],
-        skillSelections: Object.fromEntries(Object.entries(item.skillSelections ?? {}).filter(([,value]) => typeof value === 'string')),
+        skillSelections: Object.fromEntries(Object.entries(item.skillSelections ?? {}).filter(([,value]) => typeof value === 'string' || Array.isArray(value) && value.every(id => typeof id === 'string'))),
         portrait: normalizePortrait(item.portrait)
       };
 

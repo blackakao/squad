@@ -1805,7 +1805,7 @@
     "name": "쉴드배쉬",
     "className": "해병",
     "icon": "assets/images/skills/해병_쉴드배쉬.png",
-    "description": "주무기 사거리의 적에게 공격력 150% + 장착한 방패 방어력 100% 물리 피해. 즉시 시전, ST 10, 재사용 5초.",
+    "description": "주무기 사거리의 적에게 공격력 120% + 장착한 방패 방어력 100% 물리 피해. 즉시 시전, ST 10, 재사용 5초.",
     "slot": "active",
     "cooldown": 5,
     "castTime": 0,
@@ -1900,7 +1900,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 150,
+            "value": 120,
             "effectId": ""
           },
           {
@@ -1953,7 +1953,7 @@
     "name": "쉴드부메랑",
     "className": "해병",
     "icon": "assets/images/skills/해병_쉴드 부메랑.png",
-    "description": "4~6m의 적에게 공격력 100% 물리 피해를 주고, 피격 대상 주변 3m 안의 적에게 최초 대상 포함 최대 3명까지 연쇄한다. 맞은 대상은 1m 넉백. 시전 0.5초, ST 15, 재사용 15초.",
+    "description": "4~6m의 적에게 공격력 80% 물리 피해를 주고, 피격 대상 주변 3m 안의 적에게 최초 대상 포함 최대 3명까지 연쇄한다. 맞은 대상은 1m 넉백. 시전 0.5초, ST 15, 재사용 15초.",
     "slot": "active",
     "cooldown": 15,
     "castTime": 0.5,
@@ -2048,7 +2048,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100,
+            "value": 80,
             "effectId": ""
           }
         ],
@@ -2214,7 +2214,7 @@
     },
     "resourceCosts": [
       {
-        "resource": "MP",
+        "resource": "ST",
         "mode": "fixed",
         "value": 10
       }
@@ -2295,7 +2295,7 @@
             "type": "fixed",
             "field": "atk",
             "calc": "percent",
-            "value": 2000,
+            "value": 1700,
             "effectId": ""
           }
         ],
@@ -2355,9 +2355,9 @@
     },
     "resourceCosts": [
       {
-        "resource": "MP",
+        "resource": "ST",
         "mode": "fixed",
-        "value": 10
+        "value": 20
       }
     ],
     "actions": [
@@ -11105,10 +11105,10 @@
     "name": "마법사 · 마법폭발",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_마법폭발.png",
-    "description": "대상과 주변을 마법으로 공격한다",
+    "description": "즉시 마법으로 상대를 가격한다.",
     "slot": "active",
     "cooldown": 10,
-    "castTime": 1,
+    "castTime": 3,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -19984,6 +19984,7 @@
     ]
   },
   {
+    "internal": true,
     "id": "skill_class_spirit_summon",
     "name": "정령술사 · 치유 정령 소환 (기본형)",
     "className": "정령술사",
@@ -26260,7 +26261,7 @@
     "name": "바이킹 · 거대함",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_거대함.png",
-    "description": "바이킹은 몸집이 크고 용맹하지만 받는 마법피해가 많다. 양손무기를 한손에 하나씩 들 수 있음. 기본 hp-500, 크기-30%, 증가 기본 저항력-15 감소(음수까지 내려간다. 음수-5일 경우 기본 마법 피해가 5% 더 받는다), 공격력-10%, 공격속도-30% 감소",
+    "description": "바이킹은 몸집이 크고 용맹하지만 받는 마법피해가 많다. 양손무기를 한손에 하나씩 들 수 있음. 기본 hp-500, 크기-30%, 증가 기본 저항력-15 감소(음수까지 내려간다. 음수-5일 경우 기본 마법 피해가 5% 더 받는다), 공격력-30%, 공격속도-30% 감소",
     "battleTraits": {
       "bodySizePercent": 130,
       "allowNegativeResistance": true,
@@ -26470,7 +26471,7 @@
         "stat": "atk",
         "sourceStat": "magic",
         "mode": "percent",
-        "value": -10,
+        "value": -30,
         "stackBonuses": [],
         "requiredWeaponCount": 0,
         "repeatDelay": 0,
@@ -52886,6 +52887,7 @@
     ]
   },
   {
+    "internal": true,
     "id": "skill_class_spirit_passive_enhance",
     "name": "정령술사 · 정령 · 강화정령",
     "className": "정령술사",
@@ -53057,6 +53059,7 @@
     ]
   },
   {
+    "internal": true,
     "id": "skill_class_spirit_entity_enhance",
     "name": "정령술사 · 강화정령 행동",
     "className": "정령술사",
@@ -53290,6 +53293,7 @@
     ]
   },
   {
+    "internal": true,
     "id": "skill_class_spirit_passive_heal",
     "name": "정령술사 · 정령 · 회복정령",
     "className": "정령술사",
@@ -53461,6 +53465,7 @@
     ]
   },
   {
+    "internal": true,
     "id": "skill_class_spirit_entity_heal",
     "name": "정령술사 · 회복정령 행동",
     "className": "정령술사",
@@ -53602,6 +53607,7 @@
     ]
   },
   {
+    "internal": true,
     "id": "skill_class_spirit_passive_destroy",
     "name": "정령술사 · 정령 · 파괴정령",
     "className": "정령술사",
@@ -53773,6 +53779,7 @@
     ]
   },
   {
+    "internal": true,
     "id": "skill_class_spirit_entity_destroy",
     "name": "정령술사 · 파괴정령 행동",
     "className": "정령술사",
@@ -70648,7 +70655,7 @@
     "icon": "assets/images/skills/정령술사_정령혼란.png",
     "description": "정령 3개체를 희생하여 광역 회복",
     "maxUses": 1,
-    "slot": "active",
+    "slot": "ultimate",
     "cooldown": 0,
     "castTime": 1.5,
     "castReceivedDamagePercent": 100,
@@ -78415,7 +78422,7 @@
     "icon": "assets/images/skills/의무병_응급후송.png",
     "description": "아군의 체력이 10% 미만으로 떨어지면 즉시 아군을 최후방으로 보내고 체력을 회복시킨다.",
     "maxUses": 1,
-    "slot": "active",
+    "slot": "ultimate",
     "cooldown": 0,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
@@ -82806,7 +82813,7 @@
     "name": "방패대포",
     "className": "해병",
     "icon": "assets/images/skills/해병_방패대포.png",
-    "description": "사거리 5m, 반경 3m에 공격력 200% 물리 피해. 시전 1초, 고정 공격 주기 3초, 소모 없음.",
+    "description": "사거리 5m, 반경 3m에 공격력 50% 물리 피해. 시전 1초, 고정 공격 주기 3초, 소모 없음.",
     "internal": true,
     "fixedAttackInterval": 3,
     "slot": "basic",
@@ -82903,7 +82910,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 200,
+            "value": 50,
             "effectId": ""
           }
         ],

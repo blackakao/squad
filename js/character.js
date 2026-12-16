@@ -226,12 +226,16 @@ function getCharacterSelectedSkillIds() {
 }
 
 function renderCharacterSkillBox(skill, label) {
+  if (skill?.passiveTrigger?.runeCount > 0) {
+    const ids = getRuneLoadout({skillSelections:characterChoiceSelections},skill);
+    return `<button type="button" class="character-skill-box character-skill-selectable" data-skill-id="${escapeHtml(skill.id)}" onclick="openCharacterRuneChoices(this)"><small>${label} · 선택형</small><span class="character-rune-mosaic" style="--rune-columns:${Math.ceil(Math.sqrt(ids.length || 1))}">${ids.map(id => {const rune=runesJson.find(row=>row.id===id);return `<span title="${escapeHtml(rune?.name || id)}">${recordImagePath(rune?.icon) ? `<img src="${escapeHtml(rune.icon)}" alt="${escapeHtml(rune.name)}">` : escapeHtml(rune?.name || id)}</span>`;}).join('')}</span><strong>${escapeHtml(getSkillShortName(skill))}</strong></button>`;
+  }
   if (!skill) return `<div class="character-skill-box character-skill-vacant"><small>${label}</small><span class="character-skill-placeholder">－</span><span>미등록</span></div>`;
   if (skill.slot !== 'optional') {
-    const choice = isChoiceSkill(skill);
-    if (skill.copyChoice) {const picked=getChoiceSkillOption(skill,characterChoiceSelections[skill.id],getCharacterSelectedSkillIds());const original=picked && getSkillById(picked.skillId);skill={...skill,icon:original?.icon || '',name:original?.name || skill.name,description:original?.description || skill.description};}
+    const choice = isChoiceSkill(skill) || skill.passiveTrigger?.runeCount > 0;
+    if (isChoiceSkill(skill)) {const picked=getChoiceSkillOption(skill,characterChoiceSelections[skill.id],getCharacterSelectedSkillIds());const original=picked && getSkillById(picked.skillId);skill={...skill,icon:original?.icon || '',name:original?.name || skill.name,description:original?.description || skill.description};}
     const tag = choice ? 'button' : 'div';
-    return `<${tag} class="character-skill-box character-skill-fixed" data-skill-id="${escapeHtml(skill.id)}" ${choice ? 'type="button" aria-expanded="false" aria-controls="characterChoicePanel" onclick="openCharacterSkillChoice(this)"' : 'tabindex="0"'} onmouseenter="updateCharacterSkillDpsTooltip(this)" onmouseleave="hideCharacterSkillValueTooltip()" onfocus="updateCharacterSkillDpsTooltip(this)" onblur="hideCharacterSkillValueTooltip()"><small>${label}${choice ? ' · 선택형' : ''}</small>${recordImagePath(skill.icon) ? `<img src="${escapeHtml(skill.icon)}" alt="">` : `<span class="character-skill-placeholder">${escapeHtml(getSkillShortName(skill).slice(0,1))}</span>`}<strong>${escapeHtml(getSkillShortName(skill))}</strong>${choice ? `<small data-choice-label>${escapeHtml(getChoiceSkillOption(skill, characterChoiceSelections[skill.id],getCharacterSelectedSkillIds())?.label || (skill.copyChoice ? '미선택' : '선택지 없음'))}</small>` : ''}</${tag}>`;
+    return `<${tag} class="character-skill-box character-skill-fixed${choice ? ' character-skill-selectable' : ''}" data-skill-id="${escapeHtml(skill.id)}" ${choice ? 'type="button" aria-expanded="false" aria-controls="characterChoicePanel" onclick="openCharacterSkillChoice(this)"' : 'tabindex="0"'} onmouseenter="updateCharacterSkillDpsTooltip(this)" onmouseleave="hideCharacterSkillValueTooltip()" onfocus="updateCharacterSkillDpsTooltip(this)" onblur="hideCharacterSkillValueTooltip()"><small>${label}${choice ? ' · 선택형' : ''}</small>${recordImagePath(skill.icon) ? `<img src="${escapeHtml(skill.icon)}" alt="">` : `<span class="character-skill-placeholder">${escapeHtml(getSkillShortName(skill).slice(0,1))}</span>`}<strong>${escapeHtml(getSkillShortName(skill))}</strong>${choice ? `<small data-choice-label>${escapeHtml(getChoiceSkillOption(skill, characterChoiceSelections[skill.id],getCharacterSelectedSkillIds())?.label || (skill.copyChoice ? '미선택' : '선택지 없음'))}</small>` : ''}</${tag}>`;
   }
   return `<button type="button" class="character-skill-box" data-skill-id="${escapeHtml(skill.id)}" aria-pressed="${characterSkillSelection.has(skill.id)}" onclick="toggleCharacterSkill(this)" onmouseenter="updateCharacterSkillDpsTooltip(this)" onmouseleave="hideCharacterSkillValueTooltip()" onfocus="updateCharacterSkillDpsTooltip(this)" onblur="hideCharacterSkillValueTooltip()"><small>${label}</small>${recordImagePath(skill.icon) ? `<img src="${escapeHtml(skill.icon)}" alt="" onerror="this.hidden=true">` : `<span class="character-skill-placeholder">${escapeHtml(getSkillShortName(skill).slice(0,1))}</span>`}<strong>${escapeHtml(getSkillShortName(skill))}</strong></button>`;
 }
@@ -243,8 +247,10 @@ function renderCharacterSkillPicker(selectedSkillIds = null) {
   skills.filter(skill => skill.slot !== 'optional').forEach(skill => characterSkillSelection.add(skill.id));
   document.getElementById('characterChoicePanel').hidden = true;
   if (renderRobotSkillPicker(skills)) return;
-  const passive = skills.filter(skill => skill.slot === 'passive' || (isChoiceSkill(skill) && !skill.copyChoice && !skill.tabooChoice));
-  const active = skills.filter(skill => skill.slot === 'active' || skill.slot === 'basic' || skill.copyChoice || skill.tabooChoice);
+  const candidateIds = new Set(skills.filter(isChoiceSkill).flatMap(skill => normalizeSkillChoice(skill.choice).options.map(option => option.skillId)));
+  const visibleSkills = skills.filter(skill => !candidateIds.has(skill.id));
+  const passive = visibleSkills.filter(skill => skill.slot === 'passive' || (isChoiceSkill(skill) && !skill.copyChoice && !skill.tabooChoice));
+  const active = visibleSkills.filter(skill => skill.slot === 'active' || skill.slot === 'basic' || skill.copyChoice || skill.tabooChoice);
   const ultimate = skills.find(skill => skill.slot === 'ultimate') ?? active.find(isUltimateSkill);
   const basics = active.filter(skill => skill !== ultimate);
   characterSkillsEl.innerHTML = `<div class="character-passive-slot">${passive.length ? passive.map(skill => renderCharacterSkillBox(skill, '패시브')).join('') : renderCharacterSkillBox(null,'패시브')}</div>`
@@ -308,13 +314,31 @@ function openCharacterSkillChoice(button) {
   panel.scrollIntoView({block:'nearest'});
 }
 
+function openCharacterRuneChoices(button) {
+  const skill=getSkillById(button.dataset.skillId), panel=document.getElementById('characterChoicePanel');
+  const ids=getRuneLoadout({skillSelections:characterChoiceSelections},skill);
+  panel.hidden=false;
+  panel.dataset.skillId=skill.id;
+  panel.innerHTML=ids.map((id,index)=>`<label>룬 ${index+1}<select data-index="${index}" onchange="selectCharacterRune(this)">${runesJson.map(rune=>`<option value="${escapeHtml(rune.id)}" ${rune.id===id?'selected':''} ${ids.includes(rune.id)&&rune.id!==id?'disabled':''}>${escapeHtml(rune.name)}</option>`).join('')}</select></label>`).join('');
+}
+
+function selectCharacterRune(select) {
+  const panel=document.getElementById('characterChoicePanel'), id=panel.dataset.skillId;
+  const ids=getRuneLoadout({skillSelections:characterChoiceSelections},getSkillById(id));
+  ids[Number(select.dataset.index)]=select.value;
+  characterChoiceSelections[id]=ids;
+  renderCharacterSkillPicker();
+  const button=[...characterSkillsEl.querySelectorAll('[data-skill-id]')].find(el=>el.dataset.skillId===id);
+  openCharacterRuneChoices(button);
+}
+
 function selectCharacterSkillChoice(button) {
   const panel = document.getElementById('characterChoicePanel');
   const slot=getSkillById(panel.dataset.skillId);
   if (slot?.copyChoice && Object.entries(characterChoiceSelections).some(([id,value])=>id!==slot.id && getSkillById(id)?.copyChoice && value===button.dataset.optionId)) {alert('이미 다른 복제 슬롯에서 선택한 스킬입니다.');return;}
   if (slot?.tabooChoice && !canSelectTabooChoice(slot.id,button.dataset.optionId,characterChoiceSelections,getCharacterSelectedSkillIds())) return;
   characterChoiceSelections[panel.dataset.skillId] = button.dataset.optionId;
-  if(slot?.copyChoice) {renderCharacterSkillPicker();renderCharacterCurrentDetails();return;}
+  renderCharacterSkillPicker();renderCharacterCurrentDetails();return;
   panel.querySelectorAll('[data-option-id]').forEach(el => el.setAttribute('aria-pressed', String(el === button)));
   const source = [...characterSkillsEl.querySelectorAll('[data-skill-id]')].find(el => el.dataset.skillId === panel.dataset.skillId);
   source.querySelector('[data-choice-label]').textContent = getChoiceSkillOption(getSkillById(panel.dataset.skillId), button.dataset.optionId,getCharacterSelectedSkillIds()).label;

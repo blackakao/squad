@@ -3,32 +3,32 @@
     "group": "role",
     "key": "tank",
     "label": "",
-    "icon": "assets/images/icons/role-tank-20261005225208415794.png",
-    "removeBackground": true,
+    "icon": "assets/images/icons/role-tank-20261217.png",
+    "removeBackground": false,
     "backgroundTolerance": 48
   },
   {
     "group": "role",
     "key": "melee",
     "label": "",
-    "icon": "assets/images/icons/role-melee-20261005225215793340.png",
-    "removeBackground": true,
+    "icon": "assets/images/icons/role-melee-20261217.png",
+    "removeBackground": false,
     "backgroundTolerance": 48
   },
   {
     "group": "role",
     "key": "ranged",
     "label": "",
-    "icon": "assets/images/icons/role-ranged-20261005225220354508.png",
-    "removeBackground": true,
+    "icon": "assets/images/icons/role-ranged-20261217.png",
+    "removeBackground": false,
     "backgroundTolerance": 48
   },
   {
     "group": "role",
     "key": "healer",
     "label": "",
-    "icon": "assets/images/icons/role-healer-20261005225224539731.png",
-    "removeBackground": true,
+    "icon": "assets/images/icons/role-healer-20261217.png",
+    "removeBackground": false,
     "backgroundTolerance": 48
   },
   {
@@ -131,8 +131,8 @@
     "group": "role",
     "key": "special",
     "label": "",
-    "icon": "assets/images/icons/role-special-20261005235146745497.png",
-    "removeBackground": true,
+    "icon": "assets/images/icons/role-special-20261217.png",
+    "removeBackground": false,
     "backgroundTolerance": 48
   },
   {
