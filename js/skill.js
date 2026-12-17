@@ -276,6 +276,12 @@ function getSkillSlotLabel(slot) {
   return SKILL_SLOT_OPTIONS.find(option => option.key === slot)?.label ?? slot;
 }
 
+function getSkillChoiceScope(skill) {
+  if(skill?.choiceScope) return skill.choiceScope;
+  if(skill?.copyChoice || skill?.tabooChoice || skill?.robotCycle) return "character";
+  return ["마법사","조련사","룬술사"].includes(skill?.className) ? "battle" : "character";
+}
+
 function isChoiceSkill(skillOrSlot) {
   if (skillOrSlot?.robotCycle) return true;
   const slot = typeof skillOrSlot === "string" ? skillOrSlot : skillOrSlot?.slot;
@@ -1024,6 +1030,7 @@ function normalizeSkillJson(skills) {
       description: String(skill?.description ?? ""),
       ...(skill?.internal === true ? {internal:true} : {}),
       ...normalizeSkillExecutionRules(skill),
+      ...(skill.choiceScope ? {choiceScope:skill.choiceScope === "battle" ? "battle" : "character"} : {}),
       ...(skill.settleOwnedDots ? {settleOwnedDots:true} : {}),
       ...(skill.hpCeilingPercent>0 ? {hpCeilingPercent:Number(skill.hpCeilingPercent)} : {}),
       ...(skill.tabooChoice ? {tabooChoice:true} : {}),
@@ -1917,6 +1924,7 @@ async function saveSkillFromForm(event) {
       ...(previous?.internal ? {internal:true} : {}),
       ...(previous?.settleOwnedDots ? {settleOwnedDots:true} : {}),
       ...(previous?.hpCeilingPercent>0 ? {hpCeilingPercent:previous.hpCeilingPercent} : {}),
+      ...(previous?.choiceScope ? {choiceScope:previous.choiceScope} : {}),
       ...(previous?.tabooChoice ? {tabooChoice:true} : {}),
       ...(previous?.tabooRule ? {tabooRule:previous.tabooRule} : {}),
       ...(previous?.tabooRole ? {tabooRole:previous.tabooRole} : {}),
@@ -2370,6 +2378,8 @@ function applySkill(source, target, skill, execution = createSkillExecutionConte
   if (!source?.alive || !isSkillExecutable(skill)) {
     return;
   }
+  // Triggered skills have no cast_complete event. Count one activation, not its hits.
+  if (skill.triggered && !execution.skipActionUsage) recordBattleActionUse(source,skill);
   if (skill.puppetDance) {executePuppetDance(source,skill);return;}
   if(skill.settleOwnedDots || skill.hpCeilingPercent>0) {executeFinalSkillExtensions(source,target,skill);return;}
   if (skill.tabooRole === "combine") {executeTabooCombine(source,target,skill);return;}
@@ -2387,7 +2397,7 @@ function applySkill(source, target, skill, execution = createSkillExecutionConte
     const targets=(source.side === "enemy" ? playerSquad : enemySquad).filter(unit=>unit.alive && canDirectlyTarget(source,unit));
     for (const enemy of targets) if (source.alive) {
       if (execution.barrageProjectiles) dispatchSkillActions(source,enemy,shot,true,true);
-      else applySkill(source,enemy,shot,createSkillExecutionContext());
+      else applySkill(source,enemy,shot,{...createSkillExecutionContext(),skipActionUsage:true});
     }
     return;
   }
@@ -2793,7 +2803,9 @@ function applyBarrierOrHpDamage(source, target, action, rawDamage) {
     for (const effect of getTimedBarriers(target)) {
       const absorbed=Math.min(effect.shieldRemaining,remaining);
       effect.shieldRemaining-=absorbed;remaining-=absorbed;
+      recordBarrierAbsorption(target,effect,absorbed);
     }
+    recordBarrierAbsorption(target,null,Math.min(Math.max(0,Number(target.bp)||0),remaining));
     target.bp=Math.max(0,(Number(target.bp) || 0)-remaining);
     const oldLength=target.activeEffects?.length ?? 0;
     target.activeEffects=(target.activeEffects ?? []).filter(effect=>effect.mode !== "barrier" || effect.shieldRemaining>0);

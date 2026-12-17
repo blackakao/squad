@@ -42,9 +42,10 @@ function renderSkillPage() {
   }
 
   const classFilter = document.getElementById("skillClassFilter");
-  const selectedClass = classFilter?.value ?? "all";
+  const classOptions = ["all", ...getAssignableSkillClassNames()];
+  const selectedClass = classOptions.includes(classFilter?.value) ? classFilter.value : "all";
   if (classFilter) {
-    const options = ["all", ...getSkillClassNames()];
+    const options = classOptions;
     classFilter.innerHTML = options.map(value => `<option value="${escapeHtml(value)}" ${value === selectedClass ? "selected" : ""}>${value === "all" ? "전체 클래스" : escapeHtml(value)}</option>`).join("");
   }
   const query = String(document.getElementById("skillSearch")?.value ?? "").trim().toLocaleLowerCase("ko");

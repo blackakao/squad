@@ -40,6 +40,7 @@ ASSET_IMAGE_DIRS = {
     "skills": ROOT / "assets" / "images" / "skills",
     "synergies": ROOT / "assets" / "images" / "synergies",
     "entities": ROOT / "assets" / "images" / "entities",
+    "runes": ROOT / "assets" / "images" / "runes",
     "items": ROOT / "assets" / "images" / "items",
     "icons": ROOT / "assets" / "images" / "icons",
     "generated": ROOT / "assets" / "images" / "generated",
@@ -258,7 +259,7 @@ class BattleHandler(SimpleHTTPRequestHandler):
 
         if path.startswith("/api/assets/"):
             kind = path.removeprefix("/api/assets/").strip("/")
-            if kind not in {"skills", "synergies", "entities"}:
+            if kind not in {"skills", "synergies", "entities", "runes"}:
                 self.send_json_error(404, "Unknown image library")
                 return
             folder = ASSET_IMAGE_DIRS[kind]

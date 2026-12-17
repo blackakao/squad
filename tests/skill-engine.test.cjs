@@ -1814,6 +1814,68 @@ test('jester registered skills are executable and assigned without equipping rea
   assert.equal(normalized.find(s=>s.id===e.jester('spring_reaction').id).actions[0].distanceByArmor.chain,8);
 });
 
+test('contribution v2 credits only consumed BP to each shield caster and intrinsic owner',()=>{
+  const e=engine(),caster=unit(e),other=unit(e),target=unit(e),enemy=unit(e,'enemy');
+  const shield=(id,value)=>e.normalizeSkillAction({type:'add_buff',target:'self',duration:1,effect:{id,mode:'barrier',barrierMode:'fixed',value}});
+  e.applyTimedEffectAction(caster,target,shield('one',30),{id:'shield-one',name:'첫 보호막'});
+  e.applyTimedEffectAction(other,target,shield('two',40),{id:'shield-two',name:'둘째 보호막'});
+  target.bp=20;
+  const attack=amount=>e.applyActionDamage(enemy,target,{type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:amount}]});
+  attack(50);
+  assert.equal(e.getBattleContribution(caster).total.healingDone,30);
+  assert.equal(e.getBattleContribution(other).total.barrierAbsorbed,20);
+  assert.equal(e.getBattleContribution(target).total.healingDone,0);
+  attack(100);
+  assert.equal(e.getBattleContribution(other).total.healingDone,40);
+  assert.equal(e.getBattleContribution(target).total.healingBySkill['(bp)'],20);
+  assert.equal(target.hp,100); // Existing non-overflow BP rule unchanged.
+  assert.equal(e.getBattleEvents('heal').length,0);
+  e.applyTimedEffectAction(caster,target,shield('expiry',50),{id:'expiry',name:'만료'});
+  for(let i=0;i<60;i++)e.updateBattleEffects();
+  assert.equal(e.getBattleContribution(caster).total.healingDone,30);
+  assert.equal(e.getBattleContribution(caster).total.healingBySkill.expiry,undefined);
+  e.resetBattleEvents();assert.equal(e.getBattleContribution(caster).total.healingDone,0);
+});
+
+test('contribution v2 retains removed summon shield credit and serialized action detail',()=>{
+  const e=engine(),owner=unit(e),target=unit(e),enemy=unit(e,'enemy');
+  e.applySkill(owner,owner,skill(e,{type:'summon_entity',summon:{count:1,lifetime:0,atk:7}}));
+  const summon=owner.summons[0];
+  e.applyTimedEffectAction(summon,target,e.normalizeSkillAction({type:'add_buff',duration:10,effect:{id:'ward',mode:'barrier',barrierMode:'fixed',value:50}}),{id:'ward',name:'소환 보호막'});
+  summon.hp=0;e.syncAliveState(summon);
+  e.applyActionDamage(enemy,target,{type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:25}]});
+  const c=e.getBattleContribution(owner,5);
+  assert.equal(c.total.healingDone,25);assert.equal(c.summon.barrierAbsorbed,25);
+  assert.equal(c.direct.healingDone,0);assert.equal(c.groups[0].barrierBySkill.ward,25);assert.equal(c.total.hps,5);
+  const saved=e.normalizeRecordJson(JSON.parse(JSON.stringify([{battleAt:'2026-12-17',result:'test',contributionVersion:2,playerMembers:e.createRecordMembers([owner],5)}])));
+  assert.equal(saved[0].contributionVersion,2);
+  assert.equal(saved[0].playerMembers[0].contribution.total.skillNames.ward,'소환 보호막');
+  assert.match(e.renderMemberContribution(saved[0].playerMembers[0]),/소환 보호막/);
+  assert.match(e.renderMemberContribution(saved[0].playerMembers[0]),/BP 흡수/);
+});
+
+test('contribution v2 counts completed basic, channel and triggered skills once rather than hits',()=>{
+  const e=engine(),s=unit(e),t=unit(e,'enemy');t.hp=t.maxHp=10000;
+  const basic=e.getUnitSkill(s);
+  e.startCast(s,{type:'attack',target:t,skill:basic});
+  s.castTimer=1;e.updateCast(s);
+  assert.equal(e.getBattleContribution(s).total.skillUsage[basic.id],1);
+  const triggered=skill(e,{type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:3}]});
+  triggered.id='proc';triggered.name='발동';triggered.triggered=true;
+  triggered.actions.push(structuredClone(triggered.actions[0]));
+  e.applySkill(s,t,triggered);
+  assert.equal(e.getBattleContribution(s).total.skillUsage.proc,1);
+  assert.equal(e.getBattleContribution(s).total.damageBySkill.proc,6);
+  const channel={...triggered,id:'channel',triggered:false,channel:{duration:1,interval:.2,startActions:triggered.actions}};
+  e.startBattleChannel(s,{type:'skill',target:t,skill:channel},channel);
+  assert.equal(e.getBattleContribution(s).total.skillUsage.channel,1);
+  assert.equal(e.getBattleContribution(s).total.damageBySkill.channel,6);
+  e.publishBattleEvents([{type:'channel_tick',source:s,target:t,skill:channel}]);
+  assert.equal(e.getBattleContribution(s).total.skillUsage.channel,1);
+  e.finishBattleChannel(s);
+  assert.equal(e.getBattleContribution(s).total.skillUsage.channel,1);
+});
+
 test('owner contribution survives repeated removal, groups templates and separates identical owners', () => {
   const e=engine(), a=unit(e), b=unit(e), enemy=unit(e,'enemy');
   a.name=b.name='same';a.id=b.id=0;
@@ -3403,6 +3465,9 @@ test('multiple weapons keep independent cast timers cooldowns ranges and resourc
   e.takeAction(source,[source],[target]);assert.equal(target.hp,90);
   e.takeAction(source,[source],[target]);e.updateProjectiles();assert.equal(target.hp,80);
   assert.notEqual(source.weaponAttackStates[0].cooldown,source.weaponAttackStates[1].cooldown);
+  const contribution=e.getBattleContribution(source).total;
+  assert.equal(Object.values(contribution.skillUsage).reduce((sum,n)=>sum+n,0),2);
+  assert.equal(contribution.damageDealt,20);
 });
 
 test('multiple weapons apply additive same-target concentration penalty to every weapon', () => {
@@ -5839,6 +5904,30 @@ test('inquisitor room isolates targeting damage healing AoE and effects while bo
  e.applyTimedEffectAction(ally,t,e.normalizeSkillAction({type:'add_state',duration:2,effect:{id:'external',state:'stun'}}));assert.equal(t.activeEffects.some(x=>x.id==='external'),false);
  const area=e.normalizeSkillAction({...hit,target:'enemy',area:10,areaCenter:'self'});e.applySkillAction(ally,t,area,{id:'external_area'});assert.equal(t.hp,550);assert.equal(enemy.hp,50);
  e.finishBattleChannel(s,'차단');assert.equal(s.isolationPartner,null);assert.equal(t.isolationPartner,null);assert.equal(e.canDirectlyTarget(ally,t),true);assert.equal(t.atk,100);assert.equal(s.tortureMarks.size,0);
+});
+
+test('inquisitor isolation channel allegiance transitions clean up once without recursion',()=>{
+ for (const restoring of [false,true]) {
+  const e=inquisitorEngine(),s=e.owner,t=e.target;
+  const charm={id:'regression_charm',changeAllegiance:true,convertedSide:'enemy'};
+  if (restoring) {s.activeEffects.push(charm);e.recalculateBattleBuffs(s);}
+  e.start('truth_room_ultimate');
+  const channel=s.channelAction;
+  const events=[];
+  for (const type of ['allegiance_change','channel_interrupt','cast_interrupt']) e.subscribeBattleEvent(type,event=>events.push(event.type));
+  if (restoring) s.activeEffects=s.activeEffects.filter(effect=>effect!==charm);
+  else s.activeEffects.push(charm);
+  e.recalculateBattleBuffs(s);
+  assert.equal(s.side,restoring?'player':'enemy');
+  assert.equal(s.channelAction,null);assert.equal(s.channelTimer,0);
+  assert.equal(s.isolationPartner,null);assert.equal(t.isolationPartner,null);
+  assert.equal(e.playerSquad.filter(u=>u===s).length,restoring?1:0);
+  assert.equal(e.enemySquad.filter(u=>u===s).length,restoring?0:1);
+  for (const type of ['allegiance_change','channel_interrupt','cast_interrupt']) assert.equal(events.filter(event=>event===type).length,1,type);
+  assert.equal(s.skillCooldowns[channel.skill.id],e.getModifiedSkillCooldownTicks(channel.skill,s,channel.skillModifier));
+  e.recalculateBattleBuffs(s);e.finishBattleChannel(s,'repeat');
+  assert.equal(events.length,3);
+ }
 });
 
 test('inquisitor room deals four aftershocks and leaves three debuffs for full ultimate duration',()=>{

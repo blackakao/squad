@@ -251,6 +251,11 @@ function updateStatusUI(force = true) {
   // Only ordinary playback is rate limited. Lifecycle/UI callers stay immediate.
   if (!force && isBattleRunning && now - lastBattleStatusRefreshAt < BATTLE_STATUS_REFRESH_MS) return;
   lastBattleStatusRefreshAt = now;
+  const timer = document.getElementById('battleElapsedTime');
+  if (timer) {
+    const seconds = Math.max(0, Math.floor(combatEventTick / 60));
+    timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`;
+  }
   updateBattleStatusPanel(playerStatusEl, renderStatus(playerSquad, unit => getRoleColor(unit.role)));
   updateBattleStatusPanel(enemyStatusEl, renderStatus(enemySquad, () => "red"));
   if (battleSkillTooltipTarget && battleSkillTooltipEl && !battleSkillTooltipEl.hidden) {

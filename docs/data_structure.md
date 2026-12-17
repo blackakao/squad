@@ -383,7 +383,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 - `playerMembers`: A팀 멤버 결과 배열 (기존 저장 키 유지)
 - `monsterMembers`: B팀 멤버 결과 배열 (기존 저장 키 유지)
 - `durationSeconds`: 새 기록은 진행한 전투 틱 / 60
-- `contributionVersion`: 새 소유자 집계는 1, 이전 기록은 0
+- `contributionVersion`: BP 흡수 치유·행동별 상세 집계는 2, 기존 소유자 집계는 1, 그 이전 기록은 0. 버전 2는 각 기여도에 `barrierAbsorbed`, `barrierBySkill`, `skillNames`를 추가한다. BP 흡수는 `healingDone`/`healingBySkill`에 이미 포함된 부분합이다. [집계 기준](BATTLE_CONTRIBUTIONS.md).
 - `events`: 최근 최대 1,000개 상세 전투 이벤트
 
 멤버 결과는 `name`, `role`, `hp`, `maxHp`, `mp`, `maxMp`, `st`, `maxSt`와 소유자 합계 `damageDealt`, `healingDone`, `kills`, `dps`, `hps`, 전투별 `eventId`, `contribution`을 저장합니다. `contribution`의 `direct/summon/total/groups`는 본체·소환·합계·템플릿/종류별 기여도입니다. DPS/HPS는 합산 누적량/전투시간입니다. 이전 기록은 소유 관계를 추측하지 않고 보존하며 없는 `events`는 빈 배열입니다. [저장 규칙과 호환성](BATTLE_CONTRIBUTIONS.md).
@@ -659,3 +659,8 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 스킬 settleOwnedDots(bool)는 자기 독/출혈 잔여 주기 정산·시간 갱신을, hpCeilingPercent(number)는 자신과 대상의 현재 HP를 최대 HP 대비 지정 비율 이하로 조정하는 궁극기를 지원한다. 편집 저장에 보존한다.
 
 [상세 계약·검증](SKILL_ENGINE.md#요정-사냥꾼-전체-개편공작-궁극기--2026-12-09).
+
+
+## 2026-12-17 — 선택 스킬 표시 범위
+
+선택 스킬 choiceScope는 battle(전투 UI에서도 선택) 또는 character(캐릭터 창에서만 선택)이다. 생략한 과거 데이터는 마법사/조련사/룬술사만 battle, 그 외는 character로 해석한다. 정규화·편집 저장에서 보존하며 캐릭터 전용 값은 캐릭터 skillSelections를 우선하고 전투/팀 덮어쓰기를 무시한다.

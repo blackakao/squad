@@ -13,9 +13,24 @@ let combatEventUnitIds = new WeakMap();
 let combatEventNextUnitId = 1;
 let battleContributions = new Map();
 let contributionSummons = new WeakSet();
+let barrierContributionSources = new WeakMap();
 
 function emptyBattleContribution() {
-  return {damageDealt:0,healingDone:0,kills:0,resourceRecovery:{},skillUsage:{},damageBySkill:{},healingBySkill:{}};
+  return {damageDealt:0,healingDone:0,barrierAbsorbed:0,kills:0,resourceRecovery:{},skillUsage:{},skillNames:{},damageBySkill:{},healingBySkill:{},barrierBySkill:{}};
+}
+
+// Accounting only: BP absorption must not fire HP-heal reactions or change combat.
+function recordBarrierAbsorption(target, effect, amount) {
+  if (!(amount > 0)) return;
+  const credit = effect && barrierContributionSources.get(effect);
+  const source = credit?.source ?? target;
+  if (source.isEntityPreview || target.isEntityPreview) return;
+  if (source.stats) source.stats.heal += amount;
+  accumulateBattleContribution({type:'barrier_absorb',amount,skillId:credit?.skillId ?? effect?.skillId ?? '(bp)',skillName:credit?.skillName ?? '기본 BP'},source,target);
+}
+
+function recordBattleActionUse(source, skill) {
+  accumulateBattleContribution({type:'action_use',skillId:skill?.id ?? '(basic)',skillName:skill?.name ?? '기본공격'},source,null);
 }
 
 function registerBattleContribution(unit) {
@@ -38,9 +53,14 @@ function registerBattleContribution(unit) {
 function accumulateBattleContribution(event, source, target) {
   const entry = registerBattleContribution(source);
   if (!entry) return;
-  const skill = event.skillId || '(basic)';
+  const skill = event.skillId ?? '(basic)';
   for (const part of [entry.part,entry.group].filter(Boolean)) {
     const add = (map,key,value) => { map[key] = (map[key] || 0) + value; };
+    part.skillNames[skill] = event.skillName || part.skillNames[skill] || (skill === '(basic)' ? '기본공격' : String(skill));
+    if (event.type === 'barrier_absorb') {
+      part.healingDone += event.amount; part.barrierAbsorbed += event.amount;
+      add(part.healingBySkill,skill,event.amount); add(part.barrierBySkill,skill,event.amount);
+    }
     if (event.type === 'hit') { part.damageDealt += event.amount; add(part.damageBySkill,skill,event.amount); }
     if (event.type === 'heal') {
       if (event.resource === 'HP') { part.healingDone += event.amount; add(part.healingBySkill,skill,event.amount); }
@@ -48,7 +68,7 @@ function accumulateBattleContribution(event, source, target) {
     }
     if (event.type === 'resource_refund') add(part.resourceRecovery,event.resource,event.amount);
     if (event.type === 'death' && target && !target.isSummon && target.side !== source.side) part.kills++;
-    if (event.type === 'cast_complete') add(part.skillUsage,skill,1);
+    if (['cast_complete','channel_start','action_use'].includes(event.type) && !event.actionUsageCounted) add(part.skillUsage,skill,1);
   }
 }
 
@@ -57,8 +77,9 @@ function getBattleContribution(unit, duration = 0) {
   const row = structuredClone(entry?.row || {direct:emptyBattleContribution(),summon:emptyBattleContribution(),groups:[]});
   const total = emptyBattleContribution();
   for (const part of [row.direct,row.summon]) {
-    for (const key of ['damageDealt','healingDone','kills']) total[key] += part[key];
-    for (const key of ['resourceRecovery','skillUsage','damageBySkill','healingBySkill']) {
+    Object.assign(total.skillNames,part.skillNames);
+    for (const key of ['damageDealt','healingDone','barrierAbsorbed','kills']) total[key] += part[key];
+    for (const key of ['resourceRecovery','skillUsage','damageBySkill','healingBySkill','barrierBySkill']) {
       for (const [id,value] of Object.entries(part[key])) total[key][id] = (total[key][id] || 0) + value;
     }
   }
@@ -92,6 +113,7 @@ function publishBattleEvents(events) {
     const snapshot = Object.freeze({id:++combatEventSequence,tick:combatEventTick,type:event.type,
       source:snapshotEventUnit(event.source),target:snapshotEventUnit(event.target),
       skillId:event.skill?.id ?? null,skillName:event.skill?.name ?? "",
+      actionUsageCounted:event.actionUsageCounted === true,
       amount:Number(event.amount) || 0,hpDamage:Number(event.hpDamage) || 0,barrierDamage:Number(event.barrierDamage) || 0,
       damageType:event.damageType ?? null,resource:event.resource ?? null,moveType:event.moveType ?? null,
       resourceSpent:Object.freeze({...event.resourceSpent}),
@@ -134,6 +156,7 @@ function resetBattleEvents() {
   combatEventHistory = [];combatEventQueue = [];combatEventSequence = 0;combatEventTick = 0;
   combatEventUnitIds = new WeakMap();combatEventNextUnitId = 1;
   battleContributions = new Map();contributionSummons = new WeakSet();
+  barrierContributionSources = new WeakMap();
   renderBattleEngineEvents();
 }
 

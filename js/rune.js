@@ -6,7 +6,7 @@ const RUNE_EFFECT_TYPES = ["deal_damage","heal","drain_resource","add_buff","add
 
 function normalizeRune(definition) {
   return {family:["myth","apocalypse"].includes(definition.family) ? definition.family : "",id:String(definition.id ?? "").trim(),name:String(definition.name ?? "").trim(),
-    radius:Number(definition.radius),interval:Number(definition.interval),
+    icon:recordImagePath(definition.icon),radius:Number(definition.radius),interval:Number(definition.interval),
     installationSide:definition.installationSide === "enemy" ? "enemy" : "ally",
     color:/^#[0-9a-f]{6}$/i.test(definition.color ?? "") ? definition.color : "#a78bfa",
     effectSkillId:String(definition.effectSkillId ?? "").trim()};
@@ -118,7 +118,7 @@ function setRuneChoice(scope,id,skillId,index,runeId) {
 
 function renderRunePage() {
   const list=document.getElementById("runeList");
-  list.innerHTML=runesJson.map((rune,index)=>`<tr><td>${escapeHtml(rune.name)} · ${rune.family === "myth" ? "신화룬" : rune.family === "apocalypse" ? "종말룬" : "기타"}</td><td>${rune.radius}m</td><td>${rune.interval}초</td><td>${rune.installationSide === "enemy" ? "적" : "아군"}</td><td>${escapeHtml(getSkillById(rune.effectSkillId)?.name ?? "효과 스킬 없음")}</td><td><button onclick="editRune(${index})">수정</button></td></tr>`).join("");
+  list.innerHTML=runesJson.map((rune,index)=>`<tr tabindex="0" role="button" aria-label="${escapeHtml(rune.name)} 편집" onclick="editRune(${index})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();editRune(${index});}"><td>${renderRecordImageName(rune)} · ${rune.family === "myth" ? "신화룬" : rune.family === "apocalypse" ? "종말룬" : "기타"}</td><td>${rune.radius}m</td><td>${rune.interval}초</td><td>${rune.installationSide === "enemy" ? "적" : "아군"}</td><td>${escapeHtml(getSkillDescription(getSkillById(rune.effectSkillId) ?? {actions:[]}) || '')}<br>${escapeHtml((getSkillById(rune.effectSkillId)?.actions ?? []).map(formatActionSummary).join(' · '))}</td></tr>`).join("");
   const select=document.getElementById("runeEffectSkill");const selected=select.value;
   select.innerHTML=skillsJson.filter(skill=>getRuneEffectSkill({effectSkillId:skill.id})).map(skill=>`<option value="${escapeHtml(skill.id)}">${escapeHtml(skill.name)}</option>`).join("");
   if ([...select.options].some(option=>option.value === selected)) select.value=selected;
@@ -129,16 +129,44 @@ function editRune(index=-1) {
   const rune=runesJson[index];
   if (rune) for (const key of ["id","name","radius","interval","installationSide","family","color","effectSkillId"]) form.elements[key].value=rune[key];
   form.elements.id.readOnly=Boolean(rune);
+  openRecordImageEditor('runes',rune?.icon || '');
+  renderRuneEffectDetails();
+  document.getElementById('runeModal').showModal();
+}
+
+function renderRuneEffectDetails() {
+  const skill=getSkillById(document.getElementById('runeEffectSkill').value);
+  const fields=skill ? getSkillNumberFields(skill).filter(field=>field.path[0]==='actions') : [];
+  document.getElementById('runeEffectDetails').innerHTML=skill ? `<label>효과 설명<textarea id="runeDescription" rows="3">${escapeHtml(skill.description || '')}</textarea></label>${skill.actions.map(action=>`<p>${escapeHtml(formatActionSummary(action))}</p>`).join('')}<div class="skill-number-grid">${fields.map(field=>`<label>${escapeHtml(field.label)}<input type="number" required step="${field.step}" ${field.min!==null ? `min="${field.min}"` : ''} data-rune-path="${escapeHtml(JSON.stringify(field.path))}" value="${field.value}"></label>`).join('')}</div><small>연결 효과를 공유하는 모든 룬에 적용됩니다. 룬 설정과 함께 저장됩니다.</small>` : '효과 스킬 없음';
+}
+
+function editRuneEffect() {
+  const index=skillsJson.findIndex(skill=>skill.id===document.getElementById('runeEffectSkill').value);
+  if(index>=0) openSkillModal(index);
 }
 
 async function saveRune(event) {
   event.preventDefault();const form=event.target;if (!form.reportValidity()) return;
   const rune=normalizeRune(Object.fromEntries(new FormData(form))),index=Number(form.elements.editIndex.value);
+  try { rune.icon=getRecordImageSelection('runes'); } catch(error) {alert(error.message);return;}
   if (!isRuneDefinitionValid(rune) || !getRuneEffectSkill(rune)) {alert("룬 설정과 발동효과 스킬을 확인해주세요.");return;}
   if (runesJson.some((entry,i)=>entry.id === rune.id && i !== index)) {alert("이미 사용 중인 룬 ID입니다.");return;}
   const next=runesJson.map(entry=>({...entry}));if (index>=0) next[index]=rune;else next.push(rune);
   const button=form.querySelector('[type="submit"]');button.disabled=true;
-  try {await saveJsonFile("runes",next);runesJson=next;renderRunePage();editRune();}
+  try {
+    const skillIndex=skillsJson.findIndex(skill=>skill.id===rune.effectSkillId);
+    const changed=structuredClone(skillsJson[skillIndex]);
+    changed.description=document.getElementById('runeDescription').value.trim();
+    for(const input of form.querySelectorAll('[data-rune-path]')) {
+      const path=JSON.parse(input.dataset.runePath);let target=changed;
+      for(const key of path.slice(0,-1)) target=target[key];
+      target[path.at(-1)]=Number(input.value);
+    }
+    if(!isSkillExecutable(changed)) throw new Error('효과 수치 조합을 확인해주세요.');
+    const updated=skillsJson.map((skill,i)=>i===skillIndex ? changed : skill);
+    await saveJsonFile('skills',updated);skillsJson=updated;invalidateSkillIdIndex();
+    await saveJsonFile("runes",next);runesJson=next;renderRunePage();renderSkillPage();document.getElementById('runeModal').close();
+  }
   catch(error){logError("runes","룬 저장 실패",error);alert("룬 저장에 실패했습니다.");}
   finally {button.disabled=false;}
 }

@@ -14,6 +14,9 @@ def validate_runes(runes, skills):
         if not isinstance(rune, dict):
             raise ValueError('룬 정의는 객체여야 합니다.')
         rune_id = rune.get('id', '')
+        icon = rune.get('icon', '')
+        if not isinstance(icon, str) or (icon and not re.fullmatch(r'assets/images/(skills|synergies|entities|runes)/[^/\\?#]+\.(png|jpe?g|webp|gif)', icon, re.IGNORECASE)):
+            raise ValueError('잘못된 룬 아이콘 경로입니다.')
         if not isinstance(rune_id, str) or not re.fullmatch(r'[a-z0-9_-]{1,80}', rune_id) or rune_id in seen:
             raise ValueError('룬 ID가 잘못되었거나 중복되었습니다.')
         seen.add(rune_id)

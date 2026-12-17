@@ -201,7 +201,7 @@ function renderTeamEditor() {
 }
 
 function getCharacterChoiceSkills(characterId, slot) {
-  return (characterJson[characterId]?.skillIds ?? []).map(getSkillById).filter(skill => skill?.slot === slot && !skill.tabooChoice && isSkillExecutable(skill));
+  return (characterJson[characterId]?.skillIds ?? []).map(getSkillById).filter(skill => skill?.slot === slot && getSkillChoiceScope(skill)==="battle" && isSkillExecutable(skill));
 }
 
 function renderChoiceSelect(skill, selectedOptionId, onchange, skillIds=[]) {
@@ -421,7 +421,10 @@ function createSquadFromCharacterIds(ids, side = "player", activeMemberCount = n
   return uniqueIds.map((id, index) => {
     const unit = createCharacter(characterJson[id], id, side, evaluation?.modifiers[index]);
     unit.skillSelections = {...(characterJson[id].skillSelections ?? {}), ...(skillSelections[id] ?? {})};
-    for(const skillId of characterJson[id].skillIds ?? []) if(getSkillById(skillId)?.tabooChoice) unit.skillSelections[skillId]=characterJson[id].skillSelections?.[skillId] || "none";
+    for(const skillId of characterJson[id].skillIds ?? []) if(getSkillChoiceScope(getSkillById(skillId))==="character" && isChoiceSkill(getSkillById(skillId))) {
+      const saved=characterJson[id].skillSelections?.[skillId];
+      if(saved===undefined) delete unit.skillSelections[skillId];else unit.skillSelections[skillId]=structuredClone(saved);
+    }
     unit.synergySources = evaluation?.sources[index] || [];
     unit.startsInReserve = index >= activeLimit;
     unit.squadActiveLimit = activeLimit;

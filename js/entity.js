@@ -6,7 +6,7 @@ let entityPreviewFrame = null;
 const EXTERNAL_RESOURCE_GROUPS = {
   spirit: {label: '정령술사 · 정령', ids: ['spirit_destroy', 'spirit_enhance', 'spirit_heal']},
   beast: {label: '조련사 · 야수', ids: ['legacy_4ac380c5973655c4', 'tamer_elephant', 'tamer_raptor']},
-  engineer: {label: '갑사 · 소환수', ids: ['engineer_ballista', 'engineer_recoilless_cannon', 'engineer_talisman_cannon', 'engineer_haetae', 'legacy_7485c24755d256a5']},
+  engineer: {label: '갑사 · 소환수', ids: ['engineer_ballista', 'engineer_recoilless_cannon', 'engineer_talisman_cannon', 'engineer_haetae']},
   puppet: {label: '인형술사 · 인형', ids: ['puppet_doll']},
   demon: {label: '악마 · 소환수', ids: ['demon_brute', 'demon_general', 'demon_minion']}
 };
@@ -20,10 +20,11 @@ function renderExternalResources() {
   if (!EXTERNAL_RESOURCE_GROUPS[group]) return;
   const entries = entitiesJson.filter(entity => EXTERNAL_RESOURCE_GROUPS[group].ids.includes(entity.entityId) || entity.tags?.includes(`external:${group}`));
   document.getElementById('externalResourceList').innerHTML = entries.map(entity => {
+    const preview = getExternalEntityPreview(entity);
     const icon = safeEntityIcon(entity.icon);
     const main = entity.mainSummon ?? MAIN_SUMMON_STATUS_ENTITY_IDS.has(entity.entityId);
     return `<article class="external-resource-card"><div class="external-resource-heading">${icon ? `<img src="${escapeHtml(icon)}" alt="${escapeHtml(entity.name)} 초상화">` : '<span class="external-resource-placeholder">초상화 없음</span>'}<div><h5>${escapeHtml(entity.name)}</h5><small>${main ? '주소환수' : '일반 소환수'} · ${entity.summonType === 'persistent' ? '영구' : '임시'} · ${escapeHtml(ENTITY_ROLES[entity.role] || entity.role)}</small></div></div>
-      <p>${escapeHtml(entity.description || '')}</p><dl class="external-resource-stats">${Object.entries(ENTITY_STAT_FIELDS).map(([key,label]) => `<div><dt>${label}</dt><dd>${Number(entity.stats[key]) || 0}</dd></div>`).join('')}</dl>
+      <p>${escapeHtml(entity.description || '')}</p>${preview.note}<dl class="external-resource-stats">${Object.entries(ENTITY_STAT_FIELDS).map(([key,label]) => `<div><dt>${label}</dt><dd>${Number(Number(preview.stats[key] || 0).toFixed(2))}</dd></div>`).join('')}</dl>
       <p class="empty-text">사용 스킬: ${entityUsages(entity.entityId).map(skill => escapeHtml(skill.name)).join(', ') || '연결 없음'}</p>
       <button type="button" data-entity-id="${escapeHtml(entity.entityId)}" onclick="openExternalResource(this.dataset.entityId)">능력치 · 초상화 · 주소환수 설정</button></article>`;
   }).join('') || '<p class="empty-text">등록된 소환수가 없습니다.</p>';
@@ -33,6 +34,15 @@ function openExternalResource(id) {
   openEntityEditor(null, true, id);
   const form = document.getElementById('entityEditorForm');
   form.elements.saveMode.closest('label').classList.add('hidden');
+}
+
+function getExternalEntityPreview(entity) {
+  if (entity.entityId !== 'puppet_doll') return {stats:entity.stats,note:''};
+  const owners=characterJson.filter(character => (character.skillIds ?? []).some(id => getSkillById(id)?.actions?.some(action => action.type === 'summon_entity' && action.entityId === entity.entityId)));
+  if (!owners.length) return {stats:entity.stats,note:'<p>예상 능력치 산출 불가: 연결된 소환자가 없습니다. 아래는 원본 능력치입니다.</p>'};
+  const owner=owners[0], source=createDpsPreviewUnit(owner);
+  const action=owner.skillIds.map(getSkillById).flatMap(skill=>skill?.actions ?? []).find(action=>action.type === 'summon_entity' && action.entityId===entity.entityId);
+  return {stats:getSummonConfiguration(source,action) ?? entity.stats,note:`<p><strong>${escapeHtml(owner.name)} 기준 예상 능력치</strong> · 현재 스탯·장비·선택 강화 반영, 전투 중 버프 제외. 원본 능력치는 편집창에서 수정합니다.</p>`};
 }
 
 function addExternalResource() {

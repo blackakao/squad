@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCES = ['portrait/hair-colors', 'portrait/imported-catalog', 'portrait/catalog',
-  'ui', 'category', 'battle-events', 'skill-channel', 'skill-passives', 'skill-effects',
+  'ui', 'category', 'record-images', 'battle-events', 'skill-channel', 'skill-passives', 'skill-effects',
   'skill', 'rune', 'entity', 'equipment', 'robot', 'monster', 'faction', 'character', 'synergy', 'team', 'stats', 'battle', 'simulation-skills'];
 
 function seededRandom(seed) {
@@ -192,12 +192,14 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
       const duration = ticks / 60;
       const result = {battleId,seed,activeSynergies:context.getSimulationSynergies(),teamA:[...teamA],teamB:[...teamB],winner,
         termination:timedOut ? 'timeout' : winner ? 'victory' : 'draw',duration,ticks,
-        contributionVersion:1,
+        contributionVersion:2,
         characters:[...rows.entries()].map(([unit,row]) => {
           const contribution = structuredClone(context.getBattleContribution(unit,duration));
           return {...row,...contribution.total,contribution,
             outcome:timedOut ? 'timeout' : !winner ? 'draw' : row.team === winner ? 'win' : 'loss'};
         }),summonTotals}; // Diagnostic subset already included in characters; never add twice.
+      // Use the shared ledger, including BP absorption without synthetic heal events.
+      summonTotals.healingDone = result.characters.reduce((sum,c)=>sum+c.contribution.summon.healingDone,0);
       if(focus)result.focus={characterId:focus.characterId,variantId:focus.variantId,teamSize:teamA.length,round:focus.round};
       if (trace) result.events = events;
       return result;

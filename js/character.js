@@ -226,6 +226,10 @@ function getCharacterSelectedSkillIds() {
 }
 
 function renderCharacterSkillBox(skill, label) {
+  if (skill?.companion?.choiceSkillId) {
+    const choice = getSkillById(skill.companion.choiceSkillId);
+    if (choice) skill = {...choice, icon:skill.icon, name:skill.name};
+  }
   if (skill?.passiveTrigger?.runeCount > 0) {
     const ids = getRuneLoadout({skillSelections:characterChoiceSelections},skill);
     return `<button type="button" class="character-skill-box character-skill-selectable" data-skill-id="${escapeHtml(skill.id)}" onclick="openCharacterRuneChoices(this)"><small>${label} · 선택형</small><span class="character-rune-mosaic" style="--rune-columns:${Math.ceil(Math.sqrt(ids.length || 1))}">${ids.map(id => {const rune=runesJson.find(row=>row.id===id);return `<span title="${escapeHtml(rune?.name || id)}">${recordImagePath(rune?.icon) ? `<img src="${escapeHtml(rune.icon)}" alt="${escapeHtml(rune.name)}">` : escapeHtml(rune?.name || id)}</span>`;}).join('')}</span><strong>${escapeHtml(getSkillShortName(skill))}</strong></button>`;
@@ -233,7 +237,7 @@ function renderCharacterSkillBox(skill, label) {
   if (!skill) return `<div class="character-skill-box character-skill-vacant"><small>${label}</small><span class="character-skill-placeholder">－</span><span>미등록</span></div>`;
   if (skill.slot !== 'optional') {
     const choice = isChoiceSkill(skill) || skill.passiveTrigger?.runeCount > 0;
-    if (isChoiceSkill(skill)) {const picked=getChoiceSkillOption(skill,characterChoiceSelections[skill.id],getCharacterSelectedSkillIds());const original=picked && getSkillById(picked.skillId);skill={...skill,icon:original?.icon || '',name:original?.name || skill.name,description:original?.description || skill.description};}
+    if (isChoiceSkill(skill) && characterChoiceSelections[skill.id]) {const picked=getChoiceSkillOption(skill,characterChoiceSelections[skill.id],getCharacterSelectedSkillIds());const original=picked && getSkillById(picked.skillId);skill={...skill,icon:original?.icon || '',name:original?.name || skill.name,description:original?.description || skill.description};}
     const tag = choice ? 'button' : 'div';
     return `<${tag} class="character-skill-box character-skill-fixed${choice ? ' character-skill-selectable' : ''}" data-skill-id="${escapeHtml(skill.id)}" ${choice ? 'type="button" aria-expanded="false" aria-controls="characterChoicePanel" onclick="openCharacterSkillChoice(this)"' : 'tabindex="0"'} onmouseenter="updateCharacterSkillDpsTooltip(this)" onmouseleave="hideCharacterSkillValueTooltip()" onfocus="updateCharacterSkillDpsTooltip(this)" onblur="hideCharacterSkillValueTooltip()"><small>${label}${choice ? ' · 선택형' : ''}</small>${recordImagePath(skill.icon) ? `<img src="${escapeHtml(skill.icon)}" alt="">` : `<span class="character-skill-placeholder">${escapeHtml(getSkillShortName(skill).slice(0,1))}</span>`}<strong>${escapeHtml(getSkillShortName(skill))}</strong>${choice ? `<small data-choice-label>${escapeHtml(getChoiceSkillOption(skill, characterChoiceSelections[skill.id],getCharacterSelectedSkillIds())?.label || (skill.copyChoice ? '미선택' : '선택지 없음'))}</small>` : ''}</${tag}>`;
   }
@@ -248,7 +252,8 @@ function renderCharacterSkillPicker(selectedSkillIds = null) {
   document.getElementById('characterChoicePanel').hidden = true;
   if (renderRobotSkillPicker(skills)) return;
   const candidateIds = new Set(skills.filter(isChoiceSkill).flatMap(skill => normalizeSkillChoice(skill.choice).options.map(option => option.skillId)));
-  const visibleSkills = skills.filter(skill => !candidateIds.has(skill.id));
+  const companionChoices = new Set(skills.map(skill => skill.companion?.choiceSkillId).filter(Boolean));
+  const visibleSkills = skills.filter(skill => !candidateIds.has(skill.id) && !companionChoices.has(skill.id));
   const passive = visibleSkills.filter(skill => skill.slot === 'passive' || (isChoiceSkill(skill) && !skill.copyChoice && !skill.tabooChoice));
   const active = visibleSkills.filter(skill => skill.slot === 'active' || skill.slot === 'basic' || skill.copyChoice || skill.tabooChoice);
   const ultimate = skills.find(skill => skill.slot === 'ultimate') ?? active.find(isUltimateSkill);
@@ -311,7 +316,7 @@ function openCharacterSkillChoice(button) {
     const blocked=skill.tabooChoice && !canSelectTabooChoice(skill.id,option.id,characterChoiceSelections,getCharacterSelectedSkillIds());
     return `<button type="button" class="character-skill-box" data-option-id="${escapeHtml(option.id)}" ${blocked ? "disabled" : ""} aria-pressed="${selected?.id === option.id}" onclick="selectCharacterSkillChoice(this)">${recordImagePath(target?.icon) ? `<img src="${escapeHtml(target.icon)}" alt="">` : ''}<strong>${escapeHtml(option.label)}</strong><small>${escapeHtml(target?.description || '')}</small></button>`;
   }).join('') || '<p>등록된 선택지가 없습니다.</p>'}</div>`;
-  panel.scrollIntoView({block:'nearest'});
+  addCharacterChoiceCloseButton(panel);
 }
 
 function openCharacterRuneChoices(button) {
@@ -320,6 +325,12 @@ function openCharacterRuneChoices(button) {
   panel.hidden=false;
   panel.dataset.skillId=skill.id;
   panel.innerHTML=ids.map((id,index)=>`<label>룬 ${index+1}<select data-index="${index}" onchange="selectCharacterRune(this)">${runesJson.map(rune=>`<option value="${escapeHtml(rune.id)}" ${rune.id===id?'selected':''} ${ids.includes(rune.id)&&rune.id!==id?'disabled':''}>${escapeHtml(rune.name)}</option>`).join('')}</select></label>`).join('');
+  addCharacterChoiceCloseButton(panel);
+}
+
+function addCharacterChoiceCloseButton(panel) {
+  panel.insertAdjacentHTML('afterbegin', '<button type="button" class="character-choice-close" onclick="this.parentElement.hidden=true" aria-label="닫기">&times;</button>');
+  hideCharacterSkillValueTooltip();
 }
 
 function selectCharacterRune(select) {

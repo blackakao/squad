@@ -270,5 +270,69 @@
     "icon": "assets/images/icons/armor-cloth-bottom-20261112.png",
     "removeBackground": false,
     "backgroundTolerance": 48
+  },
+  {
+    "group": "faction",
+    "key": "엘프",
+    "label": "",
+    "icon": "assets/images/icons/faction-20261217-엘프.png",
+    "removeBackground": true,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "faction",
+    "key": "릴마리온",
+    "label": "",
+    "icon": "assets/images/icons/faction-20261217-릴마리온.png",
+    "removeBackground": true,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "faction",
+    "key": "슈련",
+    "label": "",
+    "icon": "assets/images/icons/faction-20261217-슈련.png",
+    "removeBackground": true,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "faction",
+    "key": "소악마군단",
+    "label": "",
+    "icon": "assets/images/icons/faction-20261217-소악마군단.png",
+    "removeBackground": true,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "faction",
+    "key": "중립지대",
+    "label": "",
+    "icon": "assets/images/icons/faction-20261217-중립지대.png",
+    "removeBackground": true,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "faction",
+    "key": "돌연변이",
+    "label": "",
+    "icon": "assets/images/icons/faction-20261217-돌연변이.png",
+    "removeBackground": true,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "faction",
+    "key": "쀼랜드",
+    "label": "",
+    "icon": "assets/images/icons/faction-20261217-쀼랜드.png",
+    "removeBackground": true,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "faction",
+    "key": "달빛교단",
+    "label": "",
+    "icon": "assets/images/icons/faction-20261217-달빛교단.png",
+    "removeBackground": true,
+    "backgroundTolerance": 48
   }
 ]

@@ -984,7 +984,11 @@ function syncTemporaryAllegiance(unit) {
   const original=unit.temporaryAllegiance;
   const side=effect ? effect.convertedSide : original.side;
   if (unit.side!==side) {
-    interruptCombatCasting(unit,"진영 전환");
+    // Channel cleanup recalculates buffs before this transition commits its roster change.
+    if (unit.syncingTemporaryAllegiance) return;
+    unit.syncingTemporaryAllegiance=true;
+    try { interruptCombatCasting(unit,"진영 전환"); }
+    finally { delete unit.syncingTemporaryAllegiance; }
     for (const squad of [playerSquad,enemySquad]) {const index=squad.indexOf(unit);if(index>=0)squad.splice(index,1);}
     unit.side=side;
     const squad=squads[side];
@@ -1280,6 +1284,7 @@ function applyTimedEffectAction(source,target,action,skill,execution=null) {
   }
   if (existing) Object.assign(existing,instance);
   else target.activeEffects.push(instance);
+  if (config.mode === "barrier") barrierContributionSources.set(existing ?? instance,{source,skillId:skill?.id,skillName:skill?.name});
   if(action.type === "add_buff") tabooBuffCourtesy(source,target,action,skill);
   if (config.mode === "disguise") {
     const enemies=getActiveBattleEntities(target.side === "enemy" ? playerSquad : enemySquad);

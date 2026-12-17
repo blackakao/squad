@@ -8,6 +8,13 @@ const {createSampler,parseArgs} = require('../balance/simulator/runner.cjs');
 const {aggregate,parseTargets,evaluate,makeReport} = require('../balance/simulator/report.cjs');
 const {runSimulation} = require('../balance/simulator/service.cjs');
 
+test('headless engine initializes rune image dependencies without a browser', () => {
+  const data=loadData();
+  assert(data.runes.length>0);
+  data.runes[0].icon='assets/images/runes/regression.png';
+  assert.doesNotThrow(()=>createEngine(data));
+});
+
 test('shared service cancels at battle boundaries and preserves a zero-battle report', async () => {
   const inputSnapshot=loadData(),targetMarkdown=fs.readFileSync(path.join(ROOT,'docs/balance/BALANCE_TARGETS.md'),'utf8');
   const settings={count:5,teamSize:1,seed:17,maxSeconds:1,minSamples:30,width:400,height:300};
@@ -41,14 +48,32 @@ test('UI gameLoop schedule and direct ticks use the same damage, healing, skills
   assert.deepEqual(e.runBattle({...config,drive:'loop'}),e.runBattle(config));
 });
 
-test('event accumulation includes the whole fight and isolates HP healing', () => {
+test('event accumulation includes the whole fight and HP healing plus absorbed BP', () => {
   const result=createEngine().runBattle({teamA:[0,2,3],teamB:[1,6,7],seed:567,trace:true,maxSeconds:300});
   assert(result.events.length>1000,'exercise beyond the UI history limit');
   const damage=result.events.filter(e=>e.type==='hit').reduce((n,e)=>n+e.amount,0);
   const hpHeal=result.events.filter(e=>e.type==='heal' && e.resource==='HP').reduce((n,e)=>n+e.amount,0);
+  const bpHeal=result.characters.reduce((n,c)=>n+c.barrierAbsorbed,0);
+  assert.equal(result.contributionVersion,2);
   assert(Math.abs(result.characters.reduce((n,c)=>n+c.damageDealt,0)-damage)<1e-7);
-  assert(Math.abs(result.characters.reduce((n,c)=>n+c.healingDone,0)-hpHeal)<1e-7);
+  assert(Math.abs(result.characters.reduce((n,c)=>n+c.healingDone,0)-hpHeal-bpHeal)<1e-7);
   for (const c of result.characters) assert.equal(c.dps,c.damageDealt/result.duration);
+});
+
+test('contribution v2 headless basic attacks include absorbed BP without heal events',()=>{
+  const data=loadData();
+  for(const c of data.characters) Object.assign(c,{skillIds:[],skillSelections:{},equipment:{},equipmentSets:[],hp:100000,bp:100000,attackRange:100,atk:100,attackSpeed:1});
+  const result=createEngine(data).runBattle({teamA:[0],teamB:[1],seed:12345,maxSeconds:10,trace:true,width:400,height:300});
+  assert.equal(result.contributionVersion,2);
+  const absorbed=result.events.filter(e=>e.type==='hit').reduce((sum,e)=>sum+e.barrierDamage,0);
+  assert(absorbed>0);
+  assert.equal(result.characters.reduce((sum,c)=>sum+c.barrierAbsorbed,0),absorbed);
+  for(const c of result.characters){
+    assert.equal(c.healingDone,c.barrierAbsorbed);
+    assert(c.skillUsage.skill_basic_weapon_attack>0);
+    assert.equal(c.damageBySkill.skill_basic_weapon_attack,c.damageDealt);
+  }
+  assert.equal(result.events.filter(e=>e.type==='heal').length,0);
 });
 
 test('time limit never invents a winner and invalid teams do not silently shrink', () => {

@@ -950,6 +950,7 @@
   <div class="battle-screen-modal-content">
     <div class="battle-screen-header">
       <h4>전투 화면</h4>
+      <time id="battleElapsedTime" class="battle-elapsed-time" aria-label="전투 경과 시간">00:00</time>
       <div class="battle-screen-actions">
         <button id="abortBattleBtn" type="button" onclick="abortBattle()" disabled>전투 중단</button>
         <button id="quickBattleResultBtn" type="button" onclick="showImmediateBattleResult()">결과 바로 보기</button>
@@ -1047,7 +1048,7 @@
   <div id="externalEntityPanel"><button type="button" onclick="addExternalResource()">소환수 추가</button><div class="external-resource-list" id="externalResourceList"></div></div>
   <div id="externalRunePanel" class="hidden"><h5>룬</h5><p>고정 위치에서 주기적으로 발동합니다. 연결 스킬의 시전시간·비용·재사용은 사용하지 않습니다.</p>
   <button type="button" onclick="editRune()">새 룬</button>
-  <form id="runeForm" onsubmit="saveRune(event)">
+  <dialog id="runeModal" aria-label="룬 편집"><h4>룬 편집</h4><form id="runeForm" onsubmit="saveRune(event)">
     <input name="editIndex" type="hidden" value="-1">
     <label>ID<input name="id" required pattern="[a-z0-9_-]{1,80}"></label>
     <label>이름<input name="name" required></label>
@@ -1056,10 +1057,12 @@
     <label>발동 주기 (초)<input name="interval" type="number" min="0.016667" max="100000" step="any" value="10" required></label>
     <label>최초 설치 위치<select name="installationSide"><option value="ally">본체 위치 (아군)</option><option value="enemy">가장 가까운 적의 최초 위치</option></select></label>
     <label>색상<input name="color" type="color" value="#a78bfa"></label>
-    <label>발동효과 스킬<select id="runeEffectSkill" name="effectSkillId" required></select></label>
-    <button type="submit">룬 저장</button>
+    <label>발동효과 스킬<select id="runeEffectSkill" name="effectSkillId" required onchange="renderRuneEffectDetails()"></select></label>
+    <div id="runeEffectDetails"></div>
+    <div id="runesImageEditor"></div>
+    <button type="button" onclick="document.getElementById('runeModal').close()">취소</button><button type="submit">저장</button>
   </form>
-  <table><thead><tr><th>이름</th><th>반경</th><th>주기</th><th>설치</th><th>발동효과</th><th>관리</th></tr></thead><tbody id="runeList"></tbody></table>
+  </dialog><table><thead><tr><th>이름</th><th>반경</th><th>주기</th><th>설치</th><th>발동효과</th></tr></thead><tbody id="runeList"></tbody></table>
   </div></div>
 </section>
 <script src="js/logger.js?v=20260818-save-click2"></script>
@@ -1074,11 +1077,11 @@
 <script src="js/api.js?v=20260914-image-assets"></script>
 <script src="js/record-images.js?v=20261106-entity-portraits"></script>
 <script src="js/category.js?v=20261005-icons"></script>
-<script src="js/battle-events.js?20261118-berserker"></script>
-<script src="js/skill-channel.js?20261118-paladin"></script>
+<script src="js/battle-events.js?v=20261217-contributions"></script>
+<script src="js/skill-channel.js?v=20261217-contributions"></script>
 <script src="js/skill-passives.js?20261215-repeat-prefilter"></script>
-<script src="js/skill-effects.js?v=20261209-hunter-duke"></script>
-  <script src="js/skill.js?v=20261212-id-index"></script>
+<script src="js/skill-effects.js?v=20261217-contributions"></script>
+  <script src="js/skill.js?v=20261217-choice-contributions"></script>
 <script src="js/rune.js?v=20261107-rune-mount-ui"></script>
 <script src="js/skill-number-editor.js?v=20261212-id-index"></script>
 <script src="js/skill-editor-view.js?v=20261211-numbers-v2"></script>
@@ -1095,8 +1098,8 @@
 <script src="js/synergy-ui.js?v=20261015-record-images"></script>
 <script src="js/team.js?20261112-mage"></script>
 <script src="js/stats.js?v=20261014-cp-v1"></script>
-<script src="js/record.js?v=20261118-paladin"></script>
-<script src="js/battle.js?v=20261215-status-cadence"></script>
+<script src="js/record.js?v=20261217-contributions"></script>
+<script src="js/battle.js?v=20261217-contributions"></script>
 <script src="https://js.puter.com/v2/"></script>
 <script src="js/image-generator.js?v=20261005-image-actions"></script>
 <script src="js/icon-background.js?v=20261009"></script>

@@ -1647,6 +1647,7 @@ function resolveIndependentWeaponAttack(unit,state) {
   const skill=getIndependentWeaponSkill(unit,state.weapon,target),outcome=state.preparedAttackSkill;state.preparedAttackSkill=null;
   if (outcome?._attackOutcomeChecked) skill._attackOutcomeChecked=true;
   if (outcome?._attackMissed) skill._attackMissed=true;
+  recordBattleActionUse(unit,skill);
   if (getIndependentWeaponRange(unit,state.weapon)>1) spawnProjectile(unit,target,"attack",skill);
   else doAttack(unit,target,skill);
 }

@@ -3,7 +3,7 @@ const recordImageCache = new Map();
 
 function recordImagePath(value) {
   const path = typeof value === 'string' ? value : '';
-  return /^assets\/images\/(skills|synergies|entities)\/[^/\\?#]+\.(png|jpe?g|webp|gif)$/i.test(path) ? path : '';
+  return /^assets\/images\/(skills|synergies|entities|runes)\/[^/\\?#]+\.(png|jpe?g|webp|gif)$/i.test(path) ? path : '';
 }
 
 function getCachedRecordImage(value) {

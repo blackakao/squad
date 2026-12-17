@@ -48,7 +48,7 @@
     "key": "staff",
     "label": "지팡이",
     "handType": "twoHand",
-    "attackRange": 3,
+    "attackRange": 5,
     "attackSpeed": 1,
     "castSpeed": 3,
     "attackType": "magic",

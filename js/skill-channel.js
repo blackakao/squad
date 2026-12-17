@@ -31,9 +31,10 @@ function readSkillChannelForm() {
 
 function clearBattleChannel(unit) {
   const action=unit.channelAction;
+  // Detach before cleanup: releasing isolation can recalculate buffs and interrupt casting again.
+  unit.channelAction=null;unit.channelTimer=0;unit.channelDuration=0;unit.channelPulseTimer=0;
   if (action?.skill?.runeChannel?.resetOnEnd) resetOwnedRuneTimers(unit);
   if (action?.skill?.torture?.isolation) releaseBattleIsolation(unit);
-  unit.channelAction=null;unit.channelTimer=0;unit.channelDuration=0;unit.channelPulseTimer=0;
   const ids=new Set([...(action?.skill?.channel?.startActions ?? []),...(action?.skill?.channel?.auraActions ?? [])].map(a=>a.effect?.id).filter(Boolean));
   if (ids.size) for (const target of [...playerSquad,...enemySquad]) {
     const previous=target.activeEffects?.length;
@@ -55,7 +56,7 @@ function startBattleChannel(unit,action,skill) {
   unit.channelDuration=unit.channelTimer;
   unit.channelPulseTimer=Math.max(1,Math.ceil(channel.interval*BASE_ATTACK_COOLDOWN));
   unit.vx=0;unit.vy=0;unit.isMoving=false;
-  if (channel.startActions?.length) applySkill(unit,action.target,{...skill,channel:null,actions:channel.startActions,triggered:true});
+  if (channel.startActions?.length) applySkill(unit,action.target,{...skill,channel:null,actions:channel.startActions,triggered:true},{...createSkillExecutionContext(),skipActionUsage:true});
   refreshBattleChannelAura(unit);
   publishBattleEvents([{type:"channel_start",source:unit,target:action.target,skill}]);
 }
@@ -71,7 +72,7 @@ function finishBattleChannel(unit,reason=null,options={}) {
   } else unit.attackCooldown=getAttackCooldown(unit);
   const events=[{type:reason ? "channel_interrupt" : "channel_complete",source:unit,target:action.target,skill:action.skill,reason}];
   if (reason) events.push({type:"cast_interrupt",source:unit,target:action.target,skill:action.skill,reason});
-  else events.push({type:"cast_complete",source:unit,target:action.target,skill:action.skill,resourceSpent:action.resourceSpent});
+  else events.push({type:"cast_complete",source:unit,target:action.target,skill:action.skill,resourceSpent:action.resourceSpent,actionUsageCounted:true});
   if (!options.deferEvents) publishBattleEvents(events);
   return events;
 }

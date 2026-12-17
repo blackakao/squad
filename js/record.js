@@ -8,6 +8,7 @@ function normalizeRecordEvents(events) {
   return events.slice(-1000).map(event=>({
     id:Number(event?.id) || 0,tick:Math.max(0,Number(event?.tick) || 0),type:String(event?.type ?? ""),
     source:unit(event?.source),target:unit(event?.target),skillId:event?.skillId == null ? null : String(event.skillId),skillName:String(event?.skillName ?? ""),
+    actionUsageCounted:event?.actionUsageCounted === true,
     amount:Number(event?.amount) || 0,hpDamage:Number(event?.hpDamage) || 0,barrierDamage:Number(event?.barrierDamage) || 0,
     damageType:event?.damageType == null ? null : String(event.damageType),resource:event?.resource == null ? null : String(event.resource),
     moveType:event?.moveType == null ? null : String(event.moveType),periodic:Boolean(event?.periodic),triggered:Boolean(event?.triggered),
@@ -90,7 +91,7 @@ function renderMemberTable(members) {
       <tbody>
         ${sortedMembers.map(member => `
           <tr>
-            <td><div class="record-member-identity">${renderRecordPortrait(member)}${member.contribution ? `<button type="button" class="record-contribution-toggle" aria-expanded="false" onclick="toggleRecordContribution(this)">▶ ${escapeHtml(member.name)}</button>` : `<span>${escapeHtml(member.name)}</span>`}</div></td>
+            <td><div class="record-member-identity">${renderRecordPortrait(member)}${member.contribution ? `<button type="button" class="record-contribution-toggle" aria-haspopup="dialog" onclick="toggleRecordContribution(this)">▶ ${escapeHtml(member.name)}</button>` : `<span>${escapeHtml(member.name)}</span>`}</div></td>
             <td>${member.role ? renderCategoryIcon('role', normalizeRole(member.role), getRoleLabel(member.role)) : '-'}</td>
             <td>${renderRecordHpBar(member)}</td>
           </tr>
@@ -124,15 +125,35 @@ function renderRecordHpBar(member) {
 function renderMemberContribution(member) {
   const c = member.contribution;
   if (!c) return '';
-  const line = (label,part) => `<div><strong>${escapeHtml(label)}</strong> · 피해 ${part.damageDealt.toFixed(1)} · DPS ${part.dps.toFixed(1)} · 치유 ${part.healingDone.toFixed(1)} · HPS ${part.hps.toFixed(1)} · 처치 ${part.kills}</div>`;
+  const line = (label,part) => `<div><strong>${escapeHtml(label)}</strong> · 피해 ${part.damageDealt.toFixed(1)} · DPS ${part.dps.toFixed(1)} · 치유 ${part.healingDone.toFixed(1)} (BP 흡수 ${(part.barrierAbsorbed ?? 0).toFixed(1)}) · HPS ${part.hps.toFixed(1)} · 처치 ${part.kills}</div>${renderContributionActions(part)}`;
   return `<div class="record-contribution">${line('총 기여',c.total)}${line('직접',c.direct)}${line('소환수',c.summon)}${c.groups.map(g=>line(`${g.name} ×${g.count} (${g.summonType === 'persistent' ? '영구' : '임시'})`,g)).join('')}</div>`;
+}
+
+function renderContributionActions(part) {
+  const ids = [...new Set(['skillUsage','damageBySkill','healingBySkill'].flatMap(key=>Object.keys(part[key] ?? {})))];
+  if (!ids.length) return '';
+  const value = (key,id) => Number(part[key]?.[id]) || 0;
+  return `<table><thead><tr><th>행동</th><th>수행 횟수</th><th>피해</th><th>치유 (BP 포함)</th><th>BP 흡수</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${escapeHtml(part.skillNames?.[id] || (id === '(basic)' ? '기본공격' : id))}</td><td>${value('skillUsage',id)}</td><td>${value('damageBySkill',id).toFixed(1)}</td><td>${value('healingBySkill',id).toFixed(1)}</td><td>${value('barrierBySkill',id).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function toggleRecordContribution(button) {
   const row = button.closest('tr').nextElementSibling;
-  row.hidden = !row.hidden;
-  button.setAttribute('aria-expanded',String(!row.hidden));
-  button.firstChild.textContent = button.firstChild.textContent.replace(/^[▶▼]/,row.hidden ? '▶' : '▼');
+  let modal = document.getElementById('recordContributionModal');
+  if (!modal) {
+    modal = document.createElement('dialog');
+    modal.id = 'recordContributionModal';
+    modal.setAttribute('aria-labelledby', 'recordContributionTitle');
+    modal.innerHTML = '<header><h4 id="recordContributionTitle"></h4><button type="button" autofocus>닫기</button></header><div class="record-contribution-content"></div>';
+    modal.querySelector('button').onclick = () => modal.close();
+    modal.addEventListener('click', event => {
+      const rect = modal.getBoundingClientRect();
+      if (event.target === modal && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) modal.close();
+    });
+    document.body.appendChild(modal);
+  }
+  modal.querySelector('h4').textContent = `${button.textContent.replace(/^[▶▼]\s*/, '')} · 전투 세부 기록`;
+  modal.querySelector('.record-contribution-content').replaceChildren(row.querySelector('.record-contribution').cloneNode(true));
+  modal.showModal();
 }
 
 function formatBattleAt(value) {
@@ -267,7 +288,7 @@ function createBattleRecord(result) {
   const durationSeconds = combatEventTick / 60;
 
   return {
-    contributionVersion:1,
+    contributionVersion:2,
     battleAt: battleStartedAtText || new Date().toISOString(),
     result,
     playerMembers: createRecordMembers(getOriginalBattleSquad("player"), durationSeconds),

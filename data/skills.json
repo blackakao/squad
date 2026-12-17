@@ -4085,7 +4085,7 @@
     "name": "승려 · 4연격",
     "className": "승려",
     "icon": "assets/images/skills/승려_4연격.png",
-    "description": "0.5초 간격으로 공격력 120%·120%·120%·150% 물리 피해. 단계마다 ST 3 소모, 완주 후 재사용 12초.",
+    "description": "0.5초 간격으로 공격력 80%·80%·80%·110% 물리 피해. 단계마다 ST 3 소모, 완주 후 재사용 12초.",
     "slot": "active",
     "cooldown": 12,
     "castTime": 0,
@@ -4177,7 +4177,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 120,
+                  "value": 80,
                   "effectId": ""
                 }
               ],
@@ -4296,7 +4296,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 120,
+                  "value": 80,
                   "effectId": ""
                 }
               ],
@@ -4415,7 +4415,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 120,
+                  "value": 80,
                   "effectId": ""
                 }
               ],
@@ -4534,7 +4534,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 150,
+                  "value": 110,
                   "effectId": ""
                 }
               ],
@@ -13834,8 +13834,8 @@
     "icon": "assets/images/skills/마귀_아마겟돈.png",
     "description": "해당 지역에 마법 폭발을 일으킨다.",
     "slot": "active",
-    "cooldown": 8,
-    "castTime": 3,
+    "cooldown": 4,
+    "castTime": 1,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -14129,6 +14129,7 @@
     "className": "조련사",
     "icon": "assets/images/skills/조련사_야수.png",
     "description": "야수를 데리고 다닐 수 있다.",
+    "choiceScope": "battle",
     "slot": "choice_prebattle",
     "cooldown": 0,
     "castTime": 0,
@@ -15906,6 +15907,7 @@
     "id": "skill_class_tamer_select_wolf",
     "name": "조련사 · 늑대 선택 정의",
     "className": "조련사",
+    "icon": "assets/images/entities/조련사_야수_늑대.png",
     "description": "공격속도 1.0",
     "internal": true,
     "slot": "passive",
@@ -16072,6 +16074,7 @@
     "id": "skill_class_tamer_select_elephant",
     "name": "조련사 · 코끼리 선택 정의",
     "className": "조련사",
+    "icon": "assets/images/entities/조련사_코끼리.png",
     "description": "공격속도-3.0, 시전속도-1.0, 공격력-200, hp-1500, 방어력-30, 저항력-10, 상대의 공격을 막아주는 든든한 탱커형 야수",
     "internal": true,
     "slot": "passive",
@@ -16238,6 +16241,7 @@
     "id": "skill_class_tamer_select_raptor",
     "name": "조련사 · 맹금류 선택 정의",
     "className": "조련사",
+    "icon": "assets/images/entities/조련사_맹금류.png",
     "description": "공격속도-1.5, 시전속도-0.5, 공격력-120, hp-500, 방어력-5, 저항력-15, 적을 방해하는 방해형 야수",
     "internal": true,
     "slot": "passive",
@@ -19984,11 +19988,11 @@
     ]
   },
   {
-    "internal": true,
     "id": "skill_class_spirit_summon",
     "name": "정령술사 · 치유 정령 소환 (기본형)",
     "className": "정령술사",
     "description": "",
+    "internal": true,
     "slot": "active",
     "cooldown": 8,
     "castTime": 0.5,
@@ -32265,6 +32269,7 @@
     "className": "마법사",
     "icon": "assets/images/skills/마법사_속성선택.png",
     "description": "전투 전 번개·바람·대지를 선택. 금지된 원소-얼음 장착 시 얼음 해금.",
+    "choiceScope": "battle",
     "slot": "choice_prebattle",
     "cooldown": 0,
     "castTime": 0,
@@ -32484,7 +32489,7 @@
     "description": "마법 화살(같은 물리공격으)로 상대를 공격한다.",
     "slot": "active",
     "cooldown": 0,
-    "castTime": 3,
+    "castTime": 2.5,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -33139,7 +33144,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 80,
+            "value": 120,
             "effectId": ""
           }
         ],
@@ -33187,7 +33192,7 @@
     "icon": "assets/images/skills/학자_가짜마법강타.png",
     "description": "즉시 상대에게 마법(으로 하고 싶었던) 강한 일격.",
     "slot": "active",
-    "cooldown": 10,
+    "cooldown": 8,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -51345,7 +51350,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 2,
+            "value": 40,
             "effectId": ""
           }
         ],
@@ -51487,7 +51492,7 @@
             "type": "fixed",
             "field": "atk",
             "calc": "percent",
-            "value": 20,
+            "value": 30,
             "effectId": ""
           }
         ],
@@ -52887,12 +52892,12 @@
     ]
   },
   {
-    "internal": true,
     "id": "skill_class_spirit_passive_enhance",
     "name": "정령술사 · 정령 · 강화정령",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_강화정령.png",
     "description": "지원 소환수, 버프, 재사용-5, 시전-0, 지속-5",
+    "internal": true,
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -53059,12 +53064,12 @@
     ]
   },
   {
-    "internal": true,
     "id": "skill_class_spirit_entity_enhance",
     "name": "정령술사 · 강화정령 행동",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_강화정령.png",
     "description": "지원 소환수, 버프, 재사용-5, 시전-0, 지속-5",
+    "internal": true,
     "slot": "active",
     "cooldown": 5,
     "castTime": 0,
@@ -53293,12 +53298,12 @@
     ]
   },
   {
-    "internal": true,
     "id": "skill_class_spirit_passive_heal",
     "name": "정령술사 · 정령 · 회복정령",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_회복정령.png",
     "description": "원거리 지원 소환수, 치유, 재사용-3, hp회복-주인마력의1%, 시전-0",
+    "internal": true,
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -53465,12 +53470,12 @@
     ]
   },
   {
-    "internal": true,
     "id": "skill_class_spirit_entity_heal",
     "name": "정령술사 · 회복정령 행동",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_회복정령.png",
     "description": "원거리 지원 소환수, 치유, 재사용-3, hp회복-주인마력의1%, 시전-0",
+    "internal": true,
     "slot": "active",
     "cooldown": 3,
     "castTime": 0,
@@ -53607,12 +53612,12 @@
     ]
   },
   {
-    "internal": true,
     "id": "skill_class_spirit_passive_destroy",
     "name": "정령술사 · 정령 · 파괴정령",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_파괴정령.png",
     "description": "원거리 딜러 소환수, 원거리 마법공격, 재사용-3, 주인마력의 2%, 시전-0",
+    "internal": true,
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -53779,12 +53784,12 @@
     ]
   },
   {
-    "internal": true,
     "id": "skill_class_spirit_entity_destroy",
     "name": "정령술사 · 파괴정령 행동",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_파괴정령.png",
     "description": "원거리 딜러 소환수, 원거리 마법공격, 재사용-3, 주인마력의 2%, 시전-0",
+    "internal": true,
     "slot": "active",
     "cooldown": 3,
     "castTime": 0,
@@ -53927,6 +53932,7 @@
     "icon": "assets/images/skills/정령술사_정령술사.png",
     "description": "정령술사는 정령을 선택해서 다룬다.",
     "summonCounterChoiceId": "skill_class_spirit_choice",
+    "choiceScope": "character",
     "slot": "choice_prebattle",
     "cooldown": 0,
     "castTime": 0,
@@ -84840,7 +84846,7 @@
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 0
+        "value": 20
       }
     ],
     "actions": [
@@ -98902,7 +98908,7 @@
     "icon": "assets/images/skills/마귀_파괴본능.png",
     "description": "스킬이 다수의 대상을 공격하면 피해량이 증가한다. 대상 하나당 피해량 3% 증가. 연쇄폭파는 폭발마다 별도 계산하며 메테오는 30% 보정.",
     "areaTargetScaling": {
-      "damagePercent": 3,
+      "damagePercent": 10,
       "mpPerTarget": 0
     },
     "slot": "passive",
@@ -99136,8 +99142,8 @@
     "icon": "assets/images/skills/마귀_연쇄폭파.png",
     "description": "대상을 지정하고 주변에 폭파를 전이하여 피해를 입힌다.",
     "slot": "active",
-    "cooldown": 12,
-    "castTime": 2.5,
+    "cooldown": 5,
+    "castTime": 1.5,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -99238,7 +99244,7 @@
         "fullResourceAlternative": "",
         "drainResource": "MP",
         "damageType": "magic",
-        "area": 2,
+        "area": 3,
         "areaCenter": "target",
         "maxTargets": 0,
         "critical": 0,
@@ -99277,7 +99283,7 @@
     "icon": "assets/images/skills/마귀_중력장.png",
     "description": "범위의 적들의 개체를 한 지점으로 모으고 느리게 한다.",
     "slot": "active",
-    "cooldown": 20,
+    "cooldown": 15,
     "castTime": 1,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -99531,7 +99537,7 @@
     "icon": "assets/images/skills/마귀_작은운석.png",
     "description": "작은 운석을 즉시 시전하여 적 1체와 주변을 타격한다. 짧게 기절 시킨다.",
     "slot": "active",
-    "cooldown": 15,
+    "cooldown": 10,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -103003,9 +103009,9 @@
     "name": "이단심문관 · 후유증",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_후유증.png",
-    "description": "고문이 끝난 적에게 이단심문관이 직접 일반 공격을 가하면 대상은 시전한 고문스킬의 채널링 시간만큼을 다시 디버프로 얻고 공격력 2배의 고정피해를 입는다.",
+    "description": "고문이 끝난 적에게 이단심문관이 직접 일반 공격을 가하면 대상은 시전한 고문스킬의 채널링 시간만큼을 다시 디버프로 얻고 공격력 150%의 고정피해를 입는다.",
     "tortureAftershock": {
-      "percent": 200
+      "percent": 150
     },
     "slot": "passive",
     "cooldown": 0,
@@ -108842,6 +108848,7 @@
     "icon": "assets/images/skills/복제술사_복제_일.png",
     "description": "선택 스킬 아군 캐릭터의 1개를 복제(테스트에서는 모든 캐릭)",
     "copyChoice": true,
+    "choiceScope": "character",
     "slot": "choice_prebattle",
     "cooldown": 0,
     "castTime": 0,
@@ -108873,6 +108880,7 @@
     "icon": "assets/images/skills/복제술사_복제_이.png",
     "description": "[복제1]과 동일",
     "copyChoice": true,
+    "choiceScope": "character",
     "slot": "choice_prebattle",
     "cooldown": 0,
     "castTime": 0,
@@ -108904,6 +108912,7 @@
     "icon": "assets/images/skills/복제술사_복제_삼.png",
     "description": "[복제1]과 동일",
     "copyChoice": true,
+    "choiceScope": "character",
     "slot": "choice_prebattle",
     "cooldown": 0,
     "castTime": 0,
@@ -108935,6 +108944,7 @@
     "icon": "assets/images/skills/복제술사_복제_사.png",
     "description": "[복제1]과 동일",
     "copyChoice": true,
+    "choiceScope": "character",
     "slot": "choice_prebattle",
     "cooldown": 0,
     "castTime": 0,
@@ -110088,6 +110098,7 @@
         }
       ]
     },
+    "choiceScope": "character",
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -121153,6 +121164,7 @@
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_금기술1.png",
     "description": "금기술 중 1개를 택 1, 선택스킬",
+    "choiceScope": "character",
     "tabooChoice": true,
     "slot": "choice_prebattle",
     "cooldown": 0,
@@ -121221,6 +121233,7 @@
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_금기술2.png",
     "description": "금기술 중 1개를 택 1, 선택스킬",
+    "choiceScope": "character",
     "tabooChoice": true,
     "slot": "choice_prebattle",
     "cooldown": 0,
@@ -121289,6 +121302,7 @@
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_금기술3.png",
     "description": "금기술 중 1개를 택 1, 선택스킬",
+    "choiceScope": "character",
     "tabooChoice": true,
     "slot": "choice_prebattle",
     "cooldown": 0,
