@@ -13834,8 +13834,8 @@
     "icon": "assets/images/skills/마귀_아마겟돈.png",
     "description": "해당 지역에 마법 폭발을 일으킨다.",
     "slot": "active",
-    "cooldown": 4,
-    "castTime": 1,
+    "cooldown": 8,
+    "castTime": 2,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -13927,7 +13927,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 100,
+            "value": 75,
             "effectId": ""
           }
         ],
@@ -51350,7 +51350,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 40,
+            "value": 100,
             "effectId": ""
           }
         ],
@@ -99142,8 +99142,8 @@
     "icon": "assets/images/skills/마귀_연쇄폭파.png",
     "description": "대상을 지정하고 주변에 폭파를 전이하여 피해를 입힌다.",
     "slot": "active",
-    "cooldown": 5,
-    "castTime": 1.5,
+    "cooldown": 9,
+    "castTime": 2,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -108213,7 +108213,7 @@
           "stat": "castSpeed",
           "sourceStat": "magic",
           "mode": "cast_time_percent",
-          "value": 20,
+          "value": 200,
           "stackBonuses": [],
           "requiredWeaponCount": 0,
           "repeatDelay": 0,

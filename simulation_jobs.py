@@ -145,6 +145,8 @@ class SimulationJobs:
     def _snapshot(self):
         data = {name: read_json(self.data_dir / (name + ".json")) for name in
                 ("characters", "categories", "items", "skills", "factions", "teams")}
+        rules = self.data_dir / "stat-rules.json"
+        data["statRules"] = read_json(rules) if rules.exists() else []
         data["synergies"] = read_json(self.data_dir / "synergies.json") if (self.data_dir / "synergies.json").exists() else []
         data["runes"] = read_json(self.data_dir / "runes.json") if (self.data_dir / "runes.json").exists() else []
         if any(not isinstance(value, list) for value in data.values()):

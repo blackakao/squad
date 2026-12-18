@@ -260,6 +260,7 @@ const ST_PHYSICAL_ATTACK_COST = 10;
 const EXHAUSTED_MOVE_MULTIPLIER = 0.5;
 const EXHAUSTED_ATTACK_SPEED_MULTIPLIER = 0.7;
 const API_URLS = {
+  statRules: "/api/stat-rules",
   runes: "/api/runes",
   synergies: "/api/synergies",
   iconMappings: "/api/icon-mappings",
@@ -418,28 +419,41 @@ function getBaseCharacterAbilities(role) {
   };
 }
 
-function getStatAbilityBonus(attributes = {}) {
-  const str = Number(attributes.str) || 0;
-  const vit = Number(attributes.vit) || 0;
-  const agi = Number(attributes.agi) || 0;
-  const focus = Number(attributes.focus) || 0;
-  const int = Number(attributes.int) || 0;
-  const wis = Number(attributes.wis) || 0;
+// Each entry grants its signed change per complete interval of effective points.
+const DEFAULT_STAT_RULES = {
+  str: [["atk",1,1], ["defense",10,1]],
+  vit: [["hp",1,50], ["defense",5,1], ["resistance",10,1]],
+  agi: [["st",1,1], ["speed",5,0.1], ["attackSpeed",10,-0.1]],
+  focus: [["atk",5,1], ["castSpeed",10,-0.1]],
+  int: [["mp",10,10], ["magic",1,1], ["resistance",10,1]],
+  wis: [["mp",1,1], ["resistance",5,1]]
+};
+let statRules = DEFAULT_STAT_RULES;
 
-  return {
-    hp: vit * 50,
-    mp: Math.floor(int / 10) * 10 + wis,
-    st: agi,
-    bp: 0,
-    atk: str + Math.floor(focus / 5),
-    magic: int,
-    speed: Math.floor(agi / 5) * 0.1,
-    attackSpeed: Math.floor(agi / 10) * -0.1,
-    castSpeed: Math.floor(focus / 10) * -0.1,
-    defense: Math.floor(str / 10) + Math.floor(vit / 5),
-    resistance: Math.floor(vit / 10) + Math.floor(int / 10) + Math.floor(wis / 5),
-    attackRange: 0
-  };
+function normalizeStatRules(rows = []) {
+  const rules = {...DEFAULT_STAT_RULES};
+  for (const {stat, effects} of rows) {
+    if (!Object.hasOwn(DEFAULT_STAT_RULES, stat) || !Array.isArray(effects)
+      || effects.some(([key, step, value]) => !ABILITY_ROWS.some(([, field]) => field === key)
+        || !Number.isSafeInteger(step) || step < 1 || !Number.isFinite(value))
+      || new Set(effects.map(([key]) => key)).size !== effects.length) {
+      throw new Error("스탯 능력치 설정을 확인하세요.");
+    }
+    rules[stat] = effects;
+  }
+  return rules;
+}
+
+function getStatAbilityBonus(attributes = {}) {
+  const bonus = {hp:0, mp:0, st:0, bp:0, atk:0, magic:0, speed:0, attackSpeed:0,
+    castSpeed:0, defense:0, resistance:0, attackRange:0};
+  for (const stat in statRules) {
+    const points = Number(attributes[stat]) || 0;
+    for (const [key, step, value] of statRules[stat]) {
+      bonus[key] += (step === 1 ? points : Math.floor(points / step)) * value;
+    }
+  }
+  return bonus;
 }
 
 function getEquippedWeaponItemForCombat(character) {
@@ -530,7 +544,12 @@ function applyCharacterStatAbilities(character) {
   }
   result.hp = Math.max(1, result.hp);
   result.mp = Math.max(0, result.mp); result.st = Math.max(0, result.st);
-  result.speed = Math.max(0, result.speed); result.attackRange = Math.max(1, result.attackRange);
+  // Keep negative stat modifiers within normalizeCombatJson's roster bounds.
+  result.atk = Math.max(1, result.atk);
+  result.magic = Math.max(0, result.magic);
+  result.defense = Math.max(0, result.defense);
+  result.resistance = Math.max(0, result.resistance);
+  result.speed = Math.max(0.1, result.speed); result.attackRange = Math.max(1, result.attackRange);
   result.attackSpeed = Math.max(0.1, result.attackSpeed); result.castSpeed = Math.max(0, result.castSpeed);
   return result;
 }

@@ -129,7 +129,7 @@ function renderEquipmentCharacterButtons() {
       class="stat-character-button ${Number(selectedEquipmentCharacterIndex) === index ? "selected" : ""}"
       onclick="selectEquipmentCharacter(${index})"
     >
-      ${escapeHtml(character.name)}
+      ${renderBattleCharacterButtonContent(character)}
     </button>
   `).join("");
 }

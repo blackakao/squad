@@ -4,6 +4,28 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {createEngine,loadData,ROOT} = require('../balance/simulator/engine.cjs');
+
+test('stat rules preserve defaults, allow replacement and deletion, and keep the roster valid', () => {
+  const context = require('../balance/simulator/build-context.cjs');
+  const data = loadData();
+  delete data.statRules;
+  const base = context(data);
+  const points = {str:19,vit:15,agi:15,focus:11,int:12,wis:5};
+  assert.deepEqual({...base.getStatAbilityBonus(points)}, {
+    hp:750,mp:15,st:15,bp:0,atk:21,magic:12,speed:3*0.1,attackSpeed:-0.1,
+    castSpeed:-0.1,defense:4,resistance:3,attackRange:0
+  });
+  data.statRules = [{stat:'str',effects:[['hp',5,2.5],['magic',1,-1]]},{stat:'vit',effects:[]}];
+  const changed = context(data).getStatAbilityBonus(points);
+  assert.equal(changed.hp,7.5);
+  assert.equal(changed.magic,-7);
+  assert.equal(changed.atk,2);
+  assert.equal(changed.defense,0);
+  assert.doesNotThrow(() => createEngine(data));
+  for (const effects of [[['hp',0,2]], [['hp',1,2],['hp',2,3]], [['invalid',1,1]]]) {
+    assert.throws(() => base.normalizeStatRules([{stat:'agi',effects}]));
+  }
+});
 const {createSampler,parseArgs} = require('../balance/simulator/runner.cjs');
 const {aggregate,parseTargets,evaluate,makeReport} = require('../balance/simulator/report.cjs');
 const {runSimulation} = require('../balance/simulator/service.cjs');

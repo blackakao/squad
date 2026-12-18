@@ -1,6 +1,39 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {build,summarize}=require('../js/simulation-analysis.js');
+const {build,summarize,addActions,actionSections}=require('../js/simulation-analysis.js');
+
+test('action summaries merge direct and summon counts without double counting BP or the stored total',()=>{
+  const row={};
+  const direct={damageDealt:10,dps:5,skillUsage:{a:2},skillNames:{a:'Skill'},damageBySkill:{a:10},barrierBySkill:{}};
+  const summon={damageDealt:4,dps:2,skillUsage:{a:1},damageBySkill:{a:4},healingDone:7,barrierAbsorbed:5,
+    healingBySkill:{b:7},barrierBySkill:{b:5}};
+  addActions(row,{direct,summon,total:{damageDealt:14}});
+  addActions(row,{direct:{skillUsage:{},barrierBySkill:{}},summon:{skillUsage:{},barrierBySkill:{}}});
+  const saved=JSON.parse(JSON.stringify(row.actionStats));
+  const [[,total],[,owner],[,pet]]=actionSections(saved);
+  assert.equal(saved.battles,2);
+  assert.equal(saved.hasBarrier,true);
+  assert.equal(total.dps/saved.battles,3.5);
+  assert.equal(total.skillUsage.a,3);
+  assert.equal(total.damageBySkill.a,14);
+  assert.equal(total.healingBySkill.b,7);
+  assert.equal(total.barrierBySkill.b,5);
+  assert.equal(total.skillNames.a,'Skill');
+  assert.equal(owner.skillUsage.a,2);
+  assert.equal(pet.skillUsage.a,1);
+  assert.equal(total.healingDone,7);
+  assert.equal(total.damageDealt,14);
+});
+
+test('historical records distinguish missing BP from zero and missing action data',()=>{
+  const row={};
+  addActions(row,undefined);
+  assert.equal(row.actionStats,undefined);
+  addActions(row,{direct:{skillUsage:{a:1}},summon:{skillUsage:{}}});
+  assert.equal(row.actionStats.hasBarrier,false);
+  assert.equal(row.actionStats.battles,1);
+});
+
 const {recommendCombinations}=require('../js/simulation-analysis.js');
 test('recommendations separate lucky small samples, count all appearances and preserve history',()=>{
   const summary={battles:101,combinations:[

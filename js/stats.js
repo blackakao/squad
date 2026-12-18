@@ -40,7 +40,7 @@ function renderStatCharacterButtons() {
       class="stat-character-button ${Number(selectedStatCharacterIndex) === index ? "selected" : ""}"
       onclick="selectStatCharacter(${index})"
     >
-      ${escapeHtml(character.name)}
+      ${renderBattleCharacterButtonContent(character)}
     </button>
   `).join("");
 }
@@ -59,7 +59,7 @@ function renderStatEditor() {
   syncStatDraftAttributes();
   const usedPoints = getAttributeTotal(statDraftAttributes);
 
-  statSelectedNameEl.innerText = character.name;
+  statSelectedNameEl.innerHTML = renderBattleCharacterButtonContent(character);
   statPointSummaryEl.innerText = `${usedPoints} / ${CHARACTER_STAT_TOTAL}`;
   statPointSummaryEl.classList.toggle("over", usedPoints > CHARACTER_STAT_TOTAL);
   statRowsEl.innerHTML = CHARACTER_STAT_DEFS.map(stat => {
@@ -70,13 +70,90 @@ function renderStatEditor() {
 
     return `
       <div class="stat-row">
-        <div class="stat-label">${stat.label}</div>
+        <button type="button" class="stat-label" onclick="openStatRules('${stat.key}')" title="공통 능력치 변동값 편집">${stat.label} <small>편집</small></button>
         <button type="button" onclick="changeCharacterStat('${stat.key}', -${CHARACTER_STAT_STEP})" ${canDecrease ? "" : "disabled"}>-</button>
         <div class="stat-value">${value}</div>
         <button type="button" onclick="changeCharacterStat('${stat.key}', ${CHARACTER_STAT_STEP})" ${canIncrease ? "" : "disabled"}>+</button>
       </div>
     `;
   }).join("");
+}
+
+function openStatRules(stat) {
+  const dialog = document.getElementById("statRulesDialog");
+  dialog.dataset.stat = stat;
+  document.getElementById("statRulesTitle").textContent =
+    CHARACTER_STAT_DEFS.find(row => row.key === stat).label + " · 능력치 변동값";
+  renderStatRuleRows(statRules[stat]);
+  dialog.showModal();
+}
+
+function resetStatRules() {
+  renderStatRuleRows(DEFAULT_STAT_RULES[document.getElementById("statRulesDialog").dataset.stat]);
+}
+
+function renderStatRuleRows(effects) {
+  document.getElementById("statRuleRows").replaceChildren();
+  effects.forEach(effect => addStatRule(effect));
+}
+
+function addStatRule(effect) {
+  const rows = document.getElementById("statRuleRows");
+  const used = new Set([...rows.querySelectorAll("select")].map(select => select.value));
+  const [key, step, value] = effect ?? [ABILITY_ROWS.find(([,field]) => !used.has(field))?.[1], 1, 1];
+  if (!key || rows.children.length >= ABILITY_ROWS.length) {
+    alert("모든 능력치가 추가되었습니다.");
+    return;
+  }
+  rows.insertAdjacentHTML("beforeend", `
+    <div class="stat-rule-grid">
+      <select aria-label="능력치">${ABILITY_ROWS.map(([label, field]) =>
+        `<option value="${field}" ${key === field ? "selected" : ""}>${label}</option>`).join("")}</select>
+      <input aria-label="적용 포인트 간격" type="number" required min="1" step="1" value="${step}">
+      <input aria-label="증감값" type="number" required step="any" value="${value}">
+      <button type="button" onclick="this.parentElement.remove()">삭제</button>
+    </div>`);
+}
+
+async function saveStatRules(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const dialog = form.closest("dialog");
+  const fieldset = form.querySelector("fieldset");
+  if (fieldset.disabled) return;
+  if (isBattleRunning) {
+    alert("진행 중인 전투를 종료한 뒤 공통 규칙을 저장하세요.");
+    return;
+  }
+  const effects = [...form.querySelectorAll("#statRuleRows .stat-rule-grid")].map(row => {
+    const [ability, step, value] = row.children;
+    return [ability.value, step.valueAsNumber, value.valueAsNumber];
+  });
+  if (new Set(effects.map(([key]) => key)).size !== effects.length) {
+    alert("같은 능력치는 한 번만 추가할 수 있습니다.");
+    return;
+  }
+  const rows = Object.entries({...statRules, [dialog.dataset.stat]: effects})
+    .map(([stat, effects]) => ({stat, effects}));
+  fieldset.disabled = true;
+  dialog.oncancel = e => e.preventDefault();
+  try {
+    const next = normalizeStatRules(rows);
+    await saveJsonFile("statRules", rows);
+    statRules = next;
+  } catch (error) {
+    logError("stats", "스탯 규칙 저장 실패", error);
+    alert("능력치와 적용 간격을 확인하세요. 변동값을 저장하지 못했습니다.");
+    return;
+  } finally {
+    fieldset.disabled = false;
+    dialog.oncancel = null;
+  }
+  dialog.close();
+  characterJson = characterJson.map(character => applyCharacterStatAbilities(character));
+  playerSquad = [];
+  refreshCharacterUI();
+  renderStatsPage();
 }
 
 function formatAbilityDelta(currentValue, previewValue) {
@@ -102,19 +179,7 @@ function renderStatAbilityPreview() {
     ...character,
     attributes: statDraftAttributes
   });
-  const abilityRows = [
-    ["HP", "hp"],
-    ["MP", "mp"],
-    ["ST", "st"],
-    ["공격력", "atk"],
-    ["마력", "magic"],
-    ["이동속도", "speed"],
-    ["공격속도", "attackSpeed"],
-    ["시전속도", "castSpeed"],
-    ["방어력", "defense"],
-    ["저항력", "resistance"],
-    ["사정거리", "attackRange"]
-  ];
+  const abilityRows = ABILITY_ROWS;
 
   statAbilityPreviewEl.innerHTML = renderCombatPowerComparison(
     getCharacterCombatPower(character),

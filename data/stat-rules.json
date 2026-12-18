@@ -1,0 +1,107 @@
+[
+  {
+    "stat": "str",
+    "effects": [
+      [
+        "atk",
+        1,
+        3
+      ],
+      [
+        "defense",
+        10,
+        1
+      ]
+    ]
+  },
+  {
+    "stat": "vit",
+    "effects": [
+      [
+        "hp",
+        1,
+        30
+      ],
+      [
+        "defense",
+        5,
+        1
+      ],
+      [
+        "resistance",
+        10,
+        1
+      ]
+    ]
+  },
+  {
+    "stat": "agi",
+    "effects": [
+      [
+        "st",
+        1,
+        1
+      ],
+      [
+        "speed",
+        5,
+        0.1
+      ],
+      [
+        "attackSpeed",
+        10,
+        -0.1
+      ]
+    ]
+  },
+  {
+    "stat": "focus",
+    "effects": [
+      [
+        "atk",
+        5,
+        1
+      ],
+      [
+        "castSpeed",
+        10,
+        -0.1
+      ]
+    ]
+  },
+  {
+    "stat": "int",
+    "effects": [
+      [
+        "mp",
+        10,
+        10
+      ],
+      [
+        "magic",
+        1,
+        1
+      ],
+      [
+        "resistance",
+        10,
+        1
+      ]
+    ]
+  },
+  {
+    "stat": "wis",
+    "effects": [
+      [
+        "mp",
+        1,
+        1
+      ],
+      [
+        "resistance",
+        5,
+        1
+      ]
+    ]
+  }
+]

@@ -12,6 +12,13 @@
 .simulation-focus-toggles { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 12px 0; }
 #simulationPage .simulation-focus-toggles label { display: inline-flex; align-items: center; gap: 6px; }
 .simulation-setting-dialog { width: min(540px, calc(100vw - 32px)); max-height: 75vh; overflow: auto; border: 1px solid #b8c6d7; border-radius: 10px; padding: 18px; background: white; color: #17263b; }
+#simulationPage .simulation-actions { width: min(1060px, 96vw); max-height: 85vh; }
+#simulationPage .simulation-actions header { position: sticky; top: -18px; background: white; padding: 10px 0; z-index: 1; }
+#simulationPage .simulation-actions section { margin-top: 18px; }
+#simulationPage .simulation-actions p { font-size: 14px; margin-bottom: 8px; }
+#simulationPage .simulation-actions .data-table { min-width: 100%; }
+#simulationPage button[data-actions] { padding: 2px; color: #245ca6; background: transparent; }
+#simulationPage button[data-actions]:hover { text-decoration: underline; }
 .simulation-setting-dialog::backdrop { background: #0006; }
 .simulation-setting-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .simulation-setting-icons { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -43,13 +50,22 @@
 #simulationProgressBar { width: 100%; height: 18px; margin: 18px 0 8px; accent-color: #72b7ff; }
 .simulation-error { color: #b42332; white-space: pre-wrap; }
 .simulation-error:empty { display: none; }
-.simulation-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.simulation-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
 .simulation-cards > div { background: #eff5fc; border: 1px solid #ceddec; border-radius: 8px; padding: 16px; }
-.simulation-cards span { display: block; color: #526477; font-size: 13px; margin-bottom: 8px; }
+.simulation-cards > div > span { display: block; color: #526477; font-size: 13px; margin-bottom: 8px; }
 .simulation-cards strong { font-size: 18px; line-height: 1.5; }
 .simulation-table-wrap { width: 100%; overflow-x: auto; }
-#simulationPage .data-table { font-variant-numeric: tabular-nums; white-space: nowrap; border-collapse: collapse; width: 100%; font-size: 13px; }
-#simulationPage .data-table td, #simulationPage .data-table th { padding: 8px; border-bottom: 1px solid #dbe2ea; text-align: right; }
+#simulationHistory { max-height: 20rem; }
+#simulationHistory thead { position: sticky; top: 0; background: var(--bs-body-bg, white); z-index: 1; }
+#simulationPage section:has(> #simulationResult) { scroll-margin-top: 5rem; }
+.simulation-identity { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; }
+#simulationPage .simulation-identity :is(.portrait-thumb, .category-icon, .category-icon img) { width: 24px; height: 24px; object-fit: contain; }
+#simulationPage .simulation-setting-preview { overflow-x: auto; display: grid; grid-template-columns: auto auto auto auto; align-items: center; gap: 4px 8px; max-width: 100%; width: max-content; }
+.simulation-setting-preview p { grid-column: 1 / -1; }
+.simulation-setting-preview .simulation-setting-icons { flex-wrap: nowrap; }
+#simulationPage .simulation-setting-preview h5 { font-size: 12px; }
+#simulationPage .data-table { table-layout: auto; font-variant-numeric: tabular-nums; white-space: nowrap; border-collapse: collapse; width: max-content; font-size: 13px; }
+#simulationPage .data-table td, #simulationPage .data-table th { padding: 5px 10px; border-bottom: 1px solid #dbe2ea; text-align: right; }
 #simulationPage .data-table th:first-child, #simulationPage .data-table td:first-child { text-align: left; }
 #simulationPage .data-table button { margin: 0; padding: 4px 8px; }
 #simulationPage th[aria-sort="descending"] button, #simulationPage th[aria-sort="ascending"] button { color: #164c85; border-color: #538bc7; background: #e7f1fc; }
@@ -637,8 +653,22 @@ button.selected,
   #equipmentPage .stat-character-list { max-height: min(320px, 40dvh); }
 }
 
+.faction-name-icon:not(:has(img)) { display: none; }
+.stat-selected-name, .stat-character-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:is(.stat-selected-name, .stat-character-button) .category-icon img { width: 20px; height: 20px; object-fit: contain; }
+#statRulesDialog { width: min(560px, 96vw); max-height: 90vh; padding: 20px; border: 1px solid #ccd5df; border-radius: 10px; color: var(--bs-body-color); background: var(--bs-body-bg); }
+#statRulesDialog::backdrop { background: #14263d66; }
+#statRulesDialog p { font-size: 13px; color: var(--bs-secondary-color); }
+.stat-rule-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 54px; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; }
+.stat-rule-grid > * { min-width: 0; }
+.stat-rule-actions { display: flex; gap: 6px; }
+.stat-rule-actions button:first-child { margin-right: auto; }
+#statRuleRows:empty::after { content: "적용할 능력치가 없습니다."; display: block; padding: 12px 0; }
 .stat-character-button {
-  display: block;
   width: 100%;
   text-align: left;
 }
@@ -1413,8 +1443,11 @@ div.character-skill-fixed { cursor: default; }
   gap: 8px;
 }
 
-.stat-label {
+#statsPage .stat-label {
+  justify-self: start;
   font-weight: bold;
+  border-color: transparent;
+  text-align: left;
 }
 
 .stat-value {

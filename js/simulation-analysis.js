@@ -34,10 +34,10 @@
       possiblePairs:roster.length*(roster.length-1)/2,measuredPairs:directed.length/2,
       sufficientPairs:directed.filter(c=>!c.lowSample).length/2};
   }
-  function summarize(summary) {
+  function summarize(summary,showOutcomes=true) {
     const lines=[], fmt=value=>Number(value).toFixed(2), rows=summary.characters.filter(c=>c.battles);
     if(!summary.battles) return ['완료된 전투가 없어 분석할 수 없습니다.'];
-    lines.push(`완료 ${summary.battles}회, 평균 전투시간 ${fmt(summary.duration.average)}초입니다. 시간 초과 ${summary.timeouts}회 (${fmt(summary.timeouts/summary.battles*100)}%), 무승부 ${summary.draws}회입니다. 승률은 두 결과를 포함한 전체 출전 수를 분모로 계산합니다.`);
+    lines.push(`완료 ${summary.battles}회, 평균 전투시간 ${fmt(summary.duration.average)}초입니다.${showOutcomes ? ` 시간 초과 ${summary.timeouts}회 (${fmt(summary.timeouts/summary.battles*100)}%), 무승부 ${summary.draws}회입니다. 승률은 두 결과를 포함한 전체 출전 수를 분모로 계산합니다.` : ''}`);
     const eligible=rows.filter(c=>!c.lowSample).sort((a,b)=>b.winRate-a.winRate || a.characterId-b.characterId);
     if(eligible.length>=2) {
       const high=eligible[0],low=eligible.at(-1);
@@ -62,7 +62,7 @@
     } else lines.push(duel ? '1:1 완료 전투가 없어 클래스 간 직접 상성은 평가하지 않습니다. 팀전 승률은 아군 조합의 영향도 포함합니다.' : '상대별 통계를 불러오지 못해 직접 상성 분석은 보류합니다.');
     return lines;
   }
-  function recommendCombinations(summary, minSamples=30) {
+  function recommendCombinations(summary, minSamples=30, showOutcomes=true) {
     const minimum=Number.isInteger(minSamples) && minSamples>0 ? minSamples : 30;
     const measured=(summary.combinations || []).filter(c=>c.battles>0).map(c=>({...c,
       winRate:100*c.wins/c.battles,lowSample:c.battles<minimum}));
@@ -77,8 +77,35 @@
     const best=candidates[0],ties=candidates.filter(c=>c.wins*best.battles===best.wins*c.battles).length;
     lines.push(`${eligible.length?'표본 기준 충족 조합 중 최고 관측 승률':'표본 부족 조합 중 임시 최고 관측 승률'}은 ${best.name}: ${best.winRate.toFixed(2)}% (${best.wins}승 / ${best.battles}회)입니다.${ties>1?` 같은 승률의 조합이 ${ties}개이며 출전 수가 많은 조합을 먼저 표시합니다.`:''}`);
     if(!eligible.length)lines.push('모든 조합이 표본 부족입니다. 아래 조합은 재검증 후보이며 최상 조합으로 확정하지 않습니다.');
-    lines.push('정확히 같은 구성원의 팀끼리 집계합니다. 무승부·시간 초과를 승률 분모에 포함하며, 상대 구성과 진영 차이는 보정하지 않습니다. 테스트하지 않은 조합의 성능이나 구성원 간 시너지 원인은 추정하지 않습니다.');
+    lines.push('정확히 같은 구성원의 팀끼리 집계합니다. '+(showOutcomes?'무승부·시간 초과를 승률 분모에 포함하며, ':'')+'상대 구성과 진영 차이는 보정하지 않습니다. 테스트하지 않은 조합의 성능이나 구성원 간 시너지 원인은 추정하지 않습니다.');
     return {lines,top:eligible.slice(0,5),provisional:provisional.slice(0,5),minimum};
   }
-  return {build,summarize,roleLabels,recommendCombinations};
+  // Store only the two independent sources. Total is derived when the modal opens.
+  const actionFields = ['skillUsage','damageBySkill','healingBySkill','barrierBySkill'];
+  function mergeActions(target, part) {
+    for (const key of ['damageDealt','healingDone','barrierAbsorbed','kills','dps','hps']) {
+      target[key] = (target[key] ?? 0) + (part[key] ?? 0);
+    }
+    for (const field of actionFields) {
+      const values = target[field] ??= Object.create(null);
+      for (const id in part[field]) values[id] = (values[id] ?? 0) + part[field][id];
+    }
+    Object.assign(target.skillNames ??= Object.create(null), part.skillNames);
+    return target;
+  }
+  function addActions(row, contribution) {
+    if (!contribution?.direct?.skillUsage || !contribution.summon?.skillUsage) return;
+    const detail = row.actionStats ??= {battles:0, direct:{}, summon:{}, hasBarrier:true};
+    detail.battles++;
+    for (const source of ['direct','summon']) {
+      const part = contribution[source];
+      if (!part.barrierBySkill) detail.hasBarrier = false;
+      mergeActions(detail[source], part);
+    }
+  }
+  function actionSections(detail) {
+    const total = mergeActions(mergeActions({}, detail.direct), detail.summon);
+    return [['총 기여',total], ['직접',detail.direct], ['소환수',detail.summon]];
+  }
+  return {build,summarize,roleLabels,recommendCombinations,addActions,actionSections,actionFields};
 });

@@ -22,6 +22,14 @@ const SimulationPage = (() => {
   }
   function error(cause) {el('Error').textContent=cause ? cause.message || String(cause) : ''; if(cause) logError('simulation',cause.message || String(cause));}
   function controls() {el('Settings').disabled=submitting || Boolean(running);el('FocusSettings').disabled=submitting || Boolean(running);el('Cancel').disabled=!running || running.status==='CANCELLING';}
+  function identity(c) {
+    const current=characterJson[c.characterId];
+    const match=current?.name===c.name ? current : characterJson.find(row=>row.name===c.name);
+    const role=c.role || match?.role;
+    const portrait=match?.portrait ? renderPortraitCell(match.portrait,c.name) : '';
+    const icon=role ? renderCategoryIcon('role',role,getRoleLabel(role)) : '';
+    return `<span class="simulation-identity">${portrait}${icon}${html(c.name)}</span>`;
+  }
   function tab(mode) {
     for(const key of ['General','Focus']) {
       const chosen=(key==='Focus')===(mode==='focus');
@@ -35,7 +43,7 @@ const SimulationPage = (() => {
         repeats:1,teamSize:Number(el('FocusTeamSize').value),varyStats:el('FocusStats').checked,varySkills:el('FocusSkills').checked,varyEquipment:el('FocusEquipment').checked}};
   }
   function showFocusPlan(plan) {
-    el('FocusPreview').innerHTML=`<p>${html(plan.name)} · 원시 조합 공간 ${html(plan.rawSpace)}개 · 중복 제거한 선정 후보 ${plan.variants.length}개</p><p>${plan.stages.map(s=>`${s.teamSize}:${s.teamSize} ${number(s.planned)}회`).join(' → ')}</p><p>후보 생성은 Seed로 재현됩니다. 전체 경우의 수가 아닌 이번에 선정한 후보 범위입니다.${plan.skippedSizes.length?' 인원 부족으로 제외: '+plan.skippedSizes.join(', '):''}</p>`;
+    el('FocusPreview').innerHTML=`<p>${identity(plan)} · 원시 조합 공간 ${html(plan.rawSpace)}개 · 중복 제거한 선정 후보 ${plan.variants.length}개</p><p>${plan.stages.map(s=>`${s.teamSize}:${s.teamSize} ${number(s.planned)}회`).join(' → ')}</p><p>후보 생성은 Seed로 재현됩니다. 전체 경우의 수가 아닌 이번에 선정한 후보 범위입니다.${plan.skippedSizes.length?' 인원 부족으로 제외: '+plan.skippedSizes.join(', '):''}</p>`;
   }
   function progress(job) {
     if (!job) {el('Progress').textContent='실행 대기 중';el('ProgressBar').value=0;el('Timing').textContent='경과 — · 예상 잔여 —';return;}
@@ -53,7 +61,11 @@ const SimulationPage = (() => {
     if(signature===historySignature)return;
     historySignature=signature;
     el('History').innerHTML=jobs.length ? `<table class="data-table"><thead><tr><th>실행 일시</th><th>설정</th><th>상태</th><th>완료</th><th>실행시간</th><th>평균 전투</th><th>결과</th></tr></thead><tbody>${jobs.map(j=>`<tr${selected===j.simulationId?' class="simulation-selected"':''}><td>${html(date(j.startedAt))}</td><td>${number(j.total)}회 · ${j.settings.teamSize}v${j.settings.teamSize} · seed ${j.settings.seed}</td><td>${html(labels[j.status] || j.status)}</td><td>${number(j.completed)}</td><td>${time(j.elapsedSeconds)}</td><td>${j.averageDuration == null ? '—' : number(j.averageDuration)+'초'}</td><td><button type="button" data-job="${html(j.simulationId)}">${active(j)?'진행 보기':'결과 보기'}</button></td></tr>`).join('')}</tbody></table>` : '아직 실행 기록이 없습니다.';
-    el('History').querySelectorAll('[data-job]').forEach(button=>button.addEventListener('click',()=>select(button.dataset.job)));
+    el('History').querySelectorAll('[data-job]').forEach(button=>button.addEventListener('click',async ()=>{
+      const id=button.dataset.job;
+      await select(id);
+      if(selected===id) el('Result').closest('section').scrollIntoView({block:'start'});
+    }));
     if(jobs.length) {
       const table=el('History').querySelector('table');
       table.querySelector('thead tr').insertAdjacentHTML('afterbegin','<th>삭제 선택</th>');
@@ -91,11 +103,73 @@ const SimulationPage = (() => {
     if (lowSample) return '표본 부족';
     return bounds[0]!==null && value<bounds[0] ? '하한 미달' : bounds[1]!==null && value>bounds[1] ? '상한 초과' : '범위 내';
   }
+  function actionReport(detail, battles) {
+    if (!detail || detail.battles !== battles) return '<p>이 기록에는 전체 출전의 행동별 정보가 없습니다.</p>';
+    const bp = value => detail.hasBarrier ? number(value) : '—';
+    const note = detail.hasBarrier ? '치유에는 실제 BP 흡수량이 포함됩니다.' : '이전 집계 방식의 기록입니다. BP 흡수량은 기록되지 않았습니다.';
+    return `<p class="simulation-note">평균은 미사용 전투를 포함한 전체 출전 기준입니다. ${note}</p>` +
+      SimulationAnalysis.actionSections(detail).map(([title, part]) => {
+        const ids = [...new Set(SimulationAnalysis.actionFields.flatMap(key => Object.keys(part[key])))];
+        const rows = ids.map(id => {
+          const uses = part.skillUsage[id] ?? 0;
+          const damage = part.damageBySkill[id] ?? 0;
+          const healing = part.healingBySkill[id] ?? 0;
+          const name = part.skillNames[id] || (id === '(basic)' ? '기본공격' : id);
+          return `<tr><th scope="row">${html(name)}</th><td>${number(uses)}</td><td>${number(uses/battles)}</td>
+            <td>${number(damage)}</td><td>${number(damage/battles)}</td><td>${number(healing)}</td>
+            <td>${number(healing/battles)}</td><td>${bp(part.barrierBySkill[id])}</td></tr>`;
+        }).join('');
+        return `<section><h5>${title}</h5>
+          <p>피해 ${number(part.damageDealt)} · DPS ${number(part.dps/battles)} · 치유 ${number(part.healingDone)} · BP 흡수 ${bp(part.barrierAbsorbed)} · HPS ${number(part.hps/battles)} · 처치 ${number(part.kills)}</p>
+          ${rows ? `<div class="simulation-table-wrap"><table class="data-table"><thead><tr>
+            <th>행동</th><th>수행 횟수</th><th>평균 횟수</th><th>총 피해</th><th>평균 피해</th>
+            <th>총 치유</th><th>평균 치유</th><th>BP 흡수</th>
+          </tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="simulation-note">기록된 행동이 없습니다.</p>'}</section>`;
+      }).join('');
+  }
+
+  function showActions(character) {
+    const run = result;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'simulation-setting-dialog simulation-actions';
+    dialog.setAttribute('aria-labelledby','simulationActionsTitle');
+    dialog.innerHTML = `<header><h4 id="simulationActionsTitle">${identity(character)} · ${number(character.battles)}전 행동 통계</h4>
+      <button type="button">닫기</button></header><div role="status"></div>`;
+    const body = dialog.querySelector('[role="status"]');
+    let worker;
+    dialog.querySelector('button').onclick = () => dialog.close();
+    dialog.onclose = () => { worker?.terminate(); dialog.remove(); };
+    el('Page').append(dialog);
+    dialog.showModal();
+    const display = () => { body.innerHTML = actionReport(character.actionStats, character.battles); };
+    if (character.actionStats || run.actionsLoaded) return display();
+    body.textContent = '이전 실행의 행동을 집계하고 있습니다. 닫으면 중단됩니다.';
+    const fail = message => {
+      worker?.terminate();
+      body.textContent = message || '행동 기록을 불러오지 못했습니다.';
+    };
+    try {
+      worker = new Worker('js/simulation-action-worker.js?v=20261218-actions');
+      worker.onerror = () => fail();
+      worker.onmessage = ({data}) => {
+        worker.terminate();
+        if (data.error) return fail(data.error);
+        for (const c of run.summary.characters) c.actionStats = data.rows[c.characterId]?.actionStats;
+        run.actionsLoaded = true;
+        display();
+      };
+      worker.postMessage({id:selected, battles:run.summary.battles});
+    } catch { fail(); }
+  }
+
   function renderTable() {
     const body=document.getElementById('simulationCharacterRows');
     if(!body || !result) return;
     const rows=[...result.summary.characters].sort((a,b)=>(descending?-1:1)*(Number(a[sortKey])-Number(b[sortKey])) || a.name.localeCompare(b.name,'ko'));
-    body.innerHTML=rows.map(c=>`<tr><th scope="row">${html(c.name)}</th><td>${c.battles}</td><td>${c.wins}</td><td>${c.losses}</td><td>${c.draws}</td><td>${c.timeouts}</td><td>${c.battles?number(c.winRate)+'%':'미측정'}</td><td>${number(c.dps)}</td><td>${number(c.hps)}</td><td>${number(c.averageDamage)}</td><td>${number(c.averageHealing)}</td><td>${c.lowSample?'표본 부족':'충족'}</td><td>승률 ${assessment('winRate',c.winRate,c.lowSample)} · DPS ${assessment('dps.'+c.role,c.dps,c.lowSample)} · HPS ${assessment('hps.'+c.role,c.hps,c.lowSample)}</td></tr>`).join('');
+    body.innerHTML=rows.map((c,i)=>`<tr><th scope="row">${c.battles ? `<button type="button" class="record-contribution-toggle" data-actions="${i}" aria-haspopup="dialog">${identity(c)}</button>` : identity(c)}</th><td>${c.battles}</td><td>${c.wins}</td><td>${c.losses}</td><td>${c.battles?number(c.winRate)+'%':'미측정'}</td><td>${number(c.dps)}</td><td>${number(c.hps)}</td><td>${number(c.averageDamage)}</td><td>${number(c.averageHealing)}</td><td>${c.lowSample?'표본 부족':'충족'}</td><td>승률 ${assessment('winRate',c.winRate,c.lowSample)} · DPS ${assessment('dps.'+c.role,c.dps,c.lowSample)} · HPS ${assessment('hps.'+c.role,c.hps,c.lowSample)}</td></tr>`).join('');
+    body.querySelectorAll('[data-actions]').forEach(button => {
+      button.onclick = () => showActions(rows[button.dataset.actions]);
+    });
     el('Result').querySelectorAll('[data-sort]').forEach(button=>{
       button.parentElement.setAttribute('aria-sort',button.dataset.sort===sortKey ? descending?'descending':'ascending' : 'none');
       button.textContent=button.dataset.label+(button.dataset.sort===sortKey ? descending?' ↓':' ↑':' ↕');
@@ -113,41 +187,47 @@ const SimulationPage = (() => {
     const roles=[...new Set([...Object.keys(SimulationAnalysis.roleLabels),...data.classes.map(c=>c.role)])];
     const roleName=role=>SimulationAnalysis.roleLabels[role] || role || '미분류';
     host.innerHTML=`<p>1:1 ${number(data.battles)}회 · 상대 조합 ${data.measuredPairs}/${data.possiblePairs}개 측정 · 표본 충족 ${data.sufficientPairs}개</p>
-      <p class="simulation-note">클래스는 실행 당시 캐릭터 항목 기준입니다. 승률 = 승 / 전체 출전 수이며 무승부·시간 초과를 포함합니다. 계열 승률은 상대별 승률의 단순 평균이 아닌 전투 수 기준 합산입니다. 미측정과 0%는 구분합니다.</p>
+      <p class="simulation-note">클래스는 실행 당시 캐릭터 항목 기준입니다. 승률 = 승 / 전체 출전 수입니다. 계열 승률은 상대별 승률의 단순 평균이 아닌 전투 수 기준 합산입니다. 미측정과 0%는 구분합니다.</p>
       <label>분석할 클래스 <select id="simulationMatchupClass">${data.classes.map(c=>`<option value="${c.characterId}">${html(c.name)} · ${html(roleName(c.role))}</option>`).join('')}</select></label>
       <div id="simulationMatchupDetail"></div>
-      <details><summary>전체 클래스 × 상대 클래스 승률표</summary><div class="simulation-table-wrap"><table class="data-table"><caption>행 클래스가 열 클래스를 상대한 승률 · 승/전투 수</caption><thead><tr><th>클래스</th>${data.classes.map(c=>`<th>${html(c.name)}</th>`).join('')}</tr></thead><tbody>${data.classes.map(c=>`<tr><th scope="row">${html(c.name)}</th>${data.classes.map(other=>`<td>${c.characterId===other.characterId?'—':matchupCell(c.opponents.find(o=>o.opponentId===other.characterId))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+      <details><summary>전체 클래스 × 상대 클래스 승률표</summary><div class="simulation-table-wrap"><table class="data-table"><caption>행 클래스가 열 클래스를 상대한 승률 · 승/전투 수</caption><thead><tr><th>클래스</th>${data.classes.map(c=>`<th>${identity(c)}</th>`).join('')}</tr></thead><tbody>${data.classes.map(c=>`<tr><th scope="row">${identity(c)}</th>${data.classes.map(other=>`<td>${c.characterId===other.characterId?'—':matchupCell(c.opponents.find(o=>o.opponentId===other.characterId))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
     function detail() {
       const c=data.classes.find(row=>String(row.characterId)===el('MatchupClass').value);
-      el('MatchupDetail').innerHTML=`<h6>${html(c.name)} · 전체 상대 승률 ${matchupCell(c)}</h6><div class="simulation-table-wrap"><table class="data-table"><caption>상대 계열별 승률</caption><thead><tr>${roles.map(role=>`<th>${html(roleName(role))}</th>`).join('')}</tr></thead><tbody><tr>${roles.map(role=>`<td>${matchupCell(c.roles.find(row=>row.role===role))}</td>`).join('')}</tr></tbody></table></div>
-        <div class="simulation-table-wrap"><table class="data-table"><caption>상대 클래스별 1:1 결과</caption><thead><tr><th>상대 클래스</th><th>계열</th><th>승률 · 승/전투 수</th><th>패</th><th>무승부</th><th>시간 초과</th></tr></thead><tbody>${data.classes.filter(other=>other.characterId!==c.characterId).map(other=>{const row=c.opponents.find(o=>o.opponentId===other.characterId);return `<tr><th>${html(other.name)}</th><td>${html(roleName(other.role))}</td><td>${matchupCell(row)}</td><td>${row?.losses??'—'}</td><td>${row?.draws??'—'}</td><td>${row?.timeouts??'—'}</td></tr>`;}).join('')}</tbody></table></div>`;
+      el('MatchupDetail').innerHTML=`<h6>${identity(c)} · 전체 상대 승률 ${matchupCell(c)}</h6><div class="simulation-table-wrap"><table class="data-table"><caption>상대 계열별 승률</caption><thead><tr>${roles.map(role=>`<th>${html(roleName(role))}</th>`).join('')}</tr></thead><tbody><tr>${roles.map(role=>`<td>${matchupCell(c.roles.find(row=>row.role===role))}</td>`).join('')}</tr></tbody></table></div>
+        <div class="simulation-table-wrap"><table class="data-table"><caption>상대 클래스별 1:1 결과</caption><thead><tr><th>상대 클래스</th><th>계열</th><th>승률 · 승/전투 수</th><th>패</th></tr></thead><tbody>${data.classes.filter(other=>other.characterId!==c.characterId).map(other=>{const row=c.opponents.find(o=>o.opponentId===other.characterId);return `<tr><th>${identity(other)}</th><td>${html(roleName(other.role))}</td><td>${matchupCell(row)}</td><td>${row?.losses??'—'}</td></tr>`;}).join('')}</tbody></table></div>`;
     }
     el('MatchupClass').addEventListener('change',detail);detail();
   }
   function renderResult() {
     if(result.focusPlan) {
-      el('Result').innerHTML=SimulationFocusReport.render(result)+`<p><a href="/api/simulations/${encodeURIComponent(selected)}/markdown" target="_blank" rel="noopener">보고서 Markdown</a> · <a href="/api/simulations/${encodeURIComponent(selected)}/json" target="_blank" rel="noopener">원본 JSON</a></p>`;
+      el('Result').innerHTML=SimulationFocusReport.render(result,identity)+`<p><a href="/api/simulations/${encodeURIComponent(selected)}/markdown" target="_blank" rel="noopener">보고서 Markdown</a> · <a href="/api/simulations/${encodeURIComponent(selected)}/json" target="_blank" rel="noopener">원본 JSON</a></p>`;
       SimulationFocusReport.bind(el('Result'),result);tab('focus');return;
     }
     const s=result.summary;
-    const recommendations=SimulationAnalysis.recommendCombinations(s,result.settings.minSamples);
-    const combinationTable=rows=>rows.length ? `<div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>조합</th><th>출전</th><th>승</th><th>패</th><th>무승부</th><th>시간 초과</th><th>관측 승률</th></tr></thead><tbody>${rows.map(c=>`<tr><th>${html(c.name)}</th><td>${number(c.battles)}</td><td>${number(c.wins)}</td><td>${number(c.losses)}</td><td>${number(c.draws)}</td><td>${number(c.timeouts)}</td><td>${number(c.winRate)}%</td></tr>`).join('')}</tbody></table></div>` : '<p>해당 조합이 없습니다.</p>';
+    const recommendations=SimulationAnalysis.recommendCombinations(s,result.settings.minSamples,false);
+    const roster=new Map(s.characters.map(c=>[c.characterId,c]));
+    const teamName=team=>{
+      const members=team.ids?.map(id=>roster.get(id));
+      return members?.length && members.every(Boolean)
+        ? members.map(identity).join(' + ') : html(team.name);
+    };
+    const combinationTable=rows=>rows.length ? `<div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>조합</th><th>출전</th><th>승</th><th>패</th><th>관측 승률</th></tr></thead><tbody>${rows.map(c=>`<tr><th>${teamName(c)}</th><td>${number(c.battles)}</td><td>${number(c.wins)}</td><td>${number(c.losses)}</td><td>${number(c.winRate)}%</td></tr>`).join('')}</tbody></table></div>` : '<p>해당 조합이 없습니다.</p>';
     const top=key=>[...s.characters].filter(c=>c.battles).sort((a,b)=>b[key]-a[key])[0];
-    const cards=[['평균 전투시간',number(s.duration.average)+'초'],['시간 초과',s.timeouts+'회'],...['winRate','dps','hps'].map((key,i)=>{
-      const c=top(key);return [['최고 승률','최고 DPS','최고 HPS'][i],c?`${c.name} · ${number(c[key])}${i===0?'%':''}${c.lowSample?' (표본 부족)':''}`:'미측정'];})];
+    const cards=[['평균 전투시간',number(s.duration.average)+'초'],...['winRate','dps','hps'].map((key,i)=>{
+      const c=top(key);return [['최고 승률','최고 DPS','최고 HPS'][i],c?`${identity(c)} · ${number(c[key])}${i===0?'%':''}${c.lowSample?' (표본 부족)':''}`:'미측정'];})];
     el('Result').innerHTML=`<h5>${html(labels[result.status || 'COMPLETED'])} · ${number(s.battles)} / ${number(result.settings.count)}회 · ${result.settings.teamSize} vs ${result.settings.teamSize} · Seed ${result.settings.seed}</h5>
       <p>${html(date(result.startedAt))} · 실행 ${number(result.elapsedSeconds)}초${result.finishedAt?' · 종료 '+html(date(result.finishedAt)):''}</p>
       ${result.error?`<p class="simulation-error">${html(result.error)}</p><a target="_blank" rel="noopener" href="/api/simulations/${encodeURIComponent(selected)}/log">개발 로그</a>`:''}
-      <div class="simulation-cards">${cards.map(([name,value])=>`<div><span>${name}</span><strong>${html(value)}</strong></div>`).join('')}</div>
-      <p class="simulation-note">DPS/HPS는 전투별 실제 피해/유효 HP 회복 ÷ 전체 전투시간의 평균입니다. 소환수는 별도 집계됩니다. 무승부 ${s.draws}회와 시간 초과도 승률 분모에 포함합니다. 최소 ${result.settings.minSamples}표본 미만은 평가를 보류합니다.</p>
+      <div class="simulation-cards">${cards.map(([name,value])=>`<div><span>${name}</span><strong>${value}</strong></div>`).join('')}</div>
+      <p class="simulation-note">DPS/HPS는 전투별 실제 피해/유효 HP 회복 ÷ 전체 전투시간의 평균입니다. 소환수는 별도 집계됩니다. 최소 ${result.settings.minSamples}표본 미만은 평가를 보류합니다.</p>
       <section><h5>테스트 범위 내 추천 조합 · 로컬 요약</h5><p class="simulation-note">선택한 기록의 완료된 전투만 비교합니다. 과거 기록도 재실행 없이 분석하며 서로 다른 기록은 합치지 않습니다.</p><ul>${recommendations.lines.map(line=>`<li>${html(line)}</li>`).join('')}</ul><h5>표본 기준 충족 · 상위 5개</h5>${combinationTable(recommendations.top)}${recommendations.provisional.length?`<details${recommendations.top.length?'':' open'}><summary>표본 부족 · 재검증 후보 상위 5개</summary>${combinationTable(recommendations.provisional)}</details>`:''}</section>
-      <h5>전체 클래스 승률·기여도</h5><p class="simulation-note">각 클래스의 출전 기준 승률입니다. 팀전에서는 해당 클래스가 속한 팀의 승패를 사용합니다.</p>
+      <h5>전체 클래스 승률·기여도</h5><p class="simulation-note">캐릭터를 누르면 행동별 누적 기여도와 전투당 평균을 볼 수 있습니다. 팀전에서는 해당 클래스가 속한 팀의 승패를 사용합니다.</p>
       <div class="simulation-fields simulation-rank"><button data-rank="winRate">승률 순위</button><button data-rank="dps">DPS 순위</button><button data-rank="hps">HPS 순위</button></div>
-      <div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>캐릭터</th>${[['battles','전투 수'],['wins','승'],['losses','패'],['draws','무승부'],['timeouts','시간 초과'],['winRate','승률'],['dps','DPS'],['hps','HPS'],['averageDamage','평균 피해'],['averageHealing','평균 치유']].map(([key,label])=>`<th><button data-sort="${key}" data-label="${label}">${label}</button></th>`).join('')}<th>표본</th><th>목표 비교</th></tr></thead><tbody id="simulationCharacterRows"></tbody></table></div>
+      <div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>캐릭터</th>${[['battles','전투 수'],['wins','승'],['losses','패'],['winRate','승률'],['dps','DPS'],['hps','HPS'],['averageDamage','평균 피해'],['averageHealing','평균 치유']].map(([key,label])=>`<th><button data-sort="${key}" data-label="${label}">${label}</button></th>`).join('')}<th>표본</th><th>목표 비교</th></tr></thead><tbody id="simulationCharacterRows"></tbody></table></div>
       <p>전투시간 목표: ${assessment('duration',s.duration.average,!s.battles)} · 목표 기준: ${result.targetSource==='snapshot'?'실행 당시 설정':'현재 설정 (이전 CLI 기록)'}</p>
       <section><h5>1:1 클래스 상성</h5><div id="simulationMatchups"></div></section>
-      <section><h5>밸런스 의견 · 로컬 자동 요약</h5><p class="simulation-note">선택한 기록의 통계를 설명하는 규칙 기반 요약입니다. 생성형 AI 호출·외부 전송·토큰 사용이 없습니다. ${html(labels[result.status || 'COMPLETED'])} 기록의 완료된 전투만 분석합니다. 목표 미정 항목은 적정성을 판정하지 않습니다.</p><ul>${SimulationAnalysis.summarize(s).map(line=>`<li>${html(line)}</li>`).join('')}</ul></section>
-      <details><summary>조합별 결과 (${s.combinations.length}개)</summary><p class="simulation-note">같은 구성원으로 이루어진 팀을 하나의 조합으로 집계합니다. 승률은 해당 조합이 만난 모든 상대에 대한 결과입니다. 팀 인원이 많으면 같은 조합의 반복 표본이 적을 수 있으므로 표본 수를 함께 확인하세요.</p><div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>조합</th><th>전투 수</th><th>승</th><th>패</th><th>승률</th><th>표본</th></tr></thead><tbody>${s.combinations.map(c=>`<tr><th>${html(c.name)}</th><td>${c.battles}</td><td>${c.wins}</td><td>${c.losses}</td><td>${number(c.winRate)}%</td><td>${c.lowSample?'표본 부족':'충족'}</td></tr>`).join('')}</tbody></table></div></details>
+      <section><h5>밸런스 의견 · 로컬 자동 요약</h5><p class="simulation-note">선택한 기록의 통계를 설명하는 규칙 기반 요약입니다. 생성형 AI 호출·외부 전송·토큰 사용이 없습니다. ${html(labels[result.status || 'COMPLETED'])} 기록의 완료된 전투만 분석합니다. 목표 미정 항목은 적정성을 판정하지 않습니다.</p><ul>${SimulationAnalysis.summarize(s,false).map(line=>`<li>${html(line)}</li>`).join('')}</ul></section>
+      <details><summary>조합별 결과 (${s.combinations.length}개)</summary><p class="simulation-note">같은 구성원으로 이루어진 팀을 하나의 조합으로 집계합니다. 승률은 해당 조합이 만난 모든 상대에 대한 결과입니다. 팀 인원이 많으면 같은 조합의 반복 표본이 적을 수 있으므로 표본 수를 함께 확인하세요.</p><div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>조합</th><th>전투 수</th><th>승</th><th>패</th><th>승률</th><th>표본</th></tr></thead><tbody>${s.combinations.map(c=>`<tr><th>${teamName(c)}</th><td>${c.battles}</td><td>${c.wins}</td><td>${c.losses}</td><td>${number(c.winRate)}%</td><td>${c.lowSample?'표본 부족':'충족'}</td></tr>`).join('')}</tbody></table></div></details>
       <details class="simulation-metadata"><summary>실행 데이터·원본</summary><p>데이터 SHA-256: ${html(result.dataHash)}<br>엔진 SHA-256: ${html(result.engineHash)}<br>Git: ${html(result.gitRevision)} · Node: ${html(result.nodeVersion)}<br>전장: ${result.settings.width} × ${result.settings.height} · 제한 ${result.settings.maxSeconds}초</p><a target="_blank" rel="noopener" href="/api/simulations/${encodeURIComponent(selected)}/json">원본 JSON</a> · <a target="_blank" rel="noopener" href="/api/simulations/${encodeURIComponent(selected)}/markdown">Markdown 보고서</a></details>`;
     renderTable();
     renderMatchups();

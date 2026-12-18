@@ -1,5 +1,5 @@
 'use strict';
-const {build:buildMatchups} = require('../../js/simulation-analysis.js');
+const {build:buildMatchups,addActions} = require('../../js/simulation-analysis.js');
 
 function aggregate(results, roster, minSamples = 30) {
   const blank = info => ({...info,battles:0,wins:0,losses:0,draws:0,timeouts:0,totalDamage:0,totalHealing:0,
@@ -18,6 +18,7 @@ function aggregate(results, roster, minSamples = 30) {
     for (const c of result.characters) {
       const row = characters.get(c.characterId);
       add(row,c.outcome,result.duration,c.damageDealt,c.healingDone);
+      addActions(row, c.contribution);
       row.directDamage += c.contribution?.direct.damageDealt ?? c.damageDealt;
       row.summonDamage += c.contribution?.summon.damageDealt ?? 0;
       row.directHealing += c.contribution?.direct.healingDone ?? c.healingDone;

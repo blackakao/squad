@@ -2406,9 +2406,9 @@ function engine() {
   const uiSource=fs.readFileSync(path.join(__dirname,'..','js/ui.js'),'utf8');
   const portraitStart=uiSource.indexOf('function normalizePortrait(value) {');
   vm.runInContext(uiSource.slice(portraitStart,uiSource.indexOf('\n}',portraitStart)+2),context);
-  const abilityStart=uiSource.indexOf('function getStatAbilityBonus(');
-  vm.runInContext(uiSource.slice(abilityStart,uiSource.indexOf('\n}',abilityStart)+2),context);
-  for (const file of ['js/battle-events.js', 'js/skill-channel.js', 'js/skill-passives.js', 'js/skill-effects.js', 'js/skill.js', 'js/rune.js', 'js/entity.js', 'js/robot.js', 'js/battle.js', 'js/record.js', 'js/monster.js']) {
+  const abilityStart=uiSource.indexOf('const DEFAULT_STAT_RULES =');
+  vm.runInContext(uiSource.slice(abilityStart,uiSource.indexOf('function getEquippedWeaponItemForCombat',abilityStart)),context);
+  for (const file of ['js/record-images.js', 'js/battle-events.js', 'js/skill-channel.js', 'js/skill-passives.js', 'js/skill-effects.js', 'js/skill.js', 'js/rune.js', 'js/entity.js', 'js/robot.js', 'js/battle.js', 'js/record.js', 'js/monster.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context);
   }
   // Most effect tests exercise combat after the opening ultimate lockout.

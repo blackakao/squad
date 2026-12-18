@@ -58,7 +58,7 @@ function renderFactionPage() {
     return `
       <tr>
         <td><input type="checkbox" class="faction-check" value="${index}"></td>
-        <td>${renderCategoryIcon("faction", faction, faction)}</td>
+        <td><span class="faction-name-icon">${renderCategoryIcon("faction", faction, faction)}</span> ${escapeHtml(faction)}</td>
         <td>${renderFactionMemberTable(members)}</td>
         <td><button onclick="editFactionName(${index})">수정</button></td>
       </tr>

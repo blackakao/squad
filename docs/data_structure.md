@@ -153,6 +153,8 @@
 
 ### 전투 테스트 대용량 저장 추가 (2026-11-14)
 
+`summary.characters[].actionStats`는 행동 자료가 있는 출전 수(`battles`), BP 기록 여부(`hasBarrier`), `direct`·`summon`을 담습니다. 각 구분에 피해·치유·흡수·처치 합계, 전투별 DPS/HPS의 합계, 행동 ID별 `skillUsage`, `damageBySkill`, `healingBySkill`, `barrierBySkill`, `skillNames`를 저장합니다. 총 기여는 조회 시 합산하며 이전 기록에서는 필드가 없을 수 있습니다.
+
 웹 Job의 result.json 스키마는 유지하며 JSON 요소별로 나누어 기록합니다. 같은 디렉터리의 summary.json은 result.json에서 inputSnapshot·results를 제외한 조회용 객체입니다(targetMarkdown 포함). 원본과 보고서가 저장된 후 생성하며, 서버는 이 파일이 없으면 기존 원본 읽기를 사용합니다. 복구 기록에는 recovery 객체(recoveredAt/source/originalError/partial)가 추가될 수 있고 이전 메타데이터는 job.before-recovery.json에 보존합니다. `DELETE /api/simulations/<id>`는 종료된 Job 디렉터리 전체 또는 과거 CLI JSON/Markdown 쌍을 삭제하며 활성 작업에는 409를 반환합니다.
 
 ## 공작·반복 부활/조건부 실행 (2026-11-11)
@@ -281,6 +283,10 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 ## 종합전투력 파생값
 
 캐릭터·아이템 JSON과 API 스키마는 변경하지 않습니다. 종합전투력은 현재 빌드에서 재계산하며 combatPower 필드를 저장하지 않습니다. 계산 결과는 version/total/rawTotal/contributions/normalized/metrics, 빌드 어댑터는 finalStats를 추가로 반환합니다. 분석용 문서 JSON만 공식 설정·입력 해시·38명 계산 스냅샷·과거 비교를 보관합니다. [계약·제외 범위](balance/COMBAT_POWER.md), [분석 스냅샷](balance/COMBAT_POWER_RESULTS.json).
+
+## 공통 스탯 변동 규칙
+
+`GET/PUT /api/stat-rules` → `data/stat-rules.json` 배열. 예: `[{"stat":"str","effects":[["atk",1,1],["defense",10,1]]}]`. 각 효과는 [능력치 키, 양의 정수 간격, 증감값]입니다. 대상은 스탯 미리보기의 11종이며 스탯 내 중복은 허용하지 않습니다. 간격 1은 유효 포인트에 비례하고 그 외에는 완성한 구간 수만 반영합니다. 파일 또는 스탯 항목이 없으면 기존 기본 공식, 빈 효과 배열이면 해당 스탯 보너스 없음입니다. 전투 테스트 입력은 `statRules`에 실행 당시 규칙을 담습니다.
 
 ## 공용 스탯 시너지
 

@@ -24,6 +24,8 @@ function loadData(root = ROOT) {
     data[name] = JSON.parse(fs.readFileSync(path.join(root, 'data', name + '.json'), 'utf8'));
     if (!Array.isArray(data[name])) throw new Error(`${name}: expected an array`);
   }
+  const rules = path.join(root, "data/stat-rules.json");
+  data.statRules = fs.existsSync(rules) ? JSON.parse(fs.readFileSync(rules, "utf8")) : [];
   data.runes = fs.existsSync(path.join(root,'data/runes.json')) ? JSON.parse(fs.readFileSync(path.join(root,'data/runes.json'),'utf8')) : [];
   data.synergies = fs.existsSync(path.join(root, 'data/synergies.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'data/synergies.json'), 'utf8')) : [];
   const entityDir = path.join(root, 'data/entities');
@@ -77,6 +79,7 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
     showSkillBubble = () => {};
     showSkillAreaImpact = () => {};
     showSkillChainImpact = () => {};
+    statRules = normalizeStatRules(inputData.statRules);
     categoriesJson = normalizeCategoryJson(inputData.categories);
     itemsJson = normalizeItemJson(inputData.items);
     factionsJson = normalizeFactionJson(inputData.factions);
