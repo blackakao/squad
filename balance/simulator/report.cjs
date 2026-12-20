@@ -6,6 +6,8 @@ function aggregate(results, roster, minSamples = 30) {
     totalDuration:0,dpsSum:0,hpsSum:0,directDamage:0,summonDamage:0,directHealing:0,summonHealing:0});
   const characters = new Map(roster.map(c => [c.id,blank({characterId:c.id,name:c.name,role:c.role})]));
   const combinations = new Map();
+  const synergies = new Map();
+  let synergyRecordedBattles=0;
   const sides = {A:{battles:0,wins:0},B:{battles:0,wins:0}};
   function add(row, outcome, duration, damage = 0, healing = 0) {
     row.battles++; row.totalDuration += duration;
@@ -15,6 +17,7 @@ function aggregate(results, roster, minSamples = 30) {
     row.hpsSum += duration ? healing / duration : 0;
   }
   for (const result of results) {
+    if (result.activeSynergies) synergyRecordedBattles++;
     for (const c of result.characters) {
       const row = characters.get(c.characterId);
       add(row,c.outcome,result.duration,c.damageDealt,c.healingDone);
@@ -30,6 +33,14 @@ function aggregate(results, roster, minSamples = 30) {
       if (!combinations.has(key)) combinations.set(key,blank({ids,name:ids.map(id => characters.get(id).name).join(' + ')}));
       const outcome = result.termination === 'timeout' ? 'timeout' : !result.winner ? 'draw' : result.winner === side ? 'win' : 'loss';
       const members = result.characters.filter(c=>c.team===side);
+      const seen=new Set();
+      for (const source of result.activeSynergies?.[side==='A'?'player':'enemy'] ?? []) {
+        const key=JSON.stringify([source.id,source.count]);
+        if(seen.has(key))continue;
+        seen.add(key);
+        if(!synergies.has(key))synergies.set(key,blank({id:source.id,name:source.name,count:source.count}));
+        add(synergies.get(key),outcome,result.duration);
+      }
       add(combinations.get(key),outcome,result.duration,
         members.reduce((sum,c)=>sum+c.damageDealt,0),members.reduce((sum,c)=>sum+c.healingDone,0));
       sides[side].battles++;
@@ -54,6 +65,8 @@ function aggregate(results, roster, minSamples = 30) {
       median:n ? (durations[Math.floor((n-1)/2)]+durations[Math.floor(n/2)])/2 : 0,
       shortest:durations[0] ?? 0,longest:durations[n-1] ?? 0},sides,
     characters:[...characters.values()].map(finish),
+    synergyRecordedBattles,
+    synergies:[...synergies.values()].map(row=>({...finish(row),lossRate:100*row.losses/row.battles})).sort((a,b)=>b.winRate-a.winRate || b.battles-a.battles),
     combinations:[...combinations.values()].map(finish).sort((a,b)=>b.winRate-a.winRate || b.battles-a.battles)};
 }
 

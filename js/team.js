@@ -460,7 +460,27 @@ function rebuildPlayerSquadFromSelection() {
   playerSquad = createSquadFromCharacterIds(getSelectedBattleCharacterIds(), "player", pureTeam?.activeMemberCount, selections);
 }
 
+function renderBattleSelectionSynergies(members) {
+  // Monsters do not receive the character-composition synergy modifiers.
+  const characters = members.filter(member => characterJson.includes(member));
+  const active = evaluateSynergies(characters).states.filter(state => state.active.length);
+  return `<div class="battle-selection-synergies" aria-label="활성 시너지">
+    <div class="battle-selection-synergy-icons">${active.map(state => {
+      const label = `${state.definition.name} · ${state.count}명`;
+      const icon = recordImagePath(state.definition.icon);
+      return `<span class="battle-selection-synergy-icon" tabindex="0" role="img" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${icon ? `<img src="${escapeHtml(icon)}" alt="" onerror="this.replaceWith(document.createTextNode('□'))">` : '□'}</span>`;
+    }).join('') || '<span class="empty-text">활성 시너지 없음</span>'}</div>
+    <div class="battle-selection-synergy-stats">${active.map(state => `<div><strong>${escapeHtml(state.definition.name)}</strong>: ${escapeHtml(synergyEffectsText(state.active.flatMap(tier => tier.effects)))}</div>`).join('') || '적용 능력치 없음'}</div>
+  </div>`;
+}
+
 function renderBattleMemberList(title, members, emptyText = "선택 없음") {
+  const characters = members.filter(member => characterJson.includes(member));
+  const evaluation = evaluateSynergies(characters);
+  const displayMembers = members.map(member => {
+    const index = characters.indexOf(member);
+    return index < 0 ? member : applyCharacterStatAbilities({...member, runtimeSynergyModifiers:evaluation.modifiers[index]});
+  });
   return `
     <section class="battle-selection-section">
       <div class="battle-selection-section-title">${escapeHtml(title)} <span>${members.length}명</span></div>
@@ -476,7 +496,7 @@ function renderBattleMemberList(title, members, emptyText = "선택 없음") {
             </tr>
           </thead>
           <tbody>
-            ${members.map(member => `
+            ${displayMembers.map(member => `
               <tr>
                 <td>${escapeHtml(member.name ?? member.label ?? "")}</td>
                 <td>${renderCategoryIcon("role", normalizeRole(member.role), getRoleLabel(member.role))}</td>
@@ -488,6 +508,7 @@ function renderBattleMemberList(title, members, emptyText = "선택 없음") {
           </tbody>
         </table>
       ` : `<div class="empty-text">${escapeHtml(emptyText)}</div>`}
+      ${renderBattleSelectionSynergies(members)}
     </section>
   `;
 }

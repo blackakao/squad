@@ -1,5 +1,6 @@
 [
   {
+    "icon": "assets/images/synergies/시너지_튼튼한 갑옷.png",
     "id": "synergy_2e200c9c-59d4-4670-a520-8671f6842297",
     "name": "튼튼한 갑옷",
     "condition": {
@@ -33,53 +34,7 @@
     ]
   },
   {
-    "icon": "",
-    "id": "synergy_d88ad65a-0939-4280-b013-c954463cbc2e",
-    "name": "날렵쟁이들",
-    "condition": {
-      "type": "role",
-      "value": "melee"
-    },
-    "stacking": "highest",
-    "thresholds": [
-      {
-        "count": 3,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "attackSpeed",
-            "value": 7,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "speed",
-            "value": 7,
-            "target": "team"
-          }
-        ]
-      },
-      {
-        "count": 5,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "attackSpeed",
-            "value": 15,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "speed",
-            "value": 15,
-            "target": "team"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "icon": "",
+    "icon": "assets/images/synergies/시너지_넘치는 마력.png",
     "id": "synergy_c35692e0-6bcd-4240-b13e-948a58ebeb28",
     "name": "넘치는 마력",
     "condition": {
@@ -119,7 +74,7 @@
     ]
   },
   {
-    "icon": "",
+    "icon": "assets/images/synergies/시너지_생존성.png",
     "id": "synergy_95ff04c0-6354-4d92-9a39-531f1f2cb653",
     "name": "생존성",
     "condition": {
@@ -158,6 +113,500 @@
             "type": "stat",
             "stat": "resistance",
             "value": 5,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_날렵쟁이들.png",
+    "id": "synergy_d88ad65a-0939-4280-b013-c954463cbc2e",
+    "name": "날렵쟁이들",
+    "condition": {
+      "type": "role",
+      "value": "melee"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "attackSpeed",
+            "value": -0.1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "speed",
+            "value": 7,
+            "target": "team"
+          }
+        ]
+      },
+      {
+        "count": 5,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "attackSpeed",
+            "value": -0.3,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "speed",
+            "value": 15,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_제국의 근본.png",
+    "id": "synergy_d0be27eb-f448-4638-be9d-bbc1948f732e",
+    "name": "제국의 근본",
+    "condition": {
+      "type": "faction",
+      "value": "프라가"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "str",
+            "value": 1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "vit",
+            "value": 1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "agi",
+            "value": 1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "focus",
+            "value": 1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "int",
+            "value": 1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "wis",
+            "value": 1,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_바다 사람들.png",
+    "id": "synergy_3080349c-a64a-4e25-882c-d353549f031e",
+    "name": "바다 사람들",
+    "condition": {
+      "type": "faction",
+      "value": "릴마리온"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "vit",
+            "value": 5,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_교단의 심판.png",
+    "id": "synergy_56612a22-ce73-496b-bea7-dea5f69d96d1",
+    "name": "교단의 심판",
+    "condition": {
+      "type": "faction",
+      "value": "신성교단"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "atk",
+            "value": 5,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "magic",
+            "value": 20,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_황혼의 교단.png",
+    "id": "synergy_111a31b7-92bb-4a75-8241-853e8a47a764",
+    "name": "황혼의 교단",
+    "condition": {
+      "type": "faction",
+      "value": "달빛교단"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "agi",
+            "value": 5,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_파괴자들.png",
+    "id": "synergy_466ae34d-0d8d-4a4e-9b92-6e87bdaa3054",
+    "name": "파괴자들",
+    "condition": {
+      "type": "faction",
+      "value": "소악마군단"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "int",
+            "value": 5,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_철의 강력함.png",
+    "id": "synergy_c8e7cc11-9bb1-4892-a1e1-9d7dabdc34f0",
+    "name": "철의 강력함",
+    "condition": {
+      "type": "faction",
+      "value": "철엘프"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "str",
+            "value": 5,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_무법자들.png",
+    "id": "synergy_31cbb0aa-fe24-4ee2-b647-b931618d28f1",
+    "name": "무법자들",
+    "condition": {
+      "type": "faction",
+      "value": "중립지대"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 2,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "str",
+            "value": -1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "vit",
+            "value": -1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "agi",
+            "value": -1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "focus",
+            "value": -1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "int",
+            "value": -1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "wis",
+            "value": -1,
+            "target": "team"
+          }
+        ]
+      },
+      {
+        "count": 4,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "str",
+            "value": -3,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "vit",
+            "value": -3,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "agi",
+            "value": -3,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "focus",
+            "value": -3,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "int",
+            "value": -3,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "wis",
+            "value": -3,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_요정의 가벼움.png",
+    "id": "synergy_ed283f2c-3bb8-4674-abe0-130d83f423dd",
+    "name": "요정의 가벼움",
+    "condition": {
+      "type": "faction",
+      "value": "엘프"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "focus",
+            "value": 5,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_버림받은 자들.png",
+    "id": "synergy_12d2233f-0fe5-4747-a0d5-28c03ee92e59",
+    "name": "버림받은 자들",
+    "condition": {
+      "type": "faction",
+      "value": "돌연변이"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "st",
+            "value": 25,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "mp",
+            "value": 40,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_유쾌한 쀼족.png",
+    "id": "synergy_3f74b1a2-2854-4ed9-9b70-53a32b61e5dc",
+    "name": "유쾌한 쀼족",
+    "condition": {
+      "type": "faction",
+      "value": "쀼랜드"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "hp",
+            "value": 200,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "defense",
+            "value": 3,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "resistance",
+            "value": 3,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_불굴의 민족.png",
+    "id": "synergy_a2ffc019-4f5b-4422-8a0a-ce740f30b418",
+    "name": "불굴의 민족",
+    "condition": {
+      "type": "faction",
+      "value": "쥬신"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "resistance",
+            "value": 2,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "attackSpeed",
+            "value": -0.3,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_불꽃의 민족.png",
+    "id": "synergy_be73efe3-df2f-4dc9-b2c0-29b9d4235f03",
+    "name": "불꽃의 민족",
+    "condition": {
+      "type": "faction",
+      "value": "슈련"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 2,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "atk",
+            "value": 15,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "magic",
+            "value": 15,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "castSpeed",
+            "value": -0.2,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_마법을 싫어하는 자들.png",
+    "id": "synergy_8bd28347-cd8b-4812-915a-6cbe00cbf11f",
+    "name": "마법을 싫어하는 자들",
+    "condition": {
+      "type": "faction",
+      "value": "누레아"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "resistance",
+            "value": 5,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "hp",
+            "value": 150,
             "target": "team"
           }
         ]

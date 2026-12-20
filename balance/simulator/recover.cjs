@@ -20,7 +20,7 @@ async function recover(directory) {
     ids.add(id);
     const length=Buffer.byteLength(line);
     entries.push({id,offset,length});offset+=length+1; // journal writer uses LF
-    compact.push({battleId:battle.battleId,focus:battle.focus,teamA:battle.teamA,teamB:battle.teamB,winner:battle.winner,
+    compact.push({battleId:battle.battleId,activeSynergies:battle.activeSynergies,focus:battle.focus,teamA:battle.teamA,teamB:battle.teamB,winner:battle.winner,
       termination:battle.termination,duration:battle.duration,characters:battle.characters.map(c=>({
         characterId:c.characterId,team:c.team,outcome:c.outcome,damageDealt:c.damageDealt,
         healingDone:c.healingDone,survivalTime:c.survivalTime,contribution:c.contribution}))});

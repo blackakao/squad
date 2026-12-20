@@ -205,6 +205,11 @@ const SimulationPage = (() => {
     }
     const s=result.summary;
     const recommendations=SimulationAnalysis.recommendCombinations(s,result.settings.minSamples,false);
+    const synergyRows=s.synergies ?? [];
+    const synergyWins=[...synergyRows].sort((a,b)=>b.winRate-a.winRate || b.battles-a.battles);
+    const synergyLosses=[...synergyRows].sort((a,b)=>b.lossRate-a.lossRate || b.battles-a.battles);
+    const synergyName=c=>`${html(c.name)} (${number(c.count)}명)`;
+    const synergyTable=(rows,loss=false)=>rows.length ? `<div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>시너지</th><th>출전</th><th>승/패</th><th>${loss?'패배율':'승률'}</th><th>표본</th></tr></thead><tbody>${rows.slice(0,5).map(c=>`<tr><th>${synergyName(c)}</th><td>${number(c.battles)}</td><td>${c.wins}/${c.losses}</td><td>${number(loss?c.lossRate:c.winRate)}%</td><td>${c.lowSample?'부족':'충족'}</td></tr>`).join('')}</tbody></table></div>` : `<p>${s.synergyRecordedBattles?'발동한 시너지가 없습니다.':'시너지 집계 정보가 없는 기록입니다. 새 테스트부터 표시됩니다.'}</p>`;
     const roster=new Map(s.characters.map(c=>[c.characterId,c]));
     const teamName=team=>{
       const members=team.ids?.map(id=>roster.get(id));
@@ -215,12 +220,14 @@ const SimulationPage = (() => {
     const top=key=>[...s.characters].filter(c=>c.battles).sort((a,b)=>b[key]-a[key])[0];
     const cards=[['평균 전투시간',number(s.duration.average)+'초'],...['winRate','dps','hps'].map((key,i)=>{
       const c=top(key);return [['최고 승률','최고 DPS','최고 HPS'][i],c?`${identity(c)} · ${number(c[key])}${i===0?'%':''}${c.lowSample?' (표본 부족)':''}`:'미측정'];})];
+    const bestSynergy=synergyWins.find(c=>!c.lowSample) ?? synergyWins[0];
+    cards.push(['최고 승률 시너지',bestSynergy?`${synergyName(bestSynergy)} · ${number(bestSynergy.winRate)}%${bestSynergy.lowSample?' (표본 부족)':''}`:'미측정']);
     el('Result').innerHTML=`<h5>${html(labels[result.status || 'COMPLETED'])} · ${number(s.battles)} / ${number(result.settings.count)}회 · ${result.settings.teamSize} vs ${result.settings.teamSize} · Seed ${result.settings.seed}</h5>
       <p>${html(date(result.startedAt))} · 실행 ${number(result.elapsedSeconds)}초${result.finishedAt?' · 종료 '+html(date(result.finishedAt)):''}</p>
       ${result.error?`<p class="simulation-error">${html(result.error)}</p><a target="_blank" rel="noopener" href="/api/simulations/${encodeURIComponent(selected)}/log">개발 로그</a>`:''}
       <div class="simulation-cards">${cards.map(([name,value])=>`<div><span>${name}</span><strong>${value}</strong></div>`).join('')}</div>
       <p class="simulation-note">DPS/HPS는 전투별 실제 피해/유효 HP 회복 ÷ 전체 전투시간의 평균입니다. 소환수는 별도 집계됩니다. 최소 ${result.settings.minSamples}표본 미만은 평가를 보류합니다.</p>
-      <section><h5>테스트 범위 내 추천 조합 · 로컬 요약</h5><p class="simulation-note">선택한 기록의 완료된 전투만 비교합니다. 과거 기록도 재실행 없이 분석하며 서로 다른 기록은 합치지 않습니다.</p><ul>${recommendations.lines.map(line=>`<li>${html(line)}</li>`).join('')}</ul><h5>표본 기준 충족 · 상위 5개</h5>${combinationTable(recommendations.top)}${recommendations.provisional.length?`<details${recommendations.top.length?'':' open'}><summary>표본 부족 · 재검증 후보 상위 5개</summary>${combinationTable(recommendations.provisional)}</details>`:''}</section>
+      <section><h5>테스트 범위 내 추천 조합 · 로컬 요약</h5><p class="simulation-note">선택한 기록의 완료된 전투만 비교합니다. 과거 기록도 재실행 없이 분석하며 서로 다른 기록은 합치지 않습니다.</p><ul>${recommendations.lines.map(line=>`<li>${html(line)}</li>`).join('')}</ul><div class="simulation-synergy-ranks"><div><h5>표본 기준 충족 · 상위 5개</h5>${combinationTable(recommendations.top)}${recommendations.provisional.length?`<details${recommendations.top.length?'':' open'}><summary>표본 부족 · 재검증 후보 상위 5개</summary>${combinationTable(recommendations.provisional)}</details>`:''}</div><div><h5>시너지 승률 TOP 5</h5>${synergyTable(synergyWins)}</div><div><h5>시너지 패배 TOP 5</h5>${synergyTable(synergyLosses,true)}</div></div><p class="simulation-note">시너지 발동 단계별 팀 출전 기준입니다. 무승부·시간 초과도 분모에 포함하며, 양팀 발동은 각각 집계합니다. 패배 TOP 5는 패배율 순입니다. KPI는 표본 충족 시너지를 우선합니다. 동시 발동한 다른 시너지의 영향은 분리하지 않습니다.</p></section>
       <h5>전체 클래스 승률·기여도</h5><p class="simulation-note">캐릭터를 누르면 행동별 누적 기여도와 전투당 평균을 볼 수 있습니다. 팀전에서는 해당 클래스가 속한 팀의 승패를 사용합니다.</p>
       <div class="simulation-fields simulation-rank"><button data-rank="winRate">승률 순위</button><button data-rank="dps">DPS 순위</button><button data-rank="hps">HPS 순위</button></div>
       <div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>캐릭터</th>${[['battles','전투 수'],['wins','승'],['losses','패'],['winRate','승률'],['dps','DPS'],['hps','HPS'],['averageDamage','평균 피해'],['averageHealing','평균 치유']].map(([key,label])=>`<th><button data-sort="${key}" data-label="${label}">${label}</button></th>`).join('')}<th>표본</th><th>목표 비교</th></tr></thead><tbody id="simulationCharacterRows"></tbody></table></div>

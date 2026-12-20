@@ -50,7 +50,10 @@
 #simulationProgressBar { width: 100%; height: 18px; margin: 18px 0 8px; accent-color: #72b7ff; }
 .simulation-error { color: #b42332; white-space: pre-wrap; }
 .simulation-error:empty { display: none; }
-.simulation-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.simulation-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.simulation-synergy-ranks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.simulation-synergy-ranks > div { min-width:0; }
+@media (max-width: 850px) { .simulation-synergy-ranks { grid-template-columns:1fr; } }
 .simulation-cards > div { background: #eff5fc; border: 1px solid #ceddec; border-radius: 8px; padding: 16px; }
 .simulation-cards > div > span { display: block; color: #526477; font-size: 13px; margin-bottom: 8px; }
 .simulation-cards strong { font-size: 18px; line-height: 1.5; }
@@ -2536,3 +2539,9 @@ div.character-skill-fixed { cursor: default; }
 #runeDescription { display: block; width: 100%; box-sizing: border-box; }
 #runeList tr { cursor: pointer; }
 #runeList tr:hover, #runeList tr:focus-visible { background: #eff6ff; }
+
+.battle-selection-synergies { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ddd; }
+.battle-selection-synergy-icons { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; align-items: center; }
+.battle-selection-synergy-icon { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border: 1px solid #7795ad; border-radius: 4px; background: #edf5ff; color: #24527a; }
+.battle-selection-synergy-icon img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.battle-selection-synergy-stats { margin-top: 6px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; color: #334155; }

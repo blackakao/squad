@@ -3371,7 +3371,7 @@
     "name": "승려 · 순환",
     "className": "승려",
     "icon": "assets/images/skills/승려_순환.png",
-    "description": "물리 피해의 30%를 주변 5m 내 HP 비율이 가장 낮은 아군 1명에게 회복한다.",
+    "description": "물리 피해의 50%를 주변 5m 내 HP 비율이 가장 낮은 아군 1명에게 회복한다.",
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -3473,7 +3473,7 @@
             "type": "calculated",
             "field": "triggerActualDamage",
             "calc": "percent",
-            "value": 30,
+            "value": 50,
             "effectId": ""
           }
         ],
@@ -7032,7 +7032,7 @@
     "name": "혈청형 · 헌혈",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_헌혈.png",
-    "description": "3초간 매초 최대 HP 5%를 소모하고 그 실제 소모량의 50%를 아군에게 회복한다.",
+    "description": "3초간 매초 최대 HP 5%를 소모하고 그 실제 소모량의 80%를 아군에게 회복한다.",
     "slot": "active",
     "cooldown": 7,
     "castTime": 0,
@@ -7134,7 +7134,7 @@
             "type": "calculated",
             "field": "hpResourceSpent",
             "calc": "percent",
-            "value": 50,
+            "value": 80,
             "effectId": ""
           }
         ],
@@ -10775,7 +10775,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 100,
+            "value": 80,
             "effectId": ""
           }
         ],
@@ -13502,7 +13502,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 75,
+            "value": 65,
             "effectId": ""
           }
         ],
@@ -29797,7 +29797,7 @@
     "name": "성직자 · 감응",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_감응.png",
-    "description": "축복이 걸린 대상에게는 내가 입히는 피해량 혹은 회복량의 5%만큼 회복한다.",
+    "description": "축복이 걸린 대상에게는 내가 입히는 피해량 혹은 회복량의 20%만큼 회복한다.",
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -29902,7 +29902,7 @@
             "type": "calculated",
             "field": "triggerActualAmount",
             "calc": "percent",
-            "value": 5,
+            "value": 20,
             "effectId": ""
           }
         ],
@@ -46027,7 +46027,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 80,
+            "value": 60,
             "effectId": ""
           }
         ],
@@ -46215,7 +46215,7 @@
     "name": "별소환사 · 별빛방출",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_별빛방출.png",
-    "description": "별을 중심으로 전장 전체 적에게 마력 100% 마법 피해. 거리 2m마다 계수 10%p 감소, 최소 계수 10%.",
+    "description": "별을 중심으로 전장 전체 적에게 마력 80% 마법 피해. 거리 2m마다 계수 20%p 감소, 최소 계수 10%.",
     "slot": "active",
     "cooldown": 10,
     "castTime": 0,
@@ -46269,7 +46269,7 @@
         "battlefieldArea": true,
         "distanceFalloff": {
           "step": 2,
-          "percent": 10,
+          "percent": 20,
           "minimum": 10
         },
         "transferDrainedResource": false,
@@ -46310,7 +46310,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 100,
+            "value": 80,
             "effectId": ""
           }
         ],
@@ -70472,7 +70472,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 120,
+            "value": 80,
             "effectId": ""
           }
         ],
@@ -97565,7 +97565,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 80,
+            "value": 60,
             "effectId": ""
           }
         ],
@@ -121237,7 +121237,7 @@
     "name": "요정 사냥꾼 · 독폭탄",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_독폭탄.png",
-    "description": "독폭탄을 던져 해당 지역에 피해를 입힌다. 광역/피해/디버프, 재사용-15, 시전-1, 물리공격-공격력-50%, 지속-7, 범위-4, 지속-10, 소모-st-15",
+    "description": "독폭탄을 던져 해당 지역에 피해를 입힌다. 광역/피해/디버프, 재사용-15, 시전-1, 물리공격-공격력-20%, 지속-7, 범위-4, 지속-10, 소모-st-15",
     "slot": "active",
     "cooldown": 15,
     "castTime": 1,
@@ -121332,7 +121332,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 50,
+            "value": 20,
             "effectId": ""
           }
         ],
@@ -121637,7 +121637,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 25,
+                  "value": 15,
                   "effectId": ""
                 },
                 "growthPercent": 0,
@@ -123170,7 +123170,8 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 100
+            "value": 100,
+            "effectId": ""
           }
         ],
         "armorMultipliers": {},
