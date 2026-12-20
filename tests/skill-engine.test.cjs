@@ -6618,3 +6618,11 @@ test('duke ultimate real cast chooses nearest enemy and applies HP ceiling on co
  assert.equal(e.tryUseReadySkill(s,e.playerSquad,e.enemySquad),true);assert.equal(s.pendingAction.target,t);assert.equal(s.castTimer,30);
  for(let i=0;i<30;i++)e.updateCast(s);assert.equal(s.hp,300);assert.equal(t.hp,600);assert.equal(farther.hp,1000);
 });
+
+test('common item skills split physical magic and healing and default weapons retain their damage type',()=>{
+ const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
+ const group=e.skillsJson.filter(skill=>skill.className==='공용/아이템');assert.equal(group.length,3);assert.deepEqual(Array.from(group,skill=>skill.name).sort(),['기본회복','마법공격','물리공격'].sort());
+ const source=unit(e);source.attackType='physical';assert.equal(e.getUnitSkill(source).id,'skill_basic_weapon_attack');assert.equal(e.getUnitSkill(source).actions[0].damageType,'physical');
+ source.attackType='magic';assert.equal(e.getUnitSkill(source).id,'skill_basic_magic_attack');assert.equal(e.getUnitSkill(source).actions[0].coefficients[0].field,'magic');
+ source.attackSkillId='skill_basic_heal';assert.equal(e.getUnitSkill(source).id,'skill_basic_heal');
+});

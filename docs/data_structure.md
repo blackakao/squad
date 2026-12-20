@@ -670,3 +670,8 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 ## 2026-12-17 — 선택 스킬 표시 범위
 
 선택 스킬 choiceScope는 battle(전투 UI에서도 선택) 또는 character(캐릭터 창에서만 선택)이다. 생략한 과거 데이터는 마법사/조련사/룬술사만 battle, 그 외는 character로 해석한다. 정규화·편집 저장에서 보존하며 캐릭터 전용 값은 캐릭터 skillSelections를 우선하고 전투/팀 덮어쓰기를 무시한다.
+
+
+## 2026-12-20 — 레거시 정리·공용 아이템 스킬
+
+공용/아이템 클래스: 물리공격 skill_basic_weapon_attack(기존 ID), 마법공격 skill_basic_magic_attack(신규), 기본회복 skill_basic_heal(기존 ID). 기본 스킬 초기값에도 같은 3개를 제공한다. 삭제한 미사용 레거시 ID는 현재 데이터에서 더 이상 제공하지 않으며 과거 전투 기록은 수정하지 않는다.

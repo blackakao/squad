@@ -1,5 +1,6 @@
 const SKILL_STORAGE_KEY = "squad-auto-battle-skills";
 const DEFAULT_ATTACK_SKILL_ID = "skill_basic_weapon_attack";
+const DEFAULT_MAGIC_ATTACK_SKILL_ID = "skill_basic_magic_attack";
 const DEFAULT_HEAL_SKILL_ID = "skill_basic_heal";
 const ULTIMATE_UNLOCK_SECONDS = 30;
 const ACTIVE_ACTION_TYPES = ["deal_damage", "heal", "drain_resource", "move", "summon_entity", "command_summon", "create_field", "transform", "copy_skill", "revive_ally", "deploy_reserve", "swap_reserve", "swap_equipment_set", "override_rule", "install_runes", "advance_runes", "pulse_runes", "interrupt", ...TIMED_EFFECT_ACTIONS];
@@ -212,8 +213,9 @@ function createDefaultAction(type = "deal_damage") {
 
 function createDefaultSkillJson() {
   return [
-    { id: DEFAULT_ATTACK_SKILL_ID, name: "기본 무기 공격", slot: "basic", cooldown: 0, resourceCosts: [{ resource: "ST", mode: "fixed", value: 5 }], actions: [createDefaultAction("deal_damage")] },
-    { id: DEFAULT_HEAL_SKILL_ID, name: "기본 회복", slot: "basic", cooldown: 0, resourceCosts: [{ resource: "MP", mode: "fixed", value: 5 }], actions: [createDefaultAction("heal")] }
+    { id: DEFAULT_ATTACK_SKILL_ID, name: "물리공격", className:"공용/아이템", slot: "basic", cooldown: 0, resourceCosts: [{ resource: "ST", mode: "fixed", value: 5 }], actions: [createDefaultAction("deal_damage")] },
+    { id:DEFAULT_MAGIC_ATTACK_SKILL_ID,name:"마법공격",className:"공용/아이템",slot:"basic",cooldown:0,resourceCosts:[{resource:"MP",mode:"fixed",value:5}],actions:[{...createDefaultAction("deal_damage"),damageType:"magic",coefficients:[{type:"calculated",field:"magic",calc:"percent",value:100}]}]},
+    { id: DEFAULT_HEAL_SKILL_ID, name: "기본회복", className:"공용/아이템", slot: "basic", cooldown: 0, resourceCosts: [{ resource: "MP", mode: "fixed", value: 5 }], actions: [createDefaultAction("heal")] }
   ];
 }
 
@@ -1739,15 +1741,12 @@ function getCharacterSkillOptionsHtml(selectedSkillIds = []) {
 }
 
 function isDefaultSkill(skillId) {
-  return skillId === DEFAULT_ATTACK_SKILL_ID || skillId === DEFAULT_HEAL_SKILL_ID;
+  return [DEFAULT_ATTACK_SKILL_ID,DEFAULT_MAGIC_ATTACK_SKILL_ID,DEFAULT_HEAL_SKILL_ID].includes(skillId);
 }
 
 function createDefaultAttackSkillForUnit(unit) {
-  const isMagic = getUnitAttackType(unit) === "magic";
-  const action = createDefaultAction("deal_damage");
-  action.damageType = isMagic ? "magic" : "physical";
-  action.coefficients = [{ ...createDefaultCoefficient("calculated"), field: isMagic ? "magic" : "atk" }];
-  return { id: DEFAULT_ATTACK_SKILL_ID, name: "기본 무기 공격", slot: "basic", castTime: getSkillById(DEFAULT_ATTACK_SKILL_ID)?.castTime ?? null, channel: normalizeSkillChannel(getSkillById(DEFAULT_ATTACK_SKILL_ID)?.channel), actions: [action] };
+  const id=getUnitAttackType(unit)==="magic" ? DEFAULT_MAGIC_ATTACK_SKILL_ID : DEFAULT_ATTACK_SKILL_ID;
+  return structuredClone(getSkillById(id) ?? createDefaultSkillJson().find(skill=>skill.id===id));
 }
 
 function formatCoefficientSummary(coefficient) {
@@ -2271,7 +2270,7 @@ function getRuntimeModifierSuppression(unit) {
 function inferSkillClassName(skill) {
   const explicit = String(skill?.className ?? "").trim();
   if (explicit) return explicit;
-  if (isDefaultSkill(skill?.id)) return "공용";
+  if (isDefaultSkill(skill?.id)) return "공용/아이템";
   const separator = String(skill?.name ?? "").indexOf("·");
   return separator > 0 ? String(skill.name).slice(0, separator).trim() : "";
 }
