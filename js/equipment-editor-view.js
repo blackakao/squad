@@ -138,10 +138,14 @@ function equipmentItemIcon(item, slotKey = "") {
   if (icon) {
     return `<span class="equipment-icon"><span class="category-icon"><img src="${escapeHtml(icon)}" alt="${escapeHtml(item.name)}"></span></span>`;
   }
+  return `<span class="equipment-icon">${equipmentCategoryIcon(item, slotKey)}</span>`;
+}
+
+function equipmentCategoryIcon(item, slotKey = "") {
   const group = item?.weaponCategory ? "weapon" : item?.armorCategory ? (item.slot === "bottom" ? "armorBottom" : "armor") : "slot";
   const key = item?.weaponCategory || item?.armorCategory || item?.slot || slotKey;
   const label = group === "weapon" ? getWeaponCategoryLabel(key) : item?.armorCategory ? `${getArmorCategoryLabel(key)} ${getSlotLabel(item.slot)}` : getSlotLabel(key);
-  return `<span class="equipment-icon">${renderCategoryIcon(group, key, label)}</span>`;
+  return renderCategoryIcon(group, key, label);
 }
 
 // Match the existing equipment bonus policy: a two-handed item is counted once.
@@ -306,7 +310,10 @@ function returnEquipmentItem(event) {
 }
 
 function changeEquipmentItemSlotFilter(slotKey) {
-  selectedEquipmentItemSlotFilter = slotKey;
+  selectedEquipmentItemSlotFilter = selectedEquipmentItemSlotFilter === slotKey ? "all" : slotKey;
+  for (const button of equipmentItemSlotFilterEl.children) {
+    button.setAttribute("aria-pressed", String(button.dataset.slot === selectedEquipmentItemSlotFilter));
+  }
   renderEquipmentItemTable();
 }
 
@@ -336,13 +343,15 @@ function renderItemPage() {
     const skillCount=normalizeItemSkillModifiers(item.skillModifiers).length;
     const statDetails=details.slice(0,details.length-skillCount);
     const summary=[...statDetails.slice(0,2),...(statDetails.length>2 ? [`외 ${statDetails.length-2}`] : []),...(skillCount ? [`스킬 보조 ${skillCount}`] : [])].join(' · ');
-    return `<tr data-item-index="${index}"><td><div class="item-identity">${equipmentItemIcon(item)}<strong>${escapeHtml(item.name)}</strong></div></td>
+    return `<tr data-item-index="${index}">
+      <td><div class="item-category"><span aria-hidden="true">${equipmentCategoryIcon(item)}</span>${escapeHtml(getItemCategoryLabel(item))}</div></td>
+      <td><div class="item-identity">${equipmentItemIcon(item)}<strong>${escapeHtml(item.name)}</strong></div></td>
       <td>${isWeaponItem(item) ? item.handType==='twoHand' ? '양손' : '한손' : '-'}</td>
       ${['atk','magic','defense','resistance','attackRange'].map(key=>`<td class="item-number ${Number(item[key]) ? '' : 'item-zero'}">${Number(item[key])||'-'}</td>`).join('')}
       <td>${escapeHtml(getItemSortValue(item,'skill')||'-')}</td>
       <td>${details.length ? `<details class="item-extra"><summary>${escapeHtml(summary)}</summary><ul>${details.map(text=>`<li>${escapeHtml(text)}</li>`).join('')}</ul></details>` : '<span class="item-zero">-</span>'}</td>
       <td><button type="button" onclick="openItemModal(${index})">수정</button></td></tr>`;
-  }).join('') || '<tr><td colspan="10">표시할 아이템이 없습니다.</td></tr>';
+  }).join('') || '<tr><td colspan="11">표시할 아이템이 없습니다.</td></tr>';
 }
 
 
@@ -362,8 +371,12 @@ function initEquipmentFilters() {
   }
 
   if (equipmentItemSlotFilterEl) {
-    equipmentItemSlotFilterEl.innerHTML = getSlotOptionsHtml();
-    equipmentItemSlotFilterEl.value = selectedEquipmentItemSlotFilter;
+    equipmentItemSlotFilterEl.innerHTML = EQUIPMENT_SLOTS.map(({ key, label }) => {
+      const name = ({ mainWeapon: "주장비", subWeapon: "보조장비" })[key] ?? label;
+      return `<button type="button" data-slot="${key}" aria-label="${name}" aria-pressed="${selectedEquipmentItemSlotFilter === key}"
+        title="${name} · 다시 누르면 전체 보기" onclick="changeEquipmentItemSlotFilter(this.dataset.slot)">
+        ${renderCategoryIcon("slot", key, name)}</button>`;
+    }).join("");
   }
 }
 
@@ -378,6 +391,9 @@ function keyedItemOption(skill) {
 }
 
 function syncItemWeaponFields(selected = itemAttackSkillEl?.value ?? "") {
+  const isAccessory = itemSlotEl.value === "accessory";
+  itemAttackRangeEl.closest(".form-row").classList.toggle("hidden", isAccessory);
+  if (isAccessory) itemAttackRangeEl.value = 0;
   const isSpecial = itemSlotEl.value === "special";
   if (itemAttackSkillEl) {
     itemAttackSkillEl.innerHTML = getItemSkillOptions(selected);
@@ -394,6 +410,7 @@ function syncItemWeaponFields(selected = itemAttackSkillEl?.value ?? "") {
     row.classList.toggle("hidden", !isArmor);
   });
   if (isWeapon && weaponCategory) {
+    if (itemAttackSkillEl) itemAttackSkillEl.value=getWeaponAttackSkillId(weaponCategory.key,itemAttackSkillEl.value);
     itemHandTypeEl.value = getHandTypeLabel(weaponCategory.handType);
     itemWeaponSlotTypeEl.value = getWeaponSlotTypeLabel(weaponCategory.slotType);
     itemAttackRangeEl.value = weaponCategory.attackRange;
@@ -408,7 +425,7 @@ function syncItemWeaponFields(selected = itemAttackSkillEl?.value ?? "") {
   } else {
     itemHandTypeEl.value = "";
     itemWeaponSlotTypeEl.value = "";
-    itemAttackRangeEl.disabled = false;
+    itemAttackRangeEl.disabled = isAccessory;
     itemAttackSpeedEl.disabled = false;
     itemCastSpeedEl.disabled = false;
     if (itemAttackSkillEl && !isSpecial) {

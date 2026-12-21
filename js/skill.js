@@ -2659,7 +2659,7 @@ function applyActionDamage(source, target, action, skill = null, execution = nul
   const form=getUnitBattleForm(source);
   const distanceBonus=!action.periodic && !action.reflected && form?.distanceDamagePercent>0 && distance(source,target)>=form.distanceDamageMinRange*ATTACK_RANGE_UNIT ? 1+form.distanceDamagePercent/100 : 1;
   const rawDamage = priority ? Math.max(0,Number(source.atk) || 0) : action.settledDamage ? getActionCoefficientValue(action,source,target,execution) : getActionCoefficientValue(action, source, target, execution) * stationaryFactor * distanceBonus * distanceFactor * (action.armorMultipliers?.[target.armorCategory] ?? 1) * getUnitTeamBattleRules(source).damagePercent / 100 * (Number(skill?.weaponDamagePercent ?? 100) / 100) * getPassiveTargetDamageMultiplierPercent(source,target,action,skill) / 100 * getMarkedMagicDamageMultiplier(source,target,action);
-  const immunity=!priority && rawDamage>0 && consumeDamageImmunity(target,Boolean(action.periodic),action.damageType);
+  const immunity=!priority && rawDamage>0 && consumeDamageImmunity(target,Boolean(action.periodic),action.damageType,direct && source.side!==target.side);
   if (immunity) {
     const context={source,target,skill,periodic:action.periodic,damageType:action.damageType,amount:0,hpDamage:0,barrierDamage:0};
     publishBattleEvents([{...context,type:"hit"},{...context,type:"damaged"}]);
@@ -2681,6 +2681,7 @@ function applyActionDamage(source, target, action, skill = null, execution = nul
   source.stats.damage+=actualTotal;
   source.actualDamageTotal=(source.actualDamageTotal ?? 0)+actualTotal;
   const targetResult=results[results.length-1];
+  if (direct && source.side!==target.side && target.alive && targetResult.actual>0) countShieldHit(target);
   const hitContext={source,target,skill,periodic:action.periodic,damageType:action.damageType,amount:actualTotal,
     hpDamage:results.reduce((sum,result)=>sum+result.hpDamage,0),barrierDamage:results.reduce((sum,result)=>sum+result.barrierDamage,0)};
   if (skill?.killChain && targetResult.actual>0) recordKillChainHit(source,target,skill);

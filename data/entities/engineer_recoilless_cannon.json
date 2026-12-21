@@ -1,10 +1,20 @@
 {
   "entityId": "engineer_recoilless_cannon",
   "name": "16미리 무반동포",
-  "role": "ranged",
   "description": "5초마다 대상 주변 2m를 공격하는 고정식 무반동포.",
-  "icon": "assets/images/entities/갑사_16미리무반동포.png",
+  "mainSummon": false,
   "summonType": "temporary",
+  "entityGrade": 2,
+  "skillIds": [],
+  "basicAttackDisabled": false,
+  "ownerDiesOnDeath": false,
+  "receivedDamagePercent": 100,
+  "commandOnly": false,
+  "targetable": true,
+  "collidable": true,
+  "icon": "assets/images/entities/갑사_16미리무반동포.png",
+  "role": "ranged",
+  "ai": "stationary",
   "attackType": "physical",
   "attackSkillId": "skill_entity_engineer_recoilless_attack",
   "tags": [
@@ -12,7 +22,6 @@
     "engineer",
     "artillery"
   ],
-  "ai": "stationary",
   "stats": {
     "hp": 100,
     "mp": 100,
@@ -24,6 +33,6 @@
     "speed": 0,
     "attackSpeed": 5,
     "castTime": 1,
-    "attackRange": 10
+    "attackRange": 13
   }
 }

@@ -334,5 +334,53 @@
     "icon": "assets/images/icons/faction-20261217-달빛교단.png",
     "removeBackground": true,
     "backgroundTolerance": 48
+  },
+  {
+    "group": "slot",
+    "key": "mainWeapon",
+    "label": "",
+    "icon": "assets/images/icons/slot-mainWeapon.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "slot",
+    "key": "subWeapon",
+    "label": "",
+    "icon": "assets/images/icons/slot-subWeapon.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "slot",
+    "key": "top",
+    "label": "",
+    "icon": "assets/images/icons/slot-top.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "slot",
+    "key": "bottom",
+    "label": "",
+    "icon": "assets/images/icons/slot-bottom.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "slot",
+    "key": "accessory",
+    "label": "",
+    "icon": "assets/images/icons/slot-accessory.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "slot",
+    "key": "special",
+    "label": "",
+    "icon": "assets/images/icons/slot-special.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
   }
 ]

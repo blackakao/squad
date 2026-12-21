@@ -79,9 +79,16 @@ function renderStatEditor() {
   }).join("");
 }
 
+// 대기 회복은 설정창에서만 초 단위로 표시하고 저장 시 틱 단위로 환산한다.
+const ST_RULE_TICKS_PER_SECOND = 60;
+
 function fillStRules(rules) {
   const form = document.querySelector("#stRulesDialog form");
-  for (const key of Object.keys(DEFAULT_ST_RULES)) form.elements[key].value = rules[key];
+  for (const key of Object.keys(DEFAULT_ST_RULES)) {
+    form.elements[key].value = key === "idlePerTick"
+      ? Number((rules[key] * ST_RULE_TICKS_PER_SECOND).toPrecision(15))
+      : rules[key];
+  }
 }
 
 function openStRules() {
@@ -94,6 +101,7 @@ async function saveStRules(event) {
   const form = event.currentTarget;
   const next = {};
   for (const key of Object.keys(DEFAULT_ST_RULES)) next[key] = form.elements[key].valueAsNumber;
+  next.idlePerTick /= ST_RULE_TICKS_PER_SECOND;
   const fields = form.querySelector("fieldset");
   fields.disabled = true;
   try {

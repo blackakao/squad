@@ -2,7 +2,7 @@
   {
     "name": "검의무희",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 100,
     "st": 100,
     "bp": 0,
@@ -60,7 +60,7 @@
       "top": "item_basic_chain_top",
       "bottom": "item_basic_chain_bottom",
       "accessory": "item_1797775849281",
-      "special": "",
+      "special": "item_special_energy_drink",
       "extraWeapon1": "item_basic_oneHandSword_mainWeapon",
       "extraWeapon2": "item_basic_oneHandSword_mainWeapon",
       "extraWeapon3": "item_basic_oneHandSword_mainWeapon",
@@ -75,7 +75,7 @@
           "top": "item_basic_chain_top",
           "bottom": "item_basic_chain_bottom",
           "accessory": "item_1797775849281",
-          "special": "",
+          "special": "item_special_energy_drink",
           "extraWeapon1": "item_basic_oneHandSword_mainWeapon",
           "extraWeapon2": "item_basic_oneHandSword_mainWeapon",
           "extraWeapon3": "item_basic_oneHandSword_mainWeapon",
@@ -90,7 +90,7 @@
   {
     "name": "기사",
     "entityGrade": 2,
-    "hp": 4150,
+    "hp": 7450,
     "mp": 150,
     "st": 100,
     "bp": 0,
@@ -634,7 +634,7 @@
   {
     "name": "흑마법사",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 250,
     "st": 100,
     "bp": 0,
@@ -711,7 +711,7 @@
   {
     "name": "해병",
     "entityGrade": 2,
-    "hp": 4150,
+    "hp": 7450,
     "mp": 100,
     "st": 100,
     "bp": 0,
@@ -788,7 +788,7 @@
   {
     "name": "의무병",
     "entityGrade": 2,
-    "hp": 4150,
+    "hp": 7450,
     "mp": 100,
     "st": 150,
     "bp": 0,
@@ -1019,7 +1019,7 @@
   {
     "name": "광전사",
     "entityGrade": 2,
-    "hp": 2650,
+    "hp": 2950,
     "mp": 100,
     "st": 150,
     "bp": 0,
@@ -1096,7 +1096,7 @@
   {
     "name": "저격수",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 150,
     "st": 105,
     "bp": 0,
@@ -1173,7 +1173,7 @@
   {
     "name": "이단심문관",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 100,
     "st": 105,
     "bp": 0,
@@ -1250,7 +1250,7 @@
   {
     "name": "성기사",
     "entityGrade": 2,
-    "hp": 4150,
+    "hp": 7450,
     "mp": 150,
     "st": 100,
     "bp": 0,
@@ -1327,7 +1327,7 @@
   {
     "name": "수호자",
     "entityGrade": 2,
-    "hp": 4150,
+    "hp": 7450,
     "mp": 100,
     "st": 100,
     "bp": 0,
@@ -1481,7 +1481,7 @@
   {
     "name": "집행가",
     "entityGrade": 2,
-    "hp": 4150,
+    "hp": 7450,
     "mp": 100,
     "st": 100,
     "bp": 0,
@@ -1558,7 +1558,7 @@
   {
     "name": "바이킹",
     "entityGrade": 2,
-    "hp": 4150,
+    "hp": 7450,
     "mp": 100,
     "st": 150,
     "bp": 0,
@@ -1635,7 +1635,7 @@
   {
     "name": "악마",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 250,
     "st": 100,
     "bp": 0,
@@ -2025,7 +2025,7 @@
   {
     "name": "마법사냥꾼",
     "entityGrade": 2,
-    "hp": 2650,
+    "hp": 2950,
     "mp": 100,
     "st": 150,
     "bp": 0,
@@ -2102,7 +2102,7 @@
   {
     "name": "혈청형",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 250,
     "st": 100,
     "bp": 0,
@@ -2179,7 +2179,7 @@
   {
     "name": "질병형",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 250,
     "st": 100,
     "bp": 0,
@@ -2256,7 +2256,7 @@
   {
     "name": "각질형",
     "entityGrade": 2,
-    "hp": 4150,
+    "hp": 7450,
     "mp": 100,
     "st": 100,
     "bp": 0,
@@ -2333,7 +2333,7 @@
   {
     "name": "응원가",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 100,
     "st": 155,
     "bp": 0,
@@ -2410,7 +2410,7 @@
   {
     "name": "광대",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 200,
     "st": 100,
     "bp": 0,
@@ -2721,7 +2721,7 @@
   {
     "name": "룬술사",
     "entityGrade": 2,
-    "hp": 2650,
+    "hp": 2950,
     "mp": 200,
     "st": 100,
     "bp": 0,
@@ -2952,7 +2952,7 @@
   {
     "name": "별소환사",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 250,
     "st": 100,
     "bp": 0,
@@ -3111,7 +3111,7 @@
   {
     "name": "어정쩡 로봇",
     "entityGrade": 2,
-    "hp": 2900,
+    "hp": 4700,
     "mp": 170,
     "st": 105,
     "bp": 0,
@@ -3207,7 +3207,7 @@
   {
     "name": "마검사",
     "entityGrade": 2,
-    "hp": 2900,
+    "hp": 4700,
     "mp": 170,
     "st": 105,
     "bp": 0,
@@ -3284,7 +3284,7 @@
   {
     "name": "금기술사",
     "entityGrade": 2,
-    "hp": 3500,
+    "hp": 6500,
     "mp": 200,
     "st": 100,
     "bp": 0,

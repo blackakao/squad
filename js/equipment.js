@@ -126,6 +126,23 @@ function getDefaultArmorCategory(item) {
   return isArmorSlot(item?.slot) ? getArmorCategories()[0]?.key ?? "" : "";
 }
 
+const WEAPON_BASIC_SKILLS = Object.freeze({
+  "oneHandMace": "skill_basic_oneHandMace",
+  "twoHandMace": "skill_basic_twoHandMace",
+  "oneHandAxe": "skill_basic_oneHandAxe",
+  "twoHandAxe": "skill_basic_twoHandAxe",
+  "단검": "skill_basic_dagger",
+  "bow": "skill_basic_bow",
+  "crossbow": "skill_basic_crossbow",
+  "whip": "skill_basic_whip",
+  "방패": "skill_basic_shield"
+});
+
+function getWeaponAttackSkillId(category, selected) {
+  if (selected && !Object.values(WEAPON_BASIC_SKILLS).includes(selected)) return selected;
+  return WEAPON_BASIC_SKILLS[category] || "";
+}
+
 function applyWeaponCategoryStats(item) {
   const category = getWeaponCategory(item.weaponCategory);
   if (!category) {
@@ -140,7 +157,7 @@ function applyWeaponCategoryStats(item) {
     attackSpeed: category.attackSpeed,
     castSpeed: category.castSpeed,
     attackType: category.attackType,
-    attackSkillId: item.attackSkillId ?? ""
+    attackSkillId: getWeaponAttackSkillId(category.key,item.attackSkillId)
   };
 }
 
@@ -158,6 +175,7 @@ function normalizeItemJson(items) {
       stats[key] = Number.isFinite(value) ? value : 0;
     });
 
+    if (item.slot === "accessory") stats.attackRange = 0;
     return {
       id: String(item.id ?? `item_${Date.now()}_${index}`),
       name: String(item.name ?? "").trim(),
@@ -516,7 +534,7 @@ async function unequipItem(slotKey) {
   }
 }
 
-const ITEM_TABLE_COLUMNS = [['name','이름'],['handType','착용방식'],['atk','공격력'],['magic','마력'],['defense','방어력'],['resistance','저항력'],['attackRange','사정거리'],['skill','작동스킬'],['extra','부가 능력치']];
+const ITEM_TABLE_COLUMNS = [['category','카테고리'],['name','이름'],['handType','착용방식'],['atk','공격력'],['magic','마력'],['defense','방어력'],['resistance','저항력'],['attackRange','사정거리'],['skill','작동스킬'],['extra','부가 능력치']];
 const ITEM_SECONDARY_STATS = [['HP','hp'],['MP','mp'],['ST','st'],['이동속도','speed'],['공격속도','attackSpeed'],['시전속도','castSpeed']];
 let itemTableSort = {key:'', direction:1};
 let itemMutationPending = false;
@@ -538,7 +556,7 @@ async function saveItemFromForm(event) {
     weaponCategory: isWeapon ? weaponCategory?.key ?? "" : "",
     handType: isWeapon ? weaponCategory?.handType ?? "" : "",
     attackType: isWeapon ? weaponCategory?.attackType ?? BARE_HAND_ATTACK_TYPE : "",
-    attackSkillId: isWeapon || itemSlotEl.value === "special" ? itemAttackSkillEl?.value ?? "" : "",
+    attackSkillId: isWeapon ? getWeaponAttackSkillId(weaponCategory?.key,itemAttackSkillEl?.value) : itemSlotEl.value === "special" ? itemAttackSkillEl?.value ?? "" : "",
     armorCategory: isArmorSlot(itemSlotEl.value) ? itemArmorCategoryEl.value : "",
     hp: Number(itemHpEl.value),
     mp: Number(itemMpEl.value),
@@ -550,7 +568,7 @@ async function saveItemFromForm(event) {
     castSpeed: isWeapon ? Number(weaponCategory?.castSpeed ?? BARE_HAND_CAST_SPEED) : Number(itemCastSpeedEl.value),
     defense: Number(itemDefenseEl.value),
     resistance: Number(itemResistanceEl.value),
-    attackRange: isWeapon ? Number(weaponCategory?.attackRange ?? 1) : Number(itemAttackRangeEl.value)
+    attackRange: isWeapon ? Number(weaponCategory?.attackRange ?? 1) : itemSlotEl.value === "accessory" ? 0 : Number(itemAttackRangeEl.value)
   };
 
   if (!item.name || !EQUIPMENT_SLOTS.some(slot => slot.key === item.slot) || (isWeapon && !item.weaponCategory)) {

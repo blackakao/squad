@@ -303,10 +303,10 @@
         <label>물리 기본 공격 소모 (ST/회)<input name="attackCost" type="number" required min="0" step="any"></label>
         <label>지침 진입 (남은 ST 이하)<input name="exhaustedAt" type="number" required min="0" step="any"></label>
         <label>지침 해제 (최대 ST의 % 이상)<input name="releasePercent" type="number" required min="0" max="100" step="any"></label>
-        <label>대기 회복 (ST/틱)<input name="idlePerTick" type="number" required min="0" step="any"></label>
+        <label>대기 회복 (ST/초)<input name="idlePerTick" type="number" required min="0" step="any"></label>
       </div>
       <p>이동 소모: 미착용·천 ×1, 가죽 ×2, 사슬 ×3, 판금 ×5. 혼합 착용 시 상의가 우선입니다.</p>
-      <p>이동·행동하지 않은 틱에만 회복합니다. 전투 시간 1초는 60틱입니다.</p>
+      <p>이동하거나 행동하지 않은 시간에 비례해 ST를 회복합니다.</p>
       <div class="st-rule-fields">
         <label>지침 회복 (ST/초)<input name="exhaustedPerSecond" type="number" required min="0" step="any"></label>
         <label>추가 회복 (최대 ST의 %/초)<input name="exhaustedPercent" type="number" required min="0" max="100" step="any"></label>
@@ -396,7 +396,7 @@
       <div class="stat-ability-preview equipment-inventory" ondragover="allowInventoryReturn(event)" ondragleave="this.classList.remove('drop-hover')" ondrop="returnEquipmentItem(event)">
         <h5>인벤토리 <small id="equipmentItemCount"></small></h5>
         <div class="data-toolbar">
-          <select id="equipmentItemSlotFilter" aria-label="장비 슬롯 필터" onchange="changeEquipmentItemSlotFilter(this.value)"></select>
+          <div id="equipmentItemSlotFilter" role="group" aria-label="장비 종류 필터"></div>
           <input type="search" id="equipmentItemSearch" aria-label="아이템 검색" placeholder="아이템 검색" oninput="renderEquipmentItemTable()">
         </div>
         <div id="equipmentItemTableBody" class="equipment-inventory-grid" aria-label="아이템 목록"></div>
@@ -1004,9 +1004,9 @@
         <button id="abortBattleBtn" type="button" onclick="abortBattle()" disabled>전투 중단</button>
         <button id="quickBattleResultBtn" type="button" onclick="showImmediateBattleResult()">결과 바로 보기</button>
         <span class="battle-speed-label">배속</span>
-        <button onclick="setSpeed(1)">x1</button>
-        <button onclick="setSpeed(2)">x2</button>
-        <button onclick="setSpeed(4)">x4</button>
+        <button type="button" data-battle-speed="1" aria-pressed="true" onclick="setSpeed(1)">x1</button>
+        <button type="button" data-battle-speed="2" aria-pressed="false" onclick="setSpeed(2)">x2</button>
+        <button type="button" data-battle-speed="4" aria-pressed="false" onclick="setSpeed(4)">x4</button>
         <button type="button" onclick="closeBattleScreenModal()">닫기</button>
       </div>
     </div>

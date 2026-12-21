@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "movePerSecond": 1,
+    "attackCost": 5,
+    "exhaustedAt": 0,
+    "idlePerTick": 0.16666666666666666,
+    "exhaustedPerSecond": 25,
+    "exhaustedPercent": 5,
+    "releasePercent": 60
+  }
+]

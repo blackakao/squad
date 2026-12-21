@@ -141,6 +141,303 @@
     ]
   },
   {
+    "id": "skill_basic_oneHandMace",
+    "name": "한손둔기 공격",
+    "className": "공용/아이템",
+    "icon": "assets/images/icons/weapon-onehandmace-20261005234239207447.png",
+    "description": "6회마다 2초간 기절",
+    "slot": "basic",
+    "cooldown": 0,
+    "castTime": null,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_basic_twoHandMace",
+    "name": "양손둔기 공격",
+    "className": "공용/아이템",
+    "icon": "assets/images/icons/weapon-twohandmace-20261005234329071697.png",
+    "description": "3회마다 3초간 기절",
+    "slot": "basic",
+    "cooldown": 0,
+    "castTime": null,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_basic_oneHandAxe",
+    "name": "한손도끼 공격",
+    "className": "공용/아이템",
+    "icon": "assets/images/icons/weapon-onehandaxe-20261112.png",
+    "description": "6회마다 3초간 매초 공격력 33%의 출혈 피해",
+    "slot": "basic",
+    "cooldown": 0,
+    "castTime": null,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_basic_twoHandAxe",
+    "name": "양손도끼 공격",
+    "className": "공용/아이템",
+    "icon": "assets/images/icons/weapon-twohandaxe-20261112.png",
+    "description": "3회마다 2초간 매초 공격력 50%의 출혈 피해",
+    "slot": "basic",
+    "cooldown": 0,
+    "castTime": null,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_basic_dagger",
+    "name": "단검 공격",
+    "className": "공용/아이템",
+    "icon": "assets/images/icons/weapon-dagger-20261112.png",
+    "description": "6번째 공격마다 피해 100% 증가",
+    "slot": "basic",
+    "cooldown": 0,
+    "castTime": null,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_basic_bow",
+    "name": "활 공격",
+    "className": "공용/아이템",
+    "icon": "assets/images/icons/weapon-bow-20261005233543570677.png",
+    "description": "3번째 공격마다 적중한 대상을 1칸 넉백",
+    "slot": "basic",
+    "cooldown": 0,
+    "castTime": null,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_basic_crossbow",
+    "name": "석궁 공격",
+    "className": "공용/아이템",
+    "icon": "assets/images/icons/weapon-crossbow-20261112.png",
+    "description": "3번째 공격마다 적중한 대상을 2칸 넉백",
+    "slot": "basic",
+    "cooldown": 0,
+    "castTime": null,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_basic_whip",
+    "name": "채찍 공격",
+    "className": "공용/아이템",
+    "icon": "assets/images/icons/weapon-whip-20261112.png",
+    "description": "5회마다 2초간 이동 불가",
+    "slot": "basic",
+    "cooldown": 0,
+    "castTime": null,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_basic_shield",
+    "name": "방패 공격",
+    "className": "공용/아이템",
+    "icon": "assets/images/icons/weapon-20261005234350855655.png",
+    "description": "직접 피격 5회마다 2초간 다음 물리 공격 1회 방어",
+    "slot": "basic",
+    "cooldown": 0,
+    "castTime": null,
+    "resourceCosts": [
+      {
+        "resource": "ST",
+        "mode": "fixed",
+        "value": 5
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "rangeMode": "mainWeapon",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "skill_basic_heal",
     "name": "기본회복",
     "className": "공용/아이템",
@@ -2297,7 +2594,7 @@
             "type": "fixed",
             "field": "atk",
             "calc": "percent",
-            "value": 1700,
+            "value": 1500,
             "effectId": ""
           }
         ],
@@ -10427,7 +10724,7 @@
     "name": "마검사 · 마검의 영역",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_마검의 영역.png",
-    "description": "마검으로 영역을 전개하여 피해와 회복을 가한다. 지역/피해/회복, 재사용-15, 지속-7, 범위-5, 마법피해-매초-마력-20%, 회복-hp-마력-5%, 소모-mp-30, 시전-2",
+    "description": "마검으로 영역을 전개하여 피해와 회복을 가한다. 지역/피해/회복, 재사용-15, 지속-7, 범위-5, 마법피해-매초-마력-60%, 회복-hp-마력-15%, 소모-mp-30, 시전-2",
     "slot": "active",
     "cooldown": 15,
     "castTime": 2,
@@ -10522,7 +10819,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 20,
+            "value": 60,
             "effectId": ""
           }
         ],
@@ -10636,7 +10933,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 5,
+            "value": 15,
             "effectId": ""
           }
         ],
@@ -18192,7 +18489,7 @@
     "description": "단발 노포를 설치합니다. 동시에 최대 2문까지 유지할 수 있습니다.",
     "slot": "active",
     "cooldown": 10,
-    "castTime": 2,
+    "castTime": 1.5,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -18357,7 +18654,7 @@
     "description": "연발 부적포를 설치합니다. 동시에 최대 1문까지 유지할 수 있습니다.",
     "slot": "active",
     "cooldown": 30,
-    "castTime": 3,
+    "castTime": 2,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -18686,7 +18983,7 @@
     "icon": "assets/images/skills/갑사_해태로봇 소환.png",
     "description": "움직이는 해태로봇을 설치, 느리게 이동하면서 근접공격을 한다.",
     "slot": "active",
-    "cooldown": 30,
+    "cooldown": 15,
     "castTime": 2,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -25620,7 +25917,7 @@
     "icon": "assets/images/skills/해병_가드.png",
     "description": "자신이 받는 다음 물리 공격 2회를 완전히 방어한다. 횟수 소진까지 유지하며 지속 피해에는 소모하지 않는다. ST 5, 재사용 7초.",
     "slot": "active",
-    "cooldown": 7,
+    "cooldown": 12,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -26415,9 +26712,9 @@
     "name": "바이킹 · 반격",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_반격.png",
-    "description": "다음 1회의 직접 공격을 무시한다. 근접 공격을 막으면 주무기 사정거리 안의 공격자 또는 가까운 적에게 공격력 150%의 물리피해를 입힌다. 지속 5초.",
+    "description": "다음 1회의 직접 공격을 무시한다. 근접 공격을 막으면 주무기 사정거리 안의 공격자 또는 가까운 적에게 공격력 125%의 물리피해를 입힌다. 지속 4초.",
     "slot": "active",
-    "cooldown": 5,
+    "cooldown": 6,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -26639,7 +26936,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 150,
+                  "value": 125,
                   "effectId": ""
                 }
               ],
@@ -26730,7 +27027,7 @@
         "movePlacement": "target",
         "moveSpeed": 1,
         "distance": 0,
-        "duration": 5,
+        "duration": 4,
         "fieldShape": "circle",
         "fieldRadius": 0,
         "fieldWidth": 2,
@@ -32158,7 +32455,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100,
+            "value": 150,
             "effectId": ""
           }
         ],
@@ -38819,7 +39116,7 @@
     "name": "드루이드 · 자연정화",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_자연정화.png",
-    "description": "해제한 디버프 개수마다 회복-hp-마력-40%",
+    "description": "해제한 디버프 개수마다 회복-hp-마력-100%",
     "lockExecutionTarget": true,
     "slot": "passive",
     "cooldown": 0,
@@ -38922,7 +39219,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 40,
+            "value": 100,
             "effectId": ""
           }
         ],
@@ -40029,7 +40326,7 @@
     "name": "드루이드 · 순수함",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_순수함.png",
-    "description": "[자연정화]의 회복-hp-마력-55%로 증가",
+    "description": "[자연정화]의 회복-hp-마력-180%로 증가",
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -40132,7 +40429,7 @@
       "maxTargetsAdd": 0,
       "guardHpAdd": 0,
       "defenseIgnoreFlat": 0,
-      "healCoefficientAdd": 15,
+      "healCoefficientAdd": 80,
       "instantCastHpPerTenth": 0,
       "channelReceivedDamagePercent": null,
       "summonLimitAdd": 0,
@@ -45643,7 +45940,7 @@
     "name": "별소환사 · 별",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_별.png",
-    "description": "전투 진입 시 명령 전용 별 1체를 소환한다. 별은 자체 이동·공격을 하지 않으며 주변 3m 적의 마법 저항력을 별마다 10 감소시킨다.",
+    "description": "전투 진입 시 명령 전용 별 1체를 소환한다. 별은 자체 이동·공격을 하지 않으며 주변 3m 적의 마법 저항력을 별마다 7 감소시킨다.",
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -45923,7 +46220,7 @@
             "target": "enemy",
             "stat": "resistance",
             "mode": "flat",
-            "value": -10
+            "value": -7
           }
         ]
       }
@@ -97240,7 +97537,7 @@
     "icon": "assets/images/skills/마귀_파괴본능.png",
     "description": "스킬이 다수의 대상을 공격하면 피해량이 증가한다. 대상 하나당 피해량 3% 증가. 연쇄폭파는 폭발마다 별도 계산하며 메테오는 30% 보정.",
     "areaTargetScaling": {
-      "damagePercent": 10,
+      "damagePercent": 3,
       "mpPerTarget": 0
     },
     "slot": "passive",

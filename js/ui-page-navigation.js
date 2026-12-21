@@ -106,9 +106,6 @@ function initRoleOptions() {
   if (itemSlotFilterEl) {
     itemSlotFilterEl.innerHTML = `<option value="all">전체</option>${EQUIPMENT_SLOTS.map(slot => `<option value="${slot.key}">${slot.label}</option>`).join("")}`;
   }
-  if (equipmentItemSlotFilterEl) {
-    equipmentItemSlotFilterEl.innerHTML = `<option value="all">전체</option>${EQUIPMENT_SLOTS.map(slot => `<option value="${slot.key}">${slot.label}</option>`).join("")}`;
-  }
   renderCharacterFactionOptions();
 }
 

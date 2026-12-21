@@ -6778,3 +6778,50 @@ test('special equipment: linked passives, ultimate window, exhaustion and basic 
   u.runtimeRuleOverrides=[{disableEquipmentEffects:true}];
   assert.equal(e.getBasicAttackStCost(u),10);
 });
+test('weapon category cycles and shield direct hits',()=>{
+  const e=engine();
+  e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync('data/skills.json','utf8')).filter(s=>s.id.startsWith('skill_basic_')));
+  for(const [key,n,state,seconds,damage] of [
+    ['oneHandMace',6,'stun',2],['twoHandMace',3,'stun',3],['whip',5,'root',2],
+    ['oneHandAxe',6,'periodic',3,33],['twoHandAxe',3,'periodic',2,50],['dagger',6]
+  ]){
+    const a=unit(e),b=unit(e,'enemy',105),attack=e.getSkillById('skill_basic_'+key);
+    a.atk=100;b.hp=b.maxHp=5000;
+    for(let i=1;i<n;i++) e.doAttack(a,b,attack);
+    assert.equal(b.activeEffects.length,0);
+    e.doAttack(a,b,attack);
+    assert.equal(b.hp,5000-100*(n+(!state?1:0)),key);
+    if(!state) continue;
+    assert.equal(b.activeEffects[0].state,state);
+    assert.equal(b.activeEffects[0].remainingTicks,seconds*60);
+    for(let i=0;i<seconds*60;i++) e.updateBattleEffects();
+    assert.equal(b.hp,5000-100*n-(damage||0)*seconds,key);
+  }
+  const a=unit(e),b=unit(e,'enemy',105);
+  b.weaponAttacks=[{attackSkillId:'skill_basic_shield'}];
+  const hit=(damageType='physical',periodic=false)=>e.applyActionDamage(a,b,{damageType,periodic,coefficients:[{type:'fixed',value:1}]});
+  hit('physical',true);
+  for(let i=0;i<5;i++) assert.equal(hit(),1);
+  assert.equal(hit('magic'),1);
+  assert.equal(hit('physical',true),1);
+  assert.equal(hit(),0);
+  assert.equal(hit(),1);
+});
+
+test('ranged weapon knockback occurs on every third projectile impact',()=>{
+  for (const [key,distance] of [['bow',1],['crossbow',2]]) {
+    const e=engine(),a=unit(e),b=unit(e,'enemy',130);
+    const item=JSON.parse(fs.readFileSync('data/items.json','utf8')).find(i=>i.weaponCategory===key);
+    assert.equal(item.attackSkillId,'skill_basic_'+key);
+    e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync('data/skills.json','utf8')).filter(s=>s.id===item.attackSkillId));
+    const attack=e.getUnitSkill(Object.assign(a,{attackSkillId:item.attackSkillId,attackRange:10}));
+    for (let n=1;n<=6;n++) {
+      const before=b.x;
+      e.spawnProjectile(a,b,'attack',attack);
+      assert.equal(b.x,before);
+      e.updateProjectiles();
+      assert.equal(b.x,130+Math.floor(n/3)*distance*e.ATTACK_RANGE_UNIT,key+' #'+n);
+      assert.equal(b.hp,100-10*n);
+    }
+  }
+});

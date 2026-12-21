@@ -260,7 +260,7 @@ async function saveWeaponDpsSettings(event) {
     }
     configuredCategories.set(category.key, signature);
     Object.assign(category, settings);
-    Object.assign(item, settings, { name, attackSkillId: skillId, [category.attackType === "magic" ? "magic" : "atk"]: power });
+    Object.assign(item, settings, { name, attackSkillId: getWeaponAttackSkillId(category.key,skillId), [category.attackType === "magic" ? "magic" : "atk"]: power });
   }
   weaponDpsSaving = true;
   const controls = [...categoryPageEl.querySelectorAll("input, select, button")];

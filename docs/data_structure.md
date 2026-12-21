@@ -290,7 +290,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 
 `/api/st-rules`는 `data/st-rules.json` 배열의 첫 객체를 사용한다. 빈 배열이나 누락된 필드는 기본값을 쓴다. 모든 값은 0 이상이며 비율은 100 이하이다.
 
-- `movePerSecond` 이동 ST/초 1, `attackCost` 물리 기본 공격 ST/회 10, `idlePerTick` 대기 ST/틱 10/60.
+- `movePerSecond` 이동 ST/초 1, `attackCost` 물리 기본 공격 ST/회 10, `idlePerTick` 대기 ST/틱 10/60. 설정창에서는 ST/초(기본 10)로 편집하고 저장 시 60으로 나눈다.
 - 기본 이동 비용에 천·미착용·기타 1배, 가죽 2배, 사슬 3배, 판금 5배를 적용한다. 혼합 착용 시 상의, 없으면 첫 방어구 기준이다. 장판 추가 비용에는 방어구 배율을 곱하지 않으며 깔창 상한은 최종 적용한다.
 - `exhaustedAt` 지출 후 진입 ST 이하 0, `releasePercent` 해제 최소 비율 60%. 진입 기준도 넘어야 하며 완전 회복 시 항상 해제한다.
 - 지침 중 초당 `exhaustedPerSecond` 25와 최대 ST의 `exhaustedPercent` 5%를 합산한다.

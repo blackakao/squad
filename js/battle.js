@@ -911,7 +911,15 @@ function toggleBattle() {
 function setSpeed(speed) {
   accrueBattleTicks(performance.now());
   gameSpeed = speed;
+  updateBattleSpeedButtons();
   log(`배속 x${speed}`);
+}
+
+function updateBattleSpeedButtons() {
+  if (typeof document === 'undefined' || !document.querySelectorAll) return;
+  document.querySelectorAll('[data-battle-speed]').forEach(button => {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.battleSpeed) === gameSpeed));
+  });
 }
 
 function updateBattleButton() {
@@ -1647,6 +1655,7 @@ function getIndependentWeaponSkill(unit,weapon,target) {
   const base=isSkillExecutable(assigned) && assigned.slot !== "passive"
     ? assigned : createDefaultAttackSkillForUnit({...unit,attackType:weapon.attackType,attackSkillId:""});
   const skill=structuredClone(getRuntimeItemSkill(unit,base));
+  skill._weaponSlot=weapon.slot;
   const focusedCount=(unit.weaponAttackStates ?? []).filter(state=>state.focusTarget===target).length;
   skill.weaponDamagePercent=Math.max(0,100-(Number(unit.sameTargetWeaponPenaltyPercent)||0)*Math.max(0,focusedCount-1));
   skill.actions=skill.actions.map(action=>action.rangeMode === "mainWeapon"
@@ -2053,8 +2062,58 @@ function applyHeal(healer, target, skill = getUnitSkill(healer, DEFAULT_HEAL_SKI
   applySkill(healer, target, skill);
 }
 
+const WEAPON_ATTACK_CYCLES = {
+  "skill_basic_oneHandMace": {
+    "every": 6,
+    "state": "stun",
+    "duration": 2
+  },
+  "skill_basic_twoHandMace": {
+    "every": 3,
+    "state": "stun",
+    "duration": 3
+  },
+  "skill_basic_oneHandAxe": {
+    "every": 6,
+    "state": "periodic",
+    "duration": 3,
+    "bleed": 33
+  },
+  "skill_basic_twoHandAxe": {
+    "every": 3,
+    "state": "periodic",
+    "duration": 2,
+    "bleed": 50
+  },
+  "skill_basic_dagger": {
+    "every": 6
+  },
+  "skill_basic_bow": {every:3,knockback:1},
+  "skill_basic_crossbow": {every:3,knockback:2},
+  "skill_basic_whip": {
+    "every": 5,
+    "state": "root",
+    "duration": 2
+  }
+};
+
+function prepareWeaponCycle(unit,skill) {
+  const cycle=WEAPON_ATTACK_CYCLES[skill.id];
+  if (!cycle || skill._weaponCyclePrepared) return skill;
+  const key=skill.id+":"+(skill._weaponSlot ?? "single");
+  unit.basicAttackCounts ??= {};
+  const count=unit.basicAttackCounts[key]=((unit.basicAttackCounts[key] ?? 0)+1)%cycle.every;
+  const result={...skill,_weaponCyclePrepared:true};
+  if (count===0) {
+    if (cycle.state || cycle.knockback) result._weaponHitEffect=cycle;
+    else result.weaponDamagePercent=(skill.weaponDamagePercent ?? 100)*2;
+  }
+  return result;
+}
+
 function prepareCountedBasicAttack(unit,skill) {
   if (skill?.slot !== "basic" || skill.triggered || skill._basicCyclePrepared) return skill;
+  skill=prepareWeaponCycle(unit,skill);
   const base=resolveSelectedSkillIds(unit.skillIds,unit.skillSelections).map(getSkillById)
     .find(passive=>passive?.slot === "passive" && passive.basicAttackCycle && !isUnitSkillDisabled(unit,passive));
   if (!base) return skill;
@@ -2505,6 +2564,7 @@ function resetGame() {
   if (typeof resetBattleRunes === "function") resetBattleRunes();
   isBattleRunning = false;
   gameSpeed = 1;
+  updateBattleSpeedButtons();
   resetBattlePlayback();
   playerSquad = [];
   enemySquad = [];

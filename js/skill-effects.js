@@ -1664,8 +1664,22 @@ function consumeNextSkillModifier(unit,modifier) {
   }
 }
 
-function consumeDamageImmunity(unit,periodic=false,damageType="") {
+function countShieldHit(unit) {
+  if (!unit.weaponAttacks?.some(weapon=>weapon.attackSkillId==="skill_basic_shield")) return;
+  unit.basicAttackCounts ??= {};
+  const hits=unit.basicAttackCounts.shieldHits=((unit.basicAttackCounts.shieldHits ?? 0)+1)%5;
+  if (hits) return;
+  const skill=getSkillById("skill_basic_shield");
+  if (!skill) return;
+  applyTimedEffectAction(unit,unit,{type:"add_buff",duration:2,effect:{
+    id:"weapon_shield_guard",name:"방패 방어",mode:"damage_immunity",polarity:"beneficial",
+    damageTypeFilter:"physical",uses:1,consumePeriodic:false
+  }},skill);
+}
+
+function consumeDamageImmunity(unit,periodic=false,damageType="",direct=true) {
   const effect=(unit.activeEffects ?? []).find(candidate => candidate.kind === "buff" && candidate.mode === "damage_immunity"
+    && (candidate.id!=="weapon_shield_guard" || direct)
     && (!candidate.damageTypeFilter || candidate.damageTypeFilter === damageType)
     && (candidate.usesRemaining == null || candidate.usesRemaining > 0) && (!periodic || candidate.consumePeriodic));
   if (!effect) return null;
@@ -1690,6 +1704,20 @@ subscribeBattleEvent("*",consumeEffectsForBattleEvent);
 // Temporary basic-hit states are owned by the buff; expiration/dispel removes the proc.
 function applyBasicHitStates(source,target,action,skill) {
   if (!source.alive || !target.alive || skill?.slot !== "basic" || skill.triggered || action.periodic || action.reflected || action.countered) return;
+  const cycle=skill._weaponHitEffect;
+  if (cycle?.knockback) {
+    applyActionMove(source,target,{type:"move",moveType:"Knockback",distance:cycle.knockback});
+  } else if (cycle) {
+    const {state,duration,bleed}=cycle;
+    const effect={id:skill.id+"_hit",name:bleed ? "출혈" : STATE_LABELS[state],state,
+      category:"physical",polarity:"harmful",dispellable:true};
+    if (bleed) {
+      effect.tags=["bleed"];
+      effect.periodic={type:"damage",interval:1,damageType:"physical",value:bleed,
+        coefficient:{type:"calculated",field:"atk",calc:"percent",value:bleed}};
+    }
+    applyTimedEffectAction(source,target,{type:"add_state",duration,effect},skill);
+  }
   for (const buff of [...(source.activeEffects ?? [])]) {
     if (!buff.basicHitState?.duration) continue;
     applyTimedEffectAction(source,target,{type:"add_state",duration:buff.basicHitState.duration,

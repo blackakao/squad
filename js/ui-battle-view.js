@@ -1,4 +1,26 @@
 // Browser battle presentation. Loaded after ui.js.
+function renderBattleWeaponStacks(unit) {
+  const weapons = unit?.weaponAttacks ?? [];
+  return weapons.map(weapon => {
+    const id = weapon.attackSkillId;
+    const cycle = WEAPON_ATTACK_CYCLES[id];
+    if (!cycle) return "";
+    // Single attacks omit _weaponSlot; independent attacks count per slot.
+    const key = id + ":" + (weapons.length > 1 ? weapon.slot : "single");
+    const count = unit.basicAttackCounts?.[key] ?? 0;
+    const skill = getSkillById(id);
+    const icon = safeCategoryIcon(skill?.icon);
+    const name = weapon.name || skill?.name || id;
+    const tooltip = escapeHtml(`${name} · 스택 ${count}/${cycle.every} · ${cycle.every - count}회 후 발동\n${skill?.description || ""}`.trim());
+    return `<span class="battle-skill-tooltip" data-status-key="weapon:${escapeHtml(weapon.slot)}" data-tooltip="${tooltip}" tabindex="0" aria-label="${tooltip}">
+      <span class="battle-skill-icon" aria-hidden="true">
+        ${icon ? `<img src="${escapeHtml(icon)}" alt="">` : `<span class="battle-skill-placeholder">${escapeHtml(weapon.weaponCategory ? getWeaponCategory(weapon.weaponCategory)?.label || name : name)}</span>`}
+        <span class="battle-skill-count">${count}/${cycle.every}</span>
+      </span>
+    </span>`;
+  }).join("");
+}
+
 function renderBattleSkillRow(unit) {
   if (typeof getSkillById !== "function") return "";
   const transform = (unit?.activeEffects ?? []).find(effect => effect.kind === "transform");
@@ -15,8 +37,9 @@ function renderBattleSkillRow(unit) {
     ...uniqueSkills.filter(skill => skill.slot === "active" && !isUltimateSkill(skill)).slice(0, 3),
     ...uniqueSkills.filter(isUltimateSkill).slice(0, 1)
   ];
-  if (!skills.length) return "";
-  return `<div class="battle-skill-row" aria-label="${escapeHtml(unit.name)} 장착 스킬">${skills.map(skill => {
+  const weaponStacks = renderBattleWeaponStacks(unit);
+  if (!skills.length && !weaponStacks) return "";
+  return `<div class="battle-skill-row" aria-label="${escapeHtml(unit.name)} 무기 및 장착 스킬">${weaponStacks}${skills.map(skill => {
     let remaining = Math.max(0, Number(unit.skillCooldowns?.[skill.id]) || 0);
     let total = Math.max(remaining, Number(unit.skillCooldownTotals?.[skill.id]) || 0);
     if (skill.basicAttackSkillId && getBasicAttackReplacement(unit)?.id === skill.basicAttackSkillId) {

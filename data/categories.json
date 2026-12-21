@@ -140,7 +140,7 @@
     "attackSpeed": 1.5,
     "castSpeed": 1,
     "attackType": "physical",
-    "slotType": "both"
+    "slotType": "mainOnly"
   },
   {
     "type": "weapon",

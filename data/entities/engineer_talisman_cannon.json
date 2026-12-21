@@ -1,10 +1,20 @@
 {
   "entityId": "engineer_talisman_cannon",
   "name": "부적포",
-  "role": "ranged",
   "description": "1초마다 연발 물리 공격을 하는 고정식 부적포.",
-  "icon": "assets/images/entities/갑사_부적포.png",
+  "mainSummon": false,
   "summonType": "temporary",
+  "entityGrade": 2,
+  "skillIds": [],
+  "basicAttackDisabled": false,
+  "ownerDiesOnDeath": false,
+  "receivedDamagePercent": 100,
+  "commandOnly": false,
+  "targetable": true,
+  "collidable": true,
+  "icon": "assets/images/entities/갑사_부적포.png",
+  "role": "ranged",
+  "ai": "stationary",
   "attackType": "physical",
   "attackSkillId": "",
   "tags": [
@@ -12,7 +22,6 @@
     "engineer",
     "artillery"
   ],
-  "ai": "stationary",
   "stats": {
     "hp": 200,
     "mp": 100,
@@ -24,6 +33,6 @@
     "speed": 0,
     "attackSpeed": 1,
     "castTime": 0,
-    "attackRange": 5
+    "attackRange": 10
   }
 }

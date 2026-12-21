@@ -29,7 +29,9 @@ function renderActionSkillName(id, savedName) {
   const localized = internal && /[가-힣]/.test(skill?.name ?? "")
     ? getSkillShortName(skill) + (internal[1] || "") : "";
   const name = localized || savedName || (basic ? "기본공격" : skill?.name || id);
-  return renderRecordImageName({name, icon: skill?.icon});
+  const label = renderRecordImageName({name, icon: skill?.icon});
+  const description = skill && getSkillDescription(skill).trim();
+  return description ? `<span title="${escapeHtml(description)}">${label}</span>` : label;
 }
 
 function openRecordImageEditor(kind, value = '', options = {}) {
