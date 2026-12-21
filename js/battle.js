@@ -325,6 +325,9 @@ function updateSummonLifetimes() {
   });
 }
 
+const ARMOR_MOVE_ST_MULTIPLIERS = new Map([
+  ["cloth", 1], ["leather", 2], ["chain", 3], ["plate", 5]
+]);
 const DEFAULT_ST_RULES = Object.freeze({
   movePerSecond: 1, attackCost: 10, exhaustedAt: 0, idlePerTick: 10 / 60,
   exhaustedPerSecond: 25, exhaustedPercent: 5, releasePercent: 60
@@ -367,7 +370,9 @@ function updateResources(stTicks = 1) {
     }
     if (unit.isMoving) {
       const beforeSt = unit.st;
-      const cost = stRules.movePerSecond * getMovementStCostPercent(unit) / 100 + getBattleFieldMovementStCostFlat(unit);
+      const armorMultiplier = ARMOR_MOVE_ST_MULTIPLIERS.get(unit.armorCategory) ?? 1;
+      const cost = stRules.movePerSecond * armorMultiplier * getMovementStCostPercent(unit) / 100
+        + getBattleFieldMovementStCostFlat(unit);
       unit.st = Math.max(0, beforeSt - Math.min(cost * getCombatStMultiplier(unit), getSpecialRule(unit)?.moveCap ?? Infinity) * seconds);
       recordStConsumption(unit, beforeSt - unit.st);
     }

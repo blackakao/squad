@@ -299,12 +299,13 @@
     <p>모든 전투 유닛에 공통 적용됩니다. 스킬별 비용은 바뀌지 않습니다.</p>
     <fieldset>
       <div class="st-rule-fields">
-        <label>이동 소모 (ST/초)<input name="movePerSecond" type="number" required min="0" step="any"></label>
+        <label>기본 이동 소모 (ST/초)<input name="movePerSecond" type="number" required min="0" step="any"></label>
         <label>물리 기본 공격 소모 (ST/회)<input name="attackCost" type="number" required min="0" step="any"></label>
         <label>지침 진입 (남은 ST 이하)<input name="exhaustedAt" type="number" required min="0" step="any"></label>
         <label>지침 해제 (최대 ST의 % 이상)<input name="releasePercent" type="number" required min="0" max="100" step="any"></label>
         <label>대기 회복 (ST/틱)<input name="idlePerTick" type="number" required min="0" step="any"></label>
       </div>
+      <p>이동 소모: 미착용·천 ×1, 가죽 ×2, 사슬 ×3, 판금 ×5. 혼합 착용 시 상의가 우선입니다.</p>
       <p>이동·행동하지 않은 틱에만 회복합니다. 전투 시간 1초는 60틱입니다.</p>
       <div class="st-rule-fields">
         <label>지침 회복 (ST/초)<input name="exhaustedPerSecond" type="number" required min="0" step="any"></label>
@@ -1147,7 +1148,7 @@
 <script src="js/team.js?v=20261220-selection-synergy-icons"></script>
 <script src="js/stats.js?v=20261221-st"></script>
 <script src="js/record.js?v=20261221-credit3"></script>
-<script src="js/battle.js?v=20261221-credit3"></script>
+<script src="js/battle.js?v=20261221-armor-st"></script>
 <script src="https://js.puter.com/v2/"></script>
 <script src="js/image-generator.js?v=20261005-image-actions"></script>
 <script src="js/icon-background.js?v=20261009"></script>

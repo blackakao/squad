@@ -5762,6 +5762,23 @@ test('cheer ST costs count basic independent and moving expenditure rather than 
  vm.runInContext('stRules={...stRules,movePerSecond:5}',e);e.MP_REGEN_PER_SECOND=0;s.isMoving=true;
  e.updateResources(60);assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],25);
 });
+test('armor scales base movement ST before field costs and the insole cap',()=>{
+ const e=cheerRedesign(),s=e.owner;
+ e.MP_REGEN_PER_SECOND=0;
+ function move(armorCategory) {
+   Object.assign(s,{armorCategory,maxSt:100,st:100,isMoving:true});
+   e.updateResources(60);
+   return 100-s.st;
+ }
+ for(const [armor,cost] of Object.entries({'':1,cloth:1,leather:2,chain:3,plate:5,unknown:1})) {
+   assert.equal(move(armor),cost,armor);
+ }
+ vm.runInContext('stRules={...stRules,movePerSecond:2}',e);
+ e.getBattleFieldMovementStCostFlat=()=>3;
+ assert.equal(move('plate'),13);
+ e.getSpecialRule=()=>({moveCap:1});
+ assert.equal(move('plate'),1);
+});
 test('custom ST rules apply to attacks, exhaustion, movement and idle ticks',()=>{
  const e=cheerRedesign(),s=e.owner;
  e.MP_REGEN_PER_SECOND=0;
