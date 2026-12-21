@@ -114,8 +114,7 @@ const SimulationPage = (() => {
           const uses = part.skillUsage[id] ?? 0;
           const damage = part.damageBySkill[id] ?? 0;
           const healing = part.healingBySkill[id] ?? 0;
-          const name = part.skillNames[id] || (id === '(basic)' ? '기본공격' : id);
-          return `<tr><th scope="row">${html(name)}</th><td>${number(uses)}</td><td>${number(uses/battles)}</td>
+          return `<tr><th scope="row">${renderActionSkillName(id, part.skillNames[id])}</th><td>${number(uses)}</td><td>${number(uses/battles)}</td>
             <td>${number(damage)}</td><td>${number(damage/battles)}</td><td>${number(healing)}</td>
             <td>${number(healing/battles)}</td><td>${bp(part.barrierBySkill[id])}</td></tr>`;
         }).join('');
@@ -198,17 +197,65 @@ const SimulationPage = (() => {
     }
     el('MatchupClass').addEventListener('change',detail);detail();
   }
+  function addAnalysisExport(id) {
+    const row=document.createElement('p');
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent='AI 분석 데이터 내보내기 (ZIP)';
+    row.append(button,' 실행 당시 정의와 집계 통계를 저장합니다. 외부 전송은 하지 않습니다.');
+    el('Result').prepend(row);
+    button.onclick=async () => {
+      button.disabled=true;
+      button.textContent='ZIP 생성 중…';
+      error(null);
+      try {
+        const response=await fetch(`/api/simulations/${encodeURIComponent(id)}/analysis`);
+        if(!response.ok || !response.headers.get('content-type')?.includes('application/zip'))
+          throw new Error('분석 파일을 받지 못했습니다. 서버 재시작 여부와 실행 기록을 확인하세요.');
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(await response.blob());
+        link.download=`balance-${id}.zip`;
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      } catch(cause) { if(selected===id) error(cause); }
+      finally { button.disabled=false;button.textContent='AI 분석 데이터 내보내기 (ZIP)'; }
+    };
+  }
   function renderResult() {
     if(result.focusPlan) {
       el('Result').innerHTML=SimulationFocusReport.render(result,identity)+`<p><a href="/api/simulations/${encodeURIComponent(selected)}/markdown" target="_blank" rel="noopener">보고서 Markdown</a> · <a href="/api/simulations/${encodeURIComponent(selected)}/json" target="_blank" rel="noopener">원본 JSON</a></p>`;
-      SimulationFocusReport.bind(el('Result'),result);tab('focus');return;
+      SimulationFocusReport.bind(el('Result'),result);addAnalysisExport(selected);tab('focus');return;
     }
     const s=result.summary;
     const recommendations=SimulationAnalysis.recommendCombinations(s,result.settings.minSamples,false);
     const synergyRows=s.synergies ?? [];
     const synergyWins=[...synergyRows].sort((a,b)=>b.winRate-a.winRate || b.battles-a.battles);
     const synergyLosses=[...synergyRows].sort((a,b)=>b.lossRate-a.lossRate || b.battles-a.battles);
-    const synergyName=c=>`${html(c.name)} (${number(c.count)}명)`;
+    function synergyName(row) {
+      const definition = synergiesJson.find(item => item.id === row.id);
+      const name = `${row.name} (${number(row.count)}명)`;
+      const lines = [name];
+      if (definition?.condition && Array.isArray(definition.thresholds)) {
+        const {type, value} = definition.condition;
+        const label = getSynergyConditionOptions(type).find(option => option.key === value)?.label || value;
+        const cumulative = definition.stacking === 'cumulative';
+        lines.push(`현재 설정 · ${cumulative ? '충족 단계 합산' : '최고 단계만 적용'}`);
+        lines.push(`적용 조건: ${type === 'role' ? '계열' : '진영'} · ${label}`);
+        const tiers = [...definition.thresholds].sort((a,b) => a.count - b.count);
+        for (const tier of tiers) {
+          const marker = tier.count === row.count ? '▶ ' : '';
+          lines.push(`${marker}${tier.count}명 이상: ${synergyEffectsText(tier.effects || [])}`);
+        }
+        if (!tiers.some(tier => tier.count === row.count)) lines.push('기록 당시 단계가 현재 설정에 없습니다.');
+      } else {
+        lines.push('현재 등록된 시너지 정보가 없습니다.');
+      }
+      const tooltip = html(lines.join('\n'));
+      return `<span class="simulation-synergy" tabindex="0" data-tooltip="${tooltip}" aria-label="${tooltip}"
+        onmouseenter="showCharacterSkillValueTooltip(this)" onmouseleave="hideCharacterSkillValueTooltip()"
+        onfocus="showCharacterSkillValueTooltip(this)" onblur="hideCharacterSkillValueTooltip()"
+        onkeydown="if(event.key==='Escape') hideCharacterSkillValueTooltip()">${renderRecordImageName({name, icon:definition?.icon})}</span>`;
+    }
     const synergyTable=(rows,loss=false)=>rows.length ? `<div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>시너지</th><th>출전</th><th>승/패</th><th>${loss?'패배율':'승률'}</th><th>표본</th></tr></thead><tbody>${rows.slice(0,5).map(c=>`<tr><th>${synergyName(c)}</th><td>${number(c.battles)}</td><td>${c.wins}/${c.losses}</td><td>${number(loss?c.lossRate:c.winRate)}%</td><td>${c.lowSample?'부족':'충족'}</td></tr>`).join('')}</tbody></table></div>` : `<p>${s.synergyRecordedBattles?'발동한 시너지가 없습니다.':'시너지 집계 정보가 없는 기록입니다. 새 테스트부터 표시됩니다.'}</p>`;
     const roster=new Map(s.characters.map(c=>[c.characterId,c]));
     const teamName=team=>{
@@ -236,6 +283,7 @@ const SimulationPage = (() => {
       <section><h5>밸런스 의견 · 로컬 자동 요약</h5><p class="simulation-note">선택한 기록의 통계를 설명하는 규칙 기반 요약입니다. 생성형 AI 호출·외부 전송·토큰 사용이 없습니다. ${html(labels[result.status || 'COMPLETED'])} 기록의 완료된 전투만 분석합니다. 목표 미정 항목은 적정성을 판정하지 않습니다.</p><ul>${SimulationAnalysis.summarize(s,false).map(line=>`<li>${html(line)}</li>`).join('')}</ul></section>
       <details><summary>조합별 결과 (${s.combinations.length}개)</summary><p class="simulation-note">같은 구성원으로 이루어진 팀을 하나의 조합으로 집계합니다. 승률은 해당 조합이 만난 모든 상대에 대한 결과입니다. 팀 인원이 많으면 같은 조합의 반복 표본이 적을 수 있으므로 표본 수를 함께 확인하세요.</p><div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>조합</th><th>전투 수</th><th>승</th><th>패</th><th>승률</th><th>표본</th></tr></thead><tbody>${s.combinations.map(c=>`<tr><th>${teamName(c)}</th><td>${c.battles}</td><td>${c.wins}</td><td>${c.losses}</td><td>${number(c.winRate)}%</td><td>${c.lowSample?'표본 부족':'충족'}</td></tr>`).join('')}</tbody></table></div></details>
       <details class="simulation-metadata"><summary>실행 데이터·원본</summary><p>데이터 SHA-256: ${html(result.dataHash)}<br>엔진 SHA-256: ${html(result.engineHash)}<br>Git: ${html(result.gitRevision)} · Node: ${html(result.nodeVersion)}<br>전장: ${result.settings.width} × ${result.settings.height} · 제한 ${result.settings.maxSeconds}초</p><a target="_blank" rel="noopener" href="/api/simulations/${encodeURIComponent(selected)}/json">원본 JSON</a> · <a target="_blank" rel="noopener" href="/api/simulations/${encodeURIComponent(selected)}/markdown">Markdown 보고서</a></details>`;
+    addAnalysisExport(selected);
     renderTable();
     renderMatchups();
     el('Result').querySelectorAll('[data-sort]').forEach(button=>button.addEventListener('click',()=>sort(button.dataset.sort)));

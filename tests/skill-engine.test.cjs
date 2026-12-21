@@ -1814,6 +1814,84 @@ test('jester registered skills are executable and assigned without equipping rea
   assert.equal(normalized.find(s=>s.id===e.jester('spring_reaction').id).actions[0].distanceByArmor.chain,8);
 });
 
+test('contribution v3 allocates stacked bonuses, capped damage and healing without rewriting events',()=>{
+  const e=engine(),a=unit(e),b=unit(e),actor=unit(e),target=unit(e,'enemy'),ally=unit(e);
+  const buff=(caster,id,stat,mode,value,recipient=actor)=>e.applyTimedEffectAction(caster,recipient,
+    e.normalizeSkillAction({type:'add_buff',duration:10,effect:{id,name:id,stat,mode,value}}),{id,name:id});
+  buff(a,'flat','atk','flat',2);
+  buff(b,'percent','atk','percent',10);
+  const amount=(field)=>[{type:'calculated',field,calc:'percent',value:100}];
+  const hit=()=>e.applyActionDamage(actor,target,{type:'deal_damage',damageType:'fixed',coefficients:amount('atk')},{id:'strike'});
+  const total=u=>e.getBattleContribution(u).total;
+  assert.equal(hit(),13);
+  assert.equal(total(actor).damageBySkill.strike,10);
+  assert.equal(total(a).damageBySkill.flat,2);
+  assert.equal(total(b).damageBySkill.percent,1);
+  assert.equal(e.getBattleEvents('hit')[0].amount,13);
+  target.bp=5;
+  assert.equal(hit(),5);
+  assert.equal(total(actor).damageDealt,15);
+  assert.equal(total(a).damageDealt,2);
+  buff(a,'magic','magic','percent',50);
+  ally.hp=75;
+  const heal=()=>e.applyActionHeal(actor,ally,{healResource:'HP',coefficients:amount('magic')},{id:'heal'});
+  assert.equal(heal(),25);
+  assert(Math.abs(total(a).healingBySkill.magic-5)<1e-9);
+  assert(Math.abs(total(actor).healingBySkill.heal-20)<1e-9);
+  actor.activeEffects=[];e.recalculateBattleBuffs(actor);
+  buff(b,'received','magic','received_healing_percent',150,ally);
+  ally.hp=50;
+  assert.equal(heal(),30);
+  assert(Math.abs(total(b).healingBySkill.received-10)<1e-9);
+  assert(Math.abs(total(actor).healingDone-40)<1e-9);
+  assert(Math.abs(actor.stats.heal-40)<1e-9);
+  assert.equal(total(actor).damageBySkill.flat,undefined);
+});
+
+test('contribution v3 credits echo, reflection and marionette commands to their actual providers',()=>{
+  const e=engine(),caster=unit(e),actor=unit(e),enemy=unit(e,'enemy',105);
+  const total=u=>e.getBattleContribution(u).total;
+  const buff=(id,recipient,config)=>e.applyTimedEffectAction(caster,recipient,
+    e.normalizeSkillAction({type:'add_buff',duration:8,effect:{id,name:id,...config}}),{id,name:id});
+  buff('passion',actor,{mode:'basic_echo',value:100,echoHealPercent:0});
+  const attack={type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:10}]};
+  e.applyActionDamage(actor,enemy,attack,{id:'basic',slot:'basic'});
+  assert.equal(total(actor).damageDealt,10);
+  assert.equal(total(caster).damageBySkill.passion,10);
+  assert.equal(total(actor).damageBySkill.passion,undefined);
+  buff('reflect',actor,{mode:'damage_reflect',reflectPercent:50,reflectScope:'all'});
+  e.applyActionDamage(enemy,actor,attack,{id:'attack',slot:'basic'});
+  assert.equal(total(caster).damageBySkill.reflect,5);
+  buff('marionette',enemy,{puppetLink:true,mode:'flat',stat:'atk',value:0});
+  const command={...attack,_origin:enemy,summonCommand:'attack',rangeMode:'custom',rangeValue:10};
+  assert(e.applySummonCommand(caster,actor,command,{id:'doll',name:'악귀공격'}));
+  assert.equal(total(caster).damageBySkill.doll,10);
+  assert.equal(total(enemy).damageBySkill.doll,undefined);
+  assert.equal(total(caster).skillUsage.doll,undefined);
+  e.executePuppetDance(caster,{id:'dance',name:'인형의 춤'});
+  assert.equal(total(enemy).damageBySkill.dance,undefined);
+  assert(total(caster).damageBySkill.dance>8);
+});
+
+test('contribution v3 uses actual capped healing and splits damage amplification without duplication',()=>{
+  const e=engine(),a=unit(e),b=unit(e),actor=unit(e),target=unit(e,'enemy');
+  const buff=(caster,id,recipient,mode,value)=>e.applyTimedEffectAction(caster,recipient,
+    e.normalizeSkillAction({type:'add_buff',duration:5,effect:{id,mode,value,stat:'magic'}}),{id,name:id});
+  buff(a,'amp1',target,'received_damage_percent',150);
+  buff(b,'amp2',target,'received_damage_percent',150);
+  const hit=e.applyActionDamage(actor,target,{type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:20}]},{id:'basic'});
+  const total=u=>e.getBattleContribution(u).total;
+  assert.equal(hit,45);
+  assert(Math.abs(total(a).damageBySkill.amp1-12.5)<1e-9);
+  assert(Math.abs(total(b).damageBySkill.amp2-12.5)<1e-9);
+  assert(Math.abs(total(actor).damageDealt-20)<1e-9);
+  buff(a,'support',actor,'percent',100);
+  actor.hp=95;
+  e.applyActionHeal(actor,actor,{healResource:'HP',coefficients:[{type:'calculated',field:'magic',calc:'percent',value:100}]},{id:'heal'});
+  assert.equal(total(actor).healingDone,5);
+  assert.equal(total(a).healingDone,0);
+});
+
 test('contribution v2 credits only consumed BP to each shield caster and intrinsic owner',()=>{
   const e=engine(),caster=unit(e),other=unit(e),target=unit(e),enemy=unit(e,'enemy');
   const shield=(id,value)=>e.normalizeSkillAction({type:'add_buff',target:'self',duration:1,effect:{id,mode:'barrier',barrierMode:'fixed',value}});
@@ -2387,7 +2465,7 @@ function engine() {
     window: {}, performance, structuredClone, playerSquad: [], enemySquad: [], projectiles: [],
     BASE_ATTACK_COOLDOWN: 60, ATTACK_RANGE_UNIT: 10, COLLISION_DISTANCE: 20, UNIT_RADIUS: 5, PROJECTILE_SPEED: 1000,
     ROLE_STATS:{melee:{speedMultiplier:1},ranged:{speedMultiplier:1},healer:{speedMultiplier:1},tank:{speedMultiplier:1}},EXHAUSTED_MOVE_MULTIPLIER:.5,
-    canvas: {width: 1000, height: 1000}, DEFAULT_RESOURCE_VALUE: 100, MP_ACTION_COST:5, ST_PHYSICAL_ATTACK_COST:10,
+    canvas: {width: 1000, height: 1000}, DEFAULT_RESOURCE_VALUE: 100, MP_ACTION_COST:5, lastResourceUpdateAt:null,
     EFFECT_DURATION: 5, skillsJson: [],
     createStats: () => ({damage: 0, taken: 0, heal: 0}),
     getCastDuration: unit => unit.castSpeed * 60,
@@ -5678,11 +5756,26 @@ test('cheer initial stacks apply once and rest selection recovers two hundred wi
  e.resetUnitForBattle(s);assert.equal(Object.keys(s.stConsumptionProgress).length,0);
 });
 test('cheer ST costs count basic independent and moving expenditure rather than enemy drains',()=>{
- const e=cheerRedesign(),s=e.owner;s.role='melee';s.attackType='physical';e.isPhysicalAttackUnit=u=>u.attackType==='physical';e.ST_PHYSICAL_ATTACK_COST=10;e.spendStForPhysicalAttack(s);assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],10);
+ const e=cheerRedesign(),s=e.owner;s.role='melee';s.attackType='physical';e.isPhysicalAttackUnit=u=>u.attackType==='physical';e.spendStForPhysicalAttack(s);assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],10);
  e.spendIndependentWeaponCost(s,{attackType:'physical'});assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],20);
  e.applyActionResourceDrain(unit(e,'enemy',110),s,{drainResource:'ST',coefficients:[{type:'fixed',value:5}]});assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],20);
- e.ST_MOVE_COST_PER_SECOND=5;e.ST_EXHAUSTED_MIN_RECOVERY_RATIO=.1;e.ST_EXHAUSTED_REGEN_RATIO_PER_SECOND=0;e.ST_EXHAUSTED_REGEN_FLAT_PER_SECOND=0;e.ST_IDLE_REGEN_PER_SECOND=0;e.MP_REGEN_PER_SECOND=0;s.isMoving=true;
- vm.runInContext('lastResourceUpdateAt=Date.now()-1000',e);e.updateResources();assert(s.stConsumptionProgress[e.cheer('positive_energy').id]>24);
+ vm.runInContext('stRules={...stRules,movePerSecond:5}',e);e.MP_REGEN_PER_SECOND=0;s.isMoving=true;
+ e.updateResources(60);assert.equal(s.stConsumptionProgress[e.cheer('positive_energy').id],25);
+});
+test('custom ST rules apply to attacks, exhaustion, movement and idle ticks',()=>{
+ const e=cheerRedesign(),s=e.owner;
+ e.MP_REGEN_PER_SECOND=0;
+ vm.runInContext('stRules=normalizeStRules([{attackCost:7,movePerSecond:6,exhaustedAt:10,releasePercent:40,idlePerTick:2,exhaustedPerSecond:20,exhaustedPercent:10}])',e);
+ s.maxSt=100;s.st=17;
+ e.spendIndependentWeaponCost(s,{attackType:'physical'});
+ assert.equal(s.st,10);assert.equal(s.exhausted,true);
+ e.updateResources(60);assert.equal(s.st,40);assert.equal(s.exhausted,false);
+ e.updateResources();assert.equal(s.st,42);
+ s.isMoving=true;e.updateResources(60);assert.equal(s.st,36);
+ s.didAct=true;e.updateResources();assert.equal(s.st,36);
+ e.spend(26);assert.equal(s.st,10);assert.equal(s.exhausted,true);
+ vm.runInContext('stRules={...stRules,exhaustedAt:100}',e);
+ s.st=99;e.updateResources(60);assert.equal(s.st,100);assert.equal(s.exhausted,false);
 });
 test('cheer ultimate interrupts active basic and independent casts shields allies and silences enemies once',()=>{
  const e=cheerRedesign(),s=e.owner,a=unit(e,'player',120),t=unit(e,'enemy',130),far=unit(e,'enemy',201);s.maxHp=s.hp=1000;t.weaponAttackStates=[{castTimer:30,target:s,cooldown:0}];
@@ -6621,8 +6714,50 @@ test('duke ultimate real cast chooses nearest enemy and applies HP ceiling on co
 
 test('common item skills split physical magic and healing and default weapons retain their damage type',()=>{
  const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
- const group=e.skillsJson.filter(skill=>skill.className==='공용/아이템');assert.equal(group.length,3);assert.deepEqual(Array.from(group,skill=>skill.name).sort(),['기본회복','마법공격','물리공격'].sort());
+ const group=e.skillsJson.filter(skill=>skill.className==='공용/아이템' && skill.slot==='basic');assert.equal(group.length,3);assert.deepEqual(Array.from(group,skill=>skill.name).sort(),['기본회복','마법공격','물리공격'].sort());
  const source=unit(e);source.attackType='physical';assert.equal(e.getUnitSkill(source).id,'skill_basic_weapon_attack');assert.equal(e.getUnitSkill(source).actions[0].damageType,'physical');
  source.attackType='magic';assert.equal(e.getUnitSkill(source).id,'skill_basic_magic_attack');assert.equal(e.getUnitSkill(source).actions[0].coefficients[0].field,'magic');
  source.attackSkillId='skill_basic_heal';assert.equal(e.getUnitSkill(source).id,'skill_basic_heal');
+});
+
+test('special equipment: linked passives, ultimate window, exhaustion and basic costs',()=>{
+  const e=engine(), u=unit(e);
+  e.skillsJson=e.normalizeSkillJson(require('../data/skills.json'));
+  const equip=key=>{
+    const item=require('../data/items.json').find(row=>row.id==='item_special_'+key);
+    assert.equal(item.slot,'special');
+    u.specialSkillId=item.attackSkillId;
+    assert.ok(e.getSkillById(u.specialSkillId).specialEquipment);
+  };
+  equip('cheat_sheet');
+  e.triggerSpecialCastBonus(u,{slot:'active'});
+  assert.equal(e.getPreInstantCastSeconds(u,{castTime:2}),2);
+  e.triggerSpecialCastBonus(u,{slot:'ultimate'});
+  assert.equal(e.getPreInstantCastSeconds(u,{castTime:2}),1);
+  vm.runInContext('combatEventTick+=600',e);
+  assert.equal(e.getPreInstantCastSeconds(u,{castTime:2}),2);
+  equip('energy_drink');
+  u.st=0;
+  e.recordStConsumption(u,10);
+  assert.equal(u.st,80);
+  assert.equal(u.exhausted,false);
+  u.st=0;
+  e.recordStConsumption(u,80);
+  assert.equal(u.st,0);
+  assert.equal(u.exhausted,true);
+  e.MP_REGEN_PER_SECOND=0;
+  equip('insoles');
+  u.exhausted=false;u.st=100;u.isMoving=true;
+  vm.runInContext('stRules=normalizeStRules([{movePerSecond:5}])',e);
+  e.updateResources(60);
+  assert.equal(u.st,99);
+  equip('elbow_guard');
+  e.isPhysicalAttackUnit=()=>true;
+  u.st=8;
+  assert.ok(e.hasEnoughStForPhysicalAttack(u));
+  assert.ok(e.canPayIndependentWeaponCost(u,{attackType:'physical'}));
+  e.spendStForPhysicalAttack(u);
+  assert.equal(u.st,0);
+  u.runtimeRuleOverrides=[{disableEquipmentEffects:true}];
+  assert.equal(e.getBasicAttackStCost(u),10);
 });

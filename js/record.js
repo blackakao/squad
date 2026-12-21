@@ -133,7 +133,7 @@ function renderContributionActions(part) {
   const ids = [...new Set(['skillUsage','damageBySkill','healingBySkill'].flatMap(key=>Object.keys(part[key] ?? {})))];
   if (!ids.length) return '';
   const value = (key,id) => Number(part[key]?.[id]) || 0;
-  return `<table><thead><tr><th>행동</th><th>수행 횟수</th><th>피해</th><th>치유 (BP 포함)</th><th>BP 흡수</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${escapeHtml(part.skillNames?.[id] || (id === '(basic)' ? '기본공격' : id))}</td><td>${value('skillUsage',id)}</td><td>${value('damageBySkill',id).toFixed(1)}</td><td>${value('healingBySkill',id).toFixed(1)}</td><td>${value('barrierBySkill',id).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
+  return `<table><thead><tr><th>행동</th><th>수행 횟수</th><th>피해</th><th>치유 (BP 포함)</th><th>BP 흡수</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${renderActionSkillName(id, part.skillNames?.[id])}</td><td>${value('skillUsage',id)}</td><td>${value('damageBySkill',id).toFixed(1)}</td><td>${value('healingBySkill',id).toFixed(1)}</td><td>${value('barrierBySkill',id).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function toggleRecordContribution(button) {
@@ -288,7 +288,7 @@ function createBattleRecord(result) {
   const durationSeconds = combatEventTick / 60;
 
   return {
-    contributionVersion:2,
+    contributionVersion:3,
     battleAt: battleStartedAtText || new Date().toISOString(),
     result,
     playerMembers: createRecordMembers(getOriginalBattleSquad("player"), durationSeconds),

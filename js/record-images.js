@@ -21,6 +21,17 @@ function renderRecordImageName(record) {
   return `<span class="record-image-name">${path ? `<img class="record-image-thumb" src="${escapeHtml(path)}" alt="" loading="lazy" onerror="this.hidden=true">` : ''}<span>${escapeHtml(record?.name || '')}</span></span>`;
 }
 
+function renderActionSkillName(id, savedName) {
+  const basic = id === "(basic)";
+  const skill = getSkillById(basic ? DEFAULT_ATTACK_SKILL_ID : id);
+  // Some passive and periodic events store the effect key instead of the skill label.
+  const internal = String(savedName ?? "").trim().match(/^[a-z][a-z0-9_]*(\s*\([^)]*\))?$/);
+  const localized = internal && /[가-힣]/.test(skill?.name ?? "")
+    ? getSkillShortName(skill) + (internal[1] || "") : "";
+  const name = localized || savedName || (basic ? "기본공격" : skill?.name || id);
+  return renderRecordImageName({name, icon: skill?.icon});
+}
+
 function openRecordImageEditor(kind, value = '', options = {}) {
   const validate = options.validate || recordImagePath;
   const host = document.getElementById(`${kind}ImageEditor`);

@@ -145,6 +145,8 @@ class SimulationJobs:
     def _snapshot(self):
         data = {name: read_json(self.data_dir / (name + ".json")) for name in
                 ("characters", "categories", "items", "skills", "factions", "teams")}
+        st_rules = self.data_dir / "st-rules.json"
+        data["stRules"] = read_json(st_rules) if st_rules.exists() else []
         rules = self.data_dir / "stat-rules.json"
         data["statRules"] = read_json(rules) if rules.exists() else []
         data["synergies"] = read_json(self.data_dir / "synergies.json") if (self.data_dir / "synergies.json").exists() else []
@@ -396,6 +398,18 @@ class SimulationJobs:
         if not path.is_file():
             raise SimulationError("결과 파일이 아직 없거나 생성되지 않았습니다.", 404)
         return path
+
+    def export_analysis(self, job_id):
+        from simulation_export import analysis_zip
+        path = self.file(job_id, "json")
+        request = path.with_name("request.json")
+        if job_id in self.jobs and request.is_file() and path.with_name("summary.json").is_file():
+            run = read_run(path)
+            snapshot = read_json(request).get("inputSnapshot")
+        else:
+            run = read_json(path)
+            snapshot = run.get("inputSnapshot")
+        return analysis_zip(job_id, run, snapshot or {})
 
     def result(self, job_id):
         path = self.file(job_id, "json")

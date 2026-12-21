@@ -427,7 +427,7 @@ function applyMarkedLinkDamage(unit,amount,healing=false) {
     const percent=healing ? effect.markHealingLinkPercent : effect.value;
     if (!(percent>0) || !marked.alive) continue;
     applyActionDamage(unit,marked,{type:"deal_damage",damageType:"fixed",settledDamage:true,damageLinked:true,coefficients:[{type:"fixed",value:amount*percent/100}]},
-      {id:effect.skillId,name:effect.name,triggered:true});
+      creditEffectReaction({id:effect.skillId,name:effect.name,triggered:true},effect));
   }
 }
 
@@ -787,6 +787,7 @@ function applyPassiveStatConversion(unit) {
   const targetValue=Math.max(0,Number(unit[rule.target]) || 0);
   unit.passiveStatConversionState={source:rule.source,target:rule.target,sourceValue,targetValue};
   unit[rule.target]=targetValue+sourceValue*rule.percent/100;
+  convertStatCredit(unit,rule.source,rule.target,rule.percent/100,rule.consumeSource);
   if (rule.consumeSource) unit[rule.source]=0;
 }
 
@@ -820,7 +821,7 @@ function restorePassiveResourceConversion(unit) {
 
 // Use the same stepped stack calculation for combat and attribute bonuses.
 function getEffectStackBonuses(effect) {
-  return (effect.stackBonuses ?? []).filter(bonus=>effect.stacks>=bonus.minStacks).map(bonus=>({...bonus,
+  return (effect.stackBonuses ?? []).filter(bonus=>effect.stacks>=bonus.minStacks).map(bonus=>({...bonus,casterId:effect.casterId,skillId:effect.skillId,
     stacks:bonus.perNStacks>0 ? Math.floor(effect.stacks/bonus.perNStacks) : bonus.perStack ? effect.stacks : 1}));
 }
 
@@ -865,7 +866,7 @@ function applyBarrierBreakReaction(defender,attacker,action,effects) {
     const reaction=getSkillById(effect.breakSkillId);
     if (!reaction || !isSkillExecutable(reaction) || isUnitSkillDisabled(defender,reaction)) continue;
     publishBattleEvents([{type:"barrier_break",source:defender,target:attacker,skill:reaction,reason:effect.name}]);
-    applySkill(defender,attacker,{...reaction,triggered:true});
+    applySkill(defender,attacker,creditEffectReaction({...reaction,triggered:true},effect));
   }
 }
 
@@ -891,6 +892,13 @@ function updateAttributeBuffs(unit,restoreOnly=false) {
   const base={...(unit.attributes ?? {})},next={...base};
   for (const effect of effects) next[effect.stat]=Math.max(0,(Number(next[effect.stat]) || 0)+effect.value*(effect.stacks ?? 1));
   const before=getStatAbilityBonus(base),after=getStatAbilityBonus(next);
+  for (const effect of effects) {
+    if (!effectCredit(effect)) continue;
+    const amount=effect.value*(effect.stacks ?? 1);
+    trackStatCredit(unit,effect,effect.stat,amount);
+    const without=getStatAbilityBonus({...next,[effect.stat]:Math.max(0,next[effect.stat]-amount)});
+    for (const key of Object.keys(after)) trackStatCredit(unit,effect,key,after[key]-without[key]);
+  }
   const delta=Object.fromEntries(Object.keys(after).map(key=>[key,after[key]-before[key]]).filter(([,value])=>value));
   applyDelta(delta,1);unit.attributes=next;unit.attributeBuffState={base,delta};
   unit.hp=Math.min(unit.hp,unit.maxHp);unit.mp=Math.min(unit.mp,unit.maxMp);unit.st=Math.min(unit.st,unit.maxSt);
@@ -1009,6 +1017,7 @@ function syncTemporaryAllegiance(unit) {
 }
 
 function recalculateBattleBuffs(unit) {
+  statCredits.delete(unit);
   if (unit.soulBaseRange != null) {unit.attackRange=unit.soulBaseRange;unit.soulBaseRange=null;}
   if (unit.soulBodyBaseSpeed != null) {unit.speed=unit.soulBodyBaseSpeed;unit.soulBodyBaseSpeed=null;}
   if (unit.soulBodyBaseAtk != null) {unit.atk=unit.soulBodyBaseAtk;unit.soulBodyBaseAtk=null;}
@@ -1070,11 +1079,26 @@ function recalculateBattleBuffs(unit) {
       continue;
     }
     const override=[...current].reverse().find(effect=>effect.mode === "override");
-    const delta = current.reduce((sum,effect) => sum + (effect.mode === "flat" ? effect.stacks * effect.value
-      : effect.mode === "percent" ? effect.stacks * effect.value * base.value / 100
-      : effect.mode === "convert" ? effect.stacks * effect.value * effect.conversionBase / 100 : 0),0);
+    if (override) {
+      const prior=statCredits.get(unit);
+      if (prior) statCredits.set(unit,prior.filter(c=>c.field!==stat));
+      trackStatCredit(unit,override,stat,override.value-base.value);
+    }
+    const delta = current.reduce((sum,effect) => {
+      const change=effect.mode === "flat" ? effect.stacks * effect.value
+        : effect.mode === "percent" ? effect.stacks * effect.value * base.value / 100
+        : effect.mode === "convert" ? effect.stacks * effect.value * effect.conversionBase / 100 : 0;
+      if (!override) trackStatCredit(unit,effect,stat,change);
+      return sum+change;
+    },0);
     const value=override ? override.value : (base.value + delta)/(stat === "attackSpeed" ? unit.effectAttackRateMultiplier : 1);
     unit[stat] = Math.max(stat === "attackSpeed" ? 0.1 : stat === "attackRange" ? 1 : stat === "resistance" && unit.allowNegativeResistance ? -Infinity : 0,value);
+    // A reduction past zero cannot amplify damage beyond the effective loss.
+    if (value<unit[stat] && (stat==="defense" || stat==="resistance")) {
+      const reductions=statCredits.get(unit)?.filter(c=>c.field===stat && c.delta<0) ?? [];
+      const loss=reductions.reduce((n,c)=>n-c.delta,0);
+      for (const c of reductions) c.delta*=Math.max(0,1-(unit[stat]-value)/loss);
+    }
   }
   if (unit.maxHp !== previousMaxHp) unit.hp=unit.maxHp > previousMaxHp && !isPuppetActor(unit)
     ? Math.min(unit.maxHp,Math.max(0,Number(unit.hp) || 0)+(unit.maxHp-previousMaxHp))
@@ -1084,6 +1108,9 @@ function recalculateBattleBuffs(unit) {
   if (hasSpellbladeHarmony(unit)) {
     const atk=unit.atk,magic=unit.magic,percent=hasSpellbladeOption(unit,"balance") ? .25 : .15;
     unit.spellbladeUnscaled={atk,magic};unit.atk=atk+magic*percent;unit.magic=magic+atk*percent;
+    const stats=statCredits.get(unit);
+    if (stats) statCredits.set(unit,stats.concat(stats.filter(c=>c.field==="atk" || c.field==="magic")
+      .map(c=>({...c,field:c.field==="atk"?"magic":"atk",delta:c.delta*percent}))));
   }
   if (isNewSoulReaper(unit) && !getLifeCycleForm(unit)) {unit.soulBodyBaseAtk=unit.atk;unit.atk+=50;if(hasSoulOption(unit,"battle_maniac")){unit.soulBodyBaseSpeed=unit.speed;unit.speed*=1.1;}}
   if(isNewSoulReaper(unit) && getLifeCycleForm(unit)){unit.soulBaseRange=unit.attackRange;unit.attackRange=5;}
@@ -1091,6 +1118,7 @@ function recalculateBattleBuffs(unit) {
   if (unit.companionAttackMultiplier != null) {
     unit.companionUnscaledAttack=unit.atk;
     unit.atk*=unit.companionAttackMultiplier;
+    convertStatCredit(unit,"atk","atk",unit.companionAttackMultiplier,true);
   }
   if (unit.lockedMovementSpeed != null) unit.speed=Math.min(Number(unit.speed) || 0,unit.lockedMovementSpeed);
   if (getLifeCycleForm(unit) && !isNewSoulReaper(unit)) unit.hp=0;
@@ -1284,6 +1312,8 @@ function applyTimedEffectAction(source,target,action,skill,execution=null) {
   }
   if (existing) Object.assign(existing,instance);
   else target.activeEffects.push(instance);
+  rememberEffectCredit(existing ?? instance,source,skill);
+  if (periodicCoefficient?.type==="calculated") periodicCredits.set(existing ?? instance,statCredits.get(source) ?? []);
   if (config.mode === "barrier") barrierContributionSources.set(existing ?? instance,{source,skillId:skill?.id,skillName:skill?.name});
   if(action.type === "add_buff") tabooBuffCourtesy(source,target,action,skill);
   if (config.mode === "disguise") {
@@ -1316,7 +1346,8 @@ function applyMeleeReaction(defender, attacker, action, skill, effects) {
     const remaining=(effect.remainingTicks ?? 0)/BASE_ATTACK_COOLDOWN;
     if (effect.reactionOnce) {defender.activeEffects=defender.activeEffects.filter(candidate=>candidate!==effect);recalculateBattleBuffs(defender);}
     const runtime=getRuntimeSelectionSkill(defender,getRuntimeItemSkill(defender,reaction));
-    applySkill(defender,attacker,{...runtime,triggered:true,actions:runtime.actions.map(action=>effect.reactionInheritRemaining && action.duration>0 ? {...action,duration:remaining} : action)});
+    const reactionSkill={...runtime,triggered:true,actions:runtime.actions.map(action=>effect.reactionInheritRemaining && action.duration>0 ? {...action,duration:remaining} : action)};
+    applySkill(defender,attacker,creditEffectReaction(reactionSkill,effect));
   }
 }
 
@@ -1332,6 +1363,11 @@ function applyPeriodicEffect(target,effect) {
   const base=Number(effect.periodicSourceBase) || 0;
   const amount=(coefficient.type === "fixed" ? inputValue : coefficient.calc === "percent" ? base*inputValue/100 : base+inputValue) * effect.stacks;
   const action = {coefficients:[{type:"fixed",value:amount}],damageType:periodic.damageType,healResource:periodic.resource,periodic:true};
+  const stats=periodicCredits.get(effect);
+  if (stats && coefficient.type==="calculated") {
+    periodicCredits.set(action,{stats,coefficients:[{...coefficient,calc:"percent",
+      value:(coefficient.calc==="percent"?inputValue:100)*effect.stacks}]});
+  }
   const skill = {id:effect.skillId,name:`${effect.name} (주기)`,triggered:effect.triggered};
   if (periodic.type === "interrupt") {
     interruptBattleCast(target,effect.name);
@@ -1469,6 +1505,7 @@ function applyBasicEcho(attacker,target,action,skill,actual) {
   for (const buff of buffs) {
     const caster=[...playerSquad,...enemySquad].find(unit=>unit.effectCasterId === buff.casterId) ?? attacker;
     const proc={id:buff.skillId,name:buff.name,slot:"passive",triggered:true};
+    creditEffectReaction(proc,buff);
     const extra=target.alive && skill.slot === "basic" && !action.periodic ? applyActionDamage(attacker,target,{type:"deal_damage",target:"enemy",damageType:"fixed",settledDamage:true,
       coefficients:[{type:"fixed",value:actual*buff.value/100}]},proc) : 0;
     if (attacker.alive) applyActionHeal(caster,attacker,{healResource:"HP",coefficients:[{type:"fixed",value:(actual+extra)*buff.echoHealPercent/100}]},proc);
@@ -1712,7 +1749,8 @@ function executePuppetDance(owner,skill) {
     if (!owner.alive || !actor.alive) continue;
     const enemies=(actor.side === "enemy" ? playerSquad : enemySquad).filter(unit=>unit.alive && distance(actor,unit)<=4*ATTACK_RANGE_UNIT);
     let damage=0;
-    for (const target of enemies) if (actor.alive) damage+=applyActionDamage(actor,target,{type:"deal_damage",area:4,damageType:"physical",coefficients:[{type:"calculated",field:"atk",calc:"percent",value:80}]},{...skill,triggered:true});
+    const command=puppetCommandSkill(owner,actor,skill);
+    for (const target of enemies) if (actor.alive) damage+=applyActionDamage(actor,target,{type:"deal_damage",area:4,damageType:"physical",coefficients:[{type:"calculated",field:"atk",calc:"percent",value:80}]},command);
     const allies=getActiveBattleEntities(owner.side === "enemy" ? enemySquad : playerSquad).filter(unit=>distance(actor,unit)<=4*ATTACK_RANGE_UNIT);
     for (const ally of allies) if (owner.alive && damage>0) applyActionHeal(owner,ally,{healResource:"HP",area:4,coefficients:[{type:"fixed",value:damage}]},{...skill,triggered:true});
   }

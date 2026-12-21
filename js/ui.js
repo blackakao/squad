@@ -251,15 +251,10 @@ const CHARACTER_STAT_STEP = 10;
 const DEFAULT_RESOURCE_VALUE = 100;
 const MP_ACTION_COST = 5;
 const MP_REGEN_PER_SECOND = 1;
-const ST_MOVE_COST_PER_SECOND = 1;
-const ST_IDLE_REGEN_PER_SECOND = 10;
-const ST_EXHAUSTED_MIN_RECOVERY_RATIO = 0.6;
-const ST_EXHAUSTED_REGEN_RATIO_PER_SECOND = 0.05;
-const ST_EXHAUSTED_REGEN_FLAT_PER_SECOND = 25;
-const ST_PHYSICAL_ATTACK_COST = 10;
 const EXHAUSTED_MOVE_MULTIPLIER = 0.5;
 const EXHAUSTED_ATTACK_SPEED_MULTIPLIER = 0.7;
 const API_URLS = {
+  stRules: "/api/st-rules",
   statRules: "/api/stat-rules",
   runes: "/api/runes",
   synergies: "/api/synergies",

@@ -11,6 +11,37 @@ const EXTERNAL_RESOURCE_GROUPS = {
   demon: {label: '악마 · 소환수', ids: ['demon_brute', 'demon_general', 'demon_minion']}
 };
 
+function renderEquippedSkillEditors(ids) {
+  return ids.map(id => {
+    const skill = getSkillById(id);
+    if (!skill) return '<div class="empty-text">등록되지 않은 장착 스킬</div>';
+    return `<div class="entity-equipped-skill">${renderRecordImageName(skill)}
+      <button type="button" data-skill-id="${escapeHtml(id)}" onclick="editEquippedSkill(this)"
+        aria-label="${escapeHtml(skill.name)} 스킬 수정">스킬 수정</button></div>`;
+  }).join('');
+}
+
+function refreshEquippedSkillEditors(select) {
+  const host = document.getElementById('entityEquippedSkills');
+  host.innerHTML = entityEditorRow ? '' : renderEquippedSkillEditors([...select.selectedOptions].map(option => option.value));
+}
+
+function editEquippedSkill(button) {
+  const index = skillsJson.findIndex(skill => skill.id === button.dataset.skillId);
+  if (index < 0) return alert('장착 스킬을 찾을 수 없습니다.');
+  const editor = button.closest('#entityEditorModal');
+  openSkillModal(index, () => {
+    editor?.classList.remove('hidden');
+    button.focus({preventScroll:true});
+  });
+  if (editor) {
+    stopEntityPreview();
+    editor.classList.add('hidden');
+  }
+  document.querySelector('#skillNumberEditor .skill-number-help').textContent =
+    '스킬 저장은 소환수 설정과 별개이며 이 스킬을 사용하는 모든 대상에 반영됩니다.';
+}
+
 function renderExternalResources() {
   const selector = document.getElementById('externalResourceGroup');
   if (!selector) return;
@@ -25,6 +56,7 @@ function renderExternalResources() {
     const main = entity.mainSummon ?? MAIN_SUMMON_STATUS_ENTITY_IDS.has(entity.entityId);
     return `<article class="external-resource-card"><div class="external-resource-heading">${icon ? `<img src="${escapeHtml(icon)}" alt="${escapeHtml(entity.name)} 초상화">` : '<span class="external-resource-placeholder">초상화 없음</span>'}<div><h5>${escapeHtml(entity.name)}</h5><small>${main ? '주소환수' : '일반 소환수'} · ${entity.summonType === 'persistent' ? '영구' : '임시'} · ${escapeHtml(ENTITY_ROLES[entity.role] || entity.role)}</small></div></div>
       <p>${escapeHtml(entity.description || '')}</p>${preview.note}<dl class="external-resource-stats">${Object.entries(ENTITY_STAT_FIELDS).map(([key,label]) => `<div><dt>${label}</dt><dd>${Number(Number(preview.stats[key] || 0).toFixed(2))}</dd></div>`).join('')}</dl>
+      ${entity.skillIds?.length ? `<strong>장착 스킬</strong>${renderEquippedSkillEditors(entity.skillIds)}` : ''}
       <p class="empty-text">사용 스킬: ${entityUsages(entity.entityId).map(skill => escapeHtml(skill.name)).join(', ') || '연결 없음'}</p>
       <button type="button" data-entity-id="${escapeHtml(entity.entityId)}" onclick="openExternalResource(this.dataset.entityId)">능력치 · 초상화 · 주소환수 설정</button></article>`;
   }).join('') || '<p class="empty-text">등록된 소환수가 없습니다.</p>';
@@ -253,7 +285,8 @@ function ensureEntityEditor() {
     <h4>Entity 편집</h4><form id="entityEditorForm" onsubmit="saveEntityEditor(event)">
       <label>Entity ID (생성 시 빈칸: 자동)<input name="entityId" pattern="[a-z0-9](?:[a-z0-9]|_|-){0,79}"></label>
       <label>이름<input name="name" required></label><label>설명<textarea name="description"></textarea></label>
-      <label><input name="basicAttackDisabled" type="checkbox">기본 공격 대신 장착 스킬만 사용</label><label>장착 스킬<select name="skillIds" multiple>${skillsJson.filter(skill=>skill.slot === "active" || skill.slot === "passive").map(skill=>`<option value="${escapeHtml(skill.id)}">${escapeHtml(skill.name)}</option>`).join("")}</select></label>
+      <label><input name="basicAttackDisabled" type="checkbox">기본 공격 대신 장착 스킬만 사용</label><label>장착 스킬<select name="skillIds" multiple onchange="refreshEquippedSkillEditors(this)">${skillsJson.filter(skill=>skill.slot === "active" || skill.slot === "passive").map(skill=>`<option value="${escapeHtml(skill.id)}">${escapeHtml(skill.name)}</option>`).join("")}</select></label>
+      <div id="entityEquippedSkills"></div>
       <label><input name="ownerDiesOnDeath" type="checkbox">사망 시 소환자도 사망</label><label>받는 피해 (%)<input name="receivedDamagePercent" type="number" min="0" max="100000" value="100"></label>
       <label><input name="commandOnly" type="checkbox">명령 전용 (자체 이동·기본 공격 없음)</label>
       <label><input name="targetable" type="checkbox" checked>적의 공격 대상·전투 지속 인원에 포함</label>
@@ -294,6 +327,7 @@ function openEntityEditor(button, edit = false, standaloneId = '') {
   form.elements.entityGrade.value=entity.entityGrade ?? 2;
   form.elements.basicAttackDisabled.checked=entity.basicAttackDisabled === true;
   [...form.elements.skillIds.options].forEach(option=>option.selected=(entity.skillIds ?? []).includes(option.value));
+  refreshEquippedSkillEditors(form.elements.skillIds);
   form.elements.ownerDiesOnDeath.checked=entity.ownerDiesOnDeath === true;
   form.elements.receivedDamagePercent.value=entity.receivedDamagePercent ?? 100;
   form.elements.commandOnly.checked=entity.commandOnly === true;

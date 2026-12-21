@@ -241,6 +241,16 @@ subscribeBattleEvent("*",handlePassiveBattleEvent);
 // Count actual expenditure only; a threshold proc resets rather than carrying excess.
 function recordStConsumption(unit,amount) {
   if (!unit?.alive || !(unit.hp>0) || !(amount>0)) return;
+  if (!unit.exhausted && unit.st <= stRules.exhaustedAt) {
+    unit.exhausted = true;
+    const percent = getSpecialRule(unit)?.firstExhaustionPercent;
+    if (percent && !unit.specialRecoveryUsed) {
+      unit.specialRecoveryUsed = true;
+      applyActionHeal(unit,unit,{healResource:"ST",coefficients:[{type:"fixed",value:unit.maxSt*percent/100}]},
+        {...getSkillById(unit.specialSkillId),triggered:true});
+      if (unit.st >= unit.maxSt*stRules.releasePercent/100 && unit.st > stRules.exhaustedAt) unit.exhausted = false;
+    }
+  }
   recoverSpellbladeResources(unit,{ST:amount});
   unit.stConsumptionProgress ??= {};
   for (const base of resolveSelectedSkillIds(unit.skillIds,unit.skillSelections).map(getSkillById).filter(skill=>skill?.slot === "passive" && skill.stConsumptionGrowth && !isUnitSkillDisabled(unit,skill))) {
@@ -251,6 +261,6 @@ function recordStConsumption(unit,amount) {
     for (const action of passive.actions.filter(action=>action.target === "self" && action.effect?.stackMode === "stack")) applyTimedEffectAction(unit,unit,action,{...passive,triggered:true});
     applyActionHeal(unit,unit,{healResource:"ST",coefficients:[{type:"fixed",value:rule.stRecover}]},{...passive,triggered:true});
     applyActionHeal(unit,unit,{healResource:"HP",coefficients:[{type:"fixed",value:unit.maxHp*rule.hpRecoverPercent/100}]},{...passive,triggered:true});
-    unit.exhausted=unit.st<=0;
+    unit.exhausted=unit.st<=stRules.exhaustedAt;
   }
 }

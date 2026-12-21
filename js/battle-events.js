@@ -14,6 +14,141 @@ let combatEventNextUnitId = 1;
 let battleContributions = new Map();
 let contributionSummons = new WeakSet();
 let barrierContributionSources = new WeakMap();
+// Runtime-only provenance. Never put live units on serializable skills or events.
+let effectCredits = new WeakMap();
+let statCredits = new WeakMap();
+let triggeredCredits = new WeakMap();
+let periodicCredits = new WeakMap();
+
+function rememberEffectCredit(effect,source,skill) {
+  if (source && skill?.id) effectCredits.set(effect,{source,skillId:skill.id,skillName:skill.name});
+  else effectCredits.delete(effect);
+  return effect;
+}
+
+function effectCredit(effect) {
+  const saved=effectCredits.get(effect);
+  if (saved) return saved;
+  if (effect?.casterId==null || !effect.skillId) return null;
+  const source=[...playerSquad,...enemySquad].find(unit=>unit.effectCasterId===effect.casterId);
+  return source && {source,skillId:effect.skillId,skillName:getSkillById(effect.skillId)?.name ?? effect.name};
+}
+
+function creditTriggeredSkill(skill,credits) {
+  const valid=credits.filter(c=>c?.source && c.weight>0);
+  if (valid.length) triggeredCredits.set(skill,valid);
+  return skill;
+}
+
+function creditEffectReaction(skill,effect) {
+  return creditTriggeredSkill(skill,[{...effectCredit(effect),weight:1}]);
+}
+
+function puppetCommandSkill(owner,actor,skill) {
+  const command={...skill,triggered:true};
+  if (actor!==owner && actor.entityId!=="puppet_doll" && getPuppetOwner(actor)===owner)
+    creditTriggeredSkill(command,[{source:owner,skillId:skill?.id,skillName:skill?.name,weight:1}]);
+  return command;
+}
+
+function trackStatCredit(unit,effect,field,delta) {
+  if (!delta || !Number.isFinite(delta)) return;
+  const credit=effectCredit(effect);
+  if (!credit || credit.source===unit) return;
+  if (!statCredits.has(unit)) statCredits.set(unit,[]);
+  statCredits.get(unit).push({...credit,field,delta});
+}
+
+function convertStatCredit(unit,from,to,factor,consume=false) {
+  const stats=statCredits.get(unit);
+  if (!stats) return;
+  const converted=stats.filter(c=>c.field===from).map(c=>({...c,field:to,delta:c.delta*factor}));
+  statCredits.set(unit,(consume?stats.filter(c=>c.field!==from):stats).concat(converted));
+}
+
+// Compute a no-support baseline without replaying combat or touching unit state.
+// Additive modifiers share their layer proportionally; independent multipliers
+// share theirs by log ratio, so reordering buffs cannot change their credit.
+function supportPlan(source,target,action,skill,execution,healing=false,shielded=false) {
+  const forced=triggeredCredits.get(skill);
+  if (forced) return {base:0,shares:forced};
+  const shares=[];
+  let base=1;
+  const snapshot=periodicCredits.get(action);
+  const stats=snapshot ? snapshot.stats : statCredits.get(source);
+  if (stats) {
+    const value=action.priorityDamage ? source.atk : getActionCoefficientValue(action,source,target,execution);
+    let sum=0;
+    for (const credit of stats) {
+      if (credit.delta<=0) continue;
+      let extra=0;
+      if (action.priorityDamage) extra=credit.field==='atk'?credit.delta:0;
+      else for (const c of snapshot?.coefficients ?? action.coefficients) {
+        if (c.type==='fixed' || c.field!==credit.field) continue;
+        extra+=credit.delta*(c.calc==='percent'?Number(c.value)/100:1);
+      }
+      if (extra>0 && value>0) {shares.push({...credit,weight:extra/value});sum+=extra/value;}
+    }
+    base=Math.max(0,1-sum);
+  }
+  const multipliers=[];
+  function boost(effect,percent) {
+    if (!(percent>100)) return;
+    const credit=effectCredit(effect);
+    if (credit && credit.source!==source) multipliers.push({...credit,weight:Math.log(percent/100)});
+  }
+  if (healing || !action.settledDamage) {
+    for (const rule of source.runtimeRuleOverrides ?? []) boost(rule,healing?rule.healingPercent:rule.damagePercent);
+    for (const rule of target.runtimeRuleOverrides ?? []) boost(rule,healing?rule.receivedHealingPercent:rule.receivedDamagePercent);
+    const mode=healing?'received_healing_percent':'received_damage_percent';
+    for (const effect of target.activeEffects ?? []) if (effect.mode===mode) boost(effect,effect.value);
+    if (typeof battleFields!=='undefined' && battleFields.length)
+      for (const aura of getBattleFieldAuraEffects(target)) if (aura.mode===mode) boost(aura,aura.value);
+  }
+  if (!healing && !shielded && !action.priorityDamage && !action.unmitigatedFixed && action.damageType!=='fixed') {
+    const magic=action.damageType==='magic',key=magic?'resistance':'defense';
+    const debuffs=statCredits.get(target)?.filter(c=>c.field===key && c.delta<0 && c.source!==source);
+    if (debuffs?.length) {
+      const total=debuffs.reduce((n,c)=>n-c.delta,0);
+      const defense=(Number(target[key])||0)-(magic?0:action.defenseIgnoreFlat||0);
+      const factor=d=>1-Math.min(100,Math.max(magic && target.allowNegativeResistance?-Infinity:0,d))/100;
+      const ratio=factor(defense)>0 ? factor(defense+total)/factor(defense) : 1;
+      for (const c of debuffs) shares.push({...c,weight:base*(1-ratio)*(-c.delta)/total});
+      base*=ratio;
+    }
+  }
+  if (multipliers.length) {
+    const sum=multipliers.reduce((n,c)=>n+c.weight,0),ratio=Math.exp(-sum);
+    for (const c of multipliers) shares.push({...c,weight:base*(1-ratio)*c.weight/sum});
+    base*=ratio;
+  }
+  return shares.length ? {base,shares} : null;
+}
+
+function earnedSupport(plan,actual,baseline) {
+  if (!plan || !(actual>0)) return [];
+  const extra=actual-baseline;
+  if (!(extra>1e-9)) return [];
+  const total=plan.shares.reduce((n,c)=>n+c.weight,0);
+  return total>0 ? plan.shares.map(c=>({...c,amount:Math.min(extra,actual)*c.weight/total})) : [];
+}
+
+function accountBattleEvent(event,source,target,credits) {
+  if (!credits?.length) return accumulateBattleContribution(event,source,target);
+  let remaining=event.amount;
+  const key=event.type==='hit'?'damage':'heal';
+  for (const c of credits) {
+    const amount=Math.min(remaining,c.amount);
+    if (!(amount>0)) continue;
+    remaining-=amount;
+    if (source!==c.source && source.stats && c.source.stats) {
+      source.stats[key]-=amount;
+      c.source.stats[key]+=amount;
+    }
+    accumulateBattleContribution({...event,amount,skillId:c.skillId,skillName:c.skillName},c.source,target);
+  }
+  if (remaining>1e-9) accumulateBattleContribution({...event,amount:remaining},source,target);
+}
 
 function emptyBattleContribution() {
   return {damageDealt:0,healingDone:0,barrierAbsorbed:0,kills:0,resourceRecovery:{},skillUsage:{},skillNames:{},damageBySkill:{},healingBySkill:{},barrierBySkill:{}};
@@ -30,6 +165,8 @@ function recordBarrierAbsorption(target, effect, amount) {
 }
 
 function recordBattleActionUse(source, skill) {
+  // A transferred reaction is part of the originating buff, not another cast.
+  if (triggeredCredits.get(skill)?.some(c=>c.source!==source)) return;
   accumulateBattleContribution({type:'action_use',skillId:skill?.id ?? '(basic)',skillName:skill?.name ?? '기본공격'},source,null);
 }
 
@@ -61,7 +198,7 @@ function accumulateBattleContribution(event, source, target) {
       part.healingDone += event.amount; part.barrierAbsorbed += event.amount;
       add(part.healingBySkill,skill,event.amount); add(part.barrierBySkill,skill,event.amount);
     }
-    if (event.type === 'hit') { part.damageDealt += event.amount; add(part.damageBySkill,skill,event.amount); }
+    if (event.type === 'hit' && event.amount>0) { part.damageDealt += event.amount; add(part.damageBySkill,skill,event.amount); }
     if (event.type === 'heal') {
       if (event.resource === 'HP') { part.healingDone += event.amount; add(part.healingBySkill,skill,event.amount); }
       else add(part.resourceRecovery,event.resource,event.amount);
@@ -119,7 +256,7 @@ function publishBattleEvents(events) {
       resourceSpent:Object.freeze({...event.resourceSpent}),
       effectPolarity:event.effectPolarity ?? null,melee:event.melee === true,
       direct:event.direct === true,periodic:Boolean(event.periodic),triggered:Boolean(event.triggered || event.skill?.triggered),reason:event.reason ?? null,depth:combatEventDepth});
-    combatEventQueue.push({snapshot,source:event.source,target:event.target,depth:combatEventDepth});
+    combatEventQueue.push({snapshot,source:event.source,target:event.target,depth:combatEventDepth,credits:event.credits});
   }
   if (combatEventDispatching) return;
   combatEventDispatching = true;
@@ -127,7 +264,7 @@ function publishBattleEvents(events) {
   try {
     while (combatEventQueue.length && delivered++ < 128) {
       const current = combatEventQueue.shift();
-      accumulateBattleContribution(current.snapshot,current.source,current.target);
+      accountBattleEvent(current.snapshot,current.source,current.target,current.credits);
       combatEventHistory.push(current.snapshot);
       if (typeof recordBattleActionLog === 'function') recordBattleActionLog(current.snapshot);
       if (combatEventHistory.length > 1000) combatEventHistory.shift();
@@ -157,6 +294,7 @@ function resetBattleEvents() {
   combatEventUnitIds = new WeakMap();combatEventNextUnitId = 1;
   battleContributions = new Map();contributionSummons = new WeakSet();
   barrierContributionSources = new WeakMap();
+  effectCredits=new WeakMap();statCredits=new WeakMap();triggeredCredits=new WeakMap();periodicCredits=new WeakMap();
   renderBattleEngineEvents();
 }
 

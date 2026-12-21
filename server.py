@@ -201,7 +201,7 @@ class BattleHandler(SimpleHTTPRequestHandler):
             elif path == "/api/simulations" and self.command in ("GET", "POST"):
                 result = jobs.start(body) if self.command == "POST" else jobs.list()
             else:
-                match = re.fullmatch(r"/api/simulations/([A-Za-z0-9_.-]+)(?:/(result|cancel|json|markdown|log|journal))?", path)
+                match = re.fullmatch(r"/api/simulations/([A-Za-z0-9_.-]+)(?:/(result|cancel|json|markdown|log|journal|analysis))?", path)
                 if not match:
                     raise SimulationError("지원하지 않는 전투 테스트 요청입니다.", 404)
                 job_id, action = match.groups()
@@ -211,6 +211,16 @@ class BattleHandler(SimpleHTTPRequestHandler):
                     result = jobs.delete(job_id)
                 elif self.command == "GET" and action in (None, "result"):
                     result = jobs.result(job_id) if action else jobs.get(job_id)
+                elif self.command == "GET" and action == "analysis":
+                    package = jobs.export_analysis(job_id)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/zip")
+                    self.send_header("Content-Disposition", f'attachment; filename="balance-{job_id}.zip"')
+                    self.send_header("Content-Length", str(len(package)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(package)
+                    return True
                 elif self.command == "GET" and action in ("json", "markdown", "log", "journal"):
                     with jobs.file(job_id, action).open("rb") as content:
                         self.send_response(200)

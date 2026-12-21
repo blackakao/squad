@@ -71,22 +71,24 @@ test('UI gameLoop schedule and direct ticks use the same damage, healing, skills
 });
 
 test('event accumulation includes the whole fight and HP healing plus absorbed BP', () => {
-  const result=createEngine().runBattle({teamA:[0,2,3],teamB:[1,6,7],seed:567,trace:true,maxSeconds:300});
+  // The old 3v3 now ends before the history limit. Include a real marionette battle.
+  const result=createEngine().runBattle({teamA:[26,42,12,3,14,2,9,23,38,1],
+    teamB:[17,15,16,37,11,4,29,41,10,32],seed:2862837302,trace:true,maxSeconds:300});
   assert(result.events.length>1000,'exercise beyond the UI history limit');
   const damage=result.events.filter(e=>e.type==='hit').reduce((n,e)=>n+e.amount,0);
   const hpHeal=result.events.filter(e=>e.type==='heal' && e.resource==='HP').reduce((n,e)=>n+e.amount,0);
   const bpHeal=result.characters.reduce((n,c)=>n+c.barrierAbsorbed,0);
-  assert.equal(result.contributionVersion,2);
+  assert.equal(result.contributionVersion,3);
   assert(Math.abs(result.characters.reduce((n,c)=>n+c.damageDealt,0)-damage)<1e-7);
   assert(Math.abs(result.characters.reduce((n,c)=>n+c.healingDone,0)-hpHeal-bpHeal)<1e-7);
   for (const c of result.characters) assert.equal(c.dps,c.damageDealt/result.duration);
 });
 
-test('contribution v2 headless basic attacks include absorbed BP without heal events',()=>{
+test('contribution v3 headless basic attacks include absorbed BP without heal events',()=>{
   const data=loadData();
   for(const c of data.characters) Object.assign(c,{skillIds:[],skillSelections:{},equipment:{},equipmentSets:[],hp:100000,bp:100000,attackRange:100,atk:100,attackSpeed:1});
   const result=createEngine(data).runBattle({teamA:[0],teamB:[1],seed:12345,maxSeconds:10,trace:true,width:400,height:300});
-  assert.equal(result.contributionVersion,2);
+  assert.equal(result.contributionVersion,3);
   const absorbed=result.events.filter(e=>e.type==='hit').reduce((sum,e)=>sum+e.barrierDamage,0);
   assert(absorbed>0);
   assert.equal(result.characters.reduce((sum,c)=>sum+c.barrierAbsorbed,0),absorbed);

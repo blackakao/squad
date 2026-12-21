@@ -589,6 +589,7 @@ function getUnsupportedActionNames(skill) {
 }
 
 function isSkillExecutable(skill) {
+  if (skill?.specialEquipment) return true;
   if (skill?.settleOwnedDots || skill?.hpCeilingPercent>0) return true;
   if (skill?.tabooRule || skill?.tabooRole) return true;
   if (skill?.soulRole) return true;
@@ -1031,6 +1032,7 @@ function normalizeSkillJson(skills) {
       ...(typeof skill?.icon === 'string' && skill.icon ? {icon: skill.icon} : {}),
       description: String(skill?.description ?? ""),
       ...(skill?.internal === true ? {internal:true} : {}),
+      ...(skill.specialEquipment ? {specialEquipment:structuredClone(skill.specialEquipment)} : {}),
       ...normalizeSkillExecutionRules(skill),
       ...(skill.choiceScope ? {choiceScope:skill.choiceScope === "battle" ? "battle" : "character"} : {}),
       ...(skill.settleOwnedDots ? {settleOwnedDots:true} : {}),
@@ -1052,7 +1054,7 @@ function normalizeSkillJson(skills) {
       ...(normalizePassiveConversions(skill?.passiveConversions) ? {passiveConversions:normalizePassiveConversions(skill.passiveConversions)} : {}),
       ...(normalizeSkillCombo(skill?.combo) ? {combo:normalizeSkillCombo(skill.combo)} : {}),
       resourceCosts: normalizeSkillResourceCosts(skill),
-      actions: skill?.settleOwnedDots || skill?.tabooRole || skill?.tabooRule || skill?.soulRole || skill?.spellbladeHarmony || skill?.robotCycle || skill?.runeChannel || skill?.torture || skill?.channel?.auraActions?.length || skill?.repeatResourceExchange || skill?.directAttackerDefense || skill?.reload || skill?.ownedSummonAura || skill?.weaponControl || skill?.basicAttackSkillId || skill?.singleTargetMark || skill?.basicAttackCycle || skill?.instantCastHpPerTenth>0 || skill?.revivalOnly || skill?.passiveTrigger?.revival || isChoiceSkill(skill?.slot) || (skill?.selectionModifier && !skill?.actions?.length) || (skill?.slot === "passive" && (normalizePassiveTrigger(skill?.passiveTrigger)?.damageMultiplierPercent != null || skill?.passiveTrigger?.lethalTransformation))
+      actions: skill?.specialEquipment || skill?.settleOwnedDots || skill?.tabooRole || skill?.tabooRule || skill?.soulRole || skill?.spellbladeHarmony || skill?.robotCycle || skill?.runeChannel || skill?.torture || skill?.channel?.auraActions?.length || skill?.repeatResourceExchange || skill?.directAttackerDefense || skill?.reload || skill?.ownedSummonAura || skill?.weaponControl || skill?.basicAttackSkillId || skill?.singleTargetMark || skill?.basicAttackCycle || skill?.instantCastHpPerTenth>0 || skill?.revivalOnly || skill?.passiveTrigger?.revival || isChoiceSkill(skill?.slot) || (skill?.selectionModifier && !skill?.actions?.length) || (skill?.slot === "passive" && (normalizePassiveTrigger(skill?.passiveTrigger)?.damageMultiplierPercent != null || skill?.passiveTrigger?.lethalTransformation))
         ? (skill?.settleOwnedDots || skill?.tabooRole || skill?.soulRole || skill?.torture || skill?.runeChannel ? (skill.actions ?? []).map(normalizeSkillAction) : []) : (Array.isArray(skill?.actions) && skill.actions.length ? skill.actions.map(normalizeSkillAction) : [createDefaultAction()])
     }))
     .filter(skill => skill.id && skill.name);
@@ -1555,6 +1557,7 @@ function applyRuleOverride(source,target,action,skill=null) {
   if (!target?.alive || !config?.id) return null;
   const equipmentWasDisabled=getRuntimeModifierSuppression(target);
   const instance={...config,remainingTicks:action.duration>0 ? Math.max(1,Math.ceil(action.duration*BASE_ATTACK_COOLDOWN)) : null,sourceName:source.name,skillId:skill?.id};
+  rememberEffectCredit(instance,source,skill);
   target.runtimeRuleOverrides=(target.runtimeRuleOverrides ?? []).filter(rule=>rule.id!==instance.id);
   target.runtimeRuleOverrides.push(instance);
   const equipmentIsDisabled=getRuntimeModifierSuppression(target);
@@ -1903,7 +1906,7 @@ async function saveSkillFromForm(event) {
     const previous = editIndex !== "" ? skillsJson[Number(editIndex)] : null;
     const executionRules=normalizeSkillExecutionRules(JSON.parse(document.getElementById("skillExecutionRules").value || "{}"));
     const choiceType = isChoiceSkill(skillSlotEl.value);
-    const actions = choiceType || executionRules.revivalOnly || skillSlotEl.value === "optional" || (skillSlotEl.value === "passive" && (document.getElementById("skillPassiveLethalTransformation").value.trim() || document.getElementById("skillPassiveRevival").value.trim())) ? [] : readSkillActionsFromForm();
+    const actions = previous?.specialEquipment || choiceType || executionRules.revivalOnly || skillSlotEl.value === "optional" || (skillSlotEl.value === "passive" && (document.getElementById("skillPassiveLethalTransformation").value.trim() || document.getElementById("skillPassiveRevival").value.trim())) ? [] : readSkillActionsFromForm();
     const resourceCosts = readSkillResourceCostsFromForm();
     skill = {
       id: previous?.id ?? `skill_${Date.now()}`,
@@ -1920,6 +1923,7 @@ async function saveSkillFromForm(event) {
       ...(document.getElementById("skillSummonCostCount").value>0 ? {summonCost:normalizeSummonCost({entityId:document.getElementById("skillSummonCostEntity").value,choiceSkillId:document.getElementById("skillSummonCostChoice").value,count:document.getElementById("skillSummonCostCount").value})} : {}),
       ...(skillSlotEl.value === "passive" ? {passiveTrigger:readPassiveTriggerForm()} : {}),
       ...(skillSlotEl.value === "optional" ? {selectionModifier:normalizeSelectionModifier(JSON.parse(document.getElementById("skillOptionalModifier").value || "{}"))} : previous?.selectionModifier ? {selectionModifier:previous.selectionModifier} : {}),
+      ...(previous?.specialEquipment ? {specialEquipment:previous.specialEquipment} : {}),
       ...(previous?.internal ? {internal:true} : {}),
       ...(previous?.settleOwnedDots ? {settleOwnedDots:true} : {}),
       ...(previous?.hpCeilingPercent>0 ? {hpCeilingPercent:previous.hpCeilingPercent} : {}),
@@ -1951,7 +1955,7 @@ async function saveSkillFromForm(event) {
     return;
   }
 
-  const conditionalPassive=skill.slot === "passive" && (skill.selectionModifier || skill.weaponControl || skill.basicAttackSkillId || skill.singleTargetMark || skill.basicAttackCycle || skill.instantCastHpPerTenth>0 || normalizePassiveTrigger(skill.passiveTrigger)?.damageMultiplierPercent != null || Boolean(skill.passiveTrigger?.lethalTransformation) || Boolean(skill.passiveTrigger?.revival));
+  const conditionalPassive=skill.slot === "passive" && (skill.specialEquipment || skill.selectionModifier || skill.weaponControl || skill.basicAttackSkillId || skill.singleTargetMark || skill.basicAttackCycle || skill.instantCastHpPerTenth>0 || normalizePassiveTrigger(skill.passiveTrigger)?.damageMultiplierPercent != null || Boolean(skill.passiveTrigger?.lethalTransformation) || Boolean(skill.passiveTrigger?.revival));
   if (!skill.name || (!isChoiceSkill(skill) && !conditionalPassive && !skill.revivalOnly && skill.slot !== "optional" && !skill.actions.length)) {
     logError("skill", "스킬 저장 검증에 실패했습니다.", JSON.stringify({
       hasName: Boolean(skill.name),
@@ -2325,6 +2329,7 @@ function applyBattleEquipmentLoadout(target,loadout,index) {
   target.shieldDefense=Number(applied.shieldDefense) || 0;
   target.armorCategory=applied.armorCategory ?? "";
   if (applied.attributes) target.attributes=structuredClone(applied.attributes);
+  target.specialSkillId=applied.specialSkillId || "";
   target.itemSkillModifiers=structuredClone(applied.itemSkillModifiers ?? []);
   target.weaponAttacks=structuredClone(applied.weaponAttacks ?? []);
   target.sameTargetWeaponPenaltyPercent=applied.sameTargetWeaponPenaltyPercent;
@@ -2671,7 +2676,7 @@ function applyActionDamage(source, target, action, skill = null, execution = nul
   }
   portions.push({recipient:target,raw:remainingRaw,proxy:false});
   const reflections=portions.map(portion=>getDamageReflectionEffects(portion.recipient,skill,action));
-  const results=portions.map(portion=>applyDamagePortion(source,portion.recipient,action,skill,portion.raw,!portion.proxy));
+  const results=portions.map(portion=>applyDamagePortion(source,portion.recipient,action,skill,portion.raw,!portion.proxy,execution));
   const actualTotal=results.reduce((sum,result)=>sum+result.actual,0);
   source.stats.damage+=actualTotal;
   source.actualDamageTotal=(source.actualDamageTotal ?? 0)+actualTotal;
@@ -2679,7 +2684,7 @@ function applyActionDamage(source, target, action, skill = null, execution = nul
   const hitContext={source,target,skill,periodic:action.periodic,damageType:action.damageType,amount:actualTotal,
     hpDamage:results.reduce((sum,result)=>sum+result.hpDamage,0),barrierDamage:results.reduce((sum,result)=>sum+result.barrierDamage,0)};
   if (skill?.killChain && targetResult.actual>0) recordKillChainHit(source,target,skill);
-  const events=[{...hitContext,type:"hit"},{...targetResult.context,type:"damaged"},...targetResult.channelEvents,...targetResult.deathEvents];
+  const events=[{...hitContext,type:"hit",credits:results.flatMap(r=>r.credits ?? [])},{...targetResult.context,type:"damaged"},...targetResult.channelEvents,...targetResult.deathEvents];
   portions.slice(0,-1).forEach((portion,index)=>{
     const result=results[index];
     events.push({type:"damage_redirect",source:target,target:portion.recipient,skill,amount:result.actual,damageType:action.damageType,reason:portion.effect.name},
@@ -2703,13 +2708,13 @@ function applyActionDamage(source, target, action, skill = null, execution = nul
 
 function applyDamageImmunityCounter(defender,attacker,blockedAction,blockedSkill,effect,rawDamage=0) {
   if (effect?.reflectBlockedMagic && defender?.alive && attacker?.alive && blockedAction.damageType === "magic" && !blockedAction.periodic && !blockedAction.reflected && !blockedAction.countered) {
-    return applyActionDamage(defender,attacker,{type:"deal_damage",damageType:"magic",reflected:true,settledDamage:true,coefficients:[{type:"fixed",value:rawDamage}]},{id:effect.skillId,name:effect.name,triggered:true});
+    return applyActionDamage(defender,attacker,{type:"deal_damage",damageType:"magic",reflected:true,settledDamage:true,coefficients:[{type:"fixed",value:rawDamage}]},creditEffectReaction({id:effect.skillId,name:effect.name,triggered:true},effect));
   }
   if (effect?.counterOnMelee && effect.counterActions?.length && defender?.alive && attacker && !blockedAction.periodic && !blockedAction.reflected && !blockedAction.countered && getActionRangePixels(attacker,blockedAction)<=ATTACK_RANGE_UNIT) {
     const counterSkill={id:"counter_custom",name:`${effect.name} 반격`,slot:"active",triggered:true,actions:effect.counterActions.map(action=>({...action,countered:true}))};
     const first=counterSkill.actions.map(action=>resolveSkillActionTarget(defender,action,attacker,counterSkill)).find(Boolean);
     if (!first) return 0;
-    showSkillBubble(defender,counterSkill.name);applySkill(defender,first,counterSkill);return 1;
+    showSkillBubble(defender,counterSkill.name);applySkill(defender,first,creditEffectReaction(counterSkill,effect));return 1;
   }
   if (!effect?.counterOnMelee || !defender?.alive || !attacker?.alive || blockedAction.periodic || blockedAction.reflected || blockedAction.countered) return 0;
   if (getActionRangePixels(attacker,blockedAction) > ATTACK_RANGE_UNIT) return 0;
@@ -2719,7 +2724,7 @@ function applyDamageImmunityCounter(defender,attacker,blockedAction,blockedSkill
     actions:basic.actions.map(action=>({...action,countered:true}))};
   if (!counterSkill.actions.some(action=>resolveSkillActionTarget(defender,action,attacker,counterSkill,true))) return 0;
   showSkillBubble(defender,counterSkill.name,basic.icon);
-  applySkill(defender,attacker,counterSkill);
+  applySkill(defender,attacker,creditEffectReaction(counterSkill,effect));
   return 1;
 }
 
@@ -2736,6 +2741,7 @@ function applyDamageReflection(reflector,attacker,originalAction,originalSkill,a
   const damageType=effects.some(effect=>effect.reflectDamageType === "same") ? originalAction.damageType : "fixed";
   const action={type:"deal_damage",target:"enemy",coefficients:[{type:"fixed",value:actualDamage*percent/100}],damageType,periodic:false,reflected:true};
   const reflectedSkill={id:`reflected_${originalSkill?.id ?? "damage"}`,name:`${effects.map(effect=>effect.name).join(" + ")} (반사)`,slot:"passive",triggered:true};
+  creditTriggeredSkill(reflectedSkill,effects.map(effect=>({...effectCredit(effect),weight:effect.reflectPercent*effect.stacks})));
   const reflected=applyActionDamage(reflector,attacker,action,reflectedSkill);
   return reflected;
 }
@@ -2761,18 +2767,27 @@ function isDirectGuardedAttack(source,target,action,skill) {
   return source.side !== target.side && !action.periodic && !action.reflected && !action.countered && !skill?.triggered && !(action.area>0) && !action.battlefieldArea && !action._areaContact;
 }
 
-function applyDamagePortion(source,target,action,skill,rawDamage,skipImmunity=false) {
+function applyDamagePortion(source,target,action,skill,rawDamage,skipImmunity=false,execution=null) {
   rawDamage=Math.max(0,Number(rawDamage) || 0) * (action.settledDamage ? 100 : getUnitIncomingRulePercent(target,"receivedDamagePercent")) / 100;
   const shieldsBefore=getTimedBarriers(target);
   const hpBefore=Math.max(0,target.hp),bpBefore=getUnitBarrierValue(target);
   if (!action.priorityDamage && (target.reviveInvulnerableTicks > 0 || getUnitBattleForm(target)?.damageImmune)) return {actual:0,hpDamage:0,barrierDamage:0,deathEvents:[],channelEvents:[],
     context:{source,target,skill,periodic:action.periodic,damageType:action.damageType,amount:0,hpDamage:0,barrierDamage:0}};
   const immunity=!action.priorityDamage && !skipImmunity && rawDamage>0 ? consumeDamageImmunity(target,Boolean(action.periodic),action.damageType) : null;
-  let guardAbsorbed=0;
+  let guardAbsorbed=0,creditPlan=null,creditBase=0;
   if(!immunity) {
     const recentAttackerReduction=!action.priorityDamage && !action.unmitigatedFixed && rawDamage>0 && typeof getRecentAttackerDamageReductionPercent === "function" ? getRecentAttackerDamageReductionPercent(target,source) : 0;
     rawDamage*=Math.max(0,100-recentAttackerReduction)/100;
     const guard=!action.priorityDamage && rawDamage>0 && isDirectGuardedAttack(source,target,action,skill) ? getAttachedGuardEffect(target) : null;
+    creditPlan=supportPlan(source,target,action,skill,execution,false,Boolean(guard || bpBefore>0));
+    if (creditPlan) {
+      creditBase=rawDamage*creditPlan.base;
+      if (!guard && !bpBefore && !action.priorityDamage && !action.unmitigatedFixed) {
+        const defenseTarget=action.damageType==="physical" && action.defenseIgnoreFlat>0
+          ? {...target,defense:Math.max(0,(Number(target.defense)||0)-action.defenseIgnoreFlat)} : target;
+        creditBase=getReducedDamage(source,defenseTarget,action.damageType,creditBase);
+      }
+    }
     if (guard) {
       guardAbsorbed=Math.min(guard.guardRemaining,rawDamage);guard.guardRemaining-=guardAbsorbed;guard.guardRemainingHits--;
       if (guard.guardRemaining<=0 || guard.guardRemainingHits<=0) {target.activeEffects=target.activeEffects.filter(effect=>effect!==guard);recalculateBattleBuffs(target);}
@@ -2790,7 +2805,7 @@ function applyDamagePortion(source,target,action,skill,rawDamage,skipImmunity=fa
   target.stats.taken+=actual;
   const channelEvents=target.channelAction && actual>0 && normalizeSkillChannel(target.channelAction.skill.channel).interruptOnDamage
     ? finishBattleChannel(target,"피해",{deferEvents:true}) : [];
-  return {actual,hpDamage,barrierDamage,brokenShields:shieldsBefore.filter(effect=>effect.shieldRemaining<=0),deathEvents,channelEvents,
+  return {actual,hpDamage,barrierDamage,credits:earnedSupport(creditPlan,actual,creditBase),brokenShields:shieldsBefore.filter(effect=>effect.shieldRemaining<=0),deathEvents,channelEvents,
     context:{source,target,skill,periodic:action.periodic,damageType:action.damageType,melee:source.side !== target.side && !action.periodic && !action.reflected && !action.countered && getActionRangePixels(source,action)<=ATTACK_RANGE_UNIT,amount:actual,hpDamage,barrierDamage}};
 }
 
@@ -2847,13 +2862,16 @@ function applyActionHeal(source, target, action, skill = null, execution = null)
     return 0;
   }
   if (normalizeResourceReference(appliedResource) === "HP" && source.tabooRules?.has("dull")) amount*=.5;
+  const healingPlan=normalizeResourceReference(appliedResource,"HP")==="HP" ? supportPlan(source,target,action,skill,execution,true) : null;
+  const beforeAbsorb=amount;
   if (normalizeResourceReference(appliedResource) === "HP") amount=absorbOtherHealing(source,target,Math.max(0,amount));
+  const healingBase=healingPlan ? Math.max(0,beforeAbsorb*healingPlan.base-(beforeAbsorb-amount)) : 0;
   const resourceResult = applyResourceGain(target, appliedResource, amount, allowsSoulRecovery(source,target,skill));
   if (resourceResult.applied) {
     if (execution && resourceResult.gained>0 && normalizeResourceReference(appliedResource,"HP") === "HP") execution.hpHealingSucceeded=true;
     source.stats.heal += resourceResult.gained;
     if (normalizeResourceReference(appliedResource) === "HP") {recordHealingCurse(source,target,resourceResult.gained);applyMarkedLinkDamage(target,resourceResult.gained,true);}
-    if (resourceResult.gained > 0) publishBattleEvents([{type:"heal",source,target,skill,periodic:action.periodic,direct:!skill?.triggered && !action.periodic && !action.area && !action.battlefieldArea,amount:resourceResult.gained,resource:normalizeResourceReference(appliedResource,"HP")}]);
+    if (resourceResult.gained > 0) publishBattleEvents([{type:"heal",source,target,skill,credits:earnedSupport(healingPlan,resourceResult.gained,healingBase),periodic:action.periodic,direct:!skill?.triggered && !action.periodic && !action.area && !action.battlefieldArea,amount:resourceResult.gained,resource:normalizeResourceReference(appliedResource,"HP")}]);
     triggerEffect(target, "heal");
     return resourceResult.gained;
   }
@@ -2865,7 +2883,7 @@ function applyActionHeal(source, target, action, skill = null, execution = null)
   source.stats.heal += gained;
   recordHealingCurse(source,target,gained);
   applyMarkedLinkDamage(target,gained,true);
-  if (gained > 0) publishBattleEvents([{type:"heal",source,target,skill,periodic:action.periodic,direct:!skill?.triggered && !action.periodic && !action.area && !action.battlefieldArea,amount:gained,resource:"HP"}]);
+  if (gained > 0) publishBattleEvents([{type:"heal",source,target,skill,credits:earnedSupport(healingPlan,gained,healingBase),periodic:action.periodic,direct:!skill?.triggered && !action.periodic && !action.area && !action.battlefieldArea,amount:gained,resource:"HP"}]);
   triggerEffect(target, "heal");
   return gained;
 }
@@ -2980,8 +2998,8 @@ function applySummonCommand(source,target,action,skill=null) {
     const summon=action._origin;
     if (!summon.alive || hasBattleState(summon,"stun") || hasBattleState(summon,"disarm") || hasBattleState(summon,"flee") || !canDirectlyTarget(summon,target)) return false;
     if (distance(summon,target)>getActionRangePixels(summon,action)) return false;
-    const damage=applyActionDamage(summon,target,{...action,type:"deal_damage",originEntityId:"",_origin:undefined},
-      {...skill,triggered:true});
+    const command=puppetCommandSkill(source,summon,skill);
+    const damage=applyActionDamage(summon,target,{...action,type:"deal_damage",originEntityId:"",_origin:undefined},command);
     if (damage>0 && action.commandHealRadius>0 && source.alive) {
       const squad=source.side === "enemy" ? enemySquad : playerSquad;
       for (const ally of getActiveBattleEntities(squad).filter(ally=>distance(summon,ally)<=action.commandHealRadius*ATTACK_RANGE_UNIT))

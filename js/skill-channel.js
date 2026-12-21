@@ -44,6 +44,7 @@ function clearBattleChannel(unit) {
 }
 
 function startBattleChannel(unit,action,skill) {
+  triggerSpecialCastBonus(unit,skill);
   if (isUltimateSkill(skill)) {unit.skillUseCounts ??= {};unit.skillUseCounts[skill.id]=(unit.skillUseCounts[skill.id] || 0)+1;}
   if (skill.torture) {
     skill=structuredClone(skill);

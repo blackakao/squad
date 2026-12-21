@@ -161,6 +161,7 @@ function normalizeItemJson(items) {
     return {
       id: String(item.id ?? `item_${Date.now()}_${index}`),
       name: String(item.name ?? "").trim(),
+      ...(item.icon ? { icon: item.icon } : {}),
       slot: String(item.slot ?? ""),
       weaponCategory: String(item.weaponCategory ?? getDefaultWeaponCategory(item)),
       handType: String(item.handType ?? getDefaultHandType(item)),
@@ -197,7 +198,7 @@ function normalizeItemJson(items) {
         weaponCategory: "",
         handType: "",
         attackType: "",
-        attackSkillId: ""
+        attackSkillId: item.slot === "special" ? item.attackSkillId : ""
       };
     })
     .filter(item => !isWeaponItem(item) || item.weaponCategory);
@@ -322,6 +323,10 @@ function getCharacterEffectiveAttributes(character) {
     attributes[key] = Math.max(0, attributes[key] + (Number(character.runtimeSynergyModifiers?.[key]) || 0) + items.reduce((sum, item) => sum + (Number(item.statModifiers?.[key]) || 0), 0));
   }
   return attributes;
+}
+
+function getSpecialEquipmentSkillId(character) {
+  return getCharacterModifierItems(character).find(item => item.slot === "special")?.attackSkillId || "";
 }
 
 function getCharacterItemSkillModifiers(character) {
@@ -526,13 +531,14 @@ async function saveItemFromForm(event) {
   const weaponCategory = isWeapon ? getWeaponCategory(itemWeaponCategoryEl.value) : null;
   const item = {
     ...modifiers,
+    ...(editIndex !== "" && itemsJson[Number(editIndex)].icon ? { icon: itemsJson[Number(editIndex)].icon } : {}),
     id: editIndex !== "" ? itemsJson[Number(editIndex)].id : `item_${Date.now()}`,
     name: itemNameEl.value.trim(),
     slot: itemSlotEl.value,
     weaponCategory: isWeapon ? weaponCategory?.key ?? "" : "",
     handType: isWeapon ? weaponCategory?.handType ?? "" : "",
     attackType: isWeapon ? weaponCategory?.attackType ?? BARE_HAND_ATTACK_TYPE : "",
-    attackSkillId: isWeapon ? itemAttackSkillEl?.value ?? "" : "",
+    attackSkillId: isWeapon || itemSlotEl.value === "special" ? itemAttackSkillEl?.value ?? "" : "",
     armorCategory: isArmorSlot(itemSlotEl.value) ? itemArmorCategoryEl.value : "",
     hp: Number(itemHpEl.value),
     mp: Number(itemMpEl.value),

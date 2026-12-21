@@ -1,5 +1,7 @@
 # 데이터 구조
 
+- `items.json`의 선택 필드 `icon`은 전용 이미지 경로(`assets/images/items/파일명.png`)입니다. 미지정 시 카테고리 또는 슬롯 매핑을 사용합니다.
+
 ### 어정쩡 로봇 (2026-12-07)
 
 스킬 `robotCycle`/`robotMode`, 선택 `robotModifier`, 효과 `basicAttackBonusPercent`, 장비 규칙 `robotModeWeapons`, 장비 키 `modeWeapon_knight/assassin/destroyer/support`를 보존한다. 시작 모드는 기존 `skillSelections[패시브 ID]`에 저장한다. `robotState/robotLoadouts`는 전투 전용이다. [계약](SKILL_ENGINE.md#어정쩡-로봇-구현--2026-12-07).
@@ -284,6 +286,14 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 
 캐릭터·아이템 JSON과 API 스키마는 변경하지 않습니다. 종합전투력은 현재 빌드에서 재계산하며 combatPower 필드를 저장하지 않습니다. 계산 결과는 version/total/rawTotal/contributions/normalized/metrics, 빌드 어댑터는 finalStats를 추가로 반환합니다. 분석용 문서 JSON만 공식 설정·입력 해시·38명 계산 스냅샷·과거 비교를 보관합니다. [계약·제외 범위](balance/COMBAT_POWER.md), [분석 스냅샷](balance/COMBAT_POWER_RESULTS.json).
 
+## ST 공통 설정
+
+`/api/st-rules`는 `data/st-rules.json` 배열의 첫 객체를 사용한다. 빈 배열이나 누락된 필드는 기본값을 쓴다. 모든 값은 0 이상이며 비율은 100 이하이다.
+
+- `movePerSecond` 이동 ST/초 1, `attackCost` 물리 기본 공격 ST/회 10, `idlePerTick` 대기 ST/틱 10/60.
+- `exhaustedAt` 지출 후 진입 ST 이하 0, `releasePercent` 해제 최소 비율 60%. 진입 기준도 넘어야 하며 완전 회복 시 항상 해제한다.
+- 지침 중 초당 `exhaustedPerSecond` 25와 최대 ST의 `exhaustedPercent` 5%를 합산한다.
+
 ## 공통 스탯 변동 규칙
 
 `GET/PUT /api/stat-rules` → `data/stat-rules.json` 배열. 예: `[{"stat":"str","effects":[["atk",1,1],["defense",10,1]]}]`. 각 효과는 [능력치 키, 양의 정수 간격, 증감값]입니다. 대상은 스탯 미리보기의 11종이며 스탯 내 중복은 허용하지 않습니다. 간격 1은 유효 포인트에 비례하고 그 외에는 완성한 구간 수만 반영합니다. 파일 또는 스탯 항목이 없으면 기존 기본 공식, 빈 효과 배열이면 해당 스탯 보너스 없음입니다. 전투 테스트 입력은 `statRules`에 실행 당시 규칙을 담습니다.
@@ -389,7 +399,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 - `playerMembers`: A팀 멤버 결과 배열 (기존 저장 키 유지)
 - `monsterMembers`: B팀 멤버 결과 배열 (기존 저장 키 유지)
 - `durationSeconds`: 새 기록은 진행한 전투 틱 / 60
-- `contributionVersion`: BP 흡수 치유·행동별 상세 집계는 2, 기존 소유자 집계는 1, 그 이전 기록은 0. 버전 2는 각 기여도에 `barrierAbsorbed`, `barrierBySkill`, `skillNames`를 추가한다. BP 흡수는 `healingDone`/`healingBySkill`에 이미 포함된 부분합이다. [집계 기준](BATTLE_CONTRIBUTIONS.md).
+- `contributionVersion`: 지원 효과 시전자 분배는 3, BP 흡수 치유·행동별 상세 집계는 2, 기존 소유자 집계는 1, 그 이전 기록은 0. 버전 3은 버전 2의 필드 구성을 유지한다. 버전 2부터 각 기여도에 `barrierAbsorbed`, `barrierBySkill`, `skillNames`가 있다. BP 흡수는 `healingDone`/`healingBySkill`에 이미 포함된 부분합이다. [집계 기준](BATTLE_CONTRIBUTIONS.md).
 - `events`: 최근 최대 1,000개 상세 전투 이벤트
 
 멤버 결과는 `name`, `role`, `hp`, `maxHp`, `mp`, `maxMp`, `st`, `maxSt`와 소유자 합계 `damageDealt`, `healingDone`, `kills`, `dps`, `hps`, 전투별 `eventId`, `contribution`을 저장합니다. `contribution`의 `direct/summon/total/groups`는 본체·소환·합계·템플릿/종류별 기여도입니다. DPS/HPS는 합산 누적량/전투시간입니다. 이전 기록은 소유 관계를 추측하지 않고 보존하며 없는 `events`는 빈 배열입니다. [저장 규칙과 호환성](BATTLE_CONTRIBUTIONS.md).
@@ -675,3 +685,8 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 ## 2026-12-20 — 레거시 정리·공용 아이템 스킬
 
 공용/아이템 클래스: 물리공격 skill_basic_weapon_attack(기존 ID), 마법공격 skill_basic_magic_attack(신규), 기본회복 skill_basic_heal(기존 ID). 기본 스킬 초기값에도 같은 3개를 제공한다. 삭제한 미사용 레거시 ID는 현재 데이터에서 더 이상 제공하지 않으며 과거 전투 기록은 수정하지 않는다.
+
+
+## 2026-12-21 — 특수장비 작동스킬
+
+특수장비(slot=special)의 attackSkillId는 무기 기본 공격이 아닌 공용/아이템 내부 패시브를 참조합니다. 스킬의 specialEquipment는 castPercent와 duration(초), firstExhaustionPercent, moveCap(초당 ST), attackDiscount(회당 ST) 중 해당 규칙을 담습니다. 전투 세트의 specialSkillId는 장착 상태에서 파생하며 캐릭터에 저장하지 않습니다.

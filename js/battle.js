@@ -32,6 +32,8 @@ function resetUnitForBattle(unit) {
   unit.maxBp = unit.baseBp;
   unit.bp = unit.baseBp;
   unit.exhausted = false;
+  unit.specialRecoveryUsed = false;
+  unit.specialCastUntil = 0;
   unit.isMoving = false;
   unit.didAct = false;
   unit.alive = true;
@@ -323,14 +325,24 @@ function updateSummonLifetimes() {
   });
 }
 
-function updateResources() {
-  const now = Date.now();
-  if (!lastResourceUpdateAt) {
-    lastResourceUpdateAt = now;
-    return;
-  }
+const DEFAULT_ST_RULES = Object.freeze({
+  movePerSecond: 1, attackCost: 10, exhaustedAt: 0, idlePerTick: 10 / 60,
+  exhaustedPerSecond: 25, exhaustedPercent: 5, releasePercent: 60
+});
+let stRules = DEFAULT_ST_RULES;
 
-  const elapsedSeconds = Math.max(0, (now - lastResourceUpdateAt) / 1000);
+function normalizeStRules(rows) {
+  const rules = {...DEFAULT_ST_RULES};
+  for (const key of Object.keys(rules)) {
+    const value = rows?.[0]?.[key];
+    if (Number.isFinite(value) && value >= 0 && (!key.endsWith("Percent") || value <= 100)) rules[key] = value;
+  }
+  return rules;
+}
+
+function updateResources(stTicks = 1) {
+  const now = Date.now();
+  const elapsedSeconds = Math.max(0, (now - (lastResourceUpdateAt ?? now)) / 1000);
   lastResourceUpdateAt = now;
 
   [...playerSquad, ...enemySquad].forEach(unit => {
@@ -343,30 +355,25 @@ function updateResources() {
     unit.maxMp = maxMp;
     unit.maxSt = maxSt;
     applyNaturalMpRegeneration(unit,elapsedSeconds);
-    if (!unit.alive) return;
+    if (!unit.alive || !stTicks) return;
 
+    // ST follows simulated time, including fast-forward and immediate battles.
+    const seconds = stTicks / 60;
     if (unit.exhausted) {
-      const exhaustedRecoveryThreshold = maxSt * ST_EXHAUSTED_MIN_RECOVERY_RATIO;
-      const exhaustedRegenPerSecond = maxSt * ST_EXHAUSTED_REGEN_RATIO_PER_SECOND + ST_EXHAUSTED_REGEN_FLAT_PER_SECOND;
-
-      unit.st = Math.min(maxSt, (Number(unit.st) || 0) + exhaustedRegenPerSecond * elapsedSeconds);
-      if (unit.isMoving) {
-        const beforeSt=unit.st;
-        unit.st = Math.max(0, unit.st - (ST_MOVE_COST_PER_SECOND * getMovementStCostPercent(unit) / 100 + getBattleFieldMovementStCostFlat(unit)) * getCombatStMultiplier(unit) * elapsedSeconds);
-        recordStConsumption(unit,beforeSt-unit.st);
-      }
-      if (unit.st >= exhaustedRecoveryThreshold) {
-        unit.exhausted = false;
-      }
-    } else if (unit.isMoving) {
-      const beforeSt=Number(unit.st) || 0;
-      unit.st = Math.max(0, (Number(unit.st) || 0) - (ST_MOVE_COST_PER_SECOND * getMovementStCostPercent(unit) / 100 + getBattleFieldMovementStCostFlat(unit)) * getCombatStMultiplier(unit) * elapsedSeconds);
-      recordStConsumption(unit,beforeSt-unit.st);
-      if (unit.st <= 0) {
-        unit.exhausted = true;
-      }
-    } else if (!unit.didAct) {
-      unit.st = Math.min(maxSt, (Number(unit.st) || 0) + ST_IDLE_REGEN_PER_SECOND * elapsedSeconds);
+      const regen = maxSt * stRules.exhaustedPercent / 100 + stRules.exhaustedPerSecond;
+      unit.st = Math.min(maxSt, unit.st + regen * seconds);
+    } else if (!unit.isMoving && !unit.didAct) {
+      unit.st = Math.min(maxSt, unit.st + stRules.idlePerTick * stTicks);
+    }
+    if (unit.isMoving) {
+      const beforeSt = unit.st;
+      const cost = stRules.movePerSecond * getMovementStCostPercent(unit) / 100 + getBattleFieldMovementStCostFlat(unit);
+      unit.st = Math.max(0, beforeSt - Math.min(cost * getCombatStMultiplier(unit), getSpecialRule(unit)?.moveCap ?? Infinity) * seconds);
+      recordStConsumption(unit, beforeSt - unit.st);
+    }
+    if (unit.exhausted && unit.st >= maxSt * stRules.releasePercent / 100
+        && (unit.st > stRules.exhaustedAt || unit.st === maxSt)) {
+      unit.exhausted = false;
     }
 
     unit.isMoving = false;
@@ -390,12 +397,31 @@ function markAction(unit) {
   unit.didAct = true;
 }
 
+function getSpecialRule(unit) {
+  if (!unit.specialSkillId || unit.runtimeRuleOverrides?.some(rule => rule.disableEquipmentEffects)) return null;
+  return getSkillById(unit.specialSkillId)?.specialEquipment;
+}
+
+function getBasicAttackStCost(unit) {
+  return Math.max(0, stRules.attackCost * getCombatStMultiplier(unit,true) - (getSpecialRule(unit)?.attackDiscount ?? 0));
+}
+
+function triggerSpecialCastBonus(unit,skill) {
+  const rule = getSpecialRule(unit);
+  if (rule?.duration && isUltimateSkill(skill)) unit.specialCastUntil = combatEventTick + rule.duration * BASE_ATTACK_COOLDOWN;
+}
+
+function getBattleCastMultiplier(unit) {
+  const percent = unit.specialCastUntil > combatEventTick ? getSpecialRule(unit)?.castPercent : null;
+  return (unit.effectCastTimeMultiplier ?? 1) * ((percent ?? 100) / 100);
+}
+
 function hasEnoughStForPhysicalAttack(unit) {
   if (!isPhysicalAttackUnit(unit)) {
     return true;
   }
 
-  if ((Number(unit.st) || 0) >= ST_PHYSICAL_ATTACK_COST * getCombatStMultiplier(unit,true)) {
+  if ((Number(unit.st) || 0) >= getBasicAttackStCost(unit)) {
     return true;
   }
 
@@ -409,11 +435,8 @@ function spendStForPhysicalAttack(unit) {
   }
 
   const beforeSt=Number(unit.st) || 0;
-  unit.st = Math.max(0, (Number(unit.st) || 0) - ST_PHYSICAL_ATTACK_COST * getCombatStMultiplier(unit,true));
+  unit.st = Math.max(0, (Number(unit.st) || 0) - getBasicAttackStCost(unit));
   recordStConsumption(unit,beforeSt-unit.st);
-  if (unit.st <= 0) {
-    unit.exhausted = true;
-  }
 }
 
 function distance(a, b) {
@@ -473,6 +496,7 @@ function tryPreventLethalDamage(unit,context={}) {
   if (!canPaySkillResourceCosts(unit,skill)) return false;
   const spent=spendSkillResourceCosts(unit,skill);
   unit.hp=1;
+  triggerSpecialCastBonus(unit,skill);
   unit.skillUseCounts ??= {};unit.skillUseCounts[skill.id]=(unit.skillUseCounts[skill.id] || 0)+1;
   applySkill(unit,unit,skill,createSkillExecutionContext(spent));
   showSkillBubble(unit,skill.name,skill.icon);
@@ -737,7 +761,7 @@ let lastResolvedBattleResult = "";
 let battleResultSink = null;
 
 async function finishBattle(result) {
-  updateResources();
+  updateResources(0);
   lastBattleDurationMs = battleStartedAt ? Date.now() - battleStartedAt : lastBattleDurationMs;
   lastResolvedBattleResult = result;
   isBattleRunning = false;
@@ -1314,7 +1338,7 @@ function getPreInstantCastSeconds(unit,skill,modifier=null,weapon=null) {
     const base=unit.effectBaseStats?.castSpeed;
     if (base) seconds+=(Number(unit.castSpeed)||0)-base.value;
   }
-  return Math.max(0,seconds+(unit.effectCastTimeAdd || 0))*(modifier?.castTimePercent ?? 100)/100*(unit.effectCastTimeMultiplier ?? 1);
+  return Math.max(0,seconds+(unit.effectCastTimeAdd || 0))*(modifier?.castTimePercent ?? 100)/100*getBattleCastMultiplier(unit);
 }
 
 function getInstantCastHpCost(unit,skill,modifier=null,weapon=null) {
@@ -1346,7 +1370,7 @@ function startCast(unit, action) {
   const instant=getInstantCastPassive(unit);
   const reloadInfo=action.reloadInfo ?? getReloadCastInfo(unit,skill,action.skillModifier);
   action={...action,reloadInfo};
-  const castDuration = instant || tortureInstant ? 0 : reloadInfo ? Math.round(reloadInfo.seconds*BASE_ATTACK_COOLDOWN) : Math.round(Math.max(0,(castTime == null ? getCastDuration(unit)/BASE_ATTACK_COOLDOWN : castTime)+(unit.effectCastTimeAdd || 0)) * BASE_ATTACK_COOLDOWN * (action.skillModifier?.castTimePercent ?? 100) / 100 * (unit.effectCastTimeMultiplier ?? 1));
+  const castDuration = instant || tortureInstant ? 0 : reloadInfo ? Math.round(reloadInfo.seconds*BASE_ATTACK_COOLDOWN) : Math.round(Math.max(0,(castTime == null ? getCastDuration(unit)/BASE_ATTACK_COOLDOWN : castTime)+(unit.effectCastTimeAdd || 0)) * BASE_ATTACK_COOLDOWN * (action.skillModifier?.castTimePercent ?? 100) / 100 * getBattleCastMultiplier(unit));
   if (instant && !payInstantCastHp(unit,getInstantCastHpCost(unit,skill,action.skillModifier),action)) return;
 
   if (action.type === "attack" && getBasicAttackReplacement(unit)?.id === skill.id) showSkillBubble(unit,skill.name,skill.icon);
@@ -1449,6 +1473,7 @@ function resolveSkillCast(unit, action) {
   if (mirrored) {skill=mirrored;action={...action,target:unit};}
   completeReloadCast(unit,skill,action.reloadInfo);
   if (skill.killChain) unit.killChainWindows?.delete(skill.id);
+  triggerSpecialCastBonus(unit,skill);
   unit.skillUseCounts ??= {};unit.skillUseCounts[skill.id]=(unit.skillUseCounts[skill.id] || 0)+1;
   if (skill.resetCombat) resetCombatCycle(unit);
   const uses=Math.max(1,skill.consecutiveUses || 1);
@@ -1626,7 +1651,7 @@ function getIndependentWeaponSkill(unit,weapon,target) {
 
 function canPayIndependentWeaponCost(unit,weapon) {
   const control=getWeaponControlPassive(unit)?.weaponControl;if (control) return (Number(unit.mp)||0)>=control.attackMpCost;
-  return weapon.attackType === "magic" ? (Number(unit.mp)||0)>=MP_ACTION_COST : (Number(unit.st)||0)>=ST_PHYSICAL_ATTACK_COST*getCombatStMultiplier(unit,true);
+  return weapon.attackType === "magic" ? (Number(unit.mp)||0)>=MP_ACTION_COST : (Number(unit.st)||0)>=getBasicAttackStCost(unit);
 }
 
 function spendIndependentWeaponCost(unit,weapon) {
@@ -1634,9 +1659,8 @@ function spendIndependentWeaponCost(unit,weapon) {
   if (weapon.attackType === "magic") unit.mp=Math.max(0,(Number(unit.mp)||0)-MP_ACTION_COST);
   else {
     const beforeSt=Number(unit.st) || 0;
-    unit.st=Math.max(0,(Number(unit.st)||0)-ST_PHYSICAL_ATTACK_COST*getCombatStMultiplier(unit,true));
+    unit.st=Math.max(0,(Number(unit.st)||0)-getBasicAttackStCost(unit));
     recordStConsumption(unit,beforeSt-unit.st);
-    if (unit.st<=0) unit.exhausted=true;
   }
 }
 
@@ -1678,7 +1702,7 @@ function updateIndependentWeaponAttacks(unit,enemies,startNew=true) {
     state.preparedAttackSkill=prepareAttackOutcome(unit,target,skill);
     state.cooldown=Math.max(1,Math.round(BASE_ATTACK_COOLDOWN*state.weapon.attackSpeed/(unit.effectAttackRateMultiplier ?? 1)));
     const tortureInstant=unit.tortureInstantAttack;if (tortureInstant) unit.tortureInstantAttack=false;
-    state.castTimer=getInstantCastPassive(unit) || tortureInstant ? 0 : Math.max(0,Math.round(BASE_ATTACK_COOLDOWN*Math.max(0,state.weapon.castSpeed+(unit.effectCastTimeAdd || 0))*(unit.effectCastTimeMultiplier ?? 1)));
+    state.castTimer=getInstantCastPassive(unit) || tortureInstant ? 0 : Math.max(0,Math.round(BASE_ATTACK_COOLDOWN*Math.max(0,state.weapon.castSpeed+(unit.effectCastTimeAdd || 0))*getBattleCastMultiplier(unit)));
     if (state.castTimer<=0) resolving.push(state);
   });
   resolving.forEach(state=>resolveIndependentWeaponAttack(unit,state));
@@ -1827,10 +1851,10 @@ function getBattleFieldAuraEffects(unit) {
   return battleFields.flatMap((field,index)=>{
     if (field.source.removed || !canInteractIsolatedUnits(field.source,unit) || !isUnitInsideBattleField(unit,field)) return [];
     const relation=unit.side === field.source.side ? "ally" : "enemy";
-    return (field.action.fieldAuras ?? []).filter(aura=>aura.target === relation).map((aura,auraIndex)=>({
+    return (field.action.fieldAuras ?? []).filter(aura=>aura.target === relation).map((aura,auraIndex)=>rememberEffectCredit({
       id:`battle_field_${index}_${auraIndex}`,name:field.skill?.name ?? "필드",kind:"buff",stat:aura.stat,
       mode:aura.mode,value:aura.value,stacks:1,fieldAura:true
-    }));
+    },field.source,field.skill));
   });
 }
 
@@ -2548,13 +2572,12 @@ function accrueBattleTicks(now) {
 
 function runBattleTick(tickCount = gameSpeed) {
   if (isBattleRunning) {
-    updateResources();
-
     for (let i = 0; i < tickCount; i++) {
       if (!isBattleRunning) {
         break;
       }
 
+      updateResources(1);
       combatEventTick++;
       if (resolveBattleDefeat()) break;
       updateBattleEffects();

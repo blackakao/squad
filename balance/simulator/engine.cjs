@@ -24,6 +24,8 @@ function loadData(root = ROOT) {
     data[name] = JSON.parse(fs.readFileSync(path.join(root, 'data', name + '.json'), 'utf8'));
     if (!Array.isArray(data[name])) throw new Error(`${name}: expected an array`);
   }
+  const stPath = path.join(root, "data/st-rules.json");
+  data.stRules = fs.existsSync(stPath) ? JSON.parse(fs.readFileSync(stPath, "utf8")) : [];
   const rules = path.join(root, "data/stat-rules.json");
   data.statRules = fs.existsSync(rules) ? JSON.parse(fs.readFileSync(rules, "utf8")) : [];
   data.runes = fs.existsSync(path.join(root,'data/runes.json')) ? JSON.parse(fs.readFileSync(path.join(root,'data/runes.json'),'utf8')) : [];
@@ -79,6 +81,7 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
     showSkillBubble = () => {};
     showSkillAreaImpact = () => {};
     showSkillChainImpact = () => {};
+    stRules = normalizeStRules(inputData.stRules);
     statRules = normalizeStatRules(inputData.statRules);
     categoriesJson = normalizeCategoryJson(inputData.categories);
     itemsJson = normalizeItemJson(inputData.items);
@@ -173,9 +176,7 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
     const unsubscribe = context.subscribeBattleEvent('*', (event, refs) => {
       if (trace) events.push(structuredClone(event));
       const target = rows.get(refs.target);
-      if (event.type === 'hit' && refs.source?.isSummon) summonTotals.damageDealt += event.amount;
       if (event.type === 'damaged' && target) target.damageTaken += event.amount;
-      if (event.type === 'heal' && event.resource === 'HP' && refs.source?.isSummon) summonTotals.healingDone += event.amount;
       if (event.type === 'death' && target) target.deaths++;
     });
     let ticks = 0;
@@ -195,13 +196,14 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
       const duration = ticks / 60;
       const result = {battleId,seed,activeSynergies:context.getSimulationSynergies(),teamA:[...teamA],teamB:[...teamB],winner,
         termination:timedOut ? 'timeout' : winner ? 'victory' : 'draw',duration,ticks,
-        contributionVersion:2,
+        contributionVersion:3,
         characters:[...rows.entries()].map(([unit,row]) => {
           const contribution = structuredClone(context.getBattleContribution(unit,duration));
           return {...row,...contribution.total,contribution,
             outcome:timedOut ? 'timeout' : !winner ? 'draw' : row.team === winner ? 'win' : 'loss'};
         }),summonTotals}; // Diagnostic subset already included in characters; never add twice.
       // Use the shared ledger, including BP absorption without synthetic heal events.
+      summonTotals.damageDealt = result.characters.reduce((sum,c)=>sum+c.contribution.summon.damageDealt,0);
       summonTotals.healingDone = result.characters.reduce((sum,c)=>sum+c.contribution.summon.healingDone,0);
       if(focus)result.focus={characterId:focus.characterId,variantId:focus.variantId,teamSize:teamA.length,round:focus.round};
       if (trace) result.events = events;

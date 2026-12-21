@@ -12,6 +12,7 @@ module.exports = function combatPowerContext(data = loadData()) {
   vm.runInContext(fs.readFileSync(calculator, 'utf8'), context);
   context.data = structuredClone(data);
   vm.runInContext(`
+    stRules = normalizeStRules(data.stRules);
     statRules = normalizeStatRules(data.statRules);
     categoriesJson = normalizeCategoryJson(data.categories);
     itemsJson = normalizeItemJson(data.items);

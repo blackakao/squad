@@ -16,7 +16,7 @@ function makeRobotLoadouts(character) {
  return ROBOT_MODES.map(mode=>{
   const build=source=>{
    const c=applyCharacterStatAbilities({...source,robotState:{mode:mode.id}}),weapon=getEquippedWeaponItemForCombat(c);
-   return {attributes:getCharacterEffectiveAttributes(c),itemSkillModifiers:getCharacterItemSkillModifiers(c),maxHp:c.hp,maxMp:c.mp,maxSt:c.st,baseBp:c.bp ?? 0,
+   return {attributes:getCharacterEffectiveAttributes(c),specialSkillId:getSpecialEquipmentSkillId(c),itemSkillModifiers:getCharacterItemSkillModifiers(c),maxHp:c.hp,maxMp:c.mp,maxSt:c.st,baseBp:c.bp ?? 0,
     ...Object.fromEntries(["atk","magic","speed","attackSpeed","castSpeed","defense","resistance","attackRange","attackType"].map(key=>[key,c[key]])),
     armorCategory:getCharacterArmorCategory(c),shieldDefense:getCharacterShieldDefense(c),attackSkillId:weapon?.attackSkillId || "",weaponAttacks:getCharacterWeaponAttacks(c),sameTargetWeaponPenaltyPercent:0};
   };

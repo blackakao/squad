@@ -79,6 +79,34 @@ function renderStatEditor() {
   }).join("");
 }
 
+function fillStRules(rules) {
+  const form = document.querySelector("#stRulesDialog form");
+  for (const key of Object.keys(DEFAULT_ST_RULES)) form.elements[key].value = rules[key];
+}
+
+function openStRules() {
+  fillStRules(stRules);
+  document.getElementById("stRulesDialog").showModal();
+}
+
+async function saveStRules(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const next = {};
+  for (const key of Object.keys(DEFAULT_ST_RULES)) next[key] = form.elements[key].valueAsNumber;
+  const fields = form.querySelector("fieldset");
+  fields.disabled = true;
+  try {
+    await saveJsonFile("stRules", [next]);
+    stRules = next;
+    form.closest("dialog").close();
+  } catch {
+    alert("ST 설정을 저장하지 못했습니다. 서버 연결을 확인하세요.");
+  } finally {
+    fields.disabled = false;
+  }
+}
+
 function openStatRules(stat) {
   const dialog = document.getElementById("statRulesDialog");
   dialog.dataset.stat = stat;

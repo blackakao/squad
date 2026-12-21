@@ -435,7 +435,7 @@ function createCharacter(characterData, index, side = "player", synergyModifiers
   const equipmentLoadouts = normalizeEquipmentSets(derivedCharacter).map(set => {
     const equipped = applyCharacterStatAbilities({...derivedCharacter,equipment:set.equipment});
     const weapon = getEquippedWeaponItemForCombat(equipped);
-    return {name:set.name,attributes:getCharacterEffectiveAttributes(equipped),itemSkillModifiers:getCharacterItemSkillModifiers(equipped),maxHp:equipped.hp,maxMp:equipped.mp,maxSt:equipped.st,baseBp:Math.max(0,Number(equipped.bp)||0),
+    return {name:set.name,attributes:getCharacterEffectiveAttributes(equipped),specialSkillId:getSpecialEquipmentSkillId(equipped),itemSkillModifiers:getCharacterItemSkillModifiers(equipped),maxHp:equipped.hp,maxMp:equipped.mp,maxSt:equipped.st,baseBp:Math.max(0,Number(equipped.bp)||0),
       atk:equipped.atk,magic:equipped.magic,speed:equipped.speed,attackSpeed:equipped.attackSpeed,castSpeed:equipped.castSpeed,armorCategory:getCharacterArmorCategory(equipped),
       shieldDefense:getCharacterShieldDefense(equipped),defense:equipped.defense,resistance:equipped.resistance,attackRange:equipped.attackRange,attackType:equipped.attackType,
       attackSkillId:weapon?.attackSkillId ?? "",weaponAttacks:getCharacterWeaponAttacks(equipped),
@@ -495,6 +495,7 @@ function createCharacter(characterData, index, side = "player", synergyModifiers
     resistance: derivedCharacter.resistance,
     attackRange: derivedCharacter.attackRange,
     attributes: getCharacterEffectiveAttributes(derivedCharacter),
+    specialSkillId: getSpecialEquipmentSkillId(derivedCharacter),
     itemSkillModifiers: getCharacterItemSkillModifiers(derivedCharacter),
     faction: derivedCharacter.faction ?? getDefaultFactionName(),
     portrait: derivedCharacter.portrait,

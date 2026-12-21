@@ -85,9 +85,12 @@ function isSkillFormDirty() {
   return !skillModalEl.classList.contains("hidden") && Boolean(skillFormInitialState) && captureSkillFormState() !== skillFormInitialState;
 }
 
-function openSkillModal(index = "") {
+let skillEditorReturn = null;
+
+function openSkillModal(index = "", onClose = null) {
   const skill=skillsJson[index];
   if (!skill) return;
+  skillEditorReturn = onClose;
   skillEditIndexEl.value=String(index);
   skillNameEl.value=skill.name;
   renderSkillNumberEditor(skill);
@@ -136,7 +139,7 @@ function readSkillChoiceForm(strict = true) {
 }
 
 async function closeSkillModal(force = false) {
-  if (document.getElementById('entityEditorModal')) closeEntityEditor();
+  if (!skillEditorReturn && document.getElementById('entityEditorModal')) closeEntityEditor();
   if (!force && isSkillFormDirty()) {
     if (confirm("수정된 내용이 있습니다. 저장하고 닫을까요?\n취소를 누르면 변경사항을 버리고 닫습니다.")) {
       await saveSkillFromForm();
@@ -148,6 +151,9 @@ async function closeSkillModal(force = false) {
   skillResourceCostsEl.innerHTML = "";
   skillActionsEl.innerHTML = "";
   skillFormInitialState = "";
+  const onClose = skillEditorReturn;
+  skillEditorReturn = null;
+  onClose?.();
 }
 
 if (typeof skillModalEl !== "undefined") skillModalEl?.addEventListener("click", event => {

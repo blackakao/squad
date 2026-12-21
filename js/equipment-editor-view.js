@@ -51,10 +51,6 @@ function openItemModal(index = "") {
   itemSlotEl.value = item?.slot ?? EQUIPMENT_SLOTS[0].key;
   renderCategoryOptions();
   itemWeaponCategoryEl.value = item?.weaponCategory || getWeaponCategories()[0]?.key || "";
-  if (itemAttackSkillEl) {
-    itemAttackSkillEl.innerHTML = getSkillOptionsHtml(item?.attackSkillId ?? "");
-    itemAttackSkillEl.value = item?.attackSkillId ?? "";
-  }
   itemArmorCategoryEl.value = item?.armorCategory || getArmorCategories()[0]?.key || "";
   itemHpEl.value = item?.hp ?? 0;
   itemMpEl.value = item?.mp ?? 0;
@@ -67,7 +63,7 @@ function openItemModal(index = "") {
   itemDefenseEl.value = item?.defense ?? 0;
   itemResistanceEl.value = item?.resistance ?? 0;
   itemAttackRangeEl.value = item?.attackRange ?? 0;
-  syncItemWeaponFields();
+  syncItemWeaponFields(item?.attackSkillId ?? "");
   renderItemModifiers(item);
   document.getElementById("itemDeleteButton").classList.toggle("hidden", !item);
   itemModalEl.classList.remove("hidden");
@@ -138,6 +134,10 @@ let selectedInventoryItemId = "";
 let equipmentDragState = null;
 
 function equipmentItemIcon(item, slotKey = "") {
+  const icon = item?.icon && safeCategoryIcon(item.icon);
+  if (icon) {
+    return `<span class="equipment-icon"><span class="category-icon"><img src="${escapeHtml(icon)}" alt="${escapeHtml(item.name)}"></span></span>`;
+  }
   const group = item?.weaponCategory ? "weapon" : item?.armorCategory ? (item.slot === "bottom" ? "armorBottom" : "armor") : "slot";
   const key = item?.weaponCategory || item?.armorCategory || item?.slot || slotKey;
   const label = group === "weapon" ? getWeaponCategoryLabel(key) : item?.armorCategory ? `${getArmorCategoryLabel(key)} ${getSlotLabel(item.slot)}` : getSlotLabel(key);
@@ -367,12 +367,28 @@ function initEquipmentFilters() {
   }
 }
 
-function syncItemWeaponFields() {
+function getItemSkillOptions(selected) {
+  if (itemSlotEl.value !== "special") return getSkillOptionsHtml(selected);
+  return '<option value="">없음</option>' + skillsJson.filter(skill => skill.specialEquipment)
+    .map(keyedItemOption).join("");
+}
+
+function keyedItemOption(skill) {
+  return `<option value="${escapeHtml(skill.id)}">${escapeHtml(skill.name)} · ${escapeHtml(skill.description)}</option>`;
+}
+
+function syncItemWeaponFields(selected = itemAttackSkillEl?.value ?? "") {
+  const isSpecial = itemSlotEl.value === "special";
+  if (itemAttackSkillEl) {
+    itemAttackSkillEl.innerHTML = getItemSkillOptions(selected);
+    itemAttackSkillEl.value = selected;
+    if (itemAttackSkillEl.selectedIndex < 0) itemAttackSkillEl.value = "";
+  }
   const isWeapon = isWeaponSlot(itemSlotEl.value);
   const isArmor = isArmorSlot(itemSlotEl.value);
   const weaponCategory = getWeaponCategory(itemWeaponCategoryEl.value);
   document.querySelectorAll(".item-weapon-field").forEach(row => {
-    row.classList.toggle("hidden", !isWeapon);
+    row.classList.toggle("hidden", !isWeapon && !(isSpecial && row.contains(itemAttackSkillEl)));
   });
   document.querySelectorAll(".item-armor-field").forEach(row => {
     row.classList.toggle("hidden", !isArmor);
@@ -395,7 +411,7 @@ function syncItemWeaponFields() {
     itemAttackRangeEl.disabled = false;
     itemAttackSpeedEl.disabled = false;
     itemCastSpeedEl.disabled = false;
-    if (itemAttackSkillEl) {
+    if (itemAttackSkillEl && !isSpecial) {
       itemAttackSkillEl.value = "";
       itemAttackSkillEl.disabled = true;
     }
@@ -412,7 +428,7 @@ function formatSignedValue(value) {
 function getItemStatSummary(item) {
   const weaponSummary = isWeaponItem(item)
     ? [`무기 카테고리 ${getWeaponCategoryLabel(item.weaponCategory)}`, `착용 방식 ${getHandTypeLabel(item.handType)}`, `착용 가능 슬롯 ${getWeaponSlotTypeLabel(getWeaponCategory(item.weaponCategory)?.slotType)}`, `공격 타입 ${getWeaponAttackTypeLabel(getWeaponCategory(item.weaponCategory)?.attackType)}`, `작동스킬 ${getSkillById(item.attackSkillId)?.name ?? "기본 공격"}`]
-    : [];
+    : item.slot === "special" && item.attackSkillId ? [getSkillById(item.attackSkillId)?.description || ""] : [];
   const armorSummary = isArmorSlot(item.slot)
     ? [`방어구 카테고리 ${getArmorCategoryLabel(item.armorCategory)}`]
     : [];
@@ -459,7 +475,7 @@ function getItemSortValue(item,key) {
   if (['atk','magic','defense','resistance','attackRange'].includes(key)) return Number(item[key])||0;
   if (key==='category') return getItemCategoryLabel(item);
   if (key==='handType') return getHandTypeLabel(item.handType);
-  if (key==='skill') return isWeaponItem(item) ? getSkillById(item.attackSkillId)?.name ?? '기본 공격' : '';
+  if (key==='skill') return item.slot === 'special' ? getSkillById(item.attackSkillId)?.name ?? '' : isWeaponItem(item) ? getSkillById(item.attackSkillId)?.name ?? '기본 공격' : '';
   if (key==='extra') return getItemExtraDetails(item).join(' · ');
   return item.name;
 }

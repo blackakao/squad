@@ -3,6 +3,7 @@
     "id": "skill_basic_weapon_attack",
     "name": "물리공격",
     "className": "공용/아이템",
+    "icon": "assets/images/skills/기본기_물리공격.png",
     "description": "",
     "slot": "basic",
     "cooldown": 0,
@@ -143,6 +144,7 @@
     "id": "skill_basic_heal",
     "name": "기본회복",
     "className": "공용/아이템",
+    "icon": "assets/images/skills/기본기_기본회복.png",
     "description": "",
     "slot": "basic",
     "cooldown": 0,
@@ -46215,7 +46217,7 @@
     "name": "별소환사 · 별빛방출",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_별빛방출.png",
-    "description": "별을 중심으로 전장 전체 적에게 마력 80% 마법 피해. 거리 2m마다 계수 20%p 감소, 최소 계수 10%.",
+    "description": "별을 중심으로 전장 전체 적에게 마력 70% 마법 피해. 거리 2m마다 계수 20%p 감소, 최소 계수 10%.",
     "slot": "active",
     "cooldown": 10,
     "castTime": 0,
@@ -46310,7 +46312,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 80,
+            "value": 70,
             "effectId": ""
           }
         ],
@@ -52152,7 +52154,7 @@
     "name": "정령술사 · 회복정령 행동",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_회복정령.png",
-    "description": "원거리 지원 소환수, 치유, 재사용-3, hp회복-주인마력의1%, 시전-0",
+    "description": "원거리 지원 소환수, 치유, 재사용-3, hp회복-주인마력의40%, 시전-0",
     "internal": true,
     "slot": "active",
     "cooldown": 3,
@@ -52248,7 +52250,7 @@
             "type": "calculated",
             "field": "ownerMagic",
             "calc": "percent",
-            "value": 1,
+            "value": 40,
             "effectId": ""
           }
         ],
@@ -97472,7 +97474,7 @@
     "icon": "assets/images/skills/마귀_연쇄폭파.png",
     "description": "대상을 지정하고 주변에 폭파를 전이하여 피해를 입힌다.",
     "slot": "active",
-    "cooldown": 9,
+    "cooldown": 12,
     "castTime": 2,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -97486,7 +97488,7 @@
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 10
+        "value": 20
       }
     ],
     "actions": [
@@ -123075,6 +123077,7 @@
     "id": "skill_basic_magic_attack",
     "name": "마법공격",
     "className": "공용/아이템",
+    "icon": "assets/images/skills/기본기_마법공격.png",
     "description": "",
     "slot": "basic",
     "cooldown": 0,
@@ -123210,5 +123213,130 @@
         "fieldAuras": []
       }
     ]
+  },
+  {
+    "id": "skill_item_cheat_sheet",
+    "name": "컨닝페이퍼",
+    "className": "공용/아이템",
+    "icon": "assets/images/skills/아이템패시브_컨닝페이퍼.png",
+    "description": "궁극기 사용 시 10초간 시전시간 2분의 1로 감소",
+    "internal": true,
+    "specialEquipment": {
+      "castPercent": 50,
+      "duration": 10
+    },
+    "slot": "passive",
+    "cooldown": 0,
+    "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
+    "passiveTrigger": null,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 0
+      }
+    ],
+    "actions": []
+  },
+  {
+    "id": "skill_item_energy_drink",
+    "name": "에너지드링크",
+    "className": "공용/아이템",
+    "icon": "assets/images/skills/아이템패시브_에너지드링크.png",
+    "description": "st 소모로 최초 지침 상태에 도달하면 총 st 80% 회복",
+    "internal": true,
+    "specialEquipment": {
+      "firstExhaustionPercent": 80
+    },
+    "slot": "passive",
+    "cooldown": 0,
+    "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
+    "passiveTrigger": null,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 0
+      }
+    ],
+    "actions": []
+  },
+  {
+    "id": "skill_item_insoles",
+    "name": "깔창",
+    "className": "공용/아이템",
+    "icon": "assets/images/skills/아이템패시브_깔창.png",
+    "description": "이동으로 인한 st 소모량 1로 감소",
+    "internal": true,
+    "specialEquipment": {
+      "moveCap": 1
+    },
+    "slot": "passive",
+    "cooldown": 0,
+    "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
+    "passiveTrigger": null,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 0
+      }
+    ],
+    "actions": []
+  },
+  {
+    "id": "skill_item_elbow_guard",
+    "name": "팔꿈치 보호대",
+    "className": "공용/아이템",
+    "icon": "assets/images/skills/아이템패시브_팔꿈치 보호대.png",
+    "description": "일반 공격으로 인한 st 소모량 -2 감소",
+    "internal": true,
+    "specialEquipment": {
+      "attackDiscount": 2
+    },
+    "slot": "passive",
+    "cooldown": 0,
+    "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
+    "passiveTrigger": null,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 0
+      }
+    ],
+    "actions": []
   }
 ]
