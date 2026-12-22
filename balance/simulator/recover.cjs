@@ -23,7 +23,8 @@ async function recover(directory) {
     compact.push({battleId:battle.battleId,activeSynergies:battle.activeSynergies,focus:battle.focus,teamA:battle.teamA,teamB:battle.teamB,winner:battle.winner,
       termination:battle.termination,duration:battle.duration,characters:battle.characters.map(c=>({
         characterId:c.characterId,team:c.team,outcome:c.outcome,damageDealt:c.damageDealt,
-        healingDone:c.healingDone,survivalTime:c.survivalTime,contribution:c.contribution}))});
+        healingDone:c.healingDone,survivalTime:c.survivalTime,
+        remainingMp:c.remainingMp,remainingSt:c.remainingSt,contribution:c.contribution}))});
   }
   entries.sort((a,b)=>a.id-b.id);compact.sort((a,b)=>Number(a.battleId.slice(7))-Number(b.battleId.slice(7)));
   const roster=input.inputSnapshot.characters.map((c,id)=>({id,name:c.name,role:c.role}));

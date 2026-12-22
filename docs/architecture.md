@@ -172,6 +172,7 @@
 - `balance/simulator/engine.cjs`: Node VM에서 실제 전투 모듈을 로드하고 가상 시계·seed·출력 어댑터·전체 이벤트 누적을 연결합니다. 전투 수식은 복제하지 않습니다.
 - `balance/simulator/runner.cjs`, `report.cjs`: 균형 무작위 팀 편성·순차 실행·집계·목표 비교·JSON/Markdown 저장·재현 CLI입니다. [전투 재사용 경로](balance/SIMULATION_GUIDE.md)를 참고합니다.
 - `js/simulation.js`: 전투 테스트의 설정·1초 polling·진행률·중단·숫자 정렬·대시보드·목표 편집·이력 조회입니다. 브라우저는 반복 전투를 계산하지 않습니다.
+- `js/battle-events.js`의 소환 원인별 부분합을 `js/simulation-analysis.js`에서 직접 행동과 합쳐 일반 기록과 테스트의 총 기여 표에 표시합니다. [귀속 규칙](BATTLE_CONTRIBUTIONS.md#소환-스킬별-총-기여)
 - `js/simulation-action-worker.js`: 이전 기록에서 저널을 순차 처리하고 클래스별 행동 통계만 화면에 반환합니다. 새 결과의 `report.cjs`와 동일한 `simulation-analysis.js` 집계를 사용합니다.
 - `js/simulation-analysis.js`: Node 보고서와 브라우저 과거 결과 조회가 공유하는 순수 1:1 클래스/상대 계열 집계 및 로컬 통계 의견 생성기입니다. 외부 AI 호출 없이 저장된 결과만 분석합니다. `simulation.js`가 클래스 선택·상성표·의견을 표시합니다.
 - `balance/simulator/pool.cjs`, `battle-worker.cjs`: 공통 service 내부의 Worker 풀입니다. 부모가 고정 순서로 편성/seed를 배정하고 Worker마다 독립 엔진을 재사용합니다. 원래 전투 ID 순으로 집계하며 중단/실패 시 추가 배정을 멈추고 진행 전투 결과를 회수합니다. 웹 서버의 단일 Job 정책은 유지합니다.

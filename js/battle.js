@@ -217,6 +217,9 @@ function summonBattleUnits(source, action, skill, target = source) {
   for (let i = 0; i < config.count && canSummonBattleUnit(source, action, skill); i++) {
     const unit = createSummonedBattleUnit(source, {...config,spawnCenter:config.summonCenter === "target" ? target : source},skill);
     unit.summonSkillId = skill?.id;
+    const provider = action.summonCreditSkillId && getSkillById(action.summonCreditSkillId);
+    unit.summonCreditSkillId = provider?.id ?? skill?.id;
+    unit.summonSkillName = provider?.name ?? skill?.name;
     unit.ownerReceivedDamagePercent=action.ownerReceivedDamagePercent ?? 100;
     unit.disappearOnHit=action.disappearOnHit === true;
     unit.summonTicks = config.lifetime > 0 ? Math.max(1, Math.round(config.lifetime * BASE_ATTACK_COOLDOWN)) : null;
@@ -1062,7 +1065,7 @@ function moveUnit(unit, targets) {
       break;
     }
   }
-  const weaponRanges=(unit.weaponAttackStates ?? []).map(state=>getIndependentWeaponRange(unit,state.weapon)*ATTACK_RANGE_UNIT).filter(range=>range>0);
+  const weaponRanges=(unit.weaponAttackStates ?? []).filter(state=>!isShieldGuard(state.weapon.attackSkillId)).map(state=>getIndependentWeaponRange(unit,state.weapon)*ATTACK_RANGE_UNIT).filter(range=>range>0);
   const basicRange=!getBasicAttackReplacement(unit) && weaponRanges.length>1 ? Math.min(getUnitRange(unit),...weaponRanges) : getUnitRange(unit);
   const supportAction=supportForm ? getMovementSkills().flatMap(skill=>skill.actions).find(action=>action.type === "heal" && action.target === "ally") : null;
   const desiredRange=(contactSupport ? COLLISION_DISTANCE : charm ? COLLISION_DISTANCE : supportAction ? getActionRangePixels(unit,supportAction) : readySkill
@@ -1179,7 +1182,7 @@ function takeAction(unit, allies, enemies) {
     if (unit.pendingAction && unit.pendingAction.target !== corpse) interruptBattleCast(unit,"시체 도발");
     for (const state of unit.weaponAttackStates ?? []) {state.castTimer=0;state.target=null;}
     if (updateCast(unit)) return;
-    if (!hasBattleState(unit,"disarm") && unit.attackCooldown<=0 && distance(unit,corpse)<=Math.max(COLLISION_DISTANCE,getUnitRange(unit))) {
+    if (!isShieldGuard(unit.attackSkillId) && !hasBattleState(unit,"disarm") && unit.attackCooldown<=0 && distance(unit,corpse)<=Math.max(COLLISION_DISTANCE,getUnitRange(unit))) {
       if (getUnitAttackType(unit) === "physical") spendStForPhysicalAttack(unit);
       startCast(unit,{type:"attack",target:corpse,skill:getUnitSkill(unit,DEFAULT_ATTACK_SKILL_ID),corpseTaunt:true});
     }
@@ -1217,6 +1220,7 @@ function takeAction(unit, allies, enemies) {
   }
 
   const basicSkill = getBasicBattleSkill(unit);
+  if (isShieldGuard(basicSkill?.id)) return;
   const target = resolveSkillTarget(unit, basicSkill, allies, enemies);
   if (!target) {
     return;
@@ -1694,6 +1698,7 @@ function updateIndependentWeaponAttacks(unit,enemies,startNew=true) {
   if (hasBattleState(unit,"disarm") || hasBattleState(unit,"flee")) return;
   const resolving=[];
   unit.weaponAttackStates.forEach(state=>{
+    if (isShieldGuard(state.weapon.attackSkillId)) return;
     if (getWeaponControlPassive(unit) && !getAvailableControlledWeapons(unit).includes(state)) return;
     if (state.castTimer>0) {
       state.castTimer--;

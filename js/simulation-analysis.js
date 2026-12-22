@@ -97,6 +97,11 @@
     if (!contribution?.direct?.skillUsage || !contribution.summon?.skillUsage) return;
     const detail = row.actionStats ??= {battles:0, direct:{}, summon:{}, hasBarrier:true};
     detail.battles++;
+    if (contribution.summonOrigins) {
+      mergeActions(detail.summonOrigins ??= {}, contribution.summonOrigins);
+    } else if (contribution.summon.damageDealt || contribution.summon.healingDone) {
+      detail.missingOrigins = true;
+    }
     for (const source of ['direct','summon']) {
       const part = contribution[source];
       if (!part.barrierBySkill) detail.hasBarrier = false;
@@ -105,6 +110,11 @@
   }
   function actionSections(detail) {
     const total = mergeActions(mergeActions({}, detail.direct), detail.summon);
+    if (detail.summonOrigins && !detail.missingOrigins) {
+      const projected = mergeActions(mergeActions({}, detail.summonOrigins), detail.direct);
+      for (const key of [...actionFields,'skillNames']) total[key] = projected[key];
+      total.summonOrigins = detail.summonOrigins;
+    }
     return [['총 기여',total], ['직접',detail.direct], ['소환수',detail.summon]];
   }
   return {build,summarize,roleLabels,recommendCombinations,addActions,actionSections,actionFields};

@@ -1,5 +1,5 @@
 // Read old runs off the UI thread, retaining only the per-class sums.
-importScripts('simulation-analysis.js?v=20261218-actions');
+importScripts('simulation-analysis.js?v=20261222-origin');
 
 self.onmessage = async ({data:{id, battles}}) => {
   try {

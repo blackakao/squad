@@ -221,6 +221,30 @@ test('engineer aura counts only own living summons within five meters and update
  b.hp=0;e.syncAliveState(b);assert.equal(s.atk,105);a.hp=0;e.syncAliveState(a);assert.equal(s.atk,100);assert.equal(s.defense,10);assert.equal(s.resistance,5);
 });
 
+test('summon origin separates identical artillery, support credit, heals and consumed barriers',()=>{
+ const e=engineerEngine(), owner=e.owner, first=e.spawn('ballista');
+ const emergency=e.runtime('emergency_reinstall_ultimate');
+ e.resolveSkillCast(owner,{skill:emergency,target:owner});
+ const second=owner.summons.find(s=>s!==first && s.entityId===first.entityId);
+ const hit={type:'hit',skillId:'shot',amount:20};
+ e.accountBattleEvent(hit,first,e.target,[{source:owner,skillId:'buff',amount:3}]);
+ e.accountBattleEvent(hit,second,e.target);
+ e.accumulateBattleContribution({type:'heal',resource:'HP',skillId:'heal',amount:7},first,owner);
+ e.accumulateBattleContribution({type:'barrier_absorb',skillId:'shield',amount:5},second,owner);
+ const c=e.getBattleContribution(owner,10);
+ const [[,total]]=require('../js/simulation-analysis.js').actionSections(c);
+ assert.equal(total.damageBySkill[e.engineer('ballista').id],17);
+ assert.equal(total.damageBySkill[emergency.id],20);
+ assert.equal(total.damageBySkill.buff,3);
+ assert.equal(total.healingBySkill[first.summonSkillId],7);
+ assert.equal(total.healingBySkill[emergency.id],5);
+ assert.equal(total.barrierBySkill[emergency.id],5);
+ assert.equal(total.healingDone,12);
+ assert.equal(total.damageDealt,40);
+ assert.equal(c.summon.damageBySkill.shot,37);
+ assert.equal(total.damageBySkill.shot,undefined);
+});
+
 test('engineer emergency reinstall fills shared entity caps without replacing or healing existing summons',()=>{
  const e=engineerEngine(['artillery_king','durable']),s=e.owner,b=e.spawn('ballista');b.hp=10;
  const skill=e.runtime('emergency_reinstall_ultimate');e.resolveSkillCast(s,{skill,target:s});
@@ -1923,6 +1947,7 @@ test('contribution v2 retains removed summon shield credit and serialized action
   summon.hp=0;e.syncAliveState(summon);
   e.applyActionDamage(enemy,target,{type:'deal_damage',damageType:'fixed',coefficients:[{type:'fixed',value:25}]});
   const c=e.getBattleContribution(owner,5);
+  assert.equal(c.summonOrigins.barrierBySkill.test,25);
   assert.equal(c.total.healingDone,25);assert.equal(c.summon.barrierAbsorbed,25);
   assert.equal(c.direct.healingDone,0);assert.equal(c.groups[0].barrierBySkill.ward,25);assert.equal(c.total.hps,5);
   const saved=e.normalizeRecordJson(JSON.parse(JSON.stringify([{battleAt:'2026-12-17',result:'test',contributionVersion:2,playerMembers:e.createRecordMembers([owner],5)}])));
@@ -2477,7 +2502,7 @@ function engine() {
     snapshotActiveBattleSideRules: () => ({player:{damagePercent:100,healingPercent:100,resourceCostPercent:100,cooldownPercent:100},enemy:{damagePercent:100,healingPercent:100,resourceCostPercent:100,cooldownPercent:100}}),
     normalizeBattleRules: rules => ({entryDelay:Math.max(0,Number(rules?.entryDelay)||0),reviveCount:Math.max(0,Math.min(10,Math.floor(Number(rules?.reviveCount)||0))),reviveDelay:Math.max(0,Number(rules?.reviveDelay)||0),reviveHpPercent:Math.max(1,Math.min(100,Number(rules?.reviveHpPercent)||50)),reviveMpPercent:Math.max(0,Math.min(100,Number(rules?.reviveMpPercent??100))),reviveStPercent:Math.max(0,Math.min(100,Number(rules?.reviveStPercent??100))),reviveInvulnerable:Math.max(0,Number(rules?.reviveInvulnerable)||0),revivePosition:rules?.revivePosition==='start'?'start':'death'}),
     formatBattleEventValue: String,
-    log() {}, escapeHtml: String,
+    log() {}, escapeHtml: String, SimulationAnalysis:require('../js/simulation-analysis.js'),
   };
   vm.createContext(context);
   // Records also use the shared portrait normalizer; load its real implementation without DOM bindings.
@@ -4106,6 +4131,28 @@ test('demon duty grants one percent magic and damage reduction per living owned 
  const e=demonEngine(),s=e.owner;e.cast('summon_minions',s);assert.equal(s.magic,103);assert.equal(e.getUnitIncomingRulePercent(s,'receivedDamagePercent'),97);
  for(let i=0;i<10;i++)e.updateSummonSynergies();assert.equal(s.magic,103);
  const m=s.summons[0];m.hp=0;e.syncAliveState(m);assert.equal(s.magic,102);assert.equal(e.getUnitIncomingRulePercent(s,'receivedDamagePercent'),98);assert.equal(e.getUnitBarrierValue(s),0);
+});
+
+test('summon origin keeps brute command separate from opening passive and combines general impact with later hits',()=>{
+ const e=demonEngine(['reliable_brute']),s=e.owner,b=s.summons[0],t=e.target;
+ t.x=b.x+5;t.y=b.y;
+ const command=e.cast('brute',t);
+ assert.equal(b.summonSkillId,e.demon('duty').id);
+ assert.equal(b.summonCreditSkillId,e.demon('reliable_brute').id);
+ e.accumulateBattleContribution({type:'hit',skillId:'auto',amount:15},b,t);
+ t.x=s.x+5;t.y=s.y;t.resistance=0;
+ const general=e.cast('summon_general',t);
+ const g=s.summons.find(u=>u.entityId==='demon_general');
+ assert(g);
+ e.accumulateBattleContribution({type:'hit',skillId:'auto',amount:11},g,t);
+ const c=e.getBattleContribution(s,10);
+ const [[,total]]=require('../js/simulation-analysis.js').actionSections(c);
+ assert.equal(total.damageBySkill[command.id],100,JSON.stringify({command:command.id,origin:b.summonSkillId,damage:total.damageBySkill,raw:c.summon.damageBySkill}));
+ assert.equal(total.damageBySkill[e.demon('reliable_brute').id],15);
+ assert(c.direct.damageBySkill[general.id]>0,JSON.stringify({magic:s.magic,damage:c.direct.damageBySkill,events:e.getBattleEvents("hit").map(h=>[h.skillId,h.amount])}));
+ assert.equal(total.damageBySkill[general.id],c.direct.damageBySkill[general.id]+11);
+ assert.equal(total.skillUsage[general.id],1);
+ assert.equal(total.damageDealt,c.total.damageDealt);
 });
 
 test('demon brute variants use corrected half magic no lifetime and direct double magic command',()=>{
@@ -6778,6 +6825,27 @@ test('special equipment: linked passives, ultimate window, exhaustion and basic 
   u.runtimeRuleOverrides=[{disableEquipmentEffects:true}];
   assert.equal(e.getBasicAttackStCost(u),10);
 });
+test('shield guard never attacks or spends ST alone or beside a sword',()=>{
+  const e=engine(),a=unit(e),b=unit(e,'enemy',105);
+  e.skillsJson=e.normalizeSkillJson(require('../data/skills.json').filter(s=>s.id.startsWith('skill_basic_')));
+  const shield={attackSkillId:'skill_basic_shield',attackRange:1,attackSpeed:1,castSpeed:0,attackType:'physical'};
+  assert.equal(e.getSkillById(shield.attackSkillId).actions.length,0);
+  a.attackSkillId=shield.attackSkillId;
+  a.weaponAttacks=[shield];
+  e.resetUnitForBattle(a);
+  e.takeAction(a,[a],[b]);
+  assert.equal(a.st,100);
+  assert.equal(b.hp,100);
+  assert.equal(a.pendingAction,null);
+  a.weaponAttacks=[{...shield,attackSkillId:'skill_basic_weapon_attack'},shield];
+  a.attackSkillId=a.weaponAttacks[0].attackSkillId;
+  e.resetUnitForBattle(a);
+  e.takeAction(a,[a],[b]);
+  assert.equal(b.hp,90);
+  assert.equal(a.st,90);
+  assert.equal(a.weaponAttackStates[1].cooldown,0);
+});
+
 test('weapon category cycles and shield direct hits',()=>{
   const e=engine();
   e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync('data/skills.json','utf8')).filter(s=>s.id.startsWith('skill_basic_')));

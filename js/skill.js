@@ -588,7 +588,13 @@ function getUnsupportedActionNames(skill) {
   ))];
 }
 
+// Shield guard is triggered by incoming hits, never by the weapon attack timer.
+function isShieldGuard(skillId) {
+  return skillId === "skill_basic_shield";
+}
+
 function isSkillExecutable(skill) {
+  if (isShieldGuard(skill?.id)) return true;
   if (skill?.specialEquipment) return true;
   if (skill?.settleOwnedDots || skill?.hpCeilingPercent>0) return true;
   if (skill?.tabooRule || skill?.tabooRole) return true;
@@ -1053,8 +1059,8 @@ function normalizeSkillJson(skills) {
       ...(skill?.selectionModifier ? {selectionModifier:normalizeSelectionModifier(skill.selectionModifier)} : {}),
       ...(normalizePassiveConversions(skill?.passiveConversions) ? {passiveConversions:normalizePassiveConversions(skill.passiveConversions)} : {}),
       ...(normalizeSkillCombo(skill?.combo) ? {combo:normalizeSkillCombo(skill.combo)} : {}),
-      resourceCosts: normalizeSkillResourceCosts(skill),
-      actions: skill?.specialEquipment || skill?.settleOwnedDots || skill?.tabooRole || skill?.tabooRule || skill?.soulRole || skill?.spellbladeHarmony || skill?.robotCycle || skill?.runeChannel || skill?.torture || skill?.channel?.auraActions?.length || skill?.repeatResourceExchange || skill?.directAttackerDefense || skill?.reload || skill?.ownedSummonAura || skill?.weaponControl || skill?.basicAttackSkillId || skill?.singleTargetMark || skill?.basicAttackCycle || skill?.instantCastHpPerTenth>0 || skill?.revivalOnly || skill?.passiveTrigger?.revival || isChoiceSkill(skill?.slot) || (skill?.selectionModifier && !skill?.actions?.length) || (skill?.slot === "passive" && (normalizePassiveTrigger(skill?.passiveTrigger)?.damageMultiplierPercent != null || skill?.passiveTrigger?.lethalTransformation))
+      resourceCosts: isShieldGuard(skill?.id) ? [] : normalizeSkillResourceCosts(skill),
+      actions: isShieldGuard(skill?.id) || skill?.specialEquipment || skill?.settleOwnedDots || skill?.tabooRole || skill?.tabooRule || skill?.soulRole || skill?.spellbladeHarmony || skill?.robotCycle || skill?.runeChannel || skill?.torture || skill?.channel?.auraActions?.length || skill?.repeatResourceExchange || skill?.directAttackerDefense || skill?.reload || skill?.ownedSummonAura || skill?.weaponControl || skill?.basicAttackSkillId || skill?.singleTargetMark || skill?.basicAttackCycle || skill?.instantCastHpPerTenth>0 || skill?.revivalOnly || skill?.passiveTrigger?.revival || isChoiceSkill(skill?.slot) || (skill?.selectionModifier && !skill?.actions?.length) || (skill?.slot === "passive" && (normalizePassiveTrigger(skill?.passiveTrigger)?.damageMultiplierPercent != null || skill?.passiveTrigger?.lethalTransformation))
         ? (skill?.settleOwnedDots || skill?.tabooRole || skill?.soulRole || skill?.torture || skill?.runeChannel ? (skill.actions ?? []).map(normalizeSkillAction) : []) : (Array.isArray(skill?.actions) && skill.actions.length ? skill.actions.map(normalizeSkillAction) : [createDefaultAction()])
     }))
     .filter(skill => skill.id && skill.name);
@@ -1405,7 +1411,16 @@ function prepareSelectionSkill(unit,skill,modifiers,deferCoefficients) {
     const percent=Math.max(0,...modifiers.map(m=>m.shareCasterDefensePercent));
     if (percent>0) for (const stat of ["defense","resistance"]) result.actions.push({...structuredClone(action),effect:{id:`${action.effect.id}_${stat}`,name:action.effect.name,stat,sourceStat:stat,mode:"convert",sourceCasterStat:true,value:percent,linkedEffectId:action.effect.id,polarity:"beneficial"}});
   }
-  result.actions.push(...modifiers.flatMap(modifier=>modifier.additionalActions).map(action=>structuredClone(action)));
+  for (const modifier of modifiers) for (const action of modifier.additionalActions) {
+    const added = structuredClone(action);
+    if (added.type === "summon_entity") {
+      // The passive executes the action, but the selected upgrade supplied it.
+      const provider = limitOptionalSkillIds(unit.skillIds).map(getSkillById).find(candidate =>
+        candidate?.selectionModifier === modifier || candidate?.selectionModifier?.skillModifiers?.includes(modifier));
+      if (provider) added.summonCreditSkillId = provider.id;
+    }
+    result.actions.push(added);
+  }
   return result;
 }
 
@@ -1906,7 +1921,7 @@ async function saveSkillFromForm(event) {
     const previous = editIndex !== "" ? skillsJson[Number(editIndex)] : null;
     const executionRules=normalizeSkillExecutionRules(JSON.parse(document.getElementById("skillExecutionRules").value || "{}"));
     const choiceType = isChoiceSkill(skillSlotEl.value);
-    const actions = previous?.specialEquipment || choiceType || executionRules.revivalOnly || skillSlotEl.value === "optional" || (skillSlotEl.value === "passive" && (document.getElementById("skillPassiveLethalTransformation").value.trim() || document.getElementById("skillPassiveRevival").value.trim())) ? [] : readSkillActionsFromForm();
+    const actions = isShieldGuard(previous?.id) || previous?.specialEquipment || choiceType || executionRules.revivalOnly || skillSlotEl.value === "optional" || (skillSlotEl.value === "passive" && (document.getElementById("skillPassiveLethalTransformation").value.trim() || document.getElementById("skillPassiveRevival").value.trim())) ? [] : readSkillActionsFromForm();
     const resourceCosts = readSkillResourceCostsFromForm();
     skill = {
       id: previous?.id ?? `skill_${Date.now()}`,
@@ -1936,7 +1951,7 @@ async function saveSkillFromForm(event) {
       ...(previous?.passiveConversions ? {passiveConversions:previous.passiveConversions} : {}),
       ...(choiceType ? {choice:readSkillChoiceForm(!executionRules.copyChoice)} : {}),
       ...(previous?.combo ? {combo:{...previous.combo,stepCooldown:normalizeSkillCooldown(skillComboCooldownEl.value ?? 0.5)}} : {}),
-      resourceCosts,
+      resourceCosts: isShieldGuard(previous?.id) ? [] : resourceCosts,
       actions
     };
 
@@ -1956,7 +1971,7 @@ async function saveSkillFromForm(event) {
   }
 
   const conditionalPassive=skill.slot === "passive" && (skill.specialEquipment || skill.selectionModifier || skill.weaponControl || skill.basicAttackSkillId || skill.singleTargetMark || skill.basicAttackCycle || skill.instantCastHpPerTenth>0 || normalizePassiveTrigger(skill.passiveTrigger)?.damageMultiplierPercent != null || Boolean(skill.passiveTrigger?.lethalTransformation) || Boolean(skill.passiveTrigger?.revival));
-  if (!skill.name || (!isChoiceSkill(skill) && !conditionalPassive && !skill.revivalOnly && skill.slot !== "optional" && !skill.actions.length)) {
+  if (!skill.name || (!isChoiceSkill(skill) && !conditionalPassive && !isShieldGuard(skill.id) && !skill.revivalOnly && skill.slot !== "optional" && !skill.actions.length)) {
     logError("skill", "스킬 저장 검증에 실패했습니다.", JSON.stringify({
       hasName: Boolean(skill.name),
       actionCount: skill.actions.length

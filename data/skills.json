@@ -144,7 +144,7 @@
     "id": "skill_basic_oneHandMace",
     "name": "한손둔기 공격",
     "className": "공용/아이템",
-    "icon": "assets/images/icons/weapon-onehandmace-20261005234239207447.png",
+    "icon": "assets/images/skills/기본기_한손둔기 공격.png",
     "description": "6회마다 2초간 기절",
     "slot": "basic",
     "cooldown": 0,
@@ -177,7 +177,7 @@
     "id": "skill_basic_twoHandMace",
     "name": "양손둔기 공격",
     "className": "공용/아이템",
-    "icon": "assets/images/icons/weapon-twohandmace-20261005234329071697.png",
+    "icon": "assets/images/skills/기본기_양손둔기 공격.png",
     "description": "3회마다 3초간 기절",
     "slot": "basic",
     "cooldown": 0,
@@ -210,7 +210,7 @@
     "id": "skill_basic_oneHandAxe",
     "name": "한손도끼 공격",
     "className": "공용/아이템",
-    "icon": "assets/images/icons/weapon-onehandaxe-20261112.png",
+    "icon": "assets/images/skills/기본기_한손도끼 공격.png",
     "description": "6회마다 3초간 매초 공격력 33%의 출혈 피해",
     "slot": "basic",
     "cooldown": 0,
@@ -243,7 +243,7 @@
     "id": "skill_basic_twoHandAxe",
     "name": "양손도끼 공격",
     "className": "공용/아이템",
-    "icon": "assets/images/icons/weapon-twohandaxe-20261112.png",
+    "icon": "assets/images/skills/기본기_양손도끼 공격.png",
     "description": "3회마다 2초간 매초 공격력 50%의 출혈 피해",
     "slot": "basic",
     "cooldown": 0,
@@ -276,7 +276,7 @@
     "id": "skill_basic_dagger",
     "name": "단검 공격",
     "className": "공용/아이템",
-    "icon": "assets/images/icons/weapon-dagger-20261112.png",
+    "icon": "assets/images/skills/기본기_단검 공격.png",
     "description": "6번째 공격마다 피해 100% 증가",
     "slot": "basic",
     "cooldown": 0,
@@ -309,7 +309,7 @@
     "id": "skill_basic_bow",
     "name": "활 공격",
     "className": "공용/아이템",
-    "icon": "assets/images/icons/weapon-bow-20261005233543570677.png",
+    "icon": "assets/images/skills/기본기_활 공격.png",
     "description": "3번째 공격마다 적중한 대상을 1칸 넉백",
     "slot": "basic",
     "cooldown": 0,
@@ -342,7 +342,7 @@
     "id": "skill_basic_crossbow",
     "name": "석궁 공격",
     "className": "공용/아이템",
-    "icon": "assets/images/icons/weapon-crossbow-20261112.png",
+    "icon": "assets/images/skills/기본기_석궁 공격.png",
     "description": "3번째 공격마다 적중한 대상을 2칸 넉백",
     "slot": "basic",
     "cooldown": 0,
@@ -375,7 +375,7 @@
     "id": "skill_basic_whip",
     "name": "채찍 공격",
     "className": "공용/아이템",
-    "icon": "assets/images/icons/weapon-whip-20261112.png",
+    "icon": "assets/images/skills/기본기_채찍 공격.png",
     "description": "5회마다 2초간 이동 불가",
     "slot": "basic",
     "cooldown": 0,
@@ -406,36 +406,15 @@
   },
   {
     "id": "skill_basic_shield",
-    "name": "방패 공격",
+    "name": "방패 방어",
     "className": "공용/아이템",
-    "icon": "assets/images/icons/weapon-20261005234350855655.png",
+    "icon": "assets/images/skills/기본기_방패 방어.png",
     "description": "직접 피격 5회마다 2초간 다음 물리 공격 1회 방어",
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
-    "resourceCosts": [
-      {
-        "resource": "ST",
-        "mode": "fixed",
-        "value": 5
-      }
-    ],
-    "actions": [
-      {
-        "type": "deal_damage",
-        "target": "enemy",
-        "rangeMode": "mainWeapon",
-        "damageType": "physical",
-        "coefficients": [
-          {
-            "type": "calculated",
-            "field": "atk",
-            "calc": "percent",
-            "value": 100
-          }
-        ]
-      }
-    ]
+    "resourceCosts": [],
+    "actions": []
   },
   {
     "id": "skill_basic_heal",

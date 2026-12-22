@@ -196,10 +196,11 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
       const duration = ticks / 60;
       const result = {battleId,seed,activeSynergies:context.getSimulationSynergies(),teamA:[...teamA],teamB:[...teamB],winner,
         termination:timedOut ? 'timeout' : winner ? 'victory' : 'draw',duration,ticks,
-        contributionVersion:3,
+        contributionVersion:4,
         characters:[...rows.entries()].map(([unit,row]) => {
           const contribution = structuredClone(context.getBattleContribution(unit,duration));
           return {...row,...contribution.total,contribution,
+            remainingMp:unit.mp,remainingSt:unit.st,
             outcome:timedOut ? 'timeout' : !winner ? 'draw' : row.team === winner ? 'win' : 'loss'};
         }),summonTotals}; // Diagnostic subset already included in characters; never add twice.
       // Use the shared ledger, including BP absorption without synthetic heal events.

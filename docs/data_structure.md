@@ -155,6 +155,8 @@
 
 ### 전투 테스트 대용량 저장 추가 (2026-11-14)
 
+전투별 characters에는 본체 생존 초(survivalTime)와 종료 시점의 remainingMp, remainingSt를 기록한다. summary.characters의 averageSurvivalTime, averageRemainingMp, averageRemainingSt는 출전당 평균이며 미출전 또는 해당 값이 한 번이라도 누락되면 null이다.
+
 `summary.characters[].actionStats`는 행동 자료가 있는 출전 수(`battles`), BP 기록 여부(`hasBarrier`), `direct`·`summon`을 담습니다. 각 구분에 피해·치유·흡수·처치 합계, 전투별 DPS/HPS의 합계, 행동 ID별 `skillUsage`, `damageBySkill`, `healingBySkill`, `barrierBySkill`, `skillNames`를 저장합니다. 총 기여는 조회 시 합산하며 이전 기록에서는 필드가 없을 수 있습니다.
 
 웹 Job의 result.json 스키마는 유지하며 JSON 요소별로 나누어 기록합니다. 같은 디렉터리의 summary.json은 result.json에서 inputSnapshot·results를 제외한 조회용 객체입니다(targetMarkdown 포함). 원본과 보고서가 저장된 후 생성하며, 서버는 이 파일이 없으면 기존 원본 읽기를 사용합니다. 복구 기록에는 recovery 객체(recoveredAt/source/originalError/partial)가 추가될 수 있고 이전 메타데이터는 job.before-recovery.json에 보존합니다. `DELETE /api/simulations/<id>`는 종료된 Job 디렉터리 전체 또는 과거 CLI JSON/Markdown 쌍을 삭제하며 활성 작업에는 409를 반환합니다.
@@ -400,7 +402,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 - `playerMembers`: A팀 멤버 결과 배열 (기존 저장 키 유지)
 - `monsterMembers`: B팀 멤버 결과 배열 (기존 저장 키 유지)
 - `durationSeconds`: 새 기록은 진행한 전투 틱 / 60
-- `contributionVersion`: 지원 효과 시전자 분배는 3, BP 흡수 치유·행동별 상세 집계는 2, 기존 소유자 집계는 1, 그 이전 기록은 0. 버전 3은 버전 2의 필드 구성을 유지한다. 버전 2부터 각 기여도에 `barrierAbsorbed`, `barrierBySkill`, `skillNames`가 있다. BP 흡수는 `healingDone`/`healingBySkill`에 이미 포함된 부분합이다. [집계 기준](BATTLE_CONTRIBUTIONS.md).
+- `contributionVersion`: 4부터 소환 원인별 부분합을 `contribution.summonOrigins`와 전투 테스트 `actionStats.summonOrigins`에 선택적으로 저장한다. 지원 효과 시전자 분배는 3, BP 흡수 치유·행동별 상세 집계는 2, 기존 소유자 집계는 1, 그 이전 기록은 0. 버전 3은 버전 2의 필드 구성을 유지한다. 버전 2부터 각 기여도에 `barrierAbsorbed`, `barrierBySkill`, `skillNames`가 있다. BP 흡수는 `healingDone`/`healingBySkill`에 이미 포함된 부분합이다. [집계 기준](BATTLE_CONTRIBUTIONS.md).
 - `events`: 최근 최대 1,000개 상세 전투 이벤트
 
 멤버 결과는 `name`, `role`, `hp`, `maxHp`, `mp`, `maxMp`, `st`, `maxSt`와 소유자 합계 `damageDealt`, `healingDone`, `kills`, `dps`, `hps`, 전투별 `eventId`, `contribution`을 저장합니다. `contribution`의 `direct/summon/total/groups`는 본체·소환·합계·템플릿/종류별 기여도입니다. DPS/HPS는 합산 누적량/전투시간입니다. 이전 기록은 소유 관계를 추측하지 않고 보존하며 없는 `events`는 빈 배열입니다. [저장 규칙과 호환성](BATTLE_CONTRIBUTIONS.md).

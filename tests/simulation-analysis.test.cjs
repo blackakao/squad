@@ -25,6 +25,28 @@ test('action summaries merge direct and summon counts without double counting BP
   assert.equal(total.damageDealt,14);
 });
 
+test('summon projection combines multiple battles but falls back to real actions for mixed old records',()=>{
+  const row={};
+  const contribution={
+    direct:{skillUsage:{deploy:1},damageBySkill:{deploy:5},damageDealt:5},
+    summon:{skillUsage:{bolt:4},damageBySkill:{bolt:12},damageDealt:12},
+    summonOrigins:{damageBySkill:{deploy:12},skillNames:{deploy:'Deploy'}}
+  };
+  addActions(row,contribution);
+  addActions(row,contribution);
+  const [[,total],,[,summon]]=actionSections(row.actionStats);
+  assert.equal(total.damageBySkill.deploy,34);
+  assert.equal(total.damageDealt,34);
+  assert.equal(total.skillUsage.deploy,2);
+  assert.equal(total.skillUsage.bolt,undefined);
+  assert.equal(summon.skillUsage.bolt,8);
+  addActions(row,{...contribution,summonOrigins:undefined});
+  const [[,old]]=actionSections(row.actionStats);
+  assert.equal(old.damageBySkill.bolt,36);
+  assert.equal(old.damageBySkill.deploy,15);
+  assert.equal(old.summonOrigins,undefined);
+});
+
 test('historical records distinguish missing BP from zero and missing action data',()=>{
   const row={};
   addActions(row,undefined);

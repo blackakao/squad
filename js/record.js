@@ -126,14 +126,25 @@ function renderMemberContribution(member) {
   const c = member.contribution;
   if (!c) return '';
   const line = (label,part) => `<div><strong>${escapeHtml(label)}</strong> · 피해 ${part.damageDealt.toFixed(1)} · DPS ${part.dps.toFixed(1)} · 치유 ${part.healingDone.toFixed(1)} (BP 흡수 ${(part.barrierAbsorbed ?? 0).toFixed(1)}) · HPS ${part.hps.toFixed(1)} · 처치 ${part.kills}</div>${renderContributionActions(part)}`;
-  return `<div class="record-contribution">${line('총 기여',c.total)}${line('직접',c.direct)}${line('소환수',c.summon)}${c.groups.map(g=>line(`${g.name} ×${g.count} (${g.summonType === 'persistent' ? '영구' : '임시'})`,g)).join('')}</div>`;
+  const total = c.summonOrigins ? SimulationAnalysis.actionSections(c)[0][1] : c.total;
+  const summons = c.groups.map(g=>line(`${g.name} ×${g.count} (${g.summonType === 'persistent' ? '영구' : '임시'})`,g)).join('');
+  return `<div class="record-contribution">${line('총 기여',total)}
+    ${c.summonOrigins ? '<small>자율 행동은 소환 스킬에, 명령 공격은 명령 스킬에 합산합니다. 횟수는 주인 기준입니다.</small>' : ''}
+    ${line('직접',c.direct)}
+    ${summons ? `<details><summary>소환수별 실제 행동 보기</summary>${line('소환수',c.summon)}${summons}</details>` : ''}</div>`;
 }
 
 function renderContributionActions(part) {
   const ids = [...new Set(['skillUsage','damageBySkill','healingBySkill'].flatMap(key=>Object.keys(part[key] ?? {})))];
   if (!ids.length) return '';
   const value = (key,id) => Number(part[key]?.[id]) || 0;
-  return `<table><thead><tr><th>행동</th><th>수행 횟수</th><th>피해</th><th>치유 (BP 포함)</th><th>BP 흡수</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${renderActionSkillName(id, part.skillNames?.[id])}</td><td>${value('skillUsage',id)}</td><td>${value('damageBySkill',id).toFixed(1)}</td><td>${value('healingBySkill',id).toFixed(1)}</td><td>${value('barrierBySkill',id).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
+  const origins = part.summonOrigins;
+  const split = id => {
+    if (!origins) return '';
+    const summoned = origins.damageBySkill[id] ?? 0;
+    return `<td>${(value('damageBySkill',id)-summoned).toFixed(1)}</td><td>${summoned.toFixed(1)}</td>`;
+  };
+  return `<table><thead><tr><th>행동</th><th>수행 횟수</th>${origins ? '<th>직접 피해</th><th>소환 피해</th><th>총 피해</th>' : '<th>피해</th>'}<th>치유 (BP 포함)</th><th>BP 흡수</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${renderActionSkillName(id, part.skillNames?.[id])}</td><td>${value('skillUsage',id)}</td>${split(id)}<td>${value('damageBySkill',id).toFixed(1)}</td><td>${value('healingBySkill',id).toFixed(1)}</td><td>${value('barrierBySkill',id).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function toggleRecordContribution(button) {
@@ -288,7 +299,7 @@ function createBattleRecord(result) {
   const durationSeconds = combatEventTick / 60;
 
   return {
-    contributionVersion:3,
+    contributionVersion:4,
     battleAt: battleStartedAtText || new Date().toISOString(),
     result,
     playerMembers: createRecordMembers(getOriginalBattleSquad("player"), durationSeconds),

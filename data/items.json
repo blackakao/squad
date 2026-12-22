@@ -705,5 +705,26 @@
     "defense": 0,
     "resistance": 0,
     "attackRange": 0
+  },
+  {
+    "id": "item_1797904513781",
+    "name": "생존키트",
+    "slot": "accessory",
+    "weaponCategory": "",
+    "handType": "",
+    "attackType": "",
+    "attackSkillId": "",
+    "armorCategory": "",
+    "hp": 2000,
+    "mp": 0,
+    "st": 0,
+    "atk": 0,
+    "magic": 0,
+    "speed": 0,
+    "attackSpeed": 0,
+    "castSpeed": 0,
+    "defense": 0,
+    "resistance": 0,
+    "attackRange": 0
   }
 ]

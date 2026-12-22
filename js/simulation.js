@@ -107,23 +107,29 @@ const SimulationPage = (() => {
     if (!detail || detail.battles !== battles) return '<p>이 기록에는 전체 출전의 행동별 정보가 없습니다.</p>';
     const bp = value => detail.hasBarrier ? number(value) : '—';
     const note = detail.hasBarrier ? '치유에는 실제 BP 흡수량이 포함됩니다.' : '이전 집계 방식의 기록입니다. BP 흡수량은 기록되지 않았습니다.';
-    return `<p class="simulation-note">평균은 미사용 전투를 포함한 전체 출전 기준입니다. ${note}</p>` +
+    const explanation = detail.summonOrigins && !detail.missingOrigins
+      ? ' 총 기여는 자율 행동을 소환 스킬에, 명령 공격을 명령 스킬에 합산하며 횟수는 주인 기준입니다.' : '';
+    return `<p class="simulation-note">평균은 미사용 전투를 포함한 전체 출전 기준입니다. ${note}${explanation}</p>` +
       SimulationAnalysis.actionSections(detail).map(([title, part]) => {
         const ids = [...new Set(SimulationAnalysis.actionFields.flatMap(key => Object.keys(part[key])))];
         const rows = ids.map(id => {
           const uses = part.skillUsage[id] ?? 0;
           const damage = part.damageBySkill[id] ?? 0;
           const healing = part.healingBySkill[id] ?? 0;
+          const summoned = part.summonOrigins?.damageBySkill[id] ?? 0;
+          const split = part.summonOrigins ? `<td>${number(damage-summoned)}</td><td>${number(summoned)}</td>` : '';
           return `<tr><th scope="row">${renderActionSkillName(id, part.skillNames[id])}</th><td>${number(uses)}</td><td>${number(uses/battles)}</td>
-            <td>${number(damage)}</td><td>${number(damage/battles)}</td><td>${number(healing)}</td>
+            ${split}<td>${number(damage)}</td><td>${number(damage/battles)}</td><td>${number(healing)}</td>
             <td>${number(healing/battles)}</td><td>${bp(part.barrierBySkill[id])}</td></tr>`;
         }).join('');
-        return `<section><h5>${title}</h5>
+        const section = `<section><h5>${title}</h5>
           <p>피해 ${number(part.damageDealt)} · DPS ${number(part.dps/battles)} · 치유 ${number(part.healingDone)} · BP 흡수 ${bp(part.barrierAbsorbed)} · HPS ${number(part.hps/battles)} · 처치 ${number(part.kills)}</p>
           ${rows ? `<div class="simulation-table-wrap"><table class="data-table"><thead><tr>
-            <th>행동</th><th>수행 횟수</th><th>평균 횟수</th><th>총 피해</th><th>평균 피해</th>
+            <th>행동</th><th>수행 횟수</th><th>평균 횟수</th>${part.summonOrigins ? '<th>직접 피해</th><th>소환 피해</th>' : ''}<th>총 피해</th><th>평균 피해</th>
             <th>총 치유</th><th>평균 치유</th><th>BP 흡수</th>
           </tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="simulation-note">기록된 행동이 없습니다.</p>'}</section>`;
+        return part === detail.summon
+          ? `<details><summary>소환수 실제 행동 보기</summary>${section}</details>` : section;
       }).join('');
   }
 
@@ -148,7 +154,7 @@ const SimulationPage = (() => {
       body.textContent = message || '행동 기록을 불러오지 못했습니다.';
     };
     try {
-      worker = new Worker('js/simulation-action-worker.js?v=20261218-actions');
+      worker = new Worker('js/simulation-action-worker.js?v=20261222-origin');
       worker.onerror = () => fail();
       worker.onmessage = ({data}) => {
         worker.terminate();
@@ -164,8 +170,9 @@ const SimulationPage = (() => {
   function renderTable() {
     const body=document.getElementById('simulationCharacterRows');
     if(!body || !result) return;
-    const rows=[...result.summary.characters].sort((a,b)=>(descending?-1:1)*(Number(a[sortKey])-Number(b[sortKey])) || a.name.localeCompare(b.name,'ko'));
-    body.innerHTML=rows.map((c,i)=>`<tr><th scope="row">${c.battles ? `<button type="button" class="record-contribution-toggle" data-actions="${i}" aria-haspopup="dialog">${identity(c)}</button>` : identity(c)}</th><td>${c.battles}</td><td>${c.wins}</td><td>${c.losses}</td><td>${c.battles?number(c.winRate)+'%':'미측정'}</td><td>${number(c.dps)}</td><td>${number(c.hps)}</td><td>${number(c.averageDamage)}</td><td>${number(c.averageHealing)}</td><td>${c.lowSample?'표본 부족':'충족'}</td><td>승률 ${assessment('winRate',c.winRate,c.lowSample)} · DPS ${assessment('dps.'+c.role,c.dps,c.lowSample)} · HPS ${assessment('hps.'+c.role,c.hps,c.lowSample)}</td></tr>`).join('');
+    const rows=[...result.summary.characters].sort((a,b)=>
+      Number(a[sortKey]==null)-Number(b[sortKey]==null) || (descending?-1:1)*(Number(a[sortKey])-Number(b[sortKey])) || a.name.localeCompare(b.name,'ko'));
+    body.innerHTML=rows.map((c,i)=>`<tr><th scope="row">${c.battles ? `<button type="button" class="record-contribution-toggle" data-actions="${i}" aria-haspopup="dialog">${identity(c)}</button>` : identity(c)}</th><td>${c.battles}</td><td>${c.wins}</td><td>${c.losses}</td><td>${c.battles?number(c.winRate)+'%':'미측정'}</td><td>${number(c.dps)}</td><td>${number(c.hps)}</td><td>${number(c.averageDamage)}</td><td>${number(c.averageHealing)}</td>${[c.averageSurvivalTime,c.averageRemainingMp,c.averageRemainingSt].map(v=>`<td>${Number.isFinite(v)?number(v):'—'}</td>`).join('')}<td>${c.lowSample?'표본 부족':'충족'}</td><td>승률 ${assessment('winRate',c.winRate,c.lowSample)} · DPS ${assessment('dps.'+c.role,c.dps,c.lowSample)} · HPS ${assessment('hps.'+c.role,c.hps,c.lowSample)}</td></tr>`).join('');
     body.querySelectorAll('[data-actions]').forEach(button => {
       button.onclick = () => showActions(rows[button.dataset.actions]);
     });
@@ -275,9 +282,9 @@ const SimulationPage = (() => {
       <div class="simulation-cards">${cards.map(([name,value])=>`<div><span>${name}</span><strong>${value}</strong></div>`).join('')}</div>
       <p class="simulation-note">DPS/HPS는 전투별 실제 피해/유효 HP 회복 ÷ 전체 전투시간의 평균입니다. 소환수는 별도 집계됩니다. 최소 ${result.settings.minSamples}표본 미만은 평가를 보류합니다.</p>
       <section><h5>테스트 범위 내 추천 조합 · 로컬 요약</h5><p class="simulation-note">선택한 기록의 완료된 전투만 비교합니다. 과거 기록도 재실행 없이 분석하며 서로 다른 기록은 합치지 않습니다.</p><ul>${recommendations.lines.map(line=>`<li>${html(line)}</li>`).join('')}</ul><div class="simulation-synergy-ranks"><div><h5>표본 기준 충족 · 상위 5개</h5>${combinationTable(recommendations.top)}${recommendations.provisional.length?`<details${recommendations.top.length?'':' open'}><summary>표본 부족 · 재검증 후보 상위 5개</summary>${combinationTable(recommendations.provisional)}</details>`:''}</div><div><h5>시너지 승률 TOP 5</h5>${synergyTable(synergyWins)}</div><div><h5>시너지 패배 TOP 5</h5>${synergyTable(synergyLosses,true)}</div></div><p class="simulation-note">시너지 발동 단계별 팀 출전 기준입니다. 무승부·시간 초과도 분모에 포함하며, 양팀 발동은 각각 집계합니다. 패배 TOP 5는 패배율 순입니다. KPI는 표본 충족 시너지를 우선합니다. 동시 발동한 다른 시너지의 영향은 분리하지 않습니다.</p></section>
-      <h5>전체 클래스 승률·기여도</h5><p class="simulation-note">캐릭터를 누르면 행동별 누적 기여도와 전투당 평균을 볼 수 있습니다. 팀전에서는 해당 클래스가 속한 팀의 승패를 사용합니다.</p>
+      <h5>전체 클래스 승률·기여도</h5><p class="simulation-note">캐릭터를 누르면 행동별 누적 기여도와 전투당 평균을 볼 수 있습니다. 팀전에서는 해당 클래스가 속한 팀의 승패를 사용합니다.<br>생존 시간은 살아 있던 시간의 합을 출전 수로 나눈 값입니다. 잔여 MP·ST는 사망자를 포함한 전투 종료 시점의 평균이며, 회복이 반영되어 총소모량과 다릅니다. —는 미측정입니다.</p>
       <div class="simulation-fields simulation-rank"><button data-rank="winRate">승률 순위</button><button data-rank="dps">DPS 순위</button><button data-rank="hps">HPS 순위</button></div>
-      <div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>캐릭터</th>${[['battles','전투 수'],['wins','승'],['losses','패'],['winRate','승률'],['dps','DPS'],['hps','HPS'],['averageDamage','평균 피해'],['averageHealing','평균 치유']].map(([key,label])=>`<th><button data-sort="${key}" data-label="${label}">${label}</button></th>`).join('')}<th>표본</th><th>목표 비교</th></tr></thead><tbody id="simulationCharacterRows"></tbody></table></div>
+      <div class="simulation-table-wrap"><table class="data-table"><thead><tr><th>캐릭터</th>${[['battles','전투 수'],['wins','승'],['losses','패'],['winRate','승률'],['dps','DPS'],['hps','HPS'],['averageDamage','평균 피해'],['averageHealing','평균 치유'],['averageSurvivalTime','평균 생존(초)'],['averageRemainingMp','평균 잔여 MP'],['averageRemainingSt','평균 잔여 ST']].map(([key,label])=>`<th><button data-sort="${key}" data-label="${label}">${label}</button></th>`).join('')}<th>표본</th><th>목표 비교</th></tr></thead><tbody id="simulationCharacterRows"></tbody></table></div>
       <p>전투시간 목표: ${assessment('duration',s.duration.average,!s.battles)} · 목표 기준: ${result.targetSource==='snapshot'?'실행 당시 설정':'현재 설정 (이전 CLI 기록)'}</p>
       <section><h5>1:1 클래스 상성</h5><div id="simulationMatchups"></div></section>
       <section><h5>밸런스 의견 · 로컬 자동 요약</h5><p class="simulation-note">선택한 기록의 통계를 설명하는 규칙 기반 요약입니다. 생성형 AI 호출·외부 전송·토큰 사용이 없습니다. ${html(labels[result.status || 'COMPLETED'])} 기록의 완료된 전투만 분석합니다. 목표 미정 항목은 적정성을 판정하지 않습니다.</p><ul>${SimulationAnalysis.summarize(s,false).map(line=>`<li>${html(line)}</li>`).join('')}</ul></section>

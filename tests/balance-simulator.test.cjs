@@ -78,17 +78,23 @@ test('event accumulation includes the whole fight and HP healing plus absorbed B
   const damage=result.events.filter(e=>e.type==='hit').reduce((n,e)=>n+e.amount,0);
   const hpHeal=result.events.filter(e=>e.type==='heal' && e.resource==='HP').reduce((n,e)=>n+e.amount,0);
   const bpHeal=result.characters.reduce((n,c)=>n+c.barrierAbsorbed,0);
-  assert.equal(result.contributionVersion,3);
+  assert.equal(result.contributionVersion,4);
+  for (const c of result.characters) {
+    const [[,total]]=require('../js/simulation-analysis.js').actionSections(c.contribution);
+    for (const [field,amount] of [['damageBySkill',c.damageDealt],['healingBySkill',c.healingDone],['barrierBySkill',c.barrierAbsorbed]]) {
+      assert(Math.abs(Object.values(total[field]).reduce((a,b)=>a+b,0)-amount)<1e-7);
+    }
+  }
   assert(Math.abs(result.characters.reduce((n,c)=>n+c.damageDealt,0)-damage)<1e-7);
   assert(Math.abs(result.characters.reduce((n,c)=>n+c.healingDone,0)-hpHeal-bpHeal)<1e-7);
   for (const c of result.characters) assert.equal(c.dps,c.damageDealt/result.duration);
 });
 
-test('contribution v3 headless basic attacks include absorbed BP without heal events',()=>{
+test('contribution v4 headless basic attacks include absorbed BP without heal events',()=>{
   const data=loadData();
   for(const c of data.characters) Object.assign(c,{skillIds:[],skillSelections:{},equipment:{},equipmentSets:[],hp:100000,bp:100000,attackRange:100,atk:100,attackSpeed:1});
   const result=createEngine(data).runBattle({teamA:[0],teamB:[1],seed:12345,maxSeconds:10,trace:true,width:400,height:300});
-  assert.equal(result.contributionVersion,3);
+  assert.equal(result.contributionVersion,4);
   const absorbed=result.events.filter(e=>e.type==='hit').reduce((sum,e)=>sum+e.barrierDamage,0);
   assert(absorbed>0);
   assert.equal(result.characters.reduce((sum,c)=>sum+c.barrierAbsorbed,0),absorbed);
@@ -98,6 +104,27 @@ test('contribution v3 headless basic attacks include absorbed BP without heal ev
     assert.equal(c.damageBySkill.skill_basic_weapon_attack,c.damageDealt);
   }
   assert.equal(result.events.filter(e=>e.type==='heal').length,0);
+});
+
+test('survival and remaining resources average per appearance without inventing legacy values', () => {
+  const {aggregate}=require('../balance/simulator/report.cjs');
+  const engine=createEngine();
+  const battle=engine.runBattle({teamA:[0],teamB:[1],maxSeconds:0.1});
+  for (const c of battle.characters) {
+    assert.ok(Number.isFinite(c.remainingMp) && Number.isFinite(c.remainingSt));
+    assert.ok(Math.abs(c.survivalTime-battle.duration)<1e-8);
+  }
+  const second=structuredClone(battle);
+  Object.assign(battle.characters[0],{survivalTime:0.05,remainingMp:0,remainingSt:10});
+  Object.assign(second.characters[0],{survivalTime:0.1,remainingMp:30,remainingSt:0});
+  delete second.characters[1].remainingMp;
+  const rows=aggregate([battle,second],engine.roster).characters;
+  const first=rows.find(c=>c.characterId===battle.characters[0].characterId);
+  assert.ok(Math.abs(first.averageSurvivalTime-0.075)<1e-8);
+  assert.equal(first.averageRemainingMp,15);
+  assert.equal(first.averageRemainingSt,5);
+  assert.equal(rows.find(c=>c.characterId===battle.characters[1].characterId).averageRemainingMp,null);
+  assert.equal(rows.find(c=>!c.battles).averageSurvivalTime,null);
 });
 
 test('time limit never invents a winner and invalid teams do not silently shrink', () => {
@@ -112,7 +139,7 @@ test('real summon battles credit each owner and team exactly once, retaining dir
   const data=loadData();
   for(const c of data.characters) { c.skillIds=[];c.equipment={};c.equipmentSets=[];c.hp=100000;c.speed=0;c.attackRange=30; }
   const template=structuredClone(data.entities[0]);
-  template.ai='stationary';template.name='same summon';
+  template.ai='stationary';template.attackType='physical';template.name='same summon';
   Object.assign(template.stats,{hp:10000,atk:30,attackRange:50,attackSpeed:2,castTime:0});
   data.entities.push({...template,entityId:'credit_temp',summonType:'temporary'},
     {...structuredClone(template),entityId:'credit_pet',summonType:'persistent'});
@@ -137,6 +164,11 @@ test('real summon battles credit each owner and team exactly once, retaining dir
   const raw=result.events.filter(e=>e.type==='hit' && e.source.side==='player').reduce((n,e)=>n+e.amount,0);
   assert(Math.abs(team.totalDamage-raw)<1e-7);
   assert.equal(summary.characters[0].summonDamage,result.characters[0].contribution.summon.damageDealt);
+  const stats=JSON.parse(JSON.stringify(summary.characters[0].actionStats));
+  const [[,total]]=require('../js/simulation-analysis.js').actionSections(stats);
+  assert.equal(total.damageDealt,summary.characters[0].totalDamage);
+  assert.equal(total.damageBySkill.credit_summon,summary.characters[0].summonDamage);
+  assert.equal(total.skillUsage.credit_summon,stats.direct.skillUsage.credit_summon);
 });
 
 test('3v3 headless battles retain six character rows with both summon lifecycles and repeatable removal', () => {

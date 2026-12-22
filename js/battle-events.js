@@ -45,7 +45,7 @@ function creditEffectReaction(skill,effect) {
 }
 
 function puppetCommandSkill(owner,actor,skill) {
-  const command={...skill,triggered:true};
+  const command={...skill,triggered:true,summonCommandCredit:true};
   if (actor!==owner && actor.entityId!=="puppet_doll" && getPuppetOwner(actor)===owner)
     creditTriggeredSkill(command,[{source:owner,skillId:skill?.id,skillName:skill?.name,weight:1}]);
   return command;
@@ -133,8 +133,8 @@ function earnedSupport(plan,actual,baseline) {
   return total>0 ? plan.shares.map(c=>({...c,amount:Math.min(extra,actual)*c.weight/total})) : [];
 }
 
-function accountBattleEvent(event,source,target,credits) {
-  if (!credits?.length) return accumulateBattleContribution(event,source,target);
+function accountBattleEvent(event,source,target,credits,command) {
+  if (!credits?.length) return accumulateBattleContribution(event,source,target,command);
   let remaining=event.amount;
   const key=event.type==='hit'?'damage':'heal';
   for (const c of credits) {
@@ -145,9 +145,9 @@ function accountBattleEvent(event,source,target,credits) {
       source.stats[key]-=amount;
       c.source.stats[key]+=amount;
     }
-    accumulateBattleContribution({...event,amount,skillId:c.skillId,skillName:c.skillName},c.source,target);
+    accumulateBattleContribution({...event,amount,skillId:c.skillId,skillName:c.skillName},c.source,target,true);
   }
-  if (remaining>1e-9) accumulateBattleContribution({...event,amount:remaining},source,target);
+  if (remaining>1e-9) accumulateBattleContribution({...event,amount:remaining},source,target,command);
 }
 
 function emptyBattleContribution() {
@@ -178,6 +178,7 @@ function registerBattleContribution(unit) {
   if (!battleContributions.has(ownerId)) battleContributions.set(ownerId,{direct:emptyBattleContribution(),summon:emptyBattleContribution(),groups:[]});
   const row = battleContributions.get(ownerId);
   if (!unit.isSummon) return {row,part:row.direct};
+  row.summonOrigins ??= {skillNames:{},damageBySkill:{},healingBySkill:{},barrierBySkill:{}};
   let group = row.groups.find(g=>g.entityId === (unit.entityId ?? null) && g.summonType === (unit.summonType || 'temporary'));
   if (!group) {
     group = {entityId:unit.entityId ?? null,name:unit.summonTemplateName || unit.name,summonType:unit.summonType || 'temporary',count:0,...emptyBattleContribution()};
@@ -187,10 +188,21 @@ function registerBattleContribution(unit) {
   return {row,part:row.summon,group};
 }
 
-function accumulateBattleContribution(event, source, target) {
+function accumulateBattleContribution(event, source, target, keepSkill = false) {
   const entry = registerBattleContribution(source);
   if (!entry) return;
   const skill = event.skillId ?? '(basic)';
+  // A parallel view only: never feed origin amounts back into the battle ledger.
+  if (entry.group && event.amount > 0 && (event.type === 'hit' || event.type === 'barrier_absorb'
+      || (event.type === 'heal' && event.resource === 'HP'))) {
+    const origin = entry.row.summonOrigins;
+    const autonomous = !keepSkill && (source.summonCreditSkillId ?? source.summonSkillId);
+    const id = autonomous || skill;
+    origin.skillNames[id] = (autonomous ? source.summonSkillName : event.skillName) || origin.skillNames[id] || id;
+    const amounts = event.type === 'hit' ? origin.damageBySkill : origin.healingBySkill;
+    amounts[id] = (amounts[id] ?? 0) + event.amount;
+    if (event.type === 'barrier_absorb') origin.barrierBySkill[id] = (origin.barrierBySkill[id] ?? 0) + event.amount;
+  }
   for (const part of [entry.part,entry.group].filter(Boolean)) {
     const add = (map,key,value) => { map[key] = (map[key] || 0) + value; };
     part.skillNames[skill] = event.skillName || part.skillNames[skill] || (skill === '(basic)' ? '기본공격' : String(skill));
@@ -256,7 +268,7 @@ function publishBattleEvents(events) {
       resourceSpent:Object.freeze({...event.resourceSpent}),
       effectPolarity:event.effectPolarity ?? null,melee:event.melee === true,
       direct:event.direct === true,periodic:Boolean(event.periodic),triggered:Boolean(event.triggered || event.skill?.triggered),reason:event.reason ?? null,depth:combatEventDepth});
-    combatEventQueue.push({snapshot,source:event.source,target:event.target,depth:combatEventDepth,credits:event.credits});
+    combatEventQueue.push({snapshot,source:event.source,target:event.target,depth:combatEventDepth,command:event.skill?.summonCommandCredit,credits:event.credits});
   }
   if (combatEventDispatching) return;
   combatEventDispatching = true;
@@ -264,7 +276,7 @@ function publishBattleEvents(events) {
   try {
     while (combatEventQueue.length && delivered++ < 128) {
       const current = combatEventQueue.shift();
-      accountBattleEvent(current.snapshot,current.source,current.target,current.credits);
+      accountBattleEvent(current.snapshot,current.source,current.target,current.credits,current.command);
       combatEventHistory.push(current.snapshot);
       if (typeof recordBattleActionLog === 'function') recordBattleActionLog(current.snapshot);
       if (combatEventHistory.length > 1000) combatEventHistory.shift();

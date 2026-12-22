@@ -22,6 +22,10 @@ function aggregate(results, roster, minSamples = 30) {
       const row = characters.get(c.characterId);
       add(row,c.outcome,result.duration,c.damageDealt,c.healingDone);
       addActions(row, c.contribution);
+      // A partially recorded metric cannot represent all appearances.
+      for (const key of ['survivalTime','remainingMp','remainingSt']) {
+        row[key] = row[key] !== null && Number.isFinite(c[key]) ? (row[key] ?? 0) + c[key] : null;
+      }
       row.directDamage += c.contribution?.direct.damageDealt ?? c.damageDealt;
       row.summonDamage += c.contribution?.summon.damageDealt ?? 0;
       row.directHealing += c.contribution?.direct.healingDone ?? c.healingDone;
@@ -64,7 +68,11 @@ function aggregate(results, roster, minSamples = 30) {
     duration:{average:n ? durations.reduce((a,b)=>a+b,0)/n : 0,
       median:n ? (durations[Math.floor((n-1)/2)]+durations[Math.floor(n/2)])/2 : 0,
       shortest:durations[0] ?? 0,longest:durations[n-1] ?? 0},sides,
-    characters:[...characters.values()].map(finish),
+    characters:[...characters.values()].map(({survivalTime,remainingMp,remainingSt,...row}) => {
+      const mean = sum => row.battles && sum != null ? sum / row.battles : null;
+      return {...finish(row),averageSurvivalTime:mean(survivalTime),
+        averageRemainingMp:mean(remainingMp),averageRemainingSt:mean(remainingSt)};
+    }),
     synergyRecordedBattles,
     synergies:[...synergies.values()].map(row=>({...finish(row),lossRate:100*row.losses/row.battles})).sort((a,b)=>b.winRate-a.winRate || b.battles-a.battles),
     combinations:[...combinations.values()].map(finish).sort((a,b)=>b.winRate-a.winRate || b.battles-a.battles)};
@@ -140,9 +148,9 @@ function makeReport(run, targets, rawLink) {
 
 ## 캐릭터별 실제 결과
 
-| 캐릭터 | Battles | Wins | Losses | Draws | Timeout | Win Rate | 95% 구간 | DPS | HPS | 평균 Damage | 평균 Healing | 표본 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-${[...s.characters].sort((a,b)=>b.winRate-a.winRate).map(c=>`| ${escape(c.name)} | ${c.battles} | ${c.wins} | ${c.losses} | ${c.draws} | ${c.timeouts} | ${c.battles ? f(c.winRate)+'%' : '미측정'} | ${c.winRate95 ? c.winRate95.map(f).join('–')+'%' : '-'} | ${f(c.dps)} | ${f(c.hps)} | ${f(c.averageDamage)} | ${f(c.averageHealing)} | ${c.lowSample?'부족':'충족'} |`).join('\n')}
+| 캐릭터 | Battles | Wins | Losses | Draws | Timeout | Win Rate | 95% 구간 | DPS | HPS | 평균 Damage | 평균 Healing | 평균 생존(초) | 평균 잔여 MP | 평균 잔여 ST | 표본 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+${[...s.characters].sort((a,b)=>b.winRate-a.winRate).map(c=>`| ${escape(c.name)} | ${c.battles} | ${c.wins} | ${c.losses} | ${c.draws} | ${c.timeouts} | ${c.battles ? f(c.winRate)+'%' : '미측정'} | ${c.winRate95 ? c.winRate95.map(f).join('–')+'%' : '-'} | ${f(c.dps)} | ${f(c.hps)} | ${f(c.averageDamage)} | ${f(c.averageHealing)} | ${[c.averageSurvivalTime,c.averageRemainingMp,c.averageRemainingSt].map(v=>v==null?"—":f(v)).join(" | ")} | ${c.lowSample?'부족':'충족'} |`).join('\n')}
 
 ## DPS 순위
 

@@ -656,7 +656,7 @@ function executeCompanionCommand(source,target,action,skill) {
         || ["stun","disarm","flee","charm"].some(state=>hasBattleState(actor,state))) continue;
       // Command damage always uses the beast's attack, even while fused.
       const amount=getActionCoefficientValue(action,beast,target);
-      applyActionDamage(actor,target,{...action,type:"deal_damage",coefficients:[{type:"fixed",value:amount}]},skill);
+      applyActionDamage(actor,target,{...action,type:"deal_damage",coefficients:[{type:"fixed",value:amount}]},{...skill,summonCommandCredit:true});
     }
     if (mode === "companion_heal" && !healed.has(actor) && distance(source,actor)<=getActionRangePixels(source,action)) {
       applyActionHeal(source,actor,{...action,type:"heal",healResource:"HP"},skill);healed.add(actor);
