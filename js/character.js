@@ -55,7 +55,7 @@ function renderCharacterTable() {
     th.querySelector('.character-sort-direction').textContent = active ? (characterTableSort.direction === 'asc' ? ' ↑' : ' ↓') : '';
   });
   const visibleCharacters = characterJson
-    .map((character, index) => ({ character, index }))
+    .map((character, index) => ({ character:getCharacterStatPreview(character), index }))
     .filter(({ character }) => selectedCharacterRoleFilter === "all" || normalizeRole(character.role) === selectedCharacterRoleFilter);
 
   if (characterTableSort.key) {
@@ -272,7 +272,7 @@ function toggleCharacterSkill(button) {
   if (characterSkillSelection.has(id)) characterSkillSelection.delete(id);
   else {
     if (getSkillById(id)?.slot === 'optional' && getCharacterSelectedSkillIds().filter(value => getSkillById(value)?.slot === 'optional').length >= 3) {
-      alert('선택 강화는 최대 3개까지 선택할 수 있습니다.');
+      alert('선택 스킬은 최대 3개까지 선택할 수 있습니다.');
       return;
     }
     if (getCharacterSelectedSkillIds().some(other=>(getSkillById(id)?.exclusiveSkillIds ?? []).includes(other) || (getSkillById(other)?.exclusiveSkillIds ?? []).includes(id))) {
@@ -297,7 +297,7 @@ function renderCharacterSelectedSkills() {
   document.querySelectorAll('#characterSelectedSkills button[data-skill-id]').forEach(button => {
     button.setAttribute('aria-pressed', String(characterSkillSelection.has(button.dataset.skillId)));
   });
-  document.getElementById('characterOptionalCount').textContent = `선택 강화 ${getCharacterSelectedSkillIds().filter(id => getSkillById(id)?.slot === 'optional').length}/3`;
+  document.getElementById('characterOptionalCount').textContent = `선택 스킬 ${getCharacterSelectedSkillIds().filter(id => getSkillById(id)?.slot === 'optional').length}/3`;
 }
 
 function openCharacterSkillChoice(button) {

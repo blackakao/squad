@@ -6869,11 +6869,17 @@ test('weapon category cycles and shield direct hits',()=>{
   b.weaponAttacks=[{attackSkillId:'skill_basic_shield'}];
   const hit=(damageType='physical',periodic=false)=>e.applyActionDamage(a,b,{damageType,periodic,coefficients:[{type:'fixed',value:1}]});
   hit('physical',true);
-  for(let i=0;i<5;i++) assert.equal(hit(),1);
+  for(let i=0;i<e.getSkillById('skill_basic_shield').tuning.every;i++) assert.equal(hit(),1);
   assert.equal(hit('magic'),1);
   assert.equal(hit('physical',true),1);
+  assert.equal(e.getBattleEvents('shield_block').length,0);
   assert.equal(hit(),0);
   assert.equal(hit(),1);
+  const blocks=e.getBattleEvents('shield_block');
+  assert.equal(blocks.length,1);
+  assert.equal(blocks[0].source.side,b.side);
+  assert.equal(blocks[0].target.side,a.side);
+  assert.equal(e.getBattleContribution(b).direct.skillUsage.skill_basic_shield,1);
 });
 
 test('ranged weapon knockback occurs on every third projectile impact',()=>{
@@ -6892,4 +6898,55 @@ test('ranged weapon knockback occurs on every third projectile impact',()=>{
       assert.equal(b.hp,100-10*n);
     }
   }
+});
+
+test('fixed artillery approaches actual attack range before deploying; mobile robot is unrestricted',()=>{
+ const e=engineerEngine(),s=e.owner,t=e.target;
+ s.attackRange=20;s.speed=3;s.ai='ranged';t.x=230;
+ const resolve=id=>e.resolveSkillTarget(s,e.runtime(id),[s],[t]);
+ for(const id of ['ballista','talisman_cannon','recoilless_cannon','emergency_reinstall_ultimate']) assert.equal(resolve(id),null,id);
+ assert.ok(resolve('haetae'));
+ for(let i=0;i<11;i++) e.moveUnit(s,[t]);
+ assert.ok(Math.abs(t.x-s.x-100)<.01);
+ for(const id of ['ballista','talisman_cannon','recoilless_cannon']) {
+   assert.ok(resolve(id),id);
+   const gun=e.spawn(id);
+   assert.ok(e.distance(gun,t)<=100);
+ }
+});
+
+test('spellblade domain approaches a shared damage and healing position',()=>{
+ const e=engineerEngine(),s=e.owner,t=e.target,ally=unit(e,'player',100),second=unit(e,'enemy',100);
+ const skill=e.getSkillById('skill_class_spellblade_ranged');
+ s.skillIds=[skill.id];s.attackRange=20;s.speed=2;t.x=180;second.y=190;ally.y=170;ally.hp=50;
+ const resolve=()=>e.resolveSkillTarget(s,skill,[s,ally],[t,second]);
+ assert.equal(resolve(),null);
+ for(let i=0;i<21;i++) e.moveUnit(s,[t,second]);
+ assert.ok(resolve());assert.ok(e.distance(s,second)<=50 && e.distance(s,ally)<=50);
+ s.attackRange=1;
+ e.dispatchSkillActions(s,resolve(),skill,false);
+ for(let i=0;i<60;i++) e.updateBattleFields();
+ assert.ok(second.hp<100 && ally.hp>50);
+});
+
+test('skill number editor covers scripted parameters and applies adjusted mark after normalization',()=>{
+ const {e,s,enemy}=forbiddenEngine();
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/skill-number-editor.js'),'utf8'),e);
+ for(const skill of e.skillsJson) {
+   const fields=e.getSkillNumberFields(skill);
+   for(const field of fields) {
+     assert.doesNotMatch(field.label,/추가 수치|[a-z]{3}/,skill.id+': '+field.label);
+     if(!field.optional) assert.equal(field.path.reduce((v,k)=>v[k],skill),field.value);
+   }
+   for(const key of Object.keys(skill.tuning ?? {}))
+     assert.ok(fields.some(f=>f.path.join('.')==='tuning.'+key),skill.id+': '+key);
+ }
+ const mark=e.getSkillById('skill_class_forbidden_mark');
+ assert.equal(mark.tuning.damageIncrease,20);
+ mark.tuning={damageIncrease:35,duration:4.5};
+ e.skillsJson=e.normalizeSkillJson(JSON.parse(JSON.stringify(e.skillsJson)));
+ enemy.hp=enemy.maxHp=1000;
+ e.applySkill(s,enemy,e.getSkillById('skill_class_taboo_attack'));
+ assert.equal(e.getUnitIncomingRulePercent(enemy,'receivedDamagePercent'),135);
+ assert.equal(enemy.activeEffects.find(v=>v.id==='taboo_void_mark').remainingTicks,270);
 });

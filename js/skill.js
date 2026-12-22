@@ -27,7 +27,7 @@ const SKILL_SLOT_OPTIONS = [
   { key: "active", label: "액티브" },
   { key: "ultimate", label: "궁극기" },
   { key: "passive", label: "패시브" },
-  { key: "optional", label: "선택 강화 (최대 3개)" },
+  { key: "optional", label: "선택 스킬" },
   { key: "choice_team", label: "팀편성 선택" },
   { key: "choice_prebattle", label: "전투 직전 선택" }
 ];
@@ -351,11 +351,11 @@ subscribeBattleEvent("death",(event,{source,target})=>{
 });
 
 function getUltimateUseLimit(unit,skill) {
-  return 1+(unit?.tabooRules?.has("feast") ? 1 : 0)+getSelectedSkillModifiers(unit,skill).reduce((sum,m)=>sum+m.ultimateUsesAdd,0);
+  return 1+(unit?.tabooRules?.has("feast") ? classTuning("forbidden_rule_feast").uses : 0)+getSelectedSkillModifiers(unit,skill).reduce((sum,m)=>sum+m.ultimateUsesAdd,0);
 }
 
 function canActivateSkill(unit,skill) {
-  if (isUltimateSkill(skill) && (unit?.tabooRules?.has("seal") || unit?.tabooRules?.has("feast") && (unit.skillUseCounts?.[skill.id] || 0)>0 && combatEventTick-(unit.tabooUltimateTicks?.[skill.id] ?? -Infinity)<600)) return false;
+  if (isUltimateSkill(skill) && (unit?.tabooRules?.has("seal") || unit?.tabooRules?.has("feast") && (unit.skillUseCounts?.[skill.id] || 0)>0 && combatEventTick-(unit.tabooUltimateTicks?.[skill.id] ?? -Infinity)<BASE_ATTACK_COOLDOWN*classTuning("forbidden_rule_feast").seconds)) return false;
   if (isNewSoulReaper(unit) && getLifeCycleForm(unit) && unit.hp>=unit.maxHp && !isUltimateSkill(skill) && skill?.soulRole!=="ascend") return false;
   if (skill?.soulRole === "share" && unit.activeEffects?.some(effect=>effect.id==="soul_share_self_defense")) return false;
   if (skill?.soulRole === "ascend" && (!getLifeCycleForm(unit) || unit.hp<unit.maxHp)) return false;
@@ -1028,6 +1028,76 @@ function normalizePassiveConversions(value) {
   return stat || resource || adaptiveOffense ? {stat,resource,adaptiveOffense} : null;
 }
 
+// Values for scripted effects which have no equivalent action in the editor.
+// Entries: default, Korean label, minimum, step, optional maximum.
+const SKILL_TUNING = {
+  skill_class_puppet_master:{range:[5,'피해 연동 회복 범위 (칸)'],healing:[30,'피해 대비 회복량 (%)']},
+  skill_class_puppet_dance:{healing:[100,'아군 회복량 (가한 피해 대비 %)']},
+  skill_class_knight_order:{speed:[30,'마법말 이동속도 증가 (%)']},
+  skill_class_tamer_unleash_ultimate:{attack:[100,'야수 공격력 증가 (%)'],speed:[30,'야수 공격속도 증가 (%)']},
+  skill_class_inquisitor_truth_room_ultimate:{range:[3,'격리 시전 사거리 (칸)',1]},
+  skill_class_puppet_cursed_doll:{radius:[4,'인형 주변 약화 반경 (칸)'],loss:[2,'모든 기본 능력치 감소량']},
+  skill_class_druid_germination:{growth:[80,'꽃씨 최대 체력 증가량']},
+  skill_class_forbidden_mark:{damageIncrease:[20,'받는 피해 증가량 (%)',-100],duration:[3,'징표 지속시간 (초)',0.01]},
+  skill_class_forbidden_combine:{duration:[10,'능력치 전이 지속시간 (초)',0.01]},
+  skill_class_forbidden_perfect_match:{extra:[5,'결합 지속시간 추가 (초)']},
+  skill_class_forbidden_void_land:{radius:[3,'공허화살 범위 (칸)']},
+  skill_class_forbidden_thanks:{mp:[5,'회복 시전자 마나 회복량'],st:[5,'회복 시전자 기력 회복량']},
+  skill_class_forbidden_bystander:{mp:[5,'강화 시전자 마나 회복량'],st:[5,'강화 시전자 기력 회복량']},
+  skill_class_forbidden_rule_reuse:{hp:[50,'부활 체력 (%)',1,1,100],mp:[100,'부활 마나 (%)',0,1,100],st:[100,'부활 기력 (%)',0,1,100]},
+  skill_class_forbidden_rule_dull:{healing:[50,'적용 치유량 (%)']},
+  skill_class_forbidden_rule_feast:{seconds:[10,'궁극기 재사용 대기 (초)'],uses:[1,'궁극기 추가 사용 횟수',0,1]},
+  skill_class_fairy_hunter_more_butterflies:{seconds:[5,'나비독 재사용 시간 (초)']},
+  skill_class_fairy_hunter_blade_arrow:{seconds:[8,'출혈 지속시간 (초)',0.01]},
+  skill_class_fairy_hunter_absolute_value:{rate:[5,'지속 피해 하나당 공격속도 증가 (%)']},
+  skill_class_fairy_hunter_poison_cycle:{gain:[1,'중독 피해당 기력 회복량']},
+  skill_class_fairy_hunter_bleed_value:{gain:[30,'출혈 피해당 체력 회복량']},
+  skill_class_fairy_hunter_nature_tracking:{factor:[2,'지속시간 갱신 배율',0.01]},
+  skill_class_spellblade_harmony:{rate:[15,'공격력·마력 상호 반영률 (%)'],spent:[10,'자원 소모 기준',1,1],gain:[2,'반대 자원 회복량']},
+  skill_class_spellblade_balance:{rate:[25,'공격력·마력 상호 반영률 (%)']},
+  skill_class_spellblade_guardian_deity:{factor:[2,'자기 회복 배율']},
+  skill_class_soul_reaper_soul_and_body:{atk:[50,'육신 공격력 증가량'],range:[5,'영혼 사거리 (칸)',1],regen:[5,'영혼 최대 체력 회복률 (%)'],interval:[1,'영혼 회복 주기 (초)',0.01]},
+  skill_class_soul_reaper_battle_maniac:{speed:[10,'육신 이동속도 증가 (%)'],received:[120,'육신 받는 피해 (%)']},
+  skill_class_soul_reaper_share:{range:[5,'전이 사거리 (칸)',1],duration:[5,'방어력·저항력 전이 시간 (초)',0.01]},
+  skill_class_soul_reaper_inclusive_soul:{duration:[5,'공격력 증가 시간 (초)',0.01]},
+  skill_class_soul_reaper_ascend:{rate:[100,'분배할 최대 체력 비율 (%)']},
+  skill_class_soul_reaper_separate:{hp:[1,'분리된 영혼 시작 체력',1]},
+  skill_class_robot_cycle:{period:[15,'변신 포함 모드 주기 (초)',0.1],transition:[0.5,'변신 무적 시간 (초)',0.02],heal:[5,'지원가 진입 자원 회복 (%)']},
+  skill_class_robot_weighted:{start:[30,'시작 모드 주기 (초)',0.1],other:[10,'다른 모드 주기 (초)',0.1]},
+  skill_class_robot_golden:{transition:[1.5,'변신 무적 시간 (초)',0.02]},
+  skill_class_robot_accumulate:{knight:[20,'기사 최대 체력 증가'],assassin:[1,'암살자 공격력 증가'],destroyer:[1,'파괴자 마력 증가'],support:[4,'지원가 최대 마나 증가']},
+  skill_class_robot_module_r:{area:[3,'기사 공격 범위 (칸)'],speed:[30,'암살자 이동속도 증가 (%)'],duration:[4,'암살자 가속 시간 (초)',0.01],root:[1,'파괴자 이동 불가 추가 (초)'],agility:[2,'지원가 민첩 추가 (초)']},
+  skill_class_robot_module_p:{taunt:[1,'기사 도발 추가 (초)'],combo:[135,'암살자 연계 계수 (%)'],cooldown:[2,'파괴자 재사용 단축 (초)'],channel:[2,'지원가 집중 시간 (초)',0.01],heal:[30,'지원가 회복 계수 (%)']},
+  skill_class_robot_module_k:{uses:[2,'기사 방어 횟수',1,1],bleed:[2,'암살자 출혈 추가 (초)'],cast:[1,'파괴자 시전 단축 (초)']},
+  skill_basic_shield:{every:[5,'발동에 필요한 직접 피격 횟수',1,1],duration:[2,'방어 지속시간 (초)',0.01],uses:[1,'물리 공격 방어 횟수',1,1]}
+};
+for (const [id,every,duration,bleed,knockback] of [
+  ['oneHandMace',6,2],['twoHandMace',3,3],['oneHandAxe',6,3,33],['twoHandAxe',3,2,50],
+  ['whip',5,2],['bow',3,0,0,1],['crossbow',3,0,0,2],['dagger',6]
+]) {
+  SKILL_TUNING['skill_basic_'+id]={every:[every,'발동 공격 주기 (회)',1,1],
+    ...(duration ? {duration:[duration,(bleed?'출혈':id==='whip'?'이동 불가':'기절')+' 지속시간 (초)',0.01]} : {}),
+    ...(bleed ? {bleed:[bleed,'매초 출혈 공격력 계수 (%)']} : {}),
+    ...(knockback ? {knockback:[knockback,'넉백 거리 (칸)',1,1,10]} : {}),
+    ...(id==='dagger' ? {bonus:[100,'추가 피해 (%)']} : {})};
+}
+
+function normalizeSkillTuning(skill) {
+  const schema=SKILL_TUNING[skill.id];
+  if (!schema) return {};
+  const tuning={};
+  for (const [key,[fallback,,min=0,step,max=Infinity]] of Object.entries(schema)) {
+    const value=skill.tuning?.[key];
+    tuning[key]=Number.isFinite(value) && value>=min && value<=max && (step!==1 || Number.isInteger(value)) ? value : fallback;
+  }
+  return {tuning};
+}
+
+function classTuning(suffix) {
+  const id='skill_class_'+suffix;
+  return getSkillById(id)?.tuning ?? normalizeSkillTuning({id}).tuning;
+}
+
 function normalizeSkillJson(skills) {
   const defaults = createDefaultSkillJson();
   const normalized = (Array.isArray(skills) && skills.length ? skills : defaults)
@@ -1040,6 +1110,8 @@ function normalizeSkillJson(skills) {
       ...(skill?.internal === true ? {internal:true} : {}),
       ...(skill.specialEquipment ? {specialEquipment:structuredClone(skill.specialEquipment)} : {}),
       ...normalizeSkillExecutionRules(skill),
+      ...normalizeSkillTuning(skill),
+      ...(Array.isArray(skill.editedNumberPaths) ? {editedNumberPaths:skill.editedNumberPaths.filter(path=>typeof path==='string')} : {}),
       ...(skill.choiceScope ? {choiceScope:skill.choiceScope === "battle" ? "battle" : "character"} : {}),
       ...(skill.settleOwnedDots ? {settleOwnedDots:true} : {}),
       ...(skill.hpCeilingPercent>0 ? {hpCeilingPercent:Number(skill.hpCeilingPercent)} : {}),
@@ -1248,10 +1320,10 @@ function applySelectionCoefficients(unit, skill, next, modifiers) {
 function getRuntimeSelectionSkill(unit, skill) {
   if (skill?.robotMode) skill=applyRobotSkillModules(unit,skill);
   if(skill?.className === "요정 사냥꾼") skill=modifyFairySkill(unit,skill);
-  if (skill?.id === "skill_class_taboo_attack" && hasTabooOption(unit,"void_land")) {skill=structuredClone(skill);for(const action of skill.actions ?? [])action.area=3;}
+  if (skill?.id === "skill_class_taboo_attack" && hasTabooOption(unit,"void_land")) {skill=structuredClone(skill);for(const action of skill.actions ?? [])action.area=classTuning("forbidden_void_land").radius;}
   if (skill?.copyChoice) return makeMimicSkill(unit,skill) ?? {...skill,actions:[]};
   if (skill?.id === "skill_class_spellblade_strike" && hasSpellbladeOption(unit,"guardian_deity")) {
-    skill=structuredClone(skill);for (const action of skill.actions ?? []) if (action.type === "heal") {action.target="self";for(const coefficient of action.coefficients ?? []) coefficient.value*=2;}
+    skill=structuredClone(skill);for (const action of skill.actions ?? []) if (action.type === "heal") {action.target="self";for(const coefficient of action.coefficients ?? []) coefficient.value*=classTuning("spellblade_guardian_deity").factor;}
   }
   const modifiers=getSelectedSkillModifiers(unit,skill);
   if (!modifiers.length && !skill?.killChain) return skill;
@@ -1334,7 +1406,7 @@ function prepareSelectionSkill(unit,skill,modifiers,deferCoefficients) {
     }
     if (next.type === "deal_damage") next.damageHealPercent=Math.max(next.damageHealPercent || 0,...modifiers.map(m=>m.damageHealPercent || 0));
     if (next.effect && modifiers.some(m=>m.refreshOwnedDebuffs)) next.refreshOwnedDebuffs=true;
-    if (next.effect?.damageSeed && modifiers.some(m=>m.seedGrowthOnly)) next.effect.damageSeed={heal:0,maxHp:80};
+    if (next.effect?.damageSeed && modifiers.some(m=>m.seedGrowthOnly)) next.effect.damageSeed={heal:0,maxHp:classTuning("druid_germination").growth};
     if (next.effect?.periodic?.type === "damage") {
       const periodic=next.effect.periodic;
       periodic.coefficient={...periodic.coefficient,value:periodic.coefficient.value*modifiers.reduce((v,m)=>v*(m.periodicDamagePercent ?? 100)/100,1)};
@@ -1476,7 +1548,7 @@ function getUnitIncomingRulePercent(unit,key) {
   if (key === "receivedDamagePercent") {
     const transform=(unit?.activeEffects ?? []).find(effect=>effect.kind === "transform");
     const lethal=getLethalTransformationPassive(unit)?.passiveTrigger.lethalTransformation;
-    if (!getLifeCycleForm(unit) && lethal) percent*=(isNewSoulReaper(unit) && hasSoulOption(unit,"battle_maniac") ? 120 : lethal.bodyReceivedDamagePercent)/100;
+    if (!getLifeCycleForm(unit) && lethal) percent*=(isNewSoulReaper(unit) && hasSoulOption(unit,"battle_maniac") ? classTuning("soul_reaper_battle_maniac").received : lethal.bodyReceivedDamagePercent)/100;
     if (transform) percent*=Math.max(0,Number(transform.receivedDamagePercent ?? 100) || 0)/100;
   }
   if (key === "receivedHealingPercent") for (const effect of [...(unit?.activeEffects ?? []),...getSelectedOptionalStatEffects(unit),...getBattleFieldAuraEffects(unit)]) {
@@ -1801,7 +1873,7 @@ function formatActionSummary(action) {
     if (action.type === "add_buff" && effect.mode === "received_damage_percent") return `받는 피해 ${effect.value}% / ${action.duration || "연결 효과 종료까지"}`;
     if (action.type === "add_buff" && effect.damageSeed) return `피해 시 1회 HP ${effect.damageSeed.heal} 회복 · 최대 HP +${effect.damageSeed.maxHp} 누적 / ${action.duration}초`;
     if (action.type === "add_buff" && effect.mode === "received_healing_percent") return `받는 회복량 ${effect.value}% / ${action.duration}초`;
-    if (action.type === "add_buff" && effect.mode === "priority_attack_damage") return `모든 직접 공격을 현재 공격력만큼 최우선 피해로 적용 / ${action.duration}초`;
+    if (action.type === "add_buff" && effect.mode === "priority_attack_damage") return `모든 직접 공격을 현재 공격력의 ${effect.value ?? 1}배만큼 최우선 피해로 적용 / ${action.duration}초`;
     if (action.type === "add_buff" && effect.mode === "mark_damage_link") return `받은 실제 피해 ${effect.value}%를 현재 징벌대상에 전달 / ${action.duration}초`;
     if (action.type === "add_buff" && effect.mode === "next_attack_miss") return `다음 공격 1회 빗나감 / ${action.duration}초`;
     if (action.type === "add_buff" && effect.mode === "damage_link") return `시전자가 받은 실제 피해 ${effect.value}% 전달 / ${action.duration}초`;
@@ -2179,7 +2251,8 @@ function resolveSkillActionTarget(source, action, preferredTarget = null, skill 
   if (action.area>0 && preferredTarget?.alive && hasEvasiveConcealment(preferredTarget) && isActionTargetEligible(source,preferredTarget,action,skill)
     && distance(source,preferredTarget)<=getActionRangePixels(source,action)) return preferredTarget;
   const selfArea = !isChainAction(action) && action.area > 0 && (action.areaCenter === "self" || action.target === "self") && supportsActionArea(action.type);
-  const range = selfArea ? action.area * ATTACK_RANGE_UNIT : getActionRangePixels(source, action);
+  const domainField=skill?.id === "skill_class_spellblade_ranged" && action.type === "create_field" && action.fieldCenter === "self";
+  const range = domainField ? action.fieldRadius*ATTACK_RANGE_UNIT : selfArea ? action.area * ATTACK_RANGE_UNIT : getActionRangePixels(source, action);
   const pool = action.target === "self" && !selfArea ? [source] : action.target === "enemy" ? otherSquad
     : action.target === "summon" ? ownSquad.filter(unit=>unit.isSummon && unit.summoner===source
       && (!action.targetSummonEntityId || unit.entityId === action.targetSummonEntityId)) : ownSquad;
@@ -2657,7 +2730,8 @@ function applyActionDamage(source, target, action, skill = null, execution = nul
   if (direct && source.side !== target.side && !action.area && !action.battlefieldArea && !action._areaContact && hasEvasiveConcealment(target)) return 0;
   if (direct && source.side !== target.side) beginCombatCycle(target);
   if (action.unmitigatedFixed) action={...action,settledDamage:true};
-  const priority=direct && (source.activeEffects ?? []).some(effect=>effect.mode === "priority_attack_damage");
+  const priorityEffect=direct && (source.activeEffects ?? []).find(effect=>effect.mode === "priority_attack_damage");
+  const priority=Boolean(priorityEffect);
   if (priority) action={...action,priorityDamage:true,settledDamage:true,damageType:"fixed"};
   if (!target.alive || (!priority && getUnitBattleForm(target)?.damageImmune)) return 0;
   const meleeReactions=(target.activeEffects ?? []).filter(effect=>effect.kind === "buff" && effect.mode === "melee_reaction");
@@ -2673,8 +2747,8 @@ function applyActionDamage(source, target, action, skill = null, execution = nul
   const stationaryFactor=stationaryBonus && stationaryBonus.targetId === target.effectCasterId ? 1+stationaryBonus.percent/100 : 1;
   const form=getUnitBattleForm(source);
   const distanceBonus=!action.periodic && !action.reflected && form?.distanceDamagePercent>0 && distance(source,target)>=form.distanceDamageMinRange*ATTACK_RANGE_UNIT ? 1+form.distanceDamagePercent/100 : 1;
-  const rawDamage = priority ? Math.max(0,Number(source.atk) || 0) : action.settledDamage ? getActionCoefficientValue(action,source,target,execution) : getActionCoefficientValue(action, source, target, execution) * stationaryFactor * distanceBonus * distanceFactor * (action.armorMultipliers?.[target.armorCategory] ?? 1) * getUnitTeamBattleRules(source).damagePercent / 100 * (Number(skill?.weaponDamagePercent ?? 100) / 100) * getPassiveTargetDamageMultiplierPercent(source,target,action,skill) / 100 * getMarkedMagicDamageMultiplier(source,target,action);
-  const immunity=!priority && rawDamage>0 && consumeDamageImmunity(target,Boolean(action.periodic),action.damageType,direct && source.side!==target.side);
+  const rawDamage = priority ? Math.max(0,Number(source.atk) || 0)*(priorityEffect.value ?? 1) : action.settledDamage ? getActionCoefficientValue(action,source,target,execution) : getActionCoefficientValue(action, source, target, execution) * stationaryFactor * distanceBonus * distanceFactor * (action.armorMultipliers?.[target.armorCategory] ?? 1) * getUnitTeamBattleRules(source).damagePercent / 100 * (Number(skill?.weaponDamagePercent ?? 100) / 100) * getPassiveTargetDamageMultiplierPercent(source,target,action,skill) / 100 * getMarkedMagicDamageMultiplier(source,target,action);
+  const immunity=!priority && rawDamage>0 && consumeDamageImmunity(target,Boolean(action.periodic),action.damageType,direct && source.side!==target.side,source,skill);
   if (immunity) {
     const context={source,target,skill,periodic:action.periodic,damageType:action.damageType,amount:0,hpDamage:0,barrierDamage:0};
     publishBattleEvents([{...context,type:"hit"},{...context,type:"damaged"}]);
@@ -2789,7 +2863,7 @@ function applyDamagePortion(source,target,action,skill,rawDamage,skipImmunity=fa
   const hpBefore=Math.max(0,target.hp),bpBefore=getUnitBarrierValue(target);
   if (!action.priorityDamage && (target.reviveInvulnerableTicks > 0 || getUnitBattleForm(target)?.damageImmune)) return {actual:0,hpDamage:0,barrierDamage:0,deathEvents:[],channelEvents:[],
     context:{source,target,skill,periodic:action.periodic,damageType:action.damageType,amount:0,hpDamage:0,barrierDamage:0}};
-  const immunity=!action.priorityDamage && !skipImmunity && rawDamage>0 ? consumeDamageImmunity(target,Boolean(action.periodic),action.damageType) : null;
+  const immunity=!action.priorityDamage && !skipImmunity && rawDamage>0 ? consumeDamageImmunity(target,Boolean(action.periodic),action.damageType,true,source,skill) : null;
   let guardAbsorbed=0,creditPlan=null,creditBase=0;
   if(!immunity) {
     const recentAttackerReduction=!action.priorityDamage && !action.unmitigatedFixed && rawDamage>0 && typeof getRecentAttackerDamageReductionPercent === "function" ? getRecentAttackerDamageReductionPercent(target,source) : 0;
@@ -2877,7 +2951,7 @@ function applyActionHeal(source, target, action, skill = null, execution = null)
     applyActionDamage(caster,target,{damageType:"fixed",settledDamage:true,reflected:true,periodic:action.periodic,coefficients:[{type:"fixed",value:amount}]},{id:reversal.skillId,name:reversal.name,triggered:true});
     return 0;
   }
-  if (normalizeResourceReference(appliedResource) === "HP" && source.tabooRules?.has("dull")) amount*=.5;
+  if (normalizeResourceReference(appliedResource) === "HP" && source.tabooRules?.has("dull")) amount*=classTuning("forbidden_rule_dull").healing/100;
   const healingPlan=normalizeResourceReference(appliedResource,"HP")==="HP" ? supportPlan(source,target,action,skill,execution,true) : null;
   const beforeAbsorb=amount;
   if (normalizeResourceReference(appliedResource) === "HP") amount=absorbOtherHealing(source,target,Math.max(0,amount));
@@ -3193,7 +3267,8 @@ function recoverSpellbladeResources(unit,spent) {
  const totals=unit.spellbladeSpent ??= {ST:0,MP:0};
  for (const [resource,other] of [["ST","MP"],["MP","ST"]]) {
   totals[resource]+=spent[resource] || 0;
-  const amount=Math.floor(totals[resource]/10)*2;totals[resource]%=10;
+  const {spent:threshold,gain}=classTuning("spellblade_harmony");
+  const amount=Math.floor(totals[resource]/threshold)*gain;totals[resource]%=threshold;
   if (amount>0) {const before=getUnitResourceCurrent(unit,other);setUnitResourceCurrent(unit,other,before+amount);publishBattleEvents([{type:"resource_refund",source:unit,target:unit,skill:getSkillById("skill_class_spellblade_harmony"),resource:other,amount:getUnitResourceCurrent(unit,other)-before}]);}
  }
 }

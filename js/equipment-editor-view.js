@@ -240,8 +240,8 @@ function renderEquipmentAbilityPreview() {
     getCharacterCombatPower(character), ['무장비', '현재']
   );
   equipmentAbilityPreviewEl.innerHTML = renderAbilityTable(
-    getCharacterBaseWithoutEquipment(character),
-    applyCharacterStatAbilities(character)
+    getCharacterStatPreview({...character,equipment:{}}),
+    getCharacterStatPreview(character)
   );
   equipmentAbilityPreviewEl.querySelectorAll('tbody tr').forEach(row => {
     const delta = row.lastElementChild;
@@ -480,7 +480,12 @@ function getItemCategoryLabel(item) {
   return isWeaponItem(item) ? getWeaponCategoryLabel(item.weaponCategory) : isArmorSlot(item.slot) ? getArmorCategoryLabel(item.armorCategory) : getSlotLabel(item.slot);
 }
 function getItemExtraDetails(item) {
-  return [...ITEM_SECONDARY_STATS.filter(([,key])=>Number(item[key])).map(([label,key])=>`${label} ${formatSignedValue(item[key])}`),
+  const isWeapon = isWeaponItem(item);
+  const extraStats = ITEM_SECONDARY_STATS.filter(([, key]) => {
+    if (isWeapon && (key === 'attackSpeed' || key === 'castSpeed')) return false;
+    return Number(item[key]);
+  });
+  return [...extraStats.map(([label,key])=>`${label} ${formatSignedValue(item[key])}`),
     ...CHARACTER_STAT_DEFS.filter(({key})=>Number(item.statModifiers?.[key])).map(({label,key})=>`${label} ${formatSignedValue(item.statModifiers[key])}`),
     ...normalizeItemSkillModifiers(item.skillModifiers).map(row=>{
       const skill=getSkillById(row.skillId);

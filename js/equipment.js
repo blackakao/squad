@@ -79,8 +79,8 @@ function createEmptyItemStats() {
 
 function createDefaultItemJson() {
   return [
-    { id: "main_weapon_sample1", name: "주무기 샘플1", slot: "mainWeapon", weaponCategory: "oneHandSword", handType: "oneHand", ...createEmptyItemStats(), atk: 18, attackSpeed: -0.1, attackRange: 1 },
-    { id: "sub_weapon_sample1", name: "보조무기 샘플1", slot: "subWeapon", weaponCategory: "oneHandSword", handType: "oneHand", ...createEmptyItemStats(), mp: 20, atk: 6, magic: 6, castSpeed: -0.1, attackRange: 1 },
+    { id: "main_weapon_sample1", name: "주무기 샘플1", slot: "mainWeapon", weaponCategory: "oneHandSword", handType: "oneHand", ...createEmptyItemStats(), atk: 18, attackSpeed: -0.1, attackRange: 0 },
+    { id: "sub_weapon_sample1", name: "보조무기 샘플1", slot: "subWeapon", weaponCategory: "oneHandSword", handType: "oneHand", ...createEmptyItemStats(), mp: 20, atk: 6, magic: 6, castSpeed: -0.1, attackRange: 0 },
     { id: "top_sample1", name: "상의 샘플1", slot: "top", armorCategory: "plate", ...createEmptyItemStats(), hp: 350, defense: 8, resistance: 2 },
     { id: "bottom_sample1", name: "하의 샘플1", slot: "bottom", armorCategory: "leather", ...createEmptyItemStats(), hp: 180, st: 30, speed: 0.1, defense: 4, resistance: 1 },
     { id: "accessory_sample1", name: "장신구 샘플1", slot: "accessory", ...createEmptyItemStats(), mp: 40, st: 20, atk: 4, magic: 10, castSpeed: -0.2, resistance: 5 },
@@ -278,6 +278,8 @@ function getCharacterArmorCategory(character) {
 function getCharacterEquipmentBonus(character) {
   const equipment = createEquipmentSlots(character?.equipment, character);
   const countedTwoHandIds = new Set();
+  const primaryWeapon = getEquippedWeaponItemForCombat(character);
+  let rangeCounted = false;
 
   return getCharacterEquipmentSlots(character).reduce((bonus, slot) => {
     const item = getItemById(equipment[slot.key]);
@@ -295,6 +297,10 @@ function getCharacterEquipmentBonus(character) {
     ABILITY_ROWS.forEach(([, key]) => {
       if (isWeaponItem(item) && (key === "attackSpeed" || key === "castSpeed")) {
         return;
+      }
+      if (isWeaponItem(item) && key === "attackRange") {
+        if (rangeCounted || item.id !== primaryWeapon?.id) return;
+        rangeCounted = true;
       }
       bonus[key] += Number(item[key]) || 0;
     });
@@ -568,7 +574,7 @@ async function saveItemFromForm(event) {
     castSpeed: isWeapon ? Number(weaponCategory?.castSpeed ?? BARE_HAND_CAST_SPEED) : Number(itemCastSpeedEl.value),
     defense: Number(itemDefenseEl.value),
     resistance: Number(itemResistanceEl.value),
-    attackRange: isWeapon ? Number(weaponCategory?.attackRange ?? 1) : itemSlotEl.value === "accessory" ? 0 : Number(itemAttackRangeEl.value)
+    attackRange: isWeapon ? Number(weaponCategory?.attackRange ?? 0) : itemSlotEl.value === "accessory" ? 0 : Number(itemAttackRangeEl.value)
   };
 
   if (!item.name || !EQUIPMENT_SLOTS.some(slot => slot.key === item.slot) || (isWeapon && !item.weaponCategory)) {

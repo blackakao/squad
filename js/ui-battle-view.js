@@ -3,18 +3,24 @@ function renderBattleWeaponStacks(unit) {
   const weapons = unit?.weaponAttacks ?? [];
   return weapons.map(weapon => {
     const id = weapon.attackSkillId;
-    const cycle = WEAPON_ATTACK_CYCLES[id];
-    if (!cycle) return "";
-    // Single attacks omit _weaponSlot; independent attacks count per slot.
-    const key = id + ":" + (weapons.length > 1 ? weapon.slot : "single");
-    const count = unit.basicAttackCounts?.[key] ?? 0;
     const skill = getSkillById(id);
+    // Match prepareWeaponCycle: cycle settings now live in the skill data.
+    const cycle = skill?.tuning;
+    if (!cycle?.every) return "";
+    const shield = isShieldGuard(id);
+    const guard = shield && unit.activeEffects?.find(effect => effect.id === "weapon_shield_guard" && effect.remainingTicks > 0);
+    const angle = guard ? Math.min(360, 360 * guard.remainingTicks / guard.initialDurationTicks) : 0;
+    const state = guard ? `가드 중 · 남은 ${(guard.remainingTicks / BASE_ATTACK_COOLDOWN).toFixed(1)}초 · ${guard.usesRemaining}회\n` : "";
+    // Single attacks omit _weaponSlot; independent attacks count per slot.
+    const key = shield ? "shieldHits" : id + ":" + (weapons.length > 1 ? weapon.slot : "single");
+    const count = unit.basicAttackCounts?.[key] ?? 0;
     const icon = safeCategoryIcon(skill?.icon);
     const name = weapon.name || skill?.name || id;
-    const tooltip = escapeHtml(`${name} · 스택 ${count}/${cycle.every} · ${cycle.every - count}회 후 발동\n${skill?.description || ""}`.trim());
+    const tooltip = escapeHtml(`${state}${name} · ${shield ? "직접 피격 " : ""}스택 ${count}/${cycle.every} · ${cycle.every - count}회 후 발동\n${skill?.description || ""}`.trim());
     return `<span class="battle-skill-tooltip" data-status-key="weapon:${escapeHtml(weapon.slot)}" data-tooltip="${tooltip}" tabindex="0" aria-label="${tooltip}">
       <span class="battle-skill-icon" aria-hidden="true">
         ${icon ? `<img src="${escapeHtml(icon)}" alt="">` : `<span class="battle-skill-placeholder">${escapeHtml(weapon.weaponCategory ? getWeaponCategory(weapon.weaponCategory)?.label || name : name)}</span>`}
+        ${guard ? `<span class="battle-skill-cooldown" style="--cooldown-angle:${angle}deg"></span><span class="battle-guard-label">가드</span>` : ""}
         <span class="battle-skill-count">${count}/${cycle.every}</span>
       </span>
     </span>`;
@@ -290,13 +296,14 @@ function updateStatusUI(force = true) {
 
 // Battle action log DOM rendering.
 function renderBattleActionLogRow(event) {
+  const blocked = event.type === 'shield_block';
   const healing = event.type === 'heal';
   const label = healing ? (event.resource && event.resource !== 'HP' ? `${event.resource} 회복` : '치유') : '피해';
   return `<div class="battle-event-log-row ${event.source?.side === 'enemy' ? 'enemy' : 'player'}">
     <span class="battle-event-log-time">${(event.tick / 60).toFixed(2)}s</span>
-    <span>${escapeHtml(event.source?.name || '환경')} → ${escapeHtml(event.target?.name || '-')}</span>
-    <span>${escapeHtml(event.skillName || (healing ? '회복' : '기본 공격'))}</span>
-    <span class="battle-event-log-amount">${escapeHtml(label)} ${formatBattleEventValue(event.amount)}</span></div>`;
+    <span>${escapeHtml(event.source?.name || '환경')} ${blocked ? '←' : '→'} ${escapeHtml(event.target?.name || '-')}</span>
+    <span>${escapeHtml(blocked ? event.reason : event.skillName || (healing ? '회복' : '기본 공격'))}</span>
+    <span class="battle-event-log-amount">${blocked ? '방패 방어 성공' : `${escapeHtml(label)} ${formatBattleEventValue(event.amount)}`}</span></div>`;
 }
 
 function renderBattleEventLogs() {

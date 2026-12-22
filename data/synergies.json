@@ -1,39 +1,5 @@
 [
   {
-    "icon": "assets/images/synergies/시너지_튼튼한 갑옷.png",
-    "id": "synergy_2e200c9c-59d4-4670-a520-8671f6842297",
-    "name": "튼튼한 갑옷",
-    "condition": {
-      "type": "role",
-      "value": "tank"
-    },
-    "stacking": "cumulative",
-    "thresholds": [
-      {
-        "count": 2,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "vit",
-            "value": 5,
-            "target": "team"
-          }
-        ]
-      },
-      {
-        "count": 4,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "hp",
-            "value": 500,
-            "target": "team"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "icon": "assets/images/synergies/시너지_넘치는 마력.png",
     "id": "synergy_c35692e0-6bcd-4240-b13e-948a58ebeb28",
     "name": "넘치는 마력",
@@ -67,98 +33,6 @@
             "type": "stat",
             "stat": "resistance",
             "value": 5,
-            "target": "team"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "icon": "assets/images/synergies/시너지_생존성.png",
-    "id": "synergy_95ff04c0-6354-4d92-9a39-531f1f2cb653",
-    "name": "생존성",
-    "condition": {
-      "type": "role",
-      "value": "healer"
-    },
-    "stacking": "highest",
-    "thresholds": [
-      {
-        "count": 2,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "defense",
-            "value": 2,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "resistance",
-            "value": 2,
-            "target": "team"
-          }
-        ]
-      },
-      {
-        "count": 4,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "defense",
-            "value": 5,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "resistance",
-            "value": 5,
-            "target": "team"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "icon": "assets/images/synergies/시너지_날렵쟁이들.png",
-    "id": "synergy_d88ad65a-0939-4280-b013-c954463cbc2e",
-    "name": "날렵쟁이들",
-    "condition": {
-      "type": "role",
-      "value": "melee"
-    },
-    "stacking": "highest",
-    "thresholds": [
-      {
-        "count": 3,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "attackSpeed",
-            "value": -0.1,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "speed",
-            "value": 7,
-            "target": "team"
-          }
-        ]
-      },
-      {
-        "count": 5,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "attackSpeed",
-            "value": -0.3,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "speed",
-            "value": 15,
             "target": "team"
           }
         ]
@@ -340,100 +214,6 @@
     ]
   },
   {
-    "icon": "assets/images/synergies/시너지_무법자들.png",
-    "id": "synergy_31cbb0aa-fe24-4ee2-b647-b931618d28f1",
-    "name": "무법자들",
-    "condition": {
-      "type": "faction",
-      "value": "중립지대"
-    },
-    "stacking": "highest",
-    "thresholds": [
-      {
-        "count": 2,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "str",
-            "value": -1,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "vit",
-            "value": -1,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "agi",
-            "value": -1,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "focus",
-            "value": -1,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "int",
-            "value": -1,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "wis",
-            "value": -1,
-            "target": "team"
-          }
-        ]
-      },
-      {
-        "count": 4,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "str",
-            "value": -3,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "vit",
-            "value": -3,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "agi",
-            "value": -3,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "focus",
-            "value": -3,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "int",
-            "value": -3,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "wis",
-            "value": -3,
-            "target": "team"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "icon": "assets/images/synergies/시너지_요정의 가벼움.png",
     "id": "synergy_ed283f2c-3bb8-4674-abe0-130d83f423dd",
     "name": "요정의 가벼움",
@@ -607,6 +387,190 @@
             "type": "stat",
             "stat": "hp",
             "value": 150,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_무법자들.png",
+    "id": "synergy_31cbb0aa-fe24-4ee2-b647-b931618d28f1",
+    "name": "무법자들",
+    "condition": {
+      "type": "faction",
+      "value": "중립지대"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 2,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "str",
+            "value": 1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "int",
+            "value": 1,
+            "target": "team"
+          }
+        ]
+      },
+      {
+        "count": 4,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "str",
+            "value": 3,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "agi",
+            "value": 1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "focus",
+            "value": 1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "int",
+            "value": 3,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_튼튼한 갑옷.png",
+    "id": "synergy_2e200c9c-59d4-4670-a520-8671f6842297",
+    "name": "튼튼한 갑옷",
+    "condition": {
+      "type": "role",
+      "value": "tank"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 2,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "hp",
+            "value": 150,
+            "target": "team"
+          }
+        ]
+      },
+      {
+        "count": 4,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "vit",
+            "value": 3,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_생존성.png",
+    "id": "synergy_95ff04c0-6354-4d92-9a39-531f1f2cb653",
+    "name": "생존성",
+    "condition": {
+      "type": "role",
+      "value": "healer"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 2,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "defense",
+            "value": 2,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "resistance",
+            "value": 2,
+            "target": "team"
+          }
+        ]
+      },
+      {
+        "count": 4,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "defense",
+            "value": 5,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "resistance",
+            "value": 5,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_날렵쟁이들.png",
+    "id": "synergy_d88ad65a-0939-4280-b013-c954463cbc2e",
+    "name": "날렵쟁이들",
+    "condition": {
+      "type": "role",
+      "value": "melee"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 3,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "attackSpeed",
+            "value": -0.1,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "speed",
+            "value": 0.7,
+            "target": "team"
+          }
+        ]
+      },
+      {
+        "count": 5,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "attackSpeed",
+            "value": -0.3,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "speed",
+            "value": 1.5,
             "target": "team"
           }
         ]

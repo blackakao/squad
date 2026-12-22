@@ -404,6 +404,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 - `durationSeconds`: 새 기록은 진행한 전투 틱 / 60
 - `contributionVersion`: 4부터 소환 원인별 부분합을 `contribution.summonOrigins`와 전투 테스트 `actionStats.summonOrigins`에 선택적으로 저장한다. 지원 효과 시전자 분배는 3, BP 흡수 치유·행동별 상세 집계는 2, 기존 소유자 집계는 1, 그 이전 기록은 0. 버전 3은 버전 2의 필드 구성을 유지한다. 버전 2부터 각 기여도에 `barrierAbsorbed`, `barrierBySkill`, `skillNames`가 있다. BP 흡수는 `healingDone`/`healingBySkill`에 이미 포함된 부분합이다. [집계 기준](BATTLE_CONTRIBUTIONS.md).
 - `events`: 최근 최대 1,000개 상세 전투 이벤트
+- `shield_block`: 방어 성공 시 방어자(source), 공격자(target), 방패 스킬(skillId), 막은 공격명(reason)을 기록합니다. 방패의 `skillUsage`는 가드 준비가 아닌 실제 방어 횟수입니다.
 
 멤버 결과는 `name`, `role`, `hp`, `maxHp`, `mp`, `maxMp`, `st`, `maxSt`와 소유자 합계 `damageDealt`, `healingDone`, `kills`, `dps`, `hps`, 전투별 `eventId`, `contribution`을 저장합니다. `contribution`의 `direct/summon/total/groups`는 본체·소환·합계·템플릿/종류별 기여도입니다. DPS/HPS는 합산 누적량/전투시간입니다. 이전 기록은 소유 관계를 추측하지 않고 보존하며 없는 `events`는 빈 배열입니다. [저장 규칙과 호환성](BATTLE_CONTRIBUTIONS.md).
 
@@ -421,6 +422,9 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 ## Skill
 
 파일: `data/skills.json`
+
+- `tuning`: 전용 효과에 사용하는 스킬별 숫자 객체. [스킬별 정의](../js/skill.js)의 기본값과 입력 범위를 사용하며 기존 데이터에 없으면 로드 시 보완한다. 공허 징표의 `damageIncrease`는 증가분(20 = 받는 피해 120%), `duration`은 초다.
+- `editedNumberPaths`: 기본값이나 0으로 되돌린 수치도 편집기에 다시 표시하기 위한 선택적 경로 문자열 배열. 전투 계산에는 사용하지 않는다.
 
 주요 필드:
 
@@ -500,7 +504,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 - `key`, `label`
 - 무기 전용: `handType`, `attackRange`, `attackSpeed`, `castSpeed`, `attackType`, `slotType`
 
-무기 DPS 탭은 기존 Item·Category 필드에 저장하며 DPS는 저장하지 않는 계산값입니다. 주기·사정거리는 카테고리가 원본이며 무기 아이템에도 같은 값을 저장합니다.
+무기 DPS 탭은 기존 Item·Category 필드에 저장하며 DPS는 저장하지 않는 계산값입니다. 주기·사정거리는 카테고리가 원본이며 무기 아이템에도 같은 값을 저장합니다. 무기 attackRange는 기본 1에 더하는 값입니다(근접 0, 활 4). 주무기(없으면 보조무기) 한 번만 더하고 독립 공격은 각 무기별로 기본 1을 더합니다.
 
 ### Faction
 

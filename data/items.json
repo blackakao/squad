@@ -18,7 +18,7 @@
     "castSpeed": 0.5,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_basic_twoHandSword_mainWeapon",
@@ -39,7 +39,7 @@
     "castSpeed": 1,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_basic_oneHandMace_mainWeapon",
@@ -60,7 +60,7 @@
     "castSpeed": 0.7,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_basic_twoHandMace_mainWeapon",
@@ -81,7 +81,7 @@
     "castSpeed": 1.2,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_basic_staff_mainWeapon",
@@ -102,7 +102,7 @@
     "castSpeed": 3,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 5
+    "attackRange": 4
   },
   {
     "id": "item_basic_bow_mainWeapon",
@@ -123,7 +123,7 @@
     "castSpeed": 2,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 5
+    "attackRange": 4
   },
   {
     "id": "item_basic_gun_mainWeapon",
@@ -144,7 +144,7 @@
     "castSpeed": 0.5,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 4
+    "attackRange": 3
   },
   {
     "id": "item_basic_방패_subWeapon",
@@ -165,7 +165,7 @@
     "castSpeed": 0.5,
     "defense": 10,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_basic_치유서_mainWeapon",
@@ -186,7 +186,7 @@
     "castSpeed": 0.5,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 5
+    "attackRange": 4
   },
   {
     "id": "item_basic_단검_mainWeapon",
@@ -207,7 +207,7 @@
     "castSpeed": 0.2,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_basic_plate_top",
@@ -422,7 +422,7 @@
     "castSpeed": 0.2,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_basic_crossbow_mainWeapon",
@@ -443,7 +443,7 @@
     "castSpeed": 1,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 5
+    "attackRange": 4
   },
   {
     "id": "item_basic_whip_mainWeapon",
@@ -464,7 +464,7 @@
     "castSpeed": 1,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 3
+    "attackRange": 2
   },
   {
     "id": "item_basic_oneHandAxe_mainWeapon",
@@ -485,7 +485,7 @@
     "castSpeed": 0.8,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_basic_twoHandAxe_mainWeapon",
@@ -506,7 +506,7 @@
     "castSpeed": 1.5,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_1797775361799",
@@ -528,7 +528,7 @@
     "castSpeed": 1,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 1
+    "attackRange": 0
   },
   {
     "id": "item_1797775468720",
@@ -550,7 +550,7 @@
     "castSpeed": 2,
     "defense": 0,
     "resistance": 0,
-    "attackRange": 5
+    "attackRange": 4
   },
   {
     "id": "item_1797775734335",

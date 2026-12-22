@@ -146,9 +146,21 @@
     "className": "공용/아이템",
     "icon": "assets/images/skills/기본기_한손둔기 공격.png",
     "description": "6회마다 2초간 기절",
+    "tuning": {
+      "every": 6,
+      "duration": 2
+    },
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
     "resourceCosts": [
       {
         "resource": "ST",
@@ -159,17 +171,117 @@
     "actions": [
       {
         "type": "deal_damage",
+        "interruptOnHit": false,
         "target": "enemy",
         "rangeMode": "mainWeapon",
-        "damageType": "physical",
+        "rangeValue": 1,
+        "rangeMultiplier": 100,
+        "minRange": 0,
+        "requiredTargetState": "",
+        "allowSelfTarget": true,
+        "requiredTargetEffectId": "",
+        "requiredTargetEffectCaster": "any",
+        "requiredPriorMark": false,
+        "contactRange": false,
+        "unlimitedRange": false,
+        "targetHpStrict": false,
+        "moveToRear": false,
+        "triggerDamageType": "",
+        "temporaryReviveAttackRatePercent": 0,
+        "temporaryReviveCastTimePercent": 100,
+        "temporaryReviveDuration": 0,
+        "targetHpBelow": 100,
+        "targetHpAtLeast": 0,
+        "grantMount": false,
+        "fieldDamageStorePercent": 0,
+        "fieldSplitStoredHealing": false,
+        "targetMaxGrade": 0,
+        "runeAdvanceSeconds": 1,
+        "commandHealRadius": 0,
+        "commandHealPercent": 0,
+        "originEntityId": "",
+        "battlefieldArea": false,
+        "distanceFalloff": {
+          "step": 0,
+          "percent": 0,
+          "minimum": 10
+        },
+        "transferDrainedResource": false,
+        "pathWidth": 1,
+        "suspensionEffectId": "",
+        "periodicCopies": 1,
+        "triggerEvent": "",
+        "settledDamage": false,
+        "requireExecutionHpHealing": false,
+        "requirePreviousDamage": false,
+        "targetPreviousDamage": false,
+        "targetCooldown": 0,
+        "targetCooldownScope": "caster",
+        "targetCooldownEffectId": "",
+        "targetCooldownEffectName": "",
+        "ownerReceivedDamagePercent": 100,
+        "inheritOwnerRange": false,
+        "disappearOnHit": false,
+        "initializeFieldsFromSkillId": "",
+        "fieldSelfHpCostPercent": 0,
+        "fieldRequiredEffectId": "",
+        "radialKnockback": 0,
+        "bowlingPercent": 0,
+        "ownedSummonCondition": "any",
+        "ownedSummonEntityId": "",
+        "targetSummonEntityId": "",
+        "chainAll": false,
+        "chainExplosions": false,
+        "eachTargetExplosion": false,
+        "areaCountOverride": 0,
+        "pullToCenter": false,
+        "fieldRecallOnce": false,
+        "chainCount": 0,
+        "chainRange": 3,
+        "chainOrigin": "previous",
         "coefficients": [
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100
+            "value": 100,
+            "effectId": ""
           }
-        ]
+        ],
+        "armorMultipliers": {},
+        "healResource": "HP",
+        "fullResourceAlternative": "",
+        "drainResource": "MP",
+        "damageType": "physical",
+        "area": 0,
+        "areaCenter": "target",
+        "maxTargets": 0,
+        "critical": 0,
+        "defenseIgnoreFlat": 0,
+        "penetration": 0,
+        "moveType": "Walk",
+        "distanceSource": "",
+        "distanceAdd": 0,
+        "movePlacement": "target",
+        "moveSpeed": 1,
+        "distance": 0,
+        "duration": 0,
+        "fieldShape": "circle",
+        "fieldRadius": 0,
+        "fieldWidth": 2,
+        "noDamageSeconds": 0,
+        "fieldStoreHpPercent": 0,
+        "fieldFollowSource": false,
+        "fieldEffect": "deal_damage",
+        "fieldEffectDuration": 5,
+        "fieldMoveType": "Push",
+        "fieldDistance": 1,
+        "fieldCenter": "target",
+        "fieldInterval": 1,
+        "fieldMovementStCostCenter": 0,
+        "fieldMovementStCostFalloff": 0,
+        "fieldMovementStCostMinimum": 0,
+        "fieldAuras": []
       }
     ]
   },
@@ -179,9 +291,21 @@
     "className": "공용/아이템",
     "icon": "assets/images/skills/기본기_양손둔기 공격.png",
     "description": "3회마다 3초간 기절",
+    "tuning": {
+      "every": 3,
+      "duration": 3
+    },
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
     "resourceCosts": [
       {
         "resource": "ST",
@@ -192,17 +316,117 @@
     "actions": [
       {
         "type": "deal_damage",
+        "interruptOnHit": false,
         "target": "enemy",
         "rangeMode": "mainWeapon",
-        "damageType": "physical",
+        "rangeValue": 1,
+        "rangeMultiplier": 100,
+        "minRange": 0,
+        "requiredTargetState": "",
+        "allowSelfTarget": true,
+        "requiredTargetEffectId": "",
+        "requiredTargetEffectCaster": "any",
+        "requiredPriorMark": false,
+        "contactRange": false,
+        "unlimitedRange": false,
+        "targetHpStrict": false,
+        "moveToRear": false,
+        "triggerDamageType": "",
+        "temporaryReviveAttackRatePercent": 0,
+        "temporaryReviveCastTimePercent": 100,
+        "temporaryReviveDuration": 0,
+        "targetHpBelow": 100,
+        "targetHpAtLeast": 0,
+        "grantMount": false,
+        "fieldDamageStorePercent": 0,
+        "fieldSplitStoredHealing": false,
+        "targetMaxGrade": 0,
+        "runeAdvanceSeconds": 1,
+        "commandHealRadius": 0,
+        "commandHealPercent": 0,
+        "originEntityId": "",
+        "battlefieldArea": false,
+        "distanceFalloff": {
+          "step": 0,
+          "percent": 0,
+          "minimum": 10
+        },
+        "transferDrainedResource": false,
+        "pathWidth": 1,
+        "suspensionEffectId": "",
+        "periodicCopies": 1,
+        "triggerEvent": "",
+        "settledDamage": false,
+        "requireExecutionHpHealing": false,
+        "requirePreviousDamage": false,
+        "targetPreviousDamage": false,
+        "targetCooldown": 0,
+        "targetCooldownScope": "caster",
+        "targetCooldownEffectId": "",
+        "targetCooldownEffectName": "",
+        "ownerReceivedDamagePercent": 100,
+        "inheritOwnerRange": false,
+        "disappearOnHit": false,
+        "initializeFieldsFromSkillId": "",
+        "fieldSelfHpCostPercent": 0,
+        "fieldRequiredEffectId": "",
+        "radialKnockback": 0,
+        "bowlingPercent": 0,
+        "ownedSummonCondition": "any",
+        "ownedSummonEntityId": "",
+        "targetSummonEntityId": "",
+        "chainAll": false,
+        "chainExplosions": false,
+        "eachTargetExplosion": false,
+        "areaCountOverride": 0,
+        "pullToCenter": false,
+        "fieldRecallOnce": false,
+        "chainCount": 0,
+        "chainRange": 3,
+        "chainOrigin": "previous",
         "coefficients": [
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100
+            "value": 100,
+            "effectId": ""
           }
-        ]
+        ],
+        "armorMultipliers": {},
+        "healResource": "HP",
+        "fullResourceAlternative": "",
+        "drainResource": "MP",
+        "damageType": "physical",
+        "area": 0,
+        "areaCenter": "target",
+        "maxTargets": 0,
+        "critical": 0,
+        "defenseIgnoreFlat": 0,
+        "penetration": 0,
+        "moveType": "Walk",
+        "distanceSource": "",
+        "distanceAdd": 0,
+        "movePlacement": "target",
+        "moveSpeed": 1,
+        "distance": 0,
+        "duration": 0,
+        "fieldShape": "circle",
+        "fieldRadius": 0,
+        "fieldWidth": 2,
+        "noDamageSeconds": 0,
+        "fieldStoreHpPercent": 0,
+        "fieldFollowSource": false,
+        "fieldEffect": "deal_damage",
+        "fieldEffectDuration": 5,
+        "fieldMoveType": "Push",
+        "fieldDistance": 1,
+        "fieldCenter": "target",
+        "fieldInterval": 1,
+        "fieldMovementStCostCenter": 0,
+        "fieldMovementStCostFalloff": 0,
+        "fieldMovementStCostMinimum": 0,
+        "fieldAuras": []
       }
     ]
   },
@@ -212,9 +436,22 @@
     "className": "공용/아이템",
     "icon": "assets/images/skills/기본기_한손도끼 공격.png",
     "description": "6회마다 3초간 매초 공격력 33%의 출혈 피해",
+    "tuning": {
+      "every": 6,
+      "duration": 3,
+      "bleed": 33
+    },
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
     "resourceCosts": [
       {
         "resource": "ST",
@@ -225,17 +462,117 @@
     "actions": [
       {
         "type": "deal_damage",
+        "interruptOnHit": false,
         "target": "enemy",
         "rangeMode": "mainWeapon",
-        "damageType": "physical",
+        "rangeValue": 1,
+        "rangeMultiplier": 100,
+        "minRange": 0,
+        "requiredTargetState": "",
+        "allowSelfTarget": true,
+        "requiredTargetEffectId": "",
+        "requiredTargetEffectCaster": "any",
+        "requiredPriorMark": false,
+        "contactRange": false,
+        "unlimitedRange": false,
+        "targetHpStrict": false,
+        "moveToRear": false,
+        "triggerDamageType": "",
+        "temporaryReviveAttackRatePercent": 0,
+        "temporaryReviveCastTimePercent": 100,
+        "temporaryReviveDuration": 0,
+        "targetHpBelow": 100,
+        "targetHpAtLeast": 0,
+        "grantMount": false,
+        "fieldDamageStorePercent": 0,
+        "fieldSplitStoredHealing": false,
+        "targetMaxGrade": 0,
+        "runeAdvanceSeconds": 1,
+        "commandHealRadius": 0,
+        "commandHealPercent": 0,
+        "originEntityId": "",
+        "battlefieldArea": false,
+        "distanceFalloff": {
+          "step": 0,
+          "percent": 0,
+          "minimum": 10
+        },
+        "transferDrainedResource": false,
+        "pathWidth": 1,
+        "suspensionEffectId": "",
+        "periodicCopies": 1,
+        "triggerEvent": "",
+        "settledDamage": false,
+        "requireExecutionHpHealing": false,
+        "requirePreviousDamage": false,
+        "targetPreviousDamage": false,
+        "targetCooldown": 0,
+        "targetCooldownScope": "caster",
+        "targetCooldownEffectId": "",
+        "targetCooldownEffectName": "",
+        "ownerReceivedDamagePercent": 100,
+        "inheritOwnerRange": false,
+        "disappearOnHit": false,
+        "initializeFieldsFromSkillId": "",
+        "fieldSelfHpCostPercent": 0,
+        "fieldRequiredEffectId": "",
+        "radialKnockback": 0,
+        "bowlingPercent": 0,
+        "ownedSummonCondition": "any",
+        "ownedSummonEntityId": "",
+        "targetSummonEntityId": "",
+        "chainAll": false,
+        "chainExplosions": false,
+        "eachTargetExplosion": false,
+        "areaCountOverride": 0,
+        "pullToCenter": false,
+        "fieldRecallOnce": false,
+        "chainCount": 0,
+        "chainRange": 3,
+        "chainOrigin": "previous",
         "coefficients": [
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100
+            "value": 100,
+            "effectId": ""
           }
-        ]
+        ],
+        "armorMultipliers": {},
+        "healResource": "HP",
+        "fullResourceAlternative": "",
+        "drainResource": "MP",
+        "damageType": "physical",
+        "area": 0,
+        "areaCenter": "target",
+        "maxTargets": 0,
+        "critical": 0,
+        "defenseIgnoreFlat": 0,
+        "penetration": 0,
+        "moveType": "Walk",
+        "distanceSource": "",
+        "distanceAdd": 0,
+        "movePlacement": "target",
+        "moveSpeed": 1,
+        "distance": 0,
+        "duration": 0,
+        "fieldShape": "circle",
+        "fieldRadius": 0,
+        "fieldWidth": 2,
+        "noDamageSeconds": 0,
+        "fieldStoreHpPercent": 0,
+        "fieldFollowSource": false,
+        "fieldEffect": "deal_damage",
+        "fieldEffectDuration": 5,
+        "fieldMoveType": "Push",
+        "fieldDistance": 1,
+        "fieldCenter": "target",
+        "fieldInterval": 1,
+        "fieldMovementStCostCenter": 0,
+        "fieldMovementStCostFalloff": 0,
+        "fieldMovementStCostMinimum": 0,
+        "fieldAuras": []
       }
     ]
   },
@@ -245,9 +582,22 @@
     "className": "공용/아이템",
     "icon": "assets/images/skills/기본기_양손도끼 공격.png",
     "description": "3회마다 2초간 매초 공격력 50%의 출혈 피해",
+    "tuning": {
+      "every": 3,
+      "duration": 2,
+      "bleed": 50
+    },
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
     "resourceCosts": [
       {
         "resource": "ST",
@@ -258,17 +608,117 @@
     "actions": [
       {
         "type": "deal_damage",
+        "interruptOnHit": false,
         "target": "enemy",
         "rangeMode": "mainWeapon",
-        "damageType": "physical",
+        "rangeValue": 1,
+        "rangeMultiplier": 100,
+        "minRange": 0,
+        "requiredTargetState": "",
+        "allowSelfTarget": true,
+        "requiredTargetEffectId": "",
+        "requiredTargetEffectCaster": "any",
+        "requiredPriorMark": false,
+        "contactRange": false,
+        "unlimitedRange": false,
+        "targetHpStrict": false,
+        "moveToRear": false,
+        "triggerDamageType": "",
+        "temporaryReviveAttackRatePercent": 0,
+        "temporaryReviveCastTimePercent": 100,
+        "temporaryReviveDuration": 0,
+        "targetHpBelow": 100,
+        "targetHpAtLeast": 0,
+        "grantMount": false,
+        "fieldDamageStorePercent": 0,
+        "fieldSplitStoredHealing": false,
+        "targetMaxGrade": 0,
+        "runeAdvanceSeconds": 1,
+        "commandHealRadius": 0,
+        "commandHealPercent": 0,
+        "originEntityId": "",
+        "battlefieldArea": false,
+        "distanceFalloff": {
+          "step": 0,
+          "percent": 0,
+          "minimum": 10
+        },
+        "transferDrainedResource": false,
+        "pathWidth": 1,
+        "suspensionEffectId": "",
+        "periodicCopies": 1,
+        "triggerEvent": "",
+        "settledDamage": false,
+        "requireExecutionHpHealing": false,
+        "requirePreviousDamage": false,
+        "targetPreviousDamage": false,
+        "targetCooldown": 0,
+        "targetCooldownScope": "caster",
+        "targetCooldownEffectId": "",
+        "targetCooldownEffectName": "",
+        "ownerReceivedDamagePercent": 100,
+        "inheritOwnerRange": false,
+        "disappearOnHit": false,
+        "initializeFieldsFromSkillId": "",
+        "fieldSelfHpCostPercent": 0,
+        "fieldRequiredEffectId": "",
+        "radialKnockback": 0,
+        "bowlingPercent": 0,
+        "ownedSummonCondition": "any",
+        "ownedSummonEntityId": "",
+        "targetSummonEntityId": "",
+        "chainAll": false,
+        "chainExplosions": false,
+        "eachTargetExplosion": false,
+        "areaCountOverride": 0,
+        "pullToCenter": false,
+        "fieldRecallOnce": false,
+        "chainCount": 0,
+        "chainRange": 3,
+        "chainOrigin": "previous",
         "coefficients": [
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100
+            "value": 100,
+            "effectId": ""
           }
-        ]
+        ],
+        "armorMultipliers": {},
+        "healResource": "HP",
+        "fullResourceAlternative": "",
+        "drainResource": "MP",
+        "damageType": "physical",
+        "area": 0,
+        "areaCenter": "target",
+        "maxTargets": 0,
+        "critical": 0,
+        "defenseIgnoreFlat": 0,
+        "penetration": 0,
+        "moveType": "Walk",
+        "distanceSource": "",
+        "distanceAdd": 0,
+        "movePlacement": "target",
+        "moveSpeed": 1,
+        "distance": 0,
+        "duration": 0,
+        "fieldShape": "circle",
+        "fieldRadius": 0,
+        "fieldWidth": 2,
+        "noDamageSeconds": 0,
+        "fieldStoreHpPercent": 0,
+        "fieldFollowSource": false,
+        "fieldEffect": "deal_damage",
+        "fieldEffectDuration": 5,
+        "fieldMoveType": "Push",
+        "fieldDistance": 1,
+        "fieldCenter": "target",
+        "fieldInterval": 1,
+        "fieldMovementStCostCenter": 0,
+        "fieldMovementStCostFalloff": 0,
+        "fieldMovementStCostMinimum": 0,
+        "fieldAuras": []
       }
     ]
   },
@@ -278,9 +728,21 @@
     "className": "공용/아이템",
     "icon": "assets/images/skills/기본기_단검 공격.png",
     "description": "6번째 공격마다 피해 100% 증가",
+    "tuning": {
+      "every": 6,
+      "bonus": 100
+    },
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
     "resourceCosts": [
       {
         "resource": "ST",
@@ -291,17 +753,117 @@
     "actions": [
       {
         "type": "deal_damage",
+        "interruptOnHit": false,
         "target": "enemy",
         "rangeMode": "mainWeapon",
-        "damageType": "physical",
+        "rangeValue": 1,
+        "rangeMultiplier": 100,
+        "minRange": 0,
+        "requiredTargetState": "",
+        "allowSelfTarget": true,
+        "requiredTargetEffectId": "",
+        "requiredTargetEffectCaster": "any",
+        "requiredPriorMark": false,
+        "contactRange": false,
+        "unlimitedRange": false,
+        "targetHpStrict": false,
+        "moveToRear": false,
+        "triggerDamageType": "",
+        "temporaryReviveAttackRatePercent": 0,
+        "temporaryReviveCastTimePercent": 100,
+        "temporaryReviveDuration": 0,
+        "targetHpBelow": 100,
+        "targetHpAtLeast": 0,
+        "grantMount": false,
+        "fieldDamageStorePercent": 0,
+        "fieldSplitStoredHealing": false,
+        "targetMaxGrade": 0,
+        "runeAdvanceSeconds": 1,
+        "commandHealRadius": 0,
+        "commandHealPercent": 0,
+        "originEntityId": "",
+        "battlefieldArea": false,
+        "distanceFalloff": {
+          "step": 0,
+          "percent": 0,
+          "minimum": 10
+        },
+        "transferDrainedResource": false,
+        "pathWidth": 1,
+        "suspensionEffectId": "",
+        "periodicCopies": 1,
+        "triggerEvent": "",
+        "settledDamage": false,
+        "requireExecutionHpHealing": false,
+        "requirePreviousDamage": false,
+        "targetPreviousDamage": false,
+        "targetCooldown": 0,
+        "targetCooldownScope": "caster",
+        "targetCooldownEffectId": "",
+        "targetCooldownEffectName": "",
+        "ownerReceivedDamagePercent": 100,
+        "inheritOwnerRange": false,
+        "disappearOnHit": false,
+        "initializeFieldsFromSkillId": "",
+        "fieldSelfHpCostPercent": 0,
+        "fieldRequiredEffectId": "",
+        "radialKnockback": 0,
+        "bowlingPercent": 0,
+        "ownedSummonCondition": "any",
+        "ownedSummonEntityId": "",
+        "targetSummonEntityId": "",
+        "chainAll": false,
+        "chainExplosions": false,
+        "eachTargetExplosion": false,
+        "areaCountOverride": 0,
+        "pullToCenter": false,
+        "fieldRecallOnce": false,
+        "chainCount": 0,
+        "chainRange": 3,
+        "chainOrigin": "previous",
         "coefficients": [
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100
+            "value": 100,
+            "effectId": ""
           }
-        ]
+        ],
+        "armorMultipliers": {},
+        "healResource": "HP",
+        "fullResourceAlternative": "",
+        "drainResource": "MP",
+        "damageType": "physical",
+        "area": 0,
+        "areaCenter": "target",
+        "maxTargets": 0,
+        "critical": 0,
+        "defenseIgnoreFlat": 0,
+        "penetration": 0,
+        "moveType": "Walk",
+        "distanceSource": "",
+        "distanceAdd": 0,
+        "movePlacement": "target",
+        "moveSpeed": 1,
+        "distance": 0,
+        "duration": 0,
+        "fieldShape": "circle",
+        "fieldRadius": 0,
+        "fieldWidth": 2,
+        "noDamageSeconds": 0,
+        "fieldStoreHpPercent": 0,
+        "fieldFollowSource": false,
+        "fieldEffect": "deal_damage",
+        "fieldEffectDuration": 5,
+        "fieldMoveType": "Push",
+        "fieldDistance": 1,
+        "fieldCenter": "target",
+        "fieldInterval": 1,
+        "fieldMovementStCostCenter": 0,
+        "fieldMovementStCostFalloff": 0,
+        "fieldMovementStCostMinimum": 0,
+        "fieldAuras": []
       }
     ]
   },
@@ -311,9 +873,21 @@
     "className": "공용/아이템",
     "icon": "assets/images/skills/기본기_활 공격.png",
     "description": "3번째 공격마다 적중한 대상을 1칸 넉백",
+    "tuning": {
+      "every": 3,
+      "knockback": 1
+    },
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
     "resourceCosts": [
       {
         "resource": "ST",
@@ -324,17 +898,117 @@
     "actions": [
       {
         "type": "deal_damage",
+        "interruptOnHit": false,
         "target": "enemy",
         "rangeMode": "mainWeapon",
-        "damageType": "physical",
+        "rangeValue": 1,
+        "rangeMultiplier": 100,
+        "minRange": 0,
+        "requiredTargetState": "",
+        "allowSelfTarget": true,
+        "requiredTargetEffectId": "",
+        "requiredTargetEffectCaster": "any",
+        "requiredPriorMark": false,
+        "contactRange": false,
+        "unlimitedRange": false,
+        "targetHpStrict": false,
+        "moveToRear": false,
+        "triggerDamageType": "",
+        "temporaryReviveAttackRatePercent": 0,
+        "temporaryReviveCastTimePercent": 100,
+        "temporaryReviveDuration": 0,
+        "targetHpBelow": 100,
+        "targetHpAtLeast": 0,
+        "grantMount": false,
+        "fieldDamageStorePercent": 0,
+        "fieldSplitStoredHealing": false,
+        "targetMaxGrade": 0,
+        "runeAdvanceSeconds": 1,
+        "commandHealRadius": 0,
+        "commandHealPercent": 0,
+        "originEntityId": "",
+        "battlefieldArea": false,
+        "distanceFalloff": {
+          "step": 0,
+          "percent": 0,
+          "minimum": 10
+        },
+        "transferDrainedResource": false,
+        "pathWidth": 1,
+        "suspensionEffectId": "",
+        "periodicCopies": 1,
+        "triggerEvent": "",
+        "settledDamage": false,
+        "requireExecutionHpHealing": false,
+        "requirePreviousDamage": false,
+        "targetPreviousDamage": false,
+        "targetCooldown": 0,
+        "targetCooldownScope": "caster",
+        "targetCooldownEffectId": "",
+        "targetCooldownEffectName": "",
+        "ownerReceivedDamagePercent": 100,
+        "inheritOwnerRange": false,
+        "disappearOnHit": false,
+        "initializeFieldsFromSkillId": "",
+        "fieldSelfHpCostPercent": 0,
+        "fieldRequiredEffectId": "",
+        "radialKnockback": 0,
+        "bowlingPercent": 0,
+        "ownedSummonCondition": "any",
+        "ownedSummonEntityId": "",
+        "targetSummonEntityId": "",
+        "chainAll": false,
+        "chainExplosions": false,
+        "eachTargetExplosion": false,
+        "areaCountOverride": 0,
+        "pullToCenter": false,
+        "fieldRecallOnce": false,
+        "chainCount": 0,
+        "chainRange": 3,
+        "chainOrigin": "previous",
         "coefficients": [
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100
+            "value": 100,
+            "effectId": ""
           }
-        ]
+        ],
+        "armorMultipliers": {},
+        "healResource": "HP",
+        "fullResourceAlternative": "",
+        "drainResource": "MP",
+        "damageType": "physical",
+        "area": 0,
+        "areaCenter": "target",
+        "maxTargets": 0,
+        "critical": 0,
+        "defenseIgnoreFlat": 0,
+        "penetration": 0,
+        "moveType": "Walk",
+        "distanceSource": "",
+        "distanceAdd": 0,
+        "movePlacement": "target",
+        "moveSpeed": 1,
+        "distance": 0,
+        "duration": 0,
+        "fieldShape": "circle",
+        "fieldRadius": 0,
+        "fieldWidth": 2,
+        "noDamageSeconds": 0,
+        "fieldStoreHpPercent": 0,
+        "fieldFollowSource": false,
+        "fieldEffect": "deal_damage",
+        "fieldEffectDuration": 5,
+        "fieldMoveType": "Push",
+        "fieldDistance": 1,
+        "fieldCenter": "target",
+        "fieldInterval": 1,
+        "fieldMovementStCostCenter": 0,
+        "fieldMovementStCostFalloff": 0,
+        "fieldMovementStCostMinimum": 0,
+        "fieldAuras": []
       }
     ]
   },
@@ -344,9 +1018,21 @@
     "className": "공용/아이템",
     "icon": "assets/images/skills/기본기_석궁 공격.png",
     "description": "3번째 공격마다 적중한 대상을 2칸 넉백",
+    "tuning": {
+      "every": 3,
+      "knockback": 2
+    },
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
     "resourceCosts": [
       {
         "resource": "ST",
@@ -357,17 +1043,117 @@
     "actions": [
       {
         "type": "deal_damage",
+        "interruptOnHit": false,
         "target": "enemy",
         "rangeMode": "mainWeapon",
-        "damageType": "physical",
+        "rangeValue": 1,
+        "rangeMultiplier": 100,
+        "minRange": 0,
+        "requiredTargetState": "",
+        "allowSelfTarget": true,
+        "requiredTargetEffectId": "",
+        "requiredTargetEffectCaster": "any",
+        "requiredPriorMark": false,
+        "contactRange": false,
+        "unlimitedRange": false,
+        "targetHpStrict": false,
+        "moveToRear": false,
+        "triggerDamageType": "",
+        "temporaryReviveAttackRatePercent": 0,
+        "temporaryReviveCastTimePercent": 100,
+        "temporaryReviveDuration": 0,
+        "targetHpBelow": 100,
+        "targetHpAtLeast": 0,
+        "grantMount": false,
+        "fieldDamageStorePercent": 0,
+        "fieldSplitStoredHealing": false,
+        "targetMaxGrade": 0,
+        "runeAdvanceSeconds": 1,
+        "commandHealRadius": 0,
+        "commandHealPercent": 0,
+        "originEntityId": "",
+        "battlefieldArea": false,
+        "distanceFalloff": {
+          "step": 0,
+          "percent": 0,
+          "minimum": 10
+        },
+        "transferDrainedResource": false,
+        "pathWidth": 1,
+        "suspensionEffectId": "",
+        "periodicCopies": 1,
+        "triggerEvent": "",
+        "settledDamage": false,
+        "requireExecutionHpHealing": false,
+        "requirePreviousDamage": false,
+        "targetPreviousDamage": false,
+        "targetCooldown": 0,
+        "targetCooldownScope": "caster",
+        "targetCooldownEffectId": "",
+        "targetCooldownEffectName": "",
+        "ownerReceivedDamagePercent": 100,
+        "inheritOwnerRange": false,
+        "disappearOnHit": false,
+        "initializeFieldsFromSkillId": "",
+        "fieldSelfHpCostPercent": 0,
+        "fieldRequiredEffectId": "",
+        "radialKnockback": 0,
+        "bowlingPercent": 0,
+        "ownedSummonCondition": "any",
+        "ownedSummonEntityId": "",
+        "targetSummonEntityId": "",
+        "chainAll": false,
+        "chainExplosions": false,
+        "eachTargetExplosion": false,
+        "areaCountOverride": 0,
+        "pullToCenter": false,
+        "fieldRecallOnce": false,
+        "chainCount": 0,
+        "chainRange": 3,
+        "chainOrigin": "previous",
         "coefficients": [
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100
+            "value": 100,
+            "effectId": ""
           }
-        ]
+        ],
+        "armorMultipliers": {},
+        "healResource": "HP",
+        "fullResourceAlternative": "",
+        "drainResource": "MP",
+        "damageType": "physical",
+        "area": 0,
+        "areaCenter": "target",
+        "maxTargets": 0,
+        "critical": 0,
+        "defenseIgnoreFlat": 0,
+        "penetration": 0,
+        "moveType": "Walk",
+        "distanceSource": "",
+        "distanceAdd": 0,
+        "movePlacement": "target",
+        "moveSpeed": 1,
+        "distance": 0,
+        "duration": 0,
+        "fieldShape": "circle",
+        "fieldRadius": 0,
+        "fieldWidth": 2,
+        "noDamageSeconds": 0,
+        "fieldStoreHpPercent": 0,
+        "fieldFollowSource": false,
+        "fieldEffect": "deal_damage",
+        "fieldEffectDuration": 5,
+        "fieldMoveType": "Push",
+        "fieldDistance": 1,
+        "fieldCenter": "target",
+        "fieldInterval": 1,
+        "fieldMovementStCostCenter": 0,
+        "fieldMovementStCostFalloff": 0,
+        "fieldMovementStCostMinimum": 0,
+        "fieldAuras": []
       }
     ]
   },
@@ -377,9 +1163,21 @@
     "className": "공용/아이템",
     "icon": "assets/images/skills/기본기_채찍 공격.png",
     "description": "5회마다 2초간 이동 불가",
+    "tuning": {
+      "every": 5,
+      "duration": 2
+    },
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
     "resourceCosts": [
       {
         "resource": "ST",
@@ -390,17 +1188,117 @@
     "actions": [
       {
         "type": "deal_damage",
+        "interruptOnHit": false,
         "target": "enemy",
         "rangeMode": "mainWeapon",
-        "damageType": "physical",
+        "rangeValue": 1,
+        "rangeMultiplier": 100,
+        "minRange": 0,
+        "requiredTargetState": "",
+        "allowSelfTarget": true,
+        "requiredTargetEffectId": "",
+        "requiredTargetEffectCaster": "any",
+        "requiredPriorMark": false,
+        "contactRange": false,
+        "unlimitedRange": false,
+        "targetHpStrict": false,
+        "moveToRear": false,
+        "triggerDamageType": "",
+        "temporaryReviveAttackRatePercent": 0,
+        "temporaryReviveCastTimePercent": 100,
+        "temporaryReviveDuration": 0,
+        "targetHpBelow": 100,
+        "targetHpAtLeast": 0,
+        "grantMount": false,
+        "fieldDamageStorePercent": 0,
+        "fieldSplitStoredHealing": false,
+        "targetMaxGrade": 0,
+        "runeAdvanceSeconds": 1,
+        "commandHealRadius": 0,
+        "commandHealPercent": 0,
+        "originEntityId": "",
+        "battlefieldArea": false,
+        "distanceFalloff": {
+          "step": 0,
+          "percent": 0,
+          "minimum": 10
+        },
+        "transferDrainedResource": false,
+        "pathWidth": 1,
+        "suspensionEffectId": "",
+        "periodicCopies": 1,
+        "triggerEvent": "",
+        "settledDamage": false,
+        "requireExecutionHpHealing": false,
+        "requirePreviousDamage": false,
+        "targetPreviousDamage": false,
+        "targetCooldown": 0,
+        "targetCooldownScope": "caster",
+        "targetCooldownEffectId": "",
+        "targetCooldownEffectName": "",
+        "ownerReceivedDamagePercent": 100,
+        "inheritOwnerRange": false,
+        "disappearOnHit": false,
+        "initializeFieldsFromSkillId": "",
+        "fieldSelfHpCostPercent": 0,
+        "fieldRequiredEffectId": "",
+        "radialKnockback": 0,
+        "bowlingPercent": 0,
+        "ownedSummonCondition": "any",
+        "ownedSummonEntityId": "",
+        "targetSummonEntityId": "",
+        "chainAll": false,
+        "chainExplosions": false,
+        "eachTargetExplosion": false,
+        "areaCountOverride": 0,
+        "pullToCenter": false,
+        "fieldRecallOnce": false,
+        "chainCount": 0,
+        "chainRange": 3,
+        "chainOrigin": "previous",
         "coefficients": [
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 100
+            "value": 100,
+            "effectId": ""
           }
-        ]
+        ],
+        "armorMultipliers": {},
+        "healResource": "HP",
+        "fullResourceAlternative": "",
+        "drainResource": "MP",
+        "damageType": "physical",
+        "area": 0,
+        "areaCenter": "target",
+        "maxTargets": 0,
+        "critical": 0,
+        "defenseIgnoreFlat": 0,
+        "penetration": 0,
+        "moveType": "Walk",
+        "distanceSource": "",
+        "distanceAdd": 0,
+        "movePlacement": "target",
+        "moveSpeed": 1,
+        "distance": 0,
+        "duration": 0,
+        "fieldShape": "circle",
+        "fieldRadius": 0,
+        "fieldWidth": 2,
+        "noDamageSeconds": 0,
+        "fieldStoreHpPercent": 0,
+        "fieldFollowSource": false,
+        "fieldEffect": "deal_damage",
+        "fieldEffectDuration": 5,
+        "fieldMoveType": "Push",
+        "fieldDistance": 1,
+        "fieldCenter": "target",
+        "fieldInterval": 1,
+        "fieldMovementStCostCenter": 0,
+        "fieldMovementStCostFalloff": 0,
+        "fieldMovementStCostMinimum": 0,
+        "fieldAuras": []
       }
     ]
   },
@@ -409,10 +1307,23 @@
     "name": "방패 방어",
     "className": "공용/아이템",
     "icon": "assets/images/skills/기본기_방패 방어.png",
-    "description": "직접 피격 5회마다 2초간 다음 물리 공격 1회 방어",
+    "description": "직접 피격 7회마다 3초간 다음 물리 공격 1회 방어",
+    "tuning": {
+      "every": 7,
+      "duration": 3,
+      "uses": 1
+    },
     "slot": "basic",
     "cooldown": 0,
     "castTime": null,
+    "castReceivedDamagePercent": 100,
+    "channel": {
+      "duration": 0,
+      "interval": 1,
+      "interruptOnDamage": true,
+      "lockTarget": false,
+      "receivedDamagePercent": 100
+    },
     "resourceCosts": [],
     "actions": []
   },
@@ -559,7 +1470,7 @@
   },
   {
     "id": "skill_class_archer_multishot",
-    "name": "궁사 · 멀티샷",
+    "name": "멀티샷",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_멀티샷.png",
     "description": "사정거리-주장비, 공격력계수 125%, 대상 3체(단 주대상에게서 5m 이내를 벗어나면 대상에게서 선택되지 않는다), 즉시시전, 재사용대기시간 5초",
@@ -700,7 +1611,7 @@
   },
   {
     "id": "skill_class_archer_power_shot",
-    "name": "궁사 · 강한사격",
+    "name": "강한사격",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_강한사격.png",
     "description": "적에게 강한 사격을 가한다.",
@@ -841,7 +1752,7 @@
   },
   {
     "id": "skill_class_knight_charge",
-    "name": "기사 · 돌진",
+    "name": "돌진",
     "className": "기사",
     "icon": "assets/images/skills/기사_돌진.png",
     "description": "대상에게 강렬하게 돌진한다, 상대를 넉백시킨다.",
@@ -1201,7 +2112,7 @@
   },
   {
     "id": "skill_class_mage_arrow",
-    "name": "마법사 · 마법화살",
+    "name": "마법화살",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_마법화살.png",
     "description": "대상 1체에게 마력만큼 공격",
@@ -1342,7 +2253,7 @@
   },
   {
     "id": "skill_class_mage_barrier",
-    "name": "마법사 · 보호막",
+    "name": "보호막",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_보호막.png",
     "description": "나에게 보호막을 시전",
@@ -1567,7 +2478,7 @@
   },
   {
     "id": "skill_class_mage_quick",
-    "name": "마법사 · 마법강타",
+    "name": "마법강타",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_마법강타.png",
     "description": "즉시 대상을 공격한다.",
@@ -1708,7 +2619,7 @@
   },
   {
     "id": "skill_class_priest_smite",
-    "name": "성직자 · 신성강타",
+    "name": "신성강타",
     "className": "성직자",
     "icon": "assets/images/skills/_-20261026221836127698.png",
     "description": "대상 1체를 공격",
@@ -1856,7 +2767,7 @@
   },
   {
     "id": "skill_class_priest_barrier",
-    "name": "성직자 · 신성보호막",
+    "name": "신성보호막",
     "className": "성직자",
     "icon": "assets/images/skills/_-20261026221853945748.png",
     "description": "아군 1체에게 보호막 계수-마력의 80%",
@@ -2475,7 +3386,7 @@
   },
   {
     "id": "skill_class_medic_inargansin",
-    "name": "의무병 · 이나르간신",
+    "name": "이나르간신",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_이나르간신.png",
     "description": "아군 한명을 강력 회복시킨다.",
@@ -2616,7 +3527,7 @@
   },
   {
     "id": "skill_class_medic_first_aid",
-    "name": "의무병 · 응급처치",
+    "name": "응급처치",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_응급처치.png",
     "description": "아군을 지속시간동안 치유한다.",
@@ -2757,7 +3668,7 @@
   },
   {
     "id": "skill_class_medic_endurance",
-    "name": "의무병 · 야전지구력",
+    "name": "야전지구력",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_야전지구력.png",
     "description": "지속시간동안 받는 피해를 감소시키고, st를 회복한다.",
@@ -3646,7 +4557,7 @@
   },
   {
     "id": "skill_class_monk_cycle",
-    "name": "승려 · 순환",
+    "name": "순환",
     "className": "승려",
     "icon": "assets/images/skills/승려_순환.png",
     "description": "물리 피해의 50%를 주변 5m 내 HP 비율이 가장 낮은 아군 1명에게 회복한다.",
@@ -3794,7 +4705,7 @@
   },
   {
     "id": "skill_class_monk_spring_energy",
-    "name": "승려 · 봄의 기운",
+    "name": "봄의 기운",
     "className": "승려",
     "icon": "assets/images/skills/승려_봄의 기운.png",
     "description": "아군 1명에게 8초 동안 방어력 +10, 공격속도 +20%를 부여한다.",
@@ -4219,7 +5130,7 @@
   },
   {
     "id": "skill_class_monk_area_heal",
-    "name": "승려 · 따듯한 포옹",
+    "name": "따듯한 포옹",
     "className": "승려",
     "icon": "assets/images/skills/승려_따듯한 포옹.png",
     "description": "주변 5m 아군에게 공격력 100% HP 회복.",
@@ -4360,7 +5271,7 @@
   },
   {
     "id": "skill_class_monk_combo",
-    "name": "승려 · 4연격",
+    "name": "4연격",
     "className": "승려",
     "icon": "assets/images/skills/승려_4연격.png",
     "description": "0.5초 간격으로 공격력 80%·80%·80%·110% 물리 피해. 단계마다 ST 3 소모, 완주 후 재사용 12초.",
@@ -4983,7 +5894,7 @@
   },
   {
     "id": "skill_class_monk_down_strike",
-    "name": "승려 · 내려찍기",
+    "name": "내려찍기",
     "className": "승려",
     "icon": "assets/images/skills/승려_내려찍기.png",
     "description": "상대를 내려찍어 강한 피해를 입히고 받는 피해를 증가시킨다.",
@@ -5322,7 +6233,7 @@
   },
   {
     "id": "skill_class_monk_vajra_talisman_ultimate",
-    "name": "승려 · 금강역사의 부적",
+    "name": "금강역사의 부적",
     "className": "승려",
     "icon": "assets/images/skills/승려_금강역사의 부적.png",
     "description": "아군 1명에게 높은 피해를 감소 시켜주는 금강역사의 부적을 붙인다.",
@@ -5477,7 +6388,7 @@
   },
   {
     "id": "skill_class_monk_sincere_heart",
-    "name": "승려 · 진심의 마음",
+    "name": "진심의 마음",
     "className": "승려",
     "icon": "assets/images/skills/승려_진심의 마음.png",
     "description": "순환의 물리 피해 치유 전환율을 50%로 증가.",
@@ -5617,7 +6528,7 @@
   },
   {
     "id": "skill_class_monk_spring_sharing",
-    "name": "승려 · 봄의 나눔",
+    "name": "봄의 나눔",
     "className": "승려",
     "icon": "assets/images/skills/승려_봄의 나눔.png",
     "description": "봄의 기운을 다른 아군에게 적용하면 자신도 같은 효과를 받는다.",
@@ -5757,7 +6668,7 @@
   },
   {
     "id": "skill_class_monk_talisman_merchant",
-    "name": "승려 · 부적장사",
+    "name": "부적장사",
     "className": "승려",
     "icon": "assets/images/skills/승려_부적장사.png",
     "description": "금강역사의 부적을 전투당 2회 사용하며 첫 사용 후 10초 뒤 다시 사용할 수 있다.",
@@ -5897,7 +6808,7 @@
   },
   {
     "id": "skill_class_monk_swift_victory",
-    "name": "승려 · 속전속결",
+    "name": "속전속결",
     "className": "승려",
     "icon": "assets/images/skills/승려_속전속결.png",
     "description": "자신의 공격속도-20% 증가",
@@ -6120,7 +7031,7 @@
   },
   {
     "id": "skill_class_monk_forehead_strike",
-    "name": "승려 · 미간 강타",
+    "name": "미간 강타",
     "className": "승려",
     "icon": "assets/images/skills/승려_미간 강타.png",
     "description": "내려찍기 시전 완료마다 다음 내려찍기 피해 30% 강화와 소모를 교대한다.",
@@ -6260,7 +7171,7 @@
   },
   {
     "id": "skill_class_monk_warm_season",
-    "name": "승려 · 따뜻한 계절",
+    "name": "따뜻한 계절",
     "className": "승려",
     "icon": "assets/images/skills/승려_따뜻한 계절.png",
     "description": "따듯한 포옹과 같은 5m 범위 아군에게 MP 5·ST 10 추가 회복.",
@@ -6629,7 +7540,7 @@
   },
   {
     "id": "skill_class_fire_ignite",
-    "name": "화염술사 · 점화",
+    "name": "점화",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_점화.png",
     "description": "상대를 화염으로 강타한다.",
@@ -6727,7 +7638,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 120,
+            "value": 130,
             "effectId": ""
           }
         ],
@@ -6770,7 +7681,7 @@
   },
   {
     "id": "skill_class_fire_meditation",
-    "name": "화염술사 · 불꽃 명상",
+    "name": "불꽃 명상",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_불꽃 명상.png",
     "description": "4초 동안 매초 현재 부족한 MP의 10%를 회복합니다. 피격 시 중단됩니다.",
@@ -6911,7 +7822,7 @@
   },
   {
     "id": "skill_class_fire_drunken",
-    "name": "화염술사 · 드렁큰 올리지",
+    "name": "드렁큰 올리지",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_드렁큰 올리지.png",
     "description": "강하게 마법 공격을 한다.",
@@ -7009,7 +7920,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 300,
+            "value": 350,
             "effectId": ""
           }
         ],
@@ -7052,7 +7963,7 @@
   },
   {
     "id": "skill_class_serum_drain",
-    "name": "혈청형 · 흡혈",
+    "name": "흡혈",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_흡혈.png",
     "description": "주무기 사거리의 적에게 마력 100% 마법 피해를 주고 실제 피해량의 60%만큼 자신을 회복한다.",
@@ -7307,7 +8218,7 @@
   },
   {
     "id": "skill_class_serum_transfusion",
-    "name": "혈청형 · 헌혈",
+    "name": "헌혈",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_헌혈.png",
     "description": "3초간 매초 최대 HP 5%를 소모하고 그 실제 소모량의 80%를 아군에게 회복한다.",
@@ -7455,13 +8366,13 @@
   },
   {
     "id": "skill_class_warlock_bite",
-    "name": "흑마법사 · 암흑물기",
+    "name": "암흑물기",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_암흑물기.png",
     "description": "적을 공격하고 체력을 회복한다.",
     "slot": "active",
     "cooldown": 5,
-    "castTime": 1,
+    "castTime": 4,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -7710,10 +8621,10 @@
   },
   {
     "id": "skill_class_taboo_attack",
-    "name": "금기술사 · 공허화살",
+    "name": "공허화살",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_금기 공격.png",
-    "description": "대상에게 고정 피해를 입힘, 피해량이 많지는 않음, 피해, 고정피해-(마력-20%+공격력-20%), 시전-3, 재사용-0, 소모-mp-10",
+    "description": "대상에게 고정 피해를 입힘, 피해량이 많지는 않음, 피해, 고정피해-(마력-30%+공격력-50%), 시전-3, 재사용-0, 소모-mp-10",
     "slot": "active",
     "cooldown": 0,
     "castTime": 3,
@@ -7808,14 +8719,14 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 20,
+            "value": 30,
             "effectId": ""
           },
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 20,
+            "value": 50,
             "effectId": ""
           }
         ],
@@ -7858,7 +8769,7 @@
   },
   {
     "id": "skill_class_puppet_master",
-    "name": "인형술사 · 인형",
+    "name": "인형",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_인형의 주인.png",
     "description": "인형을 소환해 싸운다. 인형술사의 치유는 해당 대상에게 치유량 만큼 저주를 내린다.",
@@ -7869,6 +8780,10 @@
       "curseMultiplier": 1,
       "healingPercent": 100,
       "curseAura": false
+    },
+    "tuning": {
+      "range": 5,
+      "healing": 30
     },
     "slot": "passive",
     "cooldown": 0,
@@ -8037,7 +8952,7 @@
   },
   {
     "id": "skill_class_puppet_attack",
-    "name": "인형술사 · 악귀공격",
+    "name": "악귀공격",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_악귀공격.png",
     "description": "인형에게 명령을 내려 공격한다. 피해/회복, 물리피해-인형공격력-100%, 재사용-10, 시전-0, 소모-mp-10, 범위-5, 회복-hp-입힌피해량",
@@ -8179,7 +9094,7 @@
   },
   {
     "id": "skill_class_puppet_heal",
-    "name": "인형술사 · 악귀저주",
+    "name": "악귀저주",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_악귀저주.png",
     "description": "아군에게 인형의 저주를 내려 회복시키고 능력치를 증가시킨다. 회복/버프, 재사용-15, 시전-0.5, 계수-공격력-100%, 지속-4, 회복-hp-공격력-50%, 소모-mp-15",
@@ -8527,7 +9442,7 @@
   },
   {
     "id": "skill_class_puppet_cult",
-    "name": "인형술사 · 저주받은 교단",
+    "name": "저주받은 교단",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_저주받은 교단.png",
     "description": "아군에게 저주받은 교단임을 상기시키는 외침을 외쳐 이로운 효과를 부여한다. 버프/광역, 재사용-30, 시전-1, 범위-7, 지속-3",
@@ -8751,11 +9666,14 @@
   },
   {
     "id": "skill_class_puppet_dance",
-    "name": "인형술사 · 인형의 춤",
+    "name": "인형의 춤",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_인형의 춤.png",
     "description": "인형과 함께 춤을 춰 주변 적을 무찌른다. 입힌 피해만큼 아군을 회복시킨다. 광역/피해/회복, 범위-4(인형/본체), 재사용-12, 물리공격-공격력-80%, 범위내 모든 아군 회복, 회복-hp-입힌피해량",
     "puppetDance": true,
+    "tuning": {
+      "healing": 100
+    },
     "slot": "active",
     "cooldown": 12,
     "castTime": 0,
@@ -8893,7 +9811,7 @@
   },
   {
     "id": "skill_class_puppet_marionette",
-    "name": "인형술사 · 마리오네트",
+    "name": "마리오네트",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_마리오네트.png",
     "description": "적 대상을 지속시간 동안 2번째 인형으로 만든다. 지속시간동안 인형 관련 스킬 사용 시 [마리오네트]의 대상도 같이 발동되고, 공격 시 치유도 발생. 지속-8",
@@ -9117,10 +10035,14 @@
   },
   {
     "id": "skill_class_puppet_cursed_doll",
-    "name": "인형술사 · 저주인형",
+    "name": "저주인형",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_저주인형.png",
     "description": "인형 주변 적들(범위-4)의 모든 스탯-2 감소(시너지를 감소시키는 효과)",
+    "tuning": {
+      "radius": 4,
+      "loss": 2
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -9260,7 +10182,7 @@
   },
   {
     "id": "skill_class_puppet_shell",
-    "name": "인형술사 · 인형의 껍질",
+    "name": "인형의 껍질",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_인형의 껍질.png",
     "description": "인형의 받는 피해-90% 감소",
@@ -9403,7 +10325,7 @@
   },
   {
     "id": "skill_class_puppet_rollback_module",
-    "name": "인형술사 · 자해저지 모듈",
+    "name": "자해저지 모듈",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_자해저지 모듈.png",
     "description": "인형이 받는 롤백 피해가 3%로 감소한다.",
@@ -9546,7 +10468,7 @@
   },
   {
     "id": "skill_class_puppet_fanatics",
-    "name": "인형술사 · 광신도들",
+    "name": "광신도들",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_광신도들.png",
     "description": "[저주받은 교단] 대상의 공격속도-40% 증가",
@@ -9885,7 +10807,7 @@
   },
   {
     "id": "skill_class_puppet_discord",
-    "name": "인형술사 · 부조화의 저주",
+    "name": "부조화의 저주",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_부조화의 저주.png",
     "description": "[인형의 저주]의 축적량이 2배가 된다. 인형술사의 모든 회복량-20% 증가",
@@ -10029,7 +10951,7 @@
   },
   {
     "id": "skill_class_puppet_pistol_doll",
-    "name": "인형술사 · 권총인형",
+    "name": "권총인형",
     "className": "인형술사",
     "icon": "assets/images/skills/인형술사_권총인형.png",
     "description": "총을 든 인형이 된다.(주인의 무기과 무관함) 인형의 기본 사정거리-5로 증가",
@@ -10172,7 +11094,7 @@
   },
   {
     "id": "skill_class_spellblade_strike",
-    "name": "마검사 · 마검술",
+    "name": "마검술",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_마검술.png",
     "description": "마검으로 연계 공격과 치유를 행한다. 연계/피해/회복, 재사용-7, 시전-0.5/0.5/0.5, 물리피해-공격력-100%/마법피해-마력-80%/회복-hp-마력-40%, 소모-st-10/소모-mp-5/소모-mp-10, 사정거리-0/0/5",
@@ -10700,7 +11622,7 @@
   },
   {
     "id": "skill_class_spellblade_ranged",
-    "name": "마검사 · 마검의 영역",
+    "name": "마검의 영역",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_마검의 영역.png",
     "description": "마검으로 영역을 전개하여 피해와 회복을 가한다. 지역/피해/회복, 재사용-15, 지속-7, 범위-5, 마법피해-매초-마력-60%, 회복-hp-마력-15%, 소모-mp-30, 시전-2",
@@ -10955,7 +11877,7 @@
   },
   {
     "id": "skill_class_mage_area",
-    "name": "마법사 · 마법폭발",
+    "name": "마법폭발",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_마법폭발.png",
     "description": "즉시 마법으로 상대를 가격한다.",
@@ -11096,7 +12018,7 @@
   },
   {
     "id": "skill_class_guardian_whirl",
-    "name": "수호자 · 회전베기",
+    "name": "회전베기",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_회전베기.png",
     "description": "시전 0.5초/CD 8초/ST 5. 자신 중심 3m 적에게 공격력 70% 물리 피해.",
@@ -11237,7 +12159,7 @@
   },
   {
     "id": "skill_class_guardian_effort_strike",
-    "name": "수호자 · 노력",
+    "name": "노력",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_노력.png",
     "description": "MP 20/즉시. 5초간 받는 피해 10% 감소 및 실제 피해 저장. 종료 후 노력의 일격(공격력 100%+저장 피해 20%)을 사용한 뒤 CD 10초 시작.",
@@ -11467,7 +12389,7 @@
   },
   {
     "id": "skill_class_guardian_endurance",
-    "name": "수호자 · 헌신의 수호자",
+    "name": "헌신의 수호자",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_헌신의 수호자.png",
     "description": "최근 3초간 직접 단일 공격을 한 고유 적이 2명 이상이면 인원당 방어력 +5. 광역·연쇄·주기·반사·대리 피해는 집계하지 않는다.",
@@ -11499,7 +12421,7 @@
   },
   {
     "id": "skill_class_guardian_raise_shield",
-    "name": "수호자 · 방패올리기",
+    "name": "방패올리기",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_방패올리기.png",
     "description": "3초 받는 피해 30% 감소/이동속도 30% 감소/공격·스킬 사용 금지.",
@@ -12049,7 +12971,7 @@
   },
   {
     "id": "skill_class_guardian_devotion",
-    "name": "수호자 · 헌신",
+    "name": "헌신",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_헌신.png",
     "description": "다른 아군에게 5초간 피해 30%를 수호자가 대리하는 버프를 부여한다.",
@@ -12273,7 +13195,7 @@
   },
   {
     "id": "skill_class_guardian_endless_sacrifice_ultimate",
-    "name": "수호자 · 끝없는 희생",
+    "name": "끝없는 희생",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_끝없는 희생.png",
     "description": "30초 이후 전투당 1회. 자신의 최대 HP 30%만큼 보호막을 회복하고 자신 중심 6m 적을 3초 도발한다.",
@@ -12611,7 +13533,7 @@
   },
   {
     "id": "skill_class_guardian_infinite_whirl",
-    "name": "수호자 · 무한베기",
+    "name": "무한베기",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_무한베기.png",
     "description": "회전베기 재사용 시간을 2초 줄인다.",
@@ -12751,7 +13673,7 @@
   },
   {
     "id": "skill_class_guardian_effort_release",
-    "name": "수호자 · 노력의 일격",
+    "name": "노력의 일격",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_노력의 일격.png",
     "description": "피해, 물리공격-공격력-100%+[노력]으로 저장된 피해의 20%",
@@ -12900,7 +13822,7 @@
   },
   {
     "id": "skill_class_guardian_magic_protection",
-    "name": "수호자 · 마법수호",
+    "name": "마법수호",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_마법수호.png",
     "description": "[헌신의 수호자]가 저항력-2 도 증가 시킴",
@@ -13040,7 +13962,7 @@
   },
   {
     "id": "skill_class_guardian_true_effort",
-    "name": "수호자 · 노력의 진가",
+    "name": "노력의 진가",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_노력의 진가.png",
     "description": "[노력의 일격]의 [노력]으로 저장된 피해의 50%까지 피해를 입힌다.",
@@ -13180,7 +14102,7 @@
   },
   {
     "id": "skill_class_guardian_life_affinity",
-    "name": "수호자 · 생명친화",
+    "name": "생명친화",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_생명친화.png",
     "description": "받는 치유량-20% 증가",
@@ -13402,7 +14324,7 @@
   },
   {
     "id": "skill_class_guardian_tenacious_life",
-    "name": "수호자 · 질긴생명",
+    "name": "질긴생명",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_질긴생명.png",
     "description": "[헌신] 대상이 지속시간동안 수호자의 방어력, 저항력의 절반을 얻는다",
@@ -13542,7 +14464,7 @@
   },
   {
     "id": "skill_class_guardian_to_the_end",
-    "name": "수호자 · 끝까지",
+    "name": "끝까지",
     "className": "수호자",
     "icon": "assets/images/skills/수호자_끝까지.png",
     "description": "[끝없는 희생]의 지속-2 증가, 지속시간 중에 체력을 다 소진해도 도발은 끝나지 않는다. 죽은 대상에게 헛방을 집중시키게 만든다.",
@@ -13682,7 +14604,7 @@
   },
   {
     "id": "skill_class_fiend_armageddon",
-    "name": "마귀 · 아마겟돈",
+    "name": "아마겟돈",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_아마겟돈.png",
     "description": "해당 지역에 마법 폭발을 일으킨다.",
@@ -13823,7 +14745,7 @@
   },
   {
     "id": "skill_class_tamer_beast",
-    "name": "조련사 · 야수",
+    "name": "야수",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_야수.png",
     "description": "선택한 야수와 함께 전투에 진입한다.",
@@ -13978,7 +14900,7 @@
   },
   {
     "id": "skill_class_tamer_choice",
-    "name": "조련사 · 야수 선택",
+    "name": "야수 선택",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_야수.png",
     "description": "야수를 데리고 다닐 수 있다.",
@@ -14028,7 +14950,7 @@
   },
   {
     "id": "skill_class_tamer_kill_command",
-    "name": "조련사 · 살상명령",
+    "name": "살상명령",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_살상명령.png",
     "description": "생존 시 야수 공격력 200% 명령. 사망한 야수가 있으면 야수부활로 전환한다.",
@@ -14175,7 +15097,7 @@
   },
   {
     "id": "skill_class_tamer_fusion",
-    "name": "조련사 · 합체",
+    "name": "합체",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_합체.png",
     "description": "선택한 야수와 10초 합체. 현재·최대 HP와 공격력·방어력·저항력 합산. 종료 시 남은 HP 비율로 분리한다.",
@@ -14317,7 +15239,7 @@
   },
   {
     "id": "skill_class_tamer_heal",
-    "name": "조련사 · 야수치유",
+    "name": "야수치유",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_야수치유.png",
     "description": "동반 야수에게 조련사 공격력 40% 회복. 합체한 야수는 공유 HP를 한 번 회복한다.",
@@ -14459,7 +15381,7 @@
   },
   {
     "id": "skill_class_tamer_reset",
-    "name": "조련사 · 야수누리",
+    "name": "야수누리",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_야수누리.png",
     "description": "동반 야수들의 스킬 재사용 대기시간을 0으로 초기화한다.",
@@ -14601,10 +15523,14 @@
   },
   {
     "id": "skill_class_tamer_unleash_ultimate",
-    "name": "조련사 · 야수해방",
+    "name": "야수해방",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_야수해방.png",
     "description": "전투 30초 이후 1회. 동반 야수 스킬 초기화, 10초 공격력 +100%·공격속도 +30%.",
+    "tuning": {
+      "attack": 100,
+      "speed": 30
+    },
     "slot": "ultimate",
     "cooldown": 0,
     "castTime": null,
@@ -14743,7 +15669,7 @@
   },
   {
     "id": "skill_class_tamer_legion",
-    "name": "조련사 · 야수군단",
+    "name": "야수군단",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_야수군단.png",
     "description": "세 야수 동반. 강화 후 공격력의 10% 적용. 선택 야수만 합체한다. 영원한 한몸과 동시 선택 불가.",
@@ -14892,7 +15818,7 @@
   },
   {
     "id": "skill_class_tamer_one_body",
-    "name": "조련사 · 영원한 한몸",
+    "name": "영원한 한몸",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_영원한 한몸.png",
     "description": "전투 시작부터 선택 야수와 지속시간 없이 합체한다. 야수군단과 동시 선택 불가.",
@@ -15041,7 +15967,7 @@
   },
   {
     "id": "skill_class_tamer_raptor_power",
-    "name": "조련사 · 매강화",
+    "name": "매강화",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_매강화.png",
     "description": "맹금류 공격력 +50%.",
@@ -15187,7 +16113,7 @@
   },
   {
     "id": "skill_class_tamer_strong_heal",
-    "name": "조련사 · 강한 회복",
+    "name": "강한 회복",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_강한 회복.png",
     "description": "야수치유 회복량 2배.",
@@ -15327,7 +16253,7 @@
   },
   {
     "id": "skill_class_tamer_free_revive",
-    "name": "조련사 · 불로소득",
+    "name": "불로소득",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_불로소득.png",
     "description": "야수부활 MP 비용 0.",
@@ -15469,7 +16395,7 @@
   },
   {
     "id": "skill_class_tamer_aggression",
-    "name": "조련사 · 야수의 공격성",
+    "name": "야수의 공격성",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_야수의 공격성.png",
     "description": "동반 야수 공격력 +30.",
@@ -15615,7 +16541,7 @@
   },
   {
     "id": "skill_class_tamer_revive",
-    "name": "조련사 · 야수부활",
+    "name": "야수부활",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_야수부활.png",
     "description": "사망 야수 1체를 선택 야수 우선으로 부활시킨다. 합체 중 사용 불가.",
@@ -15758,7 +16684,7 @@
   },
   {
     "id": "skill_class_tamer_select_wolf",
-    "name": "조련사 · 늑대 선택 정의",
+    "name": "늑대 선택 정의",
     "className": "조련사",
     "icon": "assets/images/entities/조련사_야수_늑대.png",
     "description": "공격속도 1.0",
@@ -15925,7 +16851,7 @@
   },
   {
     "id": "skill_class_tamer_select_elephant",
-    "name": "조련사 · 코끼리 선택 정의",
+    "name": "코끼리 선택 정의",
     "className": "조련사",
     "icon": "assets/images/entities/조련사_코끼리.png",
     "description": "공격속도-3.0, 시전속도-1.0, 공격력-200, hp-1500, 방어력-30, 저항력-10, 상대의 공격을 막아주는 든든한 탱커형 야수",
@@ -16092,7 +17018,7 @@
   },
   {
     "id": "skill_class_tamer_select_raptor",
-    "name": "조련사 · 맹금류 선택 정의",
+    "name": "맹금류 선택 정의",
     "className": "조련사",
     "icon": "assets/images/entities/조련사_맹금류.png",
     "description": "공격속도-1.5, 시전속도-0.5, 공격력-120, hp-500, 방어력-5, 저항력-15, 적을 방해하는 방해형 야수",
@@ -16259,7 +17185,7 @@
   },
   {
     "id": "skill_class_tamer_wolf_rend",
-    "name": "조련사 · 늑대 · 찢어발기기",
+    "name": "늑대 · 찢어발기기",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_찢어발기기.png",
     "description": "적을 찢어 발긴다.",
@@ -16401,7 +17327,7 @@
   },
   {
     "id": "skill_class_tamer_wolf_bite",
-    "name": "조련사 · 늑대 · 물어뜯기",
+    "name": "늑대 · 물어뜯기",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_물어뜯기.png",
     "description": "적을 물어 뜯는다.",
@@ -16543,7 +17469,7 @@
   },
   {
     "id": "skill_class_tamer_elephant_inflate",
-    "name": "조련사 · 코끼리 · 몸부풀리기",
+    "name": "코끼리 · 몸부풀리기",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_몸부풀리기.png",
     "description": "몸을 부풀려 받는 피해를 감소시킨다.",
@@ -16699,7 +17625,7 @@
   },
   {
     "id": "skill_class_tamer_elephant_shout",
-    "name": "조련사 · 코끼리 · 코끼리 함성",
+    "name": "코끼리 · 코끼리 함성",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_코끼리 함성.png",
     "description": "고함을 질러 상대를 도발한다.",
@@ -16924,7 +17850,7 @@
   },
   {
     "id": "skill_class_tamer_raptor_peck",
-    "name": "조련사 · 맹금류 · 쪼기",
+    "name": "맹금류 · 쪼기",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_쪼기.png",
     "description": "적의 시전을 방해한다.",
@@ -17169,7 +18095,7 @@
   },
   {
     "id": "skill_class_tamer_raptor_ram",
-    "name": "조련사 · 맹금류 · 들이받기",
+    "name": "맹금류 · 들이받기",
     "className": "조련사",
     "icon": "assets/images/skills/조련사_들이받기.png",
     "description": "적을 들이받아 기절시킬다.",
@@ -17394,7 +18320,7 @@
   },
   {
     "id": "skill_class_engineer_engineering",
-    "name": "갑사 · 공학자",
+    "name": "공학자",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_공학자.png",
     "description": "자신의 소환체가 5m 안에 있을 때 한 체당 공격력 +5%, 방어력·저항력 +1.",
@@ -17436,7 +18362,7 @@
   },
   {
     "id": "skill_class_engineer_artillery_king",
-    "name": "갑사 · 포격왕",
+    "name": "포격왕",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_포격왕.png",
     "description": "무반동포 최대 소환 개수 +1. 긴급재설치에도 적용.",
@@ -17591,7 +18517,7 @@
   },
   {
     "id": "skill_class_engineer_rapid_fire",
-    "name": "갑사 · 진정한 연사",
+    "name": "진정한 연사",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_진정한 연사.png",
     "description": "부적포 공격 간격 0.5초 감소.",
@@ -17746,7 +18672,7 @@
   },
   {
     "id": "skill_class_engineer_durable",
-    "name": "갑사 · 든든한 내구성",
+    "name": "든든한 내구성",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_든든한 내구성.png",
     "description": "자신의 소환체 최대 HP +200.",
@@ -17904,7 +18830,7 @@
   },
   {
     "id": "skill_class_engineer_focus_fire",
-    "name": "갑사 · 집중포화",
+    "name": "집중포화",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_집중포화.png",
     "description": "자신의 소환체 2체 이상이 같은 적을 공격하면 각각 공격력 +5% × 참여 개체 수.",
@@ -18062,7 +18988,7 @@
   },
   {
     "id": "skill_class_engineer_turtle_story",
-    "name": "갑사 · 별주부전",
+    "name": "별주부전",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_별주부전.png",
     "description": "고정식 소환체 3종이 기본 이동속도 10%로 이동. 이동속도 증가 불가.",
@@ -18219,7 +19145,7 @@
   },
   {
     "id": "skill_class_engineer_do_it_all",
-    "name": "갑사 · 너네가 다해",
+    "name": "너네가 다해",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_너네가 다해.png",
     "description": "갑사의 공격력 -30%, 자신의 소환체 공격력 +50.",
@@ -18462,7 +19388,7 @@
   },
   {
     "id": "skill_class_engineer_ballista",
-    "name": "갑사 · 노포설치",
+    "name": "노포설치",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_노포설치.png",
     "description": "단발 노포를 설치합니다. 동시에 최대 2문까지 유지할 수 있습니다.",
@@ -18627,7 +19553,7 @@
   },
   {
     "id": "skill_class_engineer_talisman_cannon",
-    "name": "갑사 · 부적포설치",
+    "name": "부적포설치",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_부적포설치.png",
     "description": "연발 부적포를 설치합니다. 동시에 최대 1문까지 유지할 수 있습니다.",
@@ -18792,7 +19718,7 @@
   },
   {
     "id": "skill_class_engineer_recoilless_cannon",
-    "name": "갑사 · 16미리무반동포설치",
+    "name": "16미리무반동포설치",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_16미리무반동포설치.png",
     "description": "대상 주변 2m를 공격하는 16미리 무반동포를 설치합니다. 동시에 최대 1문까지 유지할 수 있습니다.",
@@ -18957,7 +19883,7 @@
   },
   {
     "id": "skill_class_engineer_haetae",
-    "name": "갑사 · 해태로봇 소환",
+    "name": "해태로봇 소환",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_해태로봇 소환.png",
     "description": "움직이는 해태로봇을 설치, 느리게 이동하면서 근접공격을 한다.",
@@ -19122,7 +20048,7 @@
   },
   {
     "id": "skill_class_engineer_emergency_reinstall_ultimate",
-    "name": "갑사 · 긴급재설치",
+    "name": "긴급재설치",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_긴급재설치.png",
     "description": "전투 30초 이후 1회. 현재 소환수를 유지하고 종류별 최대 개수에서 부족한 만큼 즉시 설치한다.",
@@ -19701,7 +20627,7 @@
   },
   {
     "id": "skill_entity_engineer_haetae_attack",
-    "name": "갑사 · 해태 근접 공격",
+    "name": "해태 근접 공격",
     "className": "갑사",
     "description": "",
     "internal": true,
@@ -19842,7 +20768,7 @@
   },
   {
     "id": "skill_class_spirit_summon",
-    "name": "정령술사 · 치유 정령 소환 (기본형)",
+    "name": "치유 정령 소환 (기본형)",
     "className": "정령술사",
     "description": "",
     "internal": true,
@@ -20007,7 +20933,7 @@
   },
   {
     "id": "skill_class_disease_virus",
-    "name": "질병형 · 바이러스",
+    "name": "바이러스",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_바이러스.png",
     "description": "MP 15/시전 1.5초/CD 2초. 10초간 매초 마력 40% 마법 피해. 중첩 없이 지속시간 갱신.",
@@ -20255,7 +21181,7 @@
   },
   {
     "id": "skill_class_disease_open_wound",
-    "name": "질병형 · 벌어지는 상처",
+    "name": "벌어지는 상처",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_벌어지는 상처.png",
     "description": "MP 20/시전 3초/CD 2초. 15초 출혈. 첫 틱 마력 10% 물리 피해, 이후 매초 직전 피해 대비 3% 증가. 중첩 없이 갱신.",
@@ -20504,7 +21430,7 @@
   },
   {
     "id": "skill_class_disease_weakening_disease",
-    "name": "질병형 · 쇠약의 질병",
+    "name": "쇠약의 질병",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_쇠약의 질병.png",
     "description": "MP 5/시전 0.5초/CD 15초/지속 5초. 이동 ST 소모 두 배. 누적 10m 이동 시 원 질병 해제 후 3초 기절.",
@@ -20732,7 +21658,7 @@
   },
   {
     "id": "skill_class_disease_pain_amplification",
-    "name": "질병형 · 고통증폭",
+    "name": "고통증폭",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_고통증폭.png",
     "description": "즉시 시작/3초 채널링/매초 마력 100% 마법 피해. 대상에게 자신이 부여한 질병형 디버프 종류당 피해 30% 증가. MP 20/CD 10초.",
@@ -20874,7 +21800,7 @@
   },
   {
     "id": "skill_class_sniper_shot",
-    "name": "저격수 · 저격",
+    "name": "저격",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_저격.png",
     "description": "주무기 사거리에서 공격력 200% 물리 피해. 시전 시작·완료 대상 위치가 같으면 피해 +20%.",
@@ -21016,7 +21942,7 @@
   },
   {
     "id": "skill_class_sniper_mode",
-    "name": "저격수 · 집중",
+    "name": "집중",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_집중.png",
     "description": "집중 모드: 사거리 +3m, 모든 시전시간 -0.5초. 피격해도 해제되지 않습니다.",
@@ -21183,7 +22109,7 @@
   },
   {
     "id": "skill_class_knight_magic_horse",
-    "name": "기사 · 마법말",
+    "name": "마법말",
     "className": "기사",
     "icon": "assets/images/skills/기사_마법말.png",
     "description": "말 HP 500, 탑승 중 이동속도 +30%, 기사 80% / 말 20% 피해 분담.",
@@ -21551,7 +22477,7 @@
   },
   {
     "id": "skill_class_knight_haste_horse",
-    "name": "기사 · 가속",
+    "name": "가속",
     "className": "기사",
     "icon": "assets/images/skills/기사_가속.png",
     "description": "말을 타고 있다면 공격속도가 빨라진다.",
@@ -21982,7 +22908,7 @@
   },
   {
     "id": "skill_class_demon_brute",
-    "name": "악마 · 덩치소환/덩치공격",
+    "name": "덩치소환/덩치공격",
     "className": "악마",
     "icon": "assets/images/skills/악마_덩치소환.png",
     "description": "덩치 부재 시 3초/MP 30/CD 0으로 무기한 덩치를 소환한다. 생존 시 1초/MP 10/CD 10으로 덩치 현재 마력 200% 타격을 명령한다.",
@@ -22128,7 +23054,7 @@
   },
   {
     "id": "skill_class_demon_summon_minions",
-    "name": "악마 · 졸개소환",
+    "name": "졸개소환",
     "className": "악마",
     "icon": "assets/images/skills/악마_졸개소환.png",
     "description": "HP 10/악마 마력 5%/주무기 사거리의 졸개 3체를 5초 소환한다. 주인을 향한 피해를 대신 맞고 직접 피격도 1회면 퇴장한다.",
@@ -22293,7 +23219,7 @@
   },
   {
     "id": "skill_class_demon_summon_general",
-    "name": "악마 · 악마장군 소환",
+    "name": "악마장군 소환",
     "className": "악마",
     "icon": "assets/images/skills/악마_악마장군 소환.png",
     "description": "악마장군을 8초간 소환한다. 소환 시 3m 마력 50% 마법 피해·1초 기절. 장군은 HP 300/마력 20% 상속/1초 시전·1초 공격 간격으로 자신 중심 3m 광역 공격.",
@@ -22913,7 +23839,7 @@
   },
   {
     "id": "skill_class_demon_legion",
-    "name": "악마 · 악마군단",
+    "name": "악마군단",
     "className": "악마",
     "icon": "assets/images/skills/악마_악마군단.png",
     "description": "현재 자신의 소환수 전체에게 5초간 마력 +20%. 이후 생성된 소환수에 소급하지 않는다.",
@@ -23138,7 +24064,7 @@
   },
   {
     "id": "skill_class_demon_basic_fitness",
-    "name": "악마 · 기초체력",
+    "name": "기초체력",
     "className": "악마",
     "icon": "assets/images/skills/악마_기초체력.png",
     "description": "선택 시 최대 HP 500 증가.",
@@ -23361,7 +24287,7 @@
   },
   {
     "id": "skill_class_demon_duty",
-    "name": "악마 · 악마의 소임",
+    "name": "악마의 소임",
     "className": "악마",
     "icon": "assets/images/skills/악마_악마의 소임.png",
     "description": "살아 있는 자기 소환수마다 마력 +1%, 받는 피해 -1%. 수명 만료 시 해당 소환수 현재 마력만큼 보호막을 얻는다. 사망·강제 제거는 제외.",
@@ -23402,7 +24328,7 @@
   },
   {
     "id": "skill_class_demon_brute_spawn",
-    "name": "악마 · 덩치소환",
+    "name": "덩치소환",
     "className": "악마",
     "icon": "assets/images/skills/악마_덩치소환.png",
     "description": "[덩치]를 재소환한다.",
@@ -23572,7 +24498,7 @@
   },
   {
     "id": "skill_class_demon_king_ultimate",
-    "name": "악마 · 악마의 왕",
+    "name": "악마의 왕",
     "className": "악마",
     "icon": "assets/images/skills/악마_악마의 왕.png",
     "description": "30초 이후 전투당 1회. 악마의 왕을 15초 소환한다. 왕 생존 중 소유자가 받는 피해 20% 감소.",
@@ -23737,7 +24663,7 @@
   },
   {
     "id": "skill_class_demon_reliable_brute",
-    "name": "악마 · 언제나 든든한 덩치",
+    "name": "언제나 든든한 덩치",
     "className": "악마",
     "icon": "assets/images/skills/악마_언제나 든든한 덩치.png",
     "description": "전투 시작 시 [덩치]가 소환되 있는채로 시작한다. [덩치소환]의 시전-2로 감소",
@@ -24131,7 +25057,7 @@
   },
   {
     "id": "skill_class_demon_great_general",
-    "name": "악마 · 대장군님",
+    "name": "대장군님",
     "className": "악마",
     "icon": "assets/images/skills/악마_대장군님.png",
     "description": "[악마장군]이 영구한 소환수가 된다. [악마장군]은 더이상 소환 하는 스킬이 되지 않으며, [악마장군]이 소멸 되면 다시 사용할 수 있다. [악마장군]의 마력이 절반으로 떨어진다.",
@@ -24292,7 +25218,7 @@
   },
   {
     "id": "skill_class_demon_minion_horde",
-    "name": "악마 · 졸개무리",
+    "name": "졸개무리",
     "className": "악마",
     "icon": "assets/images/skills/악마_졸개무리.png",
     "description": "[졸개]가 1마리 더 소환된다.",
@@ -24447,7 +25373,7 @@
   },
   {
     "id": "skill_class_demon_kings_arrival",
-    "name": "악마 · 왕의 강림",
+    "name": "왕의 강림",
     "className": "악마",
     "icon": "assets/images/skills/악마_왕의 강림.png",
     "description": "[악마의 왕] 사용 시 [악마군단]이 사용된다. 이미 사용중이라면 지속시간이 그만큼 늘어난다.",
@@ -24592,7 +25518,7 @@
   },
   {
     "id": "skill_class_demon_gift_to_master",
-    "name": "악마 · 주인님께 드리는 선물",
+    "name": "주인님께 드리는 선물",
     "className": "악마",
     "icon": "assets/images/skills/악마_주인님께 드리는 선물.png",
     "description": "[악마의 소임]을 마치고 돌아가는 소환수가 있다면 소모한 mp의 절반을 회복한다.",
@@ -25894,9 +26820,9 @@
     "name": "가드",
     "className": "해병",
     "icon": "assets/images/skills/해병_가드.png",
-    "description": "자신이 받는 다음 물리 공격 2회를 완전히 방어한다. 횟수 소진까지 유지하며 지속 피해에는 소모하지 않는다. ST 5, 재사용 7초.",
+    "description": "자신이 받는 다음 물리 공격 1회를 완전히 방어한다. 횟수 소진까지 유지하며 지속 피해에는 소모하지 않는다. ST 5, 재사용 10초.",
     "slot": "active",
-    "cooldown": 12,
+    "cooldown": 10,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -26115,10 +27041,10 @@
   },
   {
     "id": "skill_class_viking_giant",
-    "name": "바이킹 · 거대함",
+    "name": "거대함",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_거대함.png",
-    "description": "바이킹은 몸집이 크고 용맹하지만 받는 마법피해가 많다. 양손무기를 한손에 하나씩 들 수 있음. 기본 hp-500, 크기-30%, 증가 기본 저항력-15 감소(음수까지 내려간다. 음수-5일 경우 기본 마법 피해가 5% 더 받는다), 공격력-30%, 공격속도-30% 감소",
+    "description": "바이킹은 몸집이 크고 용맹하지만 받는 마법피해가 많다. 양손무기를 한손에 하나씩 들 수 있음. 기본 hp-500, 크기-30%, 증가 기본 저항력-15 감소(음수까지 내려간다. 음수-5일 경우 기본 마법 피해가 5% 더 받는다), 공격력-40%, 공격속도-30% 감소",
     "battleTraits": {
       "bodySizePercent": 130,
       "allowNegativeResistance": true,
@@ -26328,7 +27254,7 @@
         "stat": "atk",
         "sourceStat": "magic",
         "mode": "percent",
-        "value": -30,
+        "value": -40,
         "stackBonuses": [],
         "requiredWeaponCount": 0,
         "repeatDelay": 0,
@@ -26688,7 +27614,7 @@
   },
   {
     "id": "skill_class_viking_counter",
-    "name": "바이킹 · 반격",
+    "name": "반격",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_반격.png",
     "description": "다음 1회의 직접 공격을 무시한다. 근접 공격을 막으면 주무기 사정거리 안의 공격자 또는 가까운 적에게 공격력 125%의 물리피해를 입힌다. 지속 4초.",
@@ -27028,7 +27954,7 @@
   },
   {
     "id": "skill_class_viking_horn",
-    "name": "바이킹 · 뿔피리",
+    "name": "뿔피리",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_뿔피리.png",
     "description": "뿔피리를 불어 능력치를 증가 시킨다. 주변 아군은 절반의 효과를 가진다. 범위/버프, 재사용-20, 시전-1, 지속-8, 범위-5, 자신은 효과의 100%를 아군은 50%를 받는다.",
@@ -27467,7 +28393,7 @@
   },
   {
     "id": "skill_class_viking_threat",
-    "name": "바이킹 · 위협",
+    "name": "위협",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_위협.png",
     "description": "주변에 크게 고함을 질러 공포를 준다. 광역/피해/디버프, 시전중인 적이 있다면 시전 방해, 재사용-20, 시전-1, 물리피해-공격력-50%, 지속-5, 범위-3, 소모-st-10, 차단 효과",
@@ -27920,7 +28846,7 @@
   },
   {
     "id": "skill_class_viking_upheaval",
-    "name": "바이킹 · 격변",
+    "name": "격변",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_격변.png",
     "description": "강하게 대상을 내리쳐 주변까지 피해 입힘. 광역/피해/디버프, 재사용-12, 시전-0.5, 물리피해-공격력-130%, 범위-3, 지속-2, 소모-st-20",
@@ -28267,7 +29193,7 @@
   },
   {
     "id": "skill_class_viking_gigantify",
-    "name": "바이킹 · 거인화",
+    "name": "거인화",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_거인화.png",
     "description": "분노한 상태가 되어 받는 피해를 감소 시킨다. 강화, 지속-10, 시전-0",
@@ -28698,7 +29624,7 @@
   },
   {
     "id": "skill_class_viking_dried_herring",
-    "name": "바이킹 · 말린청어",
+    "name": "말린청어",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_말린청어.png",
     "description": "[거대함]의 저항력 패널티가 5로 감소한다.",
@@ -28921,7 +29847,7 @@
   },
   {
     "id": "skill_class_viking_sea_joy",
-    "name": "바이킹 · 바다사람의 유쾌함",
+    "name": "바다사람의 유쾌함",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_바다사람의 유쾌함.png",
     "description": "바이킹은 성량이 좋아서 목소리가 멀리멀리 뻣어나간다. [뿔피리], [위협]의 범위-2씩 증가",
@@ -29062,7 +29988,7 @@
   },
   {
     "id": "skill_class_viking_strong_pig",
-    "name": "바이킹 · 힘만 쎈 돼지",
+    "name": "힘만 쎈 돼지",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_힘만 쎈 돼지.png",
     "description": "공격력-20% 증가, 공격속도-20% 감소",
@@ -29369,7 +30295,7 @@
   },
   {
     "id": "skill_class_viking_sharp_threat",
-    "name": "바이킹 · 날카로운 위협",
+    "name": "날카로운 위협",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_날카로운 위협.png",
     "description": "[위협]에 피해를 입은 대상에게 1초간 기절",
@@ -29709,7 +30635,7 @@
   },
   {
     "id": "skill_class_viking_back_shield",
-    "name": "바이킹 · 등에 방패",
+    "name": "등에 방패",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_등에 방패.png",
     "description": "방패를 착용할수 있지만 방어를 하지는 않음.(방패의 방어 발동은 되지 않고 스탯 효과만 봄)",
@@ -29849,7 +30775,7 @@
   },
   {
     "id": "skill_class_viking_rough_sea",
-    "name": "바이킹 · 거친바다",
+    "name": "거친바다",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_거친바다.png",
     "description": "기본 st량 50 증가",
@@ -30072,7 +30998,7 @@
   },
   {
     "id": "skill_class_priest_resonance",
-    "name": "성직자 · 감응",
+    "name": "감응",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_감응.png",
     "description": "축복이 걸린 대상에게는 내가 입히는 피해량 혹은 회복량의 20%만큼 회복한다.",
@@ -30223,7 +31149,7 @@
   },
   {
     "id": "skill_class_priest_blessing",
-    "name": "성직자 · 축복",
+    "name": "축복",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_축복.png",
     "description": "아군 대상에게 30초간 능력치 증가",
@@ -30448,7 +31374,7 @@
   },
   {
     "id": "skill_class_assassin_ambush",
-    "name": "암살자 · 기습",
+    "name": "기습",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_기습.png",
     "description": "대상의 뒤에서 나타나고 200% 물리피해",
@@ -30695,7 +31621,7 @@
   },
   {
     "id": "skill_class_assassin_death_sentence",
-    "name": "암살자 · 사형선고",
+    "name": "사형선고",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_사형선고.png",
     "description": "상대에게 사형선고와 같은 디버프를 부여.",
@@ -31161,7 +32087,7 @@
   },
   {
     "id": "skill_class_mage_element_lightning",
-    "name": "마법사 · 번개 속성",
+    "name": "번개 속성",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_번개 속성.png",
     "description": "주변 2m 효과 30% 복제. 마법폭발은 복제 대신 피해 +30%. 시전시간 -0.2초.",
@@ -31420,7 +32346,7 @@
   },
   {
     "id": "skill_class_mage_element_wind",
-    "name": "마법사 · 바람 속성",
+    "name": "바람 속성",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_바람 속성.png",
     "description": "시전시간 -30%, 최대 MP +50.",
@@ -31768,7 +32694,7 @@
   },
   {
     "id": "skill_class_mage_element_earth",
-    "name": "마법사 · 대지 속성",
+    "name": "대지 속성",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_대지 속성.png",
     "description": "적용 계수 +15%, MP 비용 +20%, 마력 +5%.",
@@ -32118,7 +33044,7 @@
   },
   {
     "id": "skill_class_mage_element_choice",
-    "name": "마법사 · 속성선택",
+    "name": "속성선택",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_속성선택.png",
     "description": "전투 전 번개·바람·대지를 선택. 금지된 원소-얼음 장착 시 얼음 해금.",
@@ -32174,7 +33100,7 @@
   },
   {
     "id": "skill_class_scholar_brain_muscle",
-    "name": "학자 · 뇌근육",
+    "name": "뇌근육",
     "className": "학자",
     "icon": "assets/images/skills/학자_뇌근육.png",
     "description": "학자는 똑똑하지 않다. 튼튼하고 강하다. 학자의 모든 마력은 공격력으로 전환된다. 적응형 능력치는 오직 공격력으로만 적용된다. 학자의 mp는 모두 st로 전환된다.",
@@ -32336,7 +33262,7 @@
   },
   {
     "id": "skill_class_scholar_fake_arrow",
-    "name": "학자 · 가짜마법화살",
+    "name": "가짜마법화살",
     "className": "학자",
     "icon": "assets/images/skills/학자_가짜마법화살.png",
     "description": "마법 화살(같은 물리공격으)로 상대를 공격한다.",
@@ -32674,7 +33600,7 @@
   },
   {
     "id": "skill_class_scholar_fake_barrier",
-    "name": "학자 · 가짜보호막",
+    "name": "가짜보호막",
     "className": "학자",
     "icon": "assets/images/skills/학자_가짜보호막.png",
     "description": "보호막(같은걸)을 쓰고 싶은데 신체를 순간 튼튼하게 해준다.",
@@ -32899,7 +33825,7 @@
   },
   {
     "id": "skill_class_scholar_fake_explosion",
-    "name": "학자 · 가짜마법폭발",
+    "name": "가짜마법폭발",
     "className": "학자",
     "icon": "assets/images/skills/학자_가짜마법폭발.png",
     "description": "마법으로(하고 싶었는데) 자신 주변의 광역 공격.",
@@ -33040,7 +33966,7 @@
   },
   {
     "id": "skill_class_scholar_fake_smite",
-    "name": "학자 · 가짜마법강타",
+    "name": "가짜마법강타",
     "className": "학자",
     "icon": "assets/images/skills/학자_가짜마법강타.png",
     "description": "즉시 상대에게 마법(으로 하고 싶었던) 강한 일격.",
@@ -33181,7 +34107,7 @@
   },
   {
     "id": "skill_class_executioner_excitement",
-    "name": "집행가 · 흥분",
+    "name": "흥분",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_흥분.png",
     "description": "기본 공격으로 준 실제 피해의 15%를 흡수한다. HP가 최대이면 같은 양을 BP로 회복한다.",
@@ -33329,7 +34255,7 @@
   },
   {
     "id": "skill_class_executioner_execute",
-    "name": "집행가 · 사형집행",
+    "name": "사형집행",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_사형집행.png",
     "description": "공격력 100% 물리 피해 후 실제 피해 30%를 HP로 회복한다. 즉시/CD 7초, 미기재 사거리는 주무기.",
@@ -33584,7 +34510,7 @@
   },
   {
     "id": "skill_class_executioner_bind",
-    "name": "집행가 · 속박",
+    "name": "속박",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_속박.png",
     "description": "5m 이내의 적을 4초간 이동 불가 상태로 만듭니다.",
@@ -33808,7 +34734,7 @@
   },
   {
     "id": "skill_class_executioner_blood_barrier",
-    "name": "집행가 · 피의보호막",
+    "name": "피의보호막",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_피의보호막.png",
     "description": "최대 HP 5%를 소모해 최대 HP 15%의 보호막을 5초간 얻는다. 시전 1초/CD 15초.",
@@ -34032,7 +34958,7 @@
   },
   {
     "id": "skill_class_executioner_executioners_axe",
-    "name": "집행가 · 처형인의 도끼",
+    "name": "처형인의 도끼",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_처형인의 도끼.png",
     "description": "도끼 무기 사용시 공격력+25(한손)/50(양손) 증가",
@@ -34339,7 +35265,7 @@
   },
   {
     "id": "skill_class_executioner_crime_city",
-    "name": "집행가 · 범죄도시",
+    "name": "범죄도시",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_범죄도시.png",
     "description": "[사형집행]의 재사용-2 감소",
@@ -34479,7 +35405,7 @@
   },
   {
     "id": "skill_class_executioner_smile",
-    "name": "집행가 · 처형인의 미소",
+    "name": "처형인의 미소",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_처형인의 미소.png",
     "description": "3초간 매초 현재 잃은 HP의 10% 회복. ST 15는 한 번 소모하며 기본 채널링 규칙에 따라 피해·기절·침묵·사망 시 중단한다.",
@@ -34620,7 +35546,7 @@
   },
   {
     "id": "skill_class_executioner_execution_ultimate",
-    "name": "집행가 · 처형",
+    "name": "처형",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_처형.png",
     "description": "30초 이후 최초 HP 20% 미만 대상에게 공격력 300% 물리 피해+실제 물리 피해 30% 별도 고정 피해. 궁으로 처형하면 5초간 HP 조건 없이 한 번 재사용하며 연속 처형 시 창을 갱신한다.",
@@ -34879,7 +35805,7 @@
   },
   {
     "id": "skill_class_executioner_reprieve",
-    "name": "집행가 · 집행유예",
+    "name": "집행유예",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_집행유예.png",
     "description": "궁으로 피해를 입힌 대상이 피격 후 5초 안에 다른 원인으로 사망해도 재처형 창을 연다.",
@@ -35019,7 +35945,7 @@
   },
   {
     "id": "skill_class_executioner_executioners_resistance",
-    "name": "집행가 · 처형인의 저항",
+    "name": "처형인의 저항",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_처형인의 저항.png",
     "description": "처형인의 미소 채널링 중에만 저항력 +10. 종료·중단 즉시 제거.",
@@ -35358,7 +36284,7 @@
   },
   {
     "id": "skill_class_executioner_chewiness",
-    "name": "집행가 · 쫄깃함",
+    "name": "쫄깃함",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_쫄깃함.png",
     "description": "회복 적용 전 HP가 최대 HP의 50% 미만이면 흥분의 회복 계수를 2배로 한다.",
@@ -35498,7 +36424,7 @@
   },
   {
     "id": "skill_class_executioner_vulnerable_prisoner",
-    "name": "집행가 · 취약한 사형인",
+    "name": "취약한 사형인",
     "className": "집행가",
     "icon": "assets/images/skills/집행가_취약한 사형인.png",
     "description": "본인의 속박이 남아 있는 동안 대상 받는 피해 +15%. 속박 해제·만료와 함께 종료.",
@@ -35836,7 +36762,7 @@
   },
   {
     "id": "skill_class_fairy_hunter_blood_and_poison",
-    "name": "요정 사냥꾼 · 피와독",
+    "name": "피와독",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_피와독.png",
     "description": "출혈과 독이 모두 걸린 대상에게 가하는 모든 피해가 30% 증가합니다.",
@@ -35872,7 +36798,7 @@
   },
   {
     "id": "skill_class_fairy_hunter_sharp_arrow",
-    "name": "요정 사냥꾼 · 날카로운 화살",
+    "name": "날카로운 화살",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_날카로운 화살.png",
     "description": "상대에게 날카로운 화살을 발사하여 출혈 피해를 입힌다. 피해/디버프, 재사용-10, 시전-0, 소모-st-10, 지속-5, 소모-st-10, 물리피해-공격력-80%",
@@ -36232,7 +37158,7 @@
   },
   {
     "id": "skill_class_fairy_hunter_butterfly_poison",
-    "name": "요정 사냥꾼 · 나비독",
+    "name": "나비독",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_나비독.png",
     "description": "나비독 화살을 발사하여 피해를 입힌다. 디버프, 재사용-10, 시전-0, 소모-st-10, 지속-30, 소모-st-5",
@@ -36489,7 +37415,7 @@
   },
   {
     "id": "skill_class_admiral_reload",
-    "name": "제독 · 장전",
+    "name": "장전",
     "className": "제독",
     "icon": "assets/images/skills/제독_장전.png",
     "description": "일반 스킬별 시전 완료마다 시전시간 0.5초 감축 축적. 즉시시전 가능 시 MP 무료 사용 후 초기화. 궁 제외.",
@@ -36519,7 +37445,7 @@
   },
   {
     "id": "skill_class_admiral_wave",
-    "name": "제독 · 파도",
+    "name": "파도",
     "className": "제독",
     "icon": "assets/images/skills/제독_파도.png",
     "description": "적에게 피해를 주고 튕겨내는 파도를 소환한다.",
@@ -36743,7 +37669,7 @@
   },
   {
     "id": "skill_class_admiral_despair_ultimate",
-    "name": "제독 · 절망의 파도",
+    "name": "절망의 파도",
     "className": "제독",
     "icon": "assets/images/skills/제독_절망의 파도.png",
     "description": "거대한 절망의 파도로 적들을 공격하고 적을 와해시킨다.",
@@ -36884,7 +37810,7 @@
   },
   {
     "id": "skill_class_admiral_salt_water",
-    "name": "제독 · 짠물",
+    "name": "짠물",
     "className": "제독",
     "icon": "assets/images/skills/제독_짠물.png",
     "description": "[파도]의 피해 대상의 버프 1을 제거 한다.",
@@ -37223,7 +38149,7 @@
   },
   {
     "id": "skill_class_admiral_deadly_vortex",
-    "name": "제독 · 죽음의 소용돌이",
+    "name": "죽음의 소용돌이",
     "className": "제독",
     "icon": "assets/images/skills/제독_죽음의 소용돌이.png",
     "description": "[소용돌이] 안의 대상이 받는 피해 15% 증가",
@@ -37370,7 +38296,7 @@
   },
   {
     "id": "skill_class_admiral_black_sea",
-    "name": "제독 · 검은바다",
+    "name": "검은바다",
     "className": "제독",
     "icon": "assets/images/skills/제독_검은바다.png",
     "description": "바닷길의 아군 효과 제거, 적 이동속도 -30%·공격속도 -20%·시전시간 +25%.",
@@ -37529,7 +38455,7 @@
   },
   {
     "id": "skill_class_admiral_tidal_bowling",
-    "name": "제독 · 해일볼링",
+    "name": "해일볼링",
     "className": "제독",
     "icon": "assets/images/skills/제독_해일볼링.png",
     "description": "[해일]로 넉백 될 시 넉백 되는 경로에 적군이 있다면 [해일]피해의 50%만큼 같이 피해를 입힌다.",
@@ -37669,7 +38595,7 @@
   },
   {
     "id": "skill_class_admiral_reload_again",
-    "name": "제독 · 재장전",
+    "name": "재장전",
     "className": "제독",
     "icon": "assets/images/skills/제독_재장전.png",
     "description": "장전 무료 즉시시전 후 다음 사용도 즉시시전. 두 번째는 MP 정상 소모, 재사용 대기 유지.",
@@ -37809,7 +38735,7 @@
   },
   {
     "id": "skill_class_admiral_rotten_wine",
-    "name": "제독 · 썩어가는 포도주",
+    "name": "썩어가는 포도주",
     "className": "제독",
     "icon": "assets/images/skills/제독_썩어가는 포도주.png",
     "description": "자연 MP 회복량 3배. 실제 자연 회복 시간에 비례해 초당 HP 80 소모. MP가 가득 차면 소모 없음.",
@@ -37951,7 +38877,7 @@
   },
   {
     "id": "skill_class_admiral_wave_reaction",
-    "name": "제독 · 파도 반격",
+    "name": "파도 반격",
     "className": "제독",
     "icon": "assets/images/skills/제독_파도.png",
     "description": "적에게 피해를 주고 튕겨내는 파도를 소환한다.",
@@ -38397,7 +39323,7 @@
   },
   {
     "id": "skill_class_admiral_tidal_wave",
-    "name": "제독 · 해일",
+    "name": "해일",
     "className": "제독",
     "icon": "assets/images/skills/제독_해일.png",
     "description": "해일로 마법 피해를 주고 대상을 5m 밀어냅니다.",
@@ -38644,7 +39570,7 @@
   },
   {
     "id": "skill_class_admiral_vortex",
-    "name": "제독 · 소용돌이",
+    "name": "소용돌이",
     "className": "제독",
     "icon": "assets/images/skills/제독_소용돌이.png",
     "description": "6m 범위 소용돌이를 10초간 설치해 매초 마력 20% 피해를 주며 중심에 가까울수록 이동 ST 비용을 높입니다.",
@@ -38785,7 +39711,7 @@
   },
   {
     "id": "skill_class_admiral_sea_road",
-    "name": "제독 · 바닷길",
+    "name": "바닷길",
     "className": "제독",
     "icon": "assets/images/skills/제독_바닷길.png",
     "description": "자신과 대상 사이에 5초간 폭 2m의 바닷길을 만듭니다. 아군은 시전시간이 20% 감소하고 적은 이동·공격·시전이 느려집니다.",
@@ -38951,7 +39877,7 @@
   },
   {
     "id": "skill_entity_engineer_recoilless_attack",
-    "name": "갑사 · 16미리 무반동포 광역 공격",
+    "name": "16미리 무반동포 광역 공격",
     "className": "갑사",
     "icon": "assets/images/skills/갑사_16미리무반동포설치.png",
     "description": "선택한 적과 그 주변 2m의 적에게 공격력 100% 물리 피해를 줍니다.",
@@ -39092,7 +40018,7 @@
   },
   {
     "id": "skill_class_druid_natural_cleanse",
-    "name": "드루이드 · 자연정화",
+    "name": "자연정화",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_자연정화.png",
     "description": "해제한 디버프 개수마다 회복-hp-마력-100%",
@@ -39241,7 +40167,7 @@
   },
   {
     "id": "skill_class_druid_wound_heal",
-    "name": "드루이드 · 상처치유",
+    "name": "상처치유",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_상처치유.png",
     "description": "상처를 치유한다. 물리 디버프 해제(중독, 출혈, 통증, 질병), 재사용-10, 시전-0.5, 소모-mp-10",
@@ -39469,7 +40395,7 @@
   },
   {
     "id": "skill_class_druid_curse_break",
-    "name": "드루이드 · 저주해제",
+    "name": "저주해제",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_저주해제.png",
     "description": "저주를 해제한다. 마법 디버프 해제(마법, 저주), 재사용-10, 시전-0.5, 소모-mp-10",
@@ -39697,7 +40623,7 @@
   },
   {
     "id": "skill_class_druid_flower_garden",
-    "name": "드루이드 · 생명의 꽃밭",
+    "name": "생명의 꽃밭",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_생명의 꽃밭.png",
     "description": "이로운 꽃밭을 피워 해당 범위의 아군이 받는 치유량을 증가시킨다. 범위/버프, 범위-8, 소모-mp-15, 시전-2, 재사용-20, 지속-5",
@@ -39845,7 +40771,7 @@
   },
   {
     "id": "skill_class_druid_life_seed",
-    "name": "드루이드 · 생명 꽃씨",
+    "name": "생명 꽃씨",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_생명 꽃씨.png",
     "description": "피해를 입으면 미량의 피해를 회복하고 체력이 영구히 증가하는 버프를 건다. 버프/조건/회복, 소모-mp-10, 시전-1, 재사용-5, 지속-5,",
@@ -40074,7 +41000,7 @@
   },
   {
     "id": "skill_class_druid_dramatic_cleanse",
-    "name": "드루이드 · 극적인 정화",
+    "name": "극적인 정화",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_극적인 정화.png",
     "description": "모든 디버프 해제, 시전-0",
@@ -40302,7 +41228,7 @@
   },
   {
     "id": "skill_class_druid_purity",
-    "name": "드루이드 · 순수함",
+    "name": "순수함",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_순수함.png",
     "description": "[자연정화]의 회복-hp-마력-180%로 증가",
@@ -40442,7 +41368,7 @@
   },
   {
     "id": "skill_class_druid_winter_garden",
-    "name": "드루이드 · 겨울의 정원",
+    "name": "겨울의 정원",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_겨울의 정원.png",
     "description": "[생명의 꽃밭] 위에 있는 적군의 치유량-80% 감소",
@@ -40589,10 +41515,13 @@
   },
   {
     "id": "skill_class_druid_germination",
-    "name": "드루이드 · 발아",
+    "name": "발아",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_발아.png",
     "description": "[생명 꽃씨]의 회복 효과가 사라지지만 hp 증가량이 80으로 증가한다.",
+    "tuning": {
+      "growth": 80
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -40729,7 +41658,7 @@
   },
   {
     "id": "skill_class_druid_dispel_master",
-    "name": "드루이드 · 해제의 대가",
+    "name": "해제의 대가",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_해제의 대가.png",
     "description": "[상처치유],[저주해제]의 재사용-8 로 감소",
@@ -40870,7 +41799,7 @@
   },
   {
     "id": "skill_class_druid_nature_network",
-    "name": "드루이드 · 자연의 통신망",
+    "name": "자연의 통신망",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_자연의 통신망.png",
     "description": "모든 사정거리-2 증가(주무기의 사정거리에서 2가 증가한다)",
@@ -41093,7 +42022,7 @@
   },
   {
     "id": "skill_class_druid_small_gift",
-    "name": "드루이드 · 자연의 작은선물",
+    "name": "자연의 작은선물",
     "className": "드루이드",
     "icon": "assets/images/skills/드루이드_자연의 작은선물.png",
     "description": "[자연정화]로 회복에 성공할 시 mp-10, st-10 이 회복된다.",
@@ -41462,7 +42391,7 @@
   },
   {
     "id": "skill_class_jester_light_prank",
-    "name": "광대 · 가벼운 장난",
+    "name": "가벼운 장난",
     "className": "광대",
     "icon": "assets/images/skills/광대_가벼운 장난.png",
     "description": "광대의 기본공격은 적을 2초간 침묵시킨다. 광대의 공격속도 20% 감소.",
@@ -41779,7 +42708,7 @@
   },
   {
     "id": "skill_class_jester_no_attack",
-    "name": "광대 · 공격금지",
+    "name": "공격금지",
     "className": "광대",
     "icon": "assets/images/skills/광대_공격금지.png",
     "description": "대상을 약올리며 공격을 못하게 한다.",
@@ -42003,7 +42932,7 @@
   },
   {
     "id": "skill_class_jester_guess_who",
-    "name": "광대 · 누구게",
+    "name": "누구게",
     "className": "광대",
     "icon": "assets/images/skills/광대_누구게.png",
     "description": "내 분신을 소환해서 상대를 기만한다.",
@@ -42168,7 +43097,7 @@
   },
   {
     "id": "skill_class_jester_surprise_spring",
-    "name": "광대 · 깜짝스프링",
+    "name": "깜짝스프링",
     "className": "광대",
     "icon": "assets/images/skills/광대_깜짝스프링.png",
     "description": "광대에게 근접 공격한 적을 멀리 날려보내고 느리게 한다.",
@@ -42392,7 +43321,7 @@
   },
   {
     "id": "skill_class_jester_shepherd_boy",
-    "name": "광대 · 양치기소년",
+    "name": "양치기소년",
     "className": "광대",
     "icon": "assets/images/skills/광대_양치기소년.png",
     "description": "주변 적들을 양으로 만들어버린다.",
@@ -42616,7 +43545,7 @@
   },
   {
     "id": "skill_class_jester_spring_reaction",
-    "name": "광대 · 깜짝스프링 반응",
+    "name": "깜짝스프링 반응",
     "className": "광대",
     "icon": "assets/images/skills/광대_깜짝스프링.png",
     "description": "근접 직접 피격 반응 전용: 공격자의 방어구에 따라 넉백하고 3초간 이동속도 40% 감소. 별도 피해 없음.",
@@ -42954,7 +43883,7 @@
   },
   {
     "id": "skill_class_succubus_endless_dream",
-    "name": "몽마 · 무한한 꿈",
+    "name": "무한한 꿈",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_무한한 꿈.png",
     "description": "몽마의 일반 공격은 피격 대상의 상태이상 지속시간을 1초간 늘린다. 상태이상이 있는 대상에게는 피해가 20% 증가한다. 몽마의 공격은 수면을 깨우지 않음.",
@@ -42991,7 +43920,7 @@
   },
   {
     "id": "skill_class_succubus_charming_strike",
-    "name": "몽마 · 매혹의 일격",
+    "name": "매혹의 일격",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_매혹의 일격.png",
     "description": "상대를 수면에 빠지게 만드는 공격을 한다. 피해/디버프/스택, 물리피해-공격력-100%, 재사용-6, 시전-0.5, 소모st-5, 지속-8",
@@ -43336,7 +44265,7 @@
   },
   {
     "id": "skill_class_succubus_sleep_cloud",
-    "name": "몽마 · 수면구름",
+    "name": "수면구름",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_수면구름.png",
     "description": "느리게 이동하는 수면구름을 소환한다. 수면구름에 스친 적은 바로 피해를 입고 수면에 빠진다. 소환/상태이상/범위/피해, 지속-10, 재사용-20, 범위-3, 소모-mp-30, 시전-2, 마법피해-마력-30%",
@@ -43796,7 +44725,7 @@
   },
   {
     "id": "skill_class_succubus_nightmare",
-    "name": "몽마 · 악몽",
+    "name": "악몽",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_악몽.png",
     "description": "수면 상태의 적에게 강한 마법 피해를 입힌다. 피해/조건, 사정거리-5, 시전-0.5, 마법피해-마력-300%, 재사용-10, 소모-mp-30, 수면중인 대상에게만 사용할 수 있다.",
@@ -43937,7 +44866,7 @@
   },
   {
     "id": "skill_class_succubus_precious_target",
-    "name": "몽마 · 소중한 대상",
+    "name": "소중한 대상",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_소중한 대상.png",
     "description": "적군으로 변신해서 적군의 타겟에서 벗어남. 버프, 지속-5, 재사용-20, 소모-mp-10, 시전-1",
@@ -44162,7 +45091,7 @@
   },
   {
     "id": "skill_class_succubus_fascination",
-    "name": "몽마 · 현혹",
+    "name": "현혹",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_현혹.png",
     "description": "대상을 지속시간동안 아군으로 만든다. 지속-8, 시전-1, 전투엔진 - 현혹의 대상은 아군의 광역 회복에는 회복되긴 하지만 아군의 직접 치유의 대상에는 제외한다(어차피 적으로 돌아갈 거라 직접 치유를 해주지 않는다는 개념)",
@@ -44388,7 +45317,7 @@
   },
   {
     "id": "skill_class_succubus_weapon",
-    "name": "몽마 · 몽마의 무기",
+    "name": "몽마의 무기",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_몽마의 무기.png",
     "description": "채찍류 무기 사용 시 공격력-10%, 공격속도-15% 증가",
@@ -44695,7 +45624,7 @@
   },
   {
     "id": "skill_class_succubus_swift_cloud",
-    "name": "몽마 · 신속풍",
+    "name": "신속풍",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_신속풍.png",
     "description": "[수면구름]의 이동속도-80% 로 증가",
@@ -44835,7 +45764,7 @@
   },
   {
     "id": "skill_class_succubus_trauma",
-    "name": "몽마 · 트라우마",
+    "name": "트라우마",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_트라우마.png",
     "description": "[악몽]이 입은 피해의 5%만큼 mp에도 피해를 입힌다.",
@@ -45090,7 +46019,7 @@
   },
   {
     "id": "skill_class_succubus_loyal_servant",
-    "name": "몽마 · 충직한 부하",
+    "name": "충직한 부하",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_충직한 부하.png",
     "description": "[현혹] 대상은 공격속도-20% 증가, 시전속도-20% 감소",
@@ -45437,7 +46366,7 @@
   },
   {
     "id": "skill_class_succubus_espionage",
-    "name": "몽마 · 첩보활동",
+    "name": "첩보활동",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_첩보활동.png",
     "description": "[소중한 대상]일때 받는 회복량-500% 증가, 직접 치유 대상은 되지 않지만 광역/자동 대상 회복에서 받는 회복 효과를 극대화 받음",
@@ -45776,7 +46705,7 @@
   },
   {
     "id": "skill_class_succubus_silent_cloud",
-    "name": "몽마 · 침묵의 구름",
+    "name": "침묵의 구름",
     "className": "몽마",
     "icon": "assets/images/skills/몽마_침묵의 구름.png",
     "description": "[수면구름]의 범위에 있는 적들이 침묵 상태에 빠진다.",
@@ -45916,7 +46845,7 @@
   },
   {
     "id": "skill_class_star_companion",
-    "name": "별소환사 · 별",
+    "name": "별",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_별.png",
     "description": "전투 진입 시 명령 전용 별 1체를 소환한다. 별은 자체 이동·공격을 하지 않으며 주변 3m 적의 마법 저항력을 별마다 7 감소시킨다.",
@@ -46207,7 +47136,7 @@
   },
   {
     "id": "skill_class_star_relocate",
-    "name": "별소환사 · 별의이동",
+    "name": "별의이동",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_별의이동.png",
     "description": "현재 적 위치로 별을 즉시 이동시키고 폭 1m의 이동 경로에 있는 모든 적에게 마력 80% 마법 피해를 준다.",
@@ -46349,7 +47278,7 @@
   },
   {
     "id": "skill_class_star_interstellar",
-    "name": "별소환사 · 성간거리",
+    "name": "성간거리",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_성간거리.png",
     "description": "5초간 소환사와 별 사이를 연결하는 폭 1m 광선을 생성한다. 양 끝점을 추적하며 매초 마력 50% 마법 피해를 준다.",
@@ -46490,7 +47419,7 @@
   },
   {
     "id": "skill_class_star_radiance",
-    "name": "별소환사 · 별빛방출",
+    "name": "별빛방출",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_별빛방출.png",
     "description": "별을 중심으로 전장 전체 적에게 마력 70% 마법 피해. 거리 2m마다 계수 20%p 감소, 최소 계수 10%.",
@@ -46631,7 +47560,7 @@
   },
   {
     "id": "skill_class_star_absorb",
-    "name": "별소환사 · 별흡수",
+    "name": "별흡수",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_별흡수.png",
     "description": "별을 5초간 숨기고 스타포스로 피해를 무시한다. 숨김 중 별 오라·명령·광선·흡수는 정지하고 종료 후 같은 위치의 별을 복원한다.",
@@ -46970,7 +47899,7 @@
   },
   {
     "id": "skill_class_star_another_star_ultimate",
-    "name": "별소환사 · 또다른 별",
+    "name": "또다른 별",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_또다른 별.png",
     "description": "30초 이후 전투당 1회. 6초간 별을 하나 더 소환하고 모든 스킬을 초기화하며 MP 소모를 0으로 한다. 별을 기준으로 하는 스킬은 각 별에서 실행한다.",
@@ -47449,7 +48378,7 @@
   },
   {
     "id": "skill_class_star_weak_gravity",
-    "name": "별소환사 · 중력",
+    "name": "중력",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_중력.png",
     "description": "선택 시 별 주변 3m 적의 MP를 매초 최대 3 흡수한다. 별마다 독립 적용하며 선택한 최대 3개 중 하나로 계산한다.",
@@ -47704,7 +48633,7 @@
   },
   {
     "id": "skill_class_star_gamma_ray",
-    "name": "별소환사 · 감마선",
+    "name": "감마선",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_감마선.png",
     "description": "별빛방출의 거리 감쇠 최소 피해를 50%로 보정한다.",
@@ -47844,7 +48773,7 @@
   },
   {
     "id": "skill_class_star_light_distance",
-    "name": "별소환사 · 빛의 거리",
+    "name": "빛의 거리",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_빛의 거리.png",
     "description": "별소환사 스킬의 시전 사정거리를 주무기의 2배로 한다. 광역 반경과 별 오라 크기는 유지한다.",
@@ -47988,7 +48917,7 @@
   },
   {
     "id": "skill_class_star_neutron_star",
-    "name": "별소환사 · 중성자별",
+    "name": "중성자별",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_중성자별.png",
     "description": "별흡수 중 자신 중심 5m에 매초 마력 50% 마법 피해. 실제 피해 합계의 25%를 스타포스와 별개로 HP 소모한다.",
@@ -48243,7 +49172,7 @@
   },
   {
     "id": "skill_class_star_dust_cloud",
-    "name": "별소환사 · 먼지구름",
+    "name": "먼지구름",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_먼지구름.png",
     "description": "또다른 별 시전 완료 30초 뒤 영구 별 1개를 생성한다. 소환사가 사망하면 예약을 취소한다.",
@@ -48527,7 +49456,7 @@
   },
   {
     "id": "skill_class_star_light_speed",
-    "name": "별소환사 · 광속",
+    "name": "광속",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_광속.png",
     "description": "성간거리의 지속시간을 1초로 압축해 0.2초 간격으로 마력 50%씩 총 5회 적용한다.",
@@ -48667,7 +49596,7 @@
   },
   {
     "id": "skill_class_sniper_solitude",
-    "name": "저격수 · 외로운 저격수",
+    "name": "외로운 저격수",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_외로운 저격수.png",
     "description": "주변 5m 내 다른 유닛이 없으면 공격력 +20%.",
@@ -48900,7 +49829,7 @@
   },
   {
     "id": "skill_class_sniper_shadow",
-    "name": "저격수 · 그림자 대피",
+    "name": "그림자 대피",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_그림자 대피.png",
     "description": "위급한 이상황을 벗어나 그림자 속으로 숨습니다.",
@@ -49326,7 +50255,7 @@
   },
   {
     "id": "skill_class_fire_flame",
-    "name": "화염술사 · 불꽃",
+    "name": "불꽃",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_불꽃.png",
     "description": "화염술사의 모든 스킬은 상대에게 '불꽃' 디버프를 남김",
@@ -49556,7 +50485,7 @@
   },
   {
     "id": "skill_class_fire_lizard",
-    "name": "화염술사 · 불꽃도마뱀",
+    "name": "불꽃도마뱀",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_불꽃도마뱀.png",
     "description": "불꽃 도마뱀을 적에게 부착해 피해를 입힌다.",
@@ -49575,7 +50504,7 @@
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 5
+        "value": 10
       }
     ],
     "actions": [
@@ -49724,7 +50653,7 @@
           "stackMode": "refresh",
           "periodic": {
             "type": "damage",
-            "interval": 2,
+            "interval": 1,
             "value": 0,
             "coefficient": {
               "type": "calculated",
@@ -49800,7 +50729,7 @@
   },
   {
     "id": "skill_class_rune_master",
-    "name": "룬술사 · 룬",
+    "name": "룬",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_룬.png",
     "description": "룬술사는 룬을 3개 선택해서 전장에 설치할 수 있다. 룬은 전장에 영구히 남는다. 발동시간마다 효과를 일으키며 전투 투입 전 룬을 고른다.",
@@ -49952,7 +50881,7 @@
   },
   {
     "id": "skill_class_rune_strike",
-    "name": "룬술사 · 룬일격",
+    "name": "룬일격",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_룬일격.png",
     "description": "무기에 룬의 기운을 담아 강타 한다.",
@@ -50859,7 +51788,7 @@
   },
   {
     "id": "skill_class_cheer_encourage",
-    "name": "응원가 · 모두 힘내",
+    "name": "모두 힘내",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_모두 힘내.png",
     "description": "주변을 격려하여 약하게 회복하고 물리 공격력을 증가시킨다.",
@@ -51198,7 +52127,7 @@
   },
   {
     "id": "skill_class_cheer_passion",
-    "name": "응원가 · 정열의 응원",
+    "name": "정열의 응원",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_응원-정열.png",
     "description": "지속시간동안 주변 아군을 응원하여 기본 공격 시 동일한 추가피해를 입힘.",
@@ -51424,7 +52353,7 @@
   },
   {
     "id": "skill_class_cheer_freedom",
-    "name": "응원가 · 자 날뛰어봐",
+    "name": "자 날뛰어봐",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_자 날뛰어봐.png",
     "description": "아군에게 지속시간동안 상태이상 면역 효과를 부여하고 자유롭게 활동 할 수 있게 한다.",
@@ -51849,7 +52778,7 @@
   },
   {
     "id": "skill_class_spirit_passive_enhance",
-    "name": "정령술사 · 정령 · 강화정령",
+    "name": "정령 · 강화정령",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_강화정령.png",
     "description": "지원 소환수, 버프, 재사용-5, 시전-0, 지속-5",
@@ -52021,7 +52950,7 @@
   },
   {
     "id": "skill_class_spirit_entity_enhance",
-    "name": "정령술사 · 강화정령 행동",
+    "name": "강화정령 행동",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_강화정령.png",
     "description": "지원 소환수, 버프, 재사용-5, 시전-0, 지속-5",
@@ -52255,7 +53184,7 @@
   },
   {
     "id": "skill_class_spirit_passive_heal",
-    "name": "정령술사 · 정령 · 회복정령",
+    "name": "정령 · 회복정령",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_회복정령.png",
     "description": "원거리 지원 소환수, 치유, 재사용-3, hp회복-주인마력의1%, 시전-0",
@@ -52427,7 +53356,7 @@
   },
   {
     "id": "skill_class_spirit_entity_heal",
-    "name": "정령술사 · 회복정령 행동",
+    "name": "회복정령 행동",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_회복정령.png",
     "description": "원거리 지원 소환수, 치유, 재사용-3, hp회복-주인마력의40%, 시전-0",
@@ -52569,7 +53498,7 @@
   },
   {
     "id": "skill_class_spirit_passive_destroy",
-    "name": "정령술사 · 정령 · 파괴정령",
+    "name": "정령 · 파괴정령",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_파괴정령.png",
     "description": "원거리 딜러 소환수, 원거리 마법공격, 재사용-3, 주인마력의 2%, 시전-0",
@@ -52741,7 +53670,7 @@
   },
   {
     "id": "skill_class_spirit_entity_destroy",
-    "name": "정령술사 · 파괴정령 행동",
+    "name": "파괴정령 행동",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_파괴정령.png",
     "description": "원거리 딜러 소환수, 원거리 마법공격, 재사용-3, 주인마력의 2%, 시전-0",
@@ -52883,7 +53812,7 @@
   },
   {
     "id": "skill_class_spirit_choice",
-    "name": "정령술사 · 정령 선택",
+    "name": "정령 선택",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_정령술사.png",
     "description": "정령술사는 정령을 선택해서 다룬다.",
@@ -52934,7 +53863,7 @@
   },
   {
     "id": "skill_class_spirit_birth",
-    "name": "정령술사 · 정령의 탄생",
+    "name": "정령의 탄생",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_정령의 탄생.png",
     "description": "대상을 타격하고, 정령의 탄생을 기원합니다.",
@@ -53213,7 +54142,7 @@
   },
   {
     "id": "skill_class_spirit_sacrifice",
-    "name": "정령술사 · 정령희생",
+    "name": "정령희생",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_정령희생.png",
     "description": "정령을 희생하여 아군들을 치유합니다.",
@@ -53359,7 +54288,7 @@
   },
   {
     "id": "skill_class_spirit_burst",
-    "name": "정령술사 · 정령폭발",
+    "name": "정령폭발",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_정령폭발.png",
     "description": "정령을 희생하여 적군들을 공격합니다.",
@@ -53505,7 +54434,7 @@
   },
   {
     "id": "skill_class_spirit_purify",
-    "name": "정령술사 · 정령정화",
+    "name": "정령정화",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_정령정화.png",
     "description": "정령을 희생하여 범위의 아군에게 해로운 효과를 적에게는 이로운 효과를 각각 제거합니다.",
@@ -53935,7 +54864,7 @@
   },
   {
     "id": "skill_class_serum_regeneration",
-    "name": "혈청형 · 재생성",
+    "name": "재생성",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_재생성.png",
     "description": "매초 최대 HP 2% 회복. 실제 피해 없이 10초 유지 시 3% 회복.",
@@ -54196,7 +55125,7 @@
   },
   {
     "id": "skill_class_serum_barrier",
-    "name": "혈청형 · 피의 결계",
+    "name": "피의 결계",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_피의 결계.png",
     "description": "자신을 따라다니는 5m 결계에서 4초간 매초 적 하나당 최대 HP 1%를 축적하고 만료 시 회복한다. 피해는 주지 않는다.",
@@ -54337,7 +55266,7 @@
   },
   {
     "id": "skill_class_serum_conversion",
-    "name": "혈청형 · 혈액전환",
+    "name": "혈액전환",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_혈액전환.png",
     "description": "최대 HP 10%를 소모하고 최대 HP 2%만큼 MP를 회복한다. 혈액 효율성 선택 시 HP 소모만 5%로 감소.",
@@ -54478,7 +55407,7 @@
   },
   {
     "id": "skill_class_serum_component",
-    "name": "혈청형 · 성분혈",
+    "name": "성분혈",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_성분혈.png",
     "description": "헌혈 회복 비율 50% → 100%.",
@@ -54618,7 +55547,7 @@
   },
   {
     "id": "skill_class_serum_endless_barrier",
-    "name": "혈청형 · 끝없는 피의 결계",
+    "name": "끝없는 피의 결계",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_끝없는 피의 결계.png",
     "description": "피의 결계 범위 +3m.",
@@ -54758,7 +55687,7 @@
   },
   {
     "id": "skill_class_serum_efficiency",
-    "name": "혈청형 · 혈액 효율성",
+    "name": "혈액 효율성",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_혈액 효율성.png",
     "description": "혈액전환 HP 소모 10% → 5%. MP 회복량 유지.",
@@ -54900,7 +55829,7 @@
   },
   {
     "id": "skill_class_serum_fast_drain",
-    "name": "혈청형 · 광속흡혈",
+    "name": "광속흡혈",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_광속흡혈.png",
     "description": "흡혈 시전시간 -0.7초.",
@@ -55040,7 +55969,7 @@
   },
   {
     "id": "skill_class_serum_drain_mania",
-    "name": "혈청형 · 흡혈광",
+    "name": "흡혈광",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_흡혈광.png",
     "description": "흡혈 재사용 대기시간 -2초.",
@@ -55180,7 +56109,7 @@
   },
   {
     "id": "skill_class_serum_mental_recovery",
-    "name": "혈청형 · 정신회복",
+    "name": "정신회복",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_정신회복.png",
     "description": "재생성 시 MP 5 회복. 무피해 10초 이상이면 MP 6 회복.",
@@ -55549,7 +56478,7 @@
   },
   {
     "id": "skill_class_keratin_shell",
-    "name": "각질형 · 돌연변이 껍질",
+    "name": "돌연변이 껍질",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_돌연변이 껍질.png",
     "description": "근접 직접 피해를 받을 때 각질 1스택(최대 100)을 쌓고 현재 스택만큼 고정 반사 피해. 10스택마다 방어력 +1, 공격속도 -3%. 전투 종료까지 유지.",
@@ -55913,7 +56842,7 @@
   },
   {
     "id": "skill_class_keratin_repulsive_shield",
-    "name": "각질형 · 역겨운 보호막",
+    "name": "역겨운 보호막",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_역겨운 보호막.png",
     "description": "최대 HP 10% 보호막을 3초간 부여한다. 적의 공격으로 소진되면 반경 4m 적에게 최대 HP 5% 물리 피해와 끈적이는 껍질조각을 3초간 부여한다. 만료·해제 시 폭발하지 않는다.",
@@ -56138,7 +57067,7 @@
   },
   {
     "id": "skill_class_keratin_shield_burst",
-    "name": "각질형 · 역겨운 보호막 파열",
+    "name": "역겨운 보호막 파열",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_역겨운 보호막.png",
     "description": "역겨운 보호막이 적의 공격으로 소진될 때만 실행하는 내부 반응.",
@@ -56486,7 +57415,7 @@
   },
   {
     "id": "skill_class_keratin_pity",
-    "name": "각질형 · 동정의 시선",
+    "name": "동정의 시선",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_동정의 시선.png",
     "description": "5초간 대상의 높은 공격 능력치(공격력 또는 마력) 30% 감소. MP 20/시전 1초/CD 15초/5m.",
@@ -56711,10 +57640,16 @@
   },
   {
     "id": "skill_class_soul_reaper_soul_and_body",
-    "name": "영혼수확자 · 육신과 영혼",
+    "name": "육신과 영혼",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_육신과 영혼.png",
     "description": "영혼수확자는 [육신상태]와 [영혼상태]를 오가며, 상태에 따라 스킬이 전환된다.",
+    "tuning": {
+      "atk": 50,
+      "range": 5,
+      "regen": 5,
+      "interval": 1
+    },
     "soulRole": "cycle",
     "slot": "passive",
     "cooldown": 0,
@@ -56800,7 +57735,7 @@
   },
   {
     "id": "skill_class_soul_reaper_black_assault",
-    "name": "영혼수확자 · 검은습격",
+    "name": "검은습격",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_검은습격.png",
     "description": "적을 기절시키며 근접 물리 피해를 입힌다. 피해/상태이상, 재사용-5, 시전-0.5, 물리 피해-공격력-130%, 기절-2",
@@ -57138,7 +58073,7 @@
   },
   {
     "id": "skill_class_soul_reaper_soul_breath",
-    "name": "영혼수확자 · 영혼갈취",
+    "name": "영혼갈취",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_영혼입김.png",
     "description": "적에게서 지속시간동안 생명의 기운을 갈취한다. 피해/회복/채널링, 재사용-0, 본인회복-매초-hp-3%, 채널링-3, 피해-매초-st-5,mp-5, 소모-0",
@@ -57509,7 +58444,7 @@
   },
   {
     "id": "skill_class_duke_immortality",
-    "name": "공작 · 불사",
+    "name": "불사",
     "className": "공작",
     "icon": "assets/images/skills/공작_불사.png",
     "description": "사망 후 10초를 기다려 시작 위치에서 HP·MP·ST 최대와 초기 BP로 반복 부활한다. 부활 대기 중에는 전투 지속 인원에서 제외하며, 살아 있는 공작은 정상적으로 전투를 지속한다.",
@@ -57549,7 +58484,7 @@
   },
   {
     "id": "skill_class_duke_unfair_damage",
-    "name": "공작 · 불공정한 피해",
+    "name": "불공정한 피해",
     "className": "공작",
     "icon": "assets/images/skills/공작_불공정한 피해.png",
     "description": "최대 HP 10%를 지불하고 주무기 사거리 적에게 공격력 200% 물리 피해.",
@@ -57690,7 +58625,7 @@
   },
   {
     "id": "skill_class_duke_bomb_necklace",
-    "name": "공작 · 폭탄목걸이",
+    "name": "폭탄목걸이",
     "className": "공작",
     "icon": "assets/images/skills/공작_폭탄목걸이.png",
     "description": "HP 10% 이하·ST 30·반경 4m 적이 있을 때 사용. 시전 완료 시 조건을 재확인해 공격력 300% 물리 광역 피해 후 강제 자살한다. BP·무적은 자살을 막지 못한다.",
@@ -57836,7 +58771,7 @@
   },
   {
     "id": "skill_class_duke_cursed_nail",
-    "name": "공작 · 저주받은 대못",
+    "name": "저주받은 대못",
     "className": "공작",
     "icon": "assets/images/skills/공작_저주받은 대못.png",
     "description": "주무기 사거리 적에게 6초간 대못을 심는다. 자신이 실제로 받은 HP/BP 피해의 30%를 고정 피해로 전달한다. HP 자원 비용은 제외하며 피해 재전달을 막는다.",
@@ -58061,7 +58996,7 @@
   },
   {
     "id": "skill_class_duke_rapid_revival",
-    "name": "공작 · 신속부활",
+    "name": "신속부활",
     "className": "공작",
     "icon": "assets/images/skills/공작_신속부활.png",
     "description": "사망 시 사용 가능하고 전투를 유지할 아군이 있으면 다음 부활 처리 틱에 즉시 복귀한다. 재사용 60초이며 사망 중에도 감소한다.",
@@ -58088,7 +59023,7 @@
   },
   {
     "id": "skill_class_duke_near_grave",
-    "name": "공작 · 가까운 무덤",
+    "name": "가까운 무덤",
     "className": "공작",
     "icon": "assets/images/skills/공작_가까운 무덤.png",
     "description": "사망 위치에서 부활한다.",
@@ -58228,7 +59163,7 @@
   },
   {
     "id": "skill_class_duke_anxious_wait",
-    "name": "공작 · 초조한 대기시간",
+    "name": "초조한 대기시간",
     "className": "공작",
     "icon": "assets/images/skills/공작_초조한 대기시간.png",
     "description": "불사 대기시간 10초 → 8초.",
@@ -58368,7 +59303,7 @@
   },
   {
     "id": "skill_class_duke_installment_revival",
-    "name": "공작 · 적립식 부활",
+    "name": "적립식 부활",
     "className": "공작",
     "icon": "assets/images/skills/공작_적립식 부활.png",
     "description": "불공정한 피해 완료 시 신속부활의 남은 쿨다운 1초 감소.",
@@ -58513,7 +59448,7 @@
   },
   {
     "id": "skill_class_duke_early_death",
-    "name": "공작 · 이른 죽음",
+    "name": "이른 죽음",
     "className": "공작",
     "icon": "assets/images/skills/공작_이른 죽음.png",
     "description": "폭탄목걸이 HP 조건 10% → 20% 이하.",
@@ -58653,7 +59588,7 @@
   },
   {
     "id": "skill_class_duke_rusty_nail",
-    "name": "공작 · 녹슨대못",
+    "name": "녹슨대못",
     "className": "공작",
     "icon": "assets/images/skills/공작_녹슨대못.png",
     "description": "대못을 심은 대상에게 6초 동안 매초 공격력 5% 물리 피해.",
@@ -59011,7 +59946,7 @@
   },
   {
     "id": "skill_class_duke_more_unfair",
-    "name": "공작 · 더욱 불공정한 피해",
+    "name": "더욱 불공정한 피해",
     "className": "공작",
     "icon": "assets/images/skills/공작_더욱 불공정한 피해.png",
     "description": "불공정한 피해 HP 비용 10% → 15%, 피해 계수 200% → 220%.",
@@ -59153,7 +60088,7 @@
   },
   {
     "id": "skill_class_knight_summon_horse",
-    "name": "기사 · 마법말소환",
+    "name": "마법말소환",
     "className": "기사",
     "icon": "assets/images/skills/기사_마법말소환.png",
     "description": "마법말을 소환한다.",
@@ -59521,7 +60456,7 @@
   },
   {
     "id": "skill_class_knight_pierce",
-    "name": "기사 · 궤뚫기",
+    "name": "궤뚫기",
     "className": "기사",
     "icon": "assets/images/skills/기사_궤뚫기.png",
     "description": "대상의 방어구를 궤뚫어 피해와 함께 방어력을 감소 시킨다.",
@@ -59860,7 +60795,7 @@
   },
   {
     "id": "skill_class_knight_spinning_slash",
-    "name": "기사 · 회전베기",
+    "name": "회전베기",
     "className": "기사",
     "icon": "assets/images/skills/기사_회전베기.png",
     "description": "주변적을 강력하게 2회 걸쳐 베어낸다.",
@@ -60245,7 +61180,7 @@
   },
   {
     "id": "skill_class_knight_stable",
-    "name": "기사 · 마구간",
+    "name": "마구간",
     "className": "기사",
     "icon": "assets/images/skills/기사_마구간.png",
     "description": "[마법말소환]의 재사용대기시간이 5초 감소",
@@ -60385,7 +61320,7 @@
   },
   {
     "id": "skill_class_knight_vulnerable",
-    "name": "기사 · 취약한 상태",
+    "name": "취약한 상태",
     "className": "기사",
     "icon": "assets/images/skills/기사_취약한 상태.png",
     "description": "[마법말]에서 하차한 상태에서 방어력이 10 증가",
@@ -60724,7 +61659,7 @@
   },
   {
     "id": "skill_class_knight_march",
-    "name": "기사 · 진군",
+    "name": "진군",
     "className": "기사",
     "icon": "assets/images/skills/기사_진군.png",
     "description": "[가속]사용시 주변 5m 이내 아군 1명에게 동시 적용",
@@ -61261,7 +62196,7 @@
   },
   {
     "id": "skill_class_knight_battlefield_ruler",
-    "name": "기사 · 전장의 지배자",
+    "name": "전장의 지배자",
     "className": "기사",
     "icon": "assets/images/skills/기사_전장의 지배자.png",
     "description": "[돌진]의 재사용 3초 감소, 넉백거리+2",
@@ -61401,7 +62336,7 @@
   },
   {
     "id": "skill_class_knight_prey",
-    "name": "기사 · 먹잇감",
+    "name": "먹잇감",
     "className": "기사",
     "icon": "assets/images/skills/기사_먹잇감.png",
     "description": "[궤뚫기] 디버프 대상이 이동속도가 50% 감소",
@@ -61740,7 +62675,7 @@
   },
   {
     "id": "skill_class_knight_spinning_wind",
-    "name": "기사 · 회전풍",
+    "name": "회전풍",
     "className": "기사",
     "icon": "assets/images/skills/기사_회전풍.png",
     "description": "[회전베기]의 범위+3",
@@ -61880,7 +62815,7 @@
   },
   {
     "id": "skill_class_mage_element_ice",
-    "name": "마법사 · 얼음 속성",
+    "name": "얼음 속성",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_얼음.png",
     "description": "방어력 +10. 자신의 피해 적중 시 2초 이동속도 -20%, 공격속도 -10%.",
@@ -62512,7 +63447,7 @@
   },
   {
     "id": "skill_class_mage_magnetic_field",
-    "name": "마법사 · 자기장",
+    "name": "자기장",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_자기장.png",
     "description": "[번개] 선택시 피해 복제효과 20% 증가, 제한 거리 증가 1m",
@@ -62653,7 +63588,7 @@
   },
   {
     "id": "skill_class_mage_explosive",
-    "name": "마법사 · 폭발성",
+    "name": "폭발성",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_폭발성.png",
     "description": "[마법폭발]의 범위 2, 데미지 20%, 소모mp 20% 증가",
@@ -62795,7 +63730,7 @@
   },
   {
     "id": "skill_class_mage_forbidden_ice",
-    "name": "마법사 · 금지된 원소-얼음",
+    "name": "금지된 원소-얼음",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_금지된 원소-얼음.png",
     "description": "[속성선택]에 [얼음]이 추가된다.",
@@ -62935,7 +63870,7 @@
   },
   {
     "id": "skill_class_mage_efficient_arrow",
-    "name": "마법사 · 효율화살",
+    "name": "효율화살",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_효율화살.png",
     "description": "[마법화살]의 mp소모 50% 감소",
@@ -63077,7 +64012,7 @@
   },
   {
     "id": "skill_class_mage_regenerative_barrier",
-    "name": "마법사 · 재생의 보호막",
+    "name": "재생의 보호막",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_재생의 보호막.png",
     "description": "[보호막] 사용 시 디버프 1개 제거, 보호막양의 50% hp 회복",
@@ -63531,7 +64466,7 @@
   },
   {
     "id": "skill_class_mage_numbing_strike",
-    "name": "마법사 · 얼얼한 강타",
+    "name": "얼얼한 강타",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_얼얼한 강타.png",
     "description": "[마법강타]의 재사용-2 감소, 피해 입은 대상 기절 2초",
@@ -63869,7 +64804,7 @@
   },
   {
     "id": "skill_class_sniper_falcon",
-    "name": "저격수 · 매소환",
+    "name": "매소환",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_매소환.png",
     "description": "대상에게 20초 동안 매를 붙여 3초마다 진행 중인 시전을 차단합니다.",
@@ -64113,7 +65048,7 @@
   },
   {
     "id": "skill_class_sniper_crossbow_expert",
-    "name": "저격수 · 석궁전문가",
+    "name": "석궁전문가",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_석궁전문가.png",
     "description": "석궁의 전문가가 된다. 석궁 장비 시 공격력 40 추가",
@@ -64336,7 +65271,7 @@
   },
   {
     "id": "skill_class_sniper_headshot",
-    "name": "저격수 · 헤드샷",
+    "name": "헤드샷",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_헤드샷.png",
     "description": "상대의 머리를 노려 강한 피해를 입힘. [저격]의 이동하지 않을 시 추가 피해 30%로 증가",
@@ -64476,7 +65411,7 @@
   },
   {
     "id": "skill_class_sniper_siege_expert",
-    "name": "저격수 · 공성전문가",
+    "name": "공성전문가",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_공성전문가.png",
     "description": "멀리 있는 대상을 더 강하게 공격함. [집중] 사용 시 적이 5m이상 거리에 있으면 공격력 20% 추가 적용",
@@ -64616,7 +65551,7 @@
   },
   {
     "id": "skill_class_sniper_falcon_friend",
-    "name": "저격수 · 매의친구",
+    "name": "매의친구",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_매의친구.png",
     "description": "[매소환]을 시전하고 재사용대기시간이 적용되지 않고 1번 더 시전할 수 있다.",
@@ -64756,7 +65691,7 @@
   },
   {
     "id": "skill_class_sniper_comfort",
-    "name": "저격수 · 편안한 상태",
+    "name": "편안한 상태",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_편안한 상태.png",
     "description": "[집중] 모드 시 매초 hp가 2%가 회복",
@@ -64896,7 +65831,7 @@
   },
   {
     "id": "skill_class_sniper_durability",
-    "name": "저격수 · 튼튼한 내구성",
+    "name": "튼튼한 내구성",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_튼튼한 내구성.png",
     "description": "hp500, 저항력 5 증가",
@@ -65203,7 +66138,7 @@
   },
   {
     "id": "skill_class_fire_undying_embers",
-    "name": "화염술사 · 꺼지지 않는 불씨",
+    "name": "꺼지지 않는 불씨",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_꺼지지 않는 불씨.png",
     "description": "[불꽃]의 지속시간 2초 증가",
@@ -65343,7 +66278,7 @@
   },
   {
     "id": "skill_class_fire_explosive_ignite",
-    "name": "화염술사 · 폭발점화",
+    "name": "폭발점화",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_폭발점화.png",
     "description": "[점화] 시전 시 주변 3m에 피해의 30%를 입힘",
@@ -65483,7 +66418,7 @@
   },
   {
     "id": "skill_class_fire_clarity",
-    "name": "화염술사 · 총명",
+    "name": "총명",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_총명.png",
     "description": "int 5증가, 침묵 면역",
@@ -65794,7 +66729,7 @@
   },
   {
     "id": "skill_class_fire_parent_lizards",
-    "name": "화염술사 · 엄마아빠 도마뱀",
+    "name": "엄마아빠 도마뱀",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_엄마아빠 도마뱀.png",
     "description": "[불꽃도마뱀] 시전 시 1회 복사 된다, mp 소모량이 3배가 된다.",
@@ -65936,7 +66871,7 @@
   },
   {
     "id": "skill_class_fire_quick_meditation",
-    "name": "화염술사 · 빠른 명상",
+    "name": "빠른 명상",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_빠른 명상.png",
     "description": "[명상]의 채널링 시간이 1초 감소, 회복량은 매초 13%를 회복",
@@ -66076,7 +67011,7 @@
   },
   {
     "id": "skill_class_fire_explosion_maniac",
-    "name": "화염술사 · 폭발광",
+    "name": "폭발광",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_폭발광.png",
     "description": "[드렁큰 올리지] 사용 후 즉시 재사용 대기시간에 구애받지 않고 1회 더 사용 가능",
@@ -66216,7 +67151,7 @@
   },
   {
     "id": "skill_class_assassin_quick_finish",
-    "name": "암살자 · 빠른 승부",
+    "name": "빠른 승부",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_빠른 승부.png",
     "description": "교전 시작 10초간 공격력 +50%, ST 비용 3배. 만료 후 은신으로 재준비해야 재발동.",
@@ -66449,7 +67384,7 @@
   },
   {
     "id": "skill_class_assassin_wound_poison",
-    "name": "암살자 · 상처독",
+    "name": "상처독",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_상처독.png",
     "description": "상대에게 상처독을 부여한다.",
@@ -66676,7 +67611,7 @@
   },
   {
     "id": "skill_class_assassin_stealth",
-    "name": "암살자 · 은신",
+    "name": "은신",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_은신.png",
     "description": "빠른 승부 만료 후 은신으로 재준비. 5초 후퇴·매초 ST 5 회복·이동속도 -20%. 단일 타겟 공격 회피, 광역·지속 피해는 받음.",
@@ -67120,7 +68055,7 @@
   },
   {
     "id": "skill_class_assassin_rune_blade_ultimate",
-    "name": "암살자 · 룬블레이드 · 궁극기",
+    "name": "룬블레이드 · 궁극기",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_룬블레이드.png",
     "description": "8초간 직접 공격을 현재 공격력만큼 최우선 고정 피해로 처리. 현행 단일 전투에서 1회 사용.",
@@ -67346,7 +68281,7 @@
   },
   {
     "id": "skill_class_assassin_quicker_finish",
-    "name": "암살자 · 더 신속한 승부",
+    "name": "더 신속한 승부",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_더 신속한 승부.png",
     "description": "[빠른승부]의 지속시간동안 공격속도가 30% 증가",
@@ -67685,7 +68620,7 @@
   },
   {
     "id": "skill_class_assassin_fear_of_execution",
-    "name": "암살자 · 집행에 대한 공포",
+    "name": "집행에 대한 공포",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_집행에 대한 공포.png",
     "description": "[사형선고]의 대상의 이동속도 30%, 공격속도 20% 감소",
@@ -68222,7 +69157,7 @@
   },
   {
     "id": "skill_class_assassin_far_sighted",
-    "name": "암살자 · 멀리보는 자",
+    "name": "멀리보는 자",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_멀리보는 자.png",
     "description": "[기습]의 사정거리+3, [기습] 대상에게 2초간 기절",
@@ -68560,7 +69495,7 @@
   },
   {
     "id": "skill_class_assassin_torn_poison",
-    "name": "암살자 · 찢어진독",
+    "name": "찢어진독",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_찢어진독.png",
     "description": "[상처독]이 지속시간동안 마력 20%를 감소",
@@ -68901,7 +69836,7 @@
   },
   {
     "id": "skill_class_assassin_quick_steps",
-    "name": "암살자 · 빠른발걸음",
+    "name": "빠른발걸음",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_빠른발걸음.png",
     "description": "기본 이동속도가 20% 증가",
@@ -69124,7 +70059,7 @@
   },
   {
     "id": "skill_class_assassin_moon_incarnation",
-    "name": "암살자 · 달의화신",
+    "name": "달의화신",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_달의화신.png",
     "description": "[룬블레이드] 지속시간이 2초 증가",
@@ -69264,7 +70199,7 @@
   },
   {
     "id": "skill_class_spirit_chaos_ultimate",
-    "name": "정령술사 · 정령혼란",
+    "name": "정령혼란",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_정령혼란.png",
     "description": "정령 3개체를 희생하여 광역 회복",
@@ -69411,7 +70346,7 @@
   },
   {
     "id": "skill_class_spirit_more_the_better",
-    "name": "정령술사 · 다다익선",
+    "name": "다다익선",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_다다익선.png",
     "description": "정령의 최대 유지치가 2 증가",
@@ -69554,7 +70489,7 @@
   },
   {
     "id": "skill_class_spirit_spirit_cycle",
-    "name": "정령술사 · 정령순환계",
+    "name": "정령순환계",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_정령순환계.png",
     "description": "정령의 추가 생성시간-2",
@@ -69696,7 +70631,7 @@
   },
   {
     "id": "skill_class_spirit_holy_sacrifice",
-    "name": "정령술사 · 거룩한희생",
+    "name": "거룩한희생",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_거룩한희생.png",
     "description": "[정령희생]의 정령 희생이 1증가 하지만, 범위+1, 계수-마력200%가 된다.",
@@ -69836,7 +70771,7 @@
   },
   {
     "id": "skill_class_spirit_spirit_king",
-    "name": "정령술사 · 정령의왕",
+    "name": "정령의왕",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_정령의왕.png",
     "description": "소환되어 있는 정령 1개체당 마력이 3% 증가",
@@ -70059,7 +70994,7 @@
   },
   {
     "id": "skill_class_spirit_unfair_purify",
-    "name": "정령술사 · 불공정한 정화",
+    "name": "불공정한 정화",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_불공정한 정화.png",
     "description": "[정령정화]시 적군은 2초간 침묵 시킴",
@@ -70397,7 +71332,7 @@
   },
   {
     "id": "skill_class_spirit_quick_command",
-    "name": "정령술사 · 빠른 명령",
+    "name": "빠른 명령",
     "className": "정령술사",
     "icon": "assets/images/skills/정령술사_빠른 명령.png",
     "description": "시전시간-0.8",
@@ -70620,11 +71555,11 @@
   },
   {
     "id": "skill_class_warlock_instant_cast",
-    "name": "흑마법사 · 광속시전",
+    "name": "광속시전",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_광속시전.png",
     "description": "흑마법사의 생명력을 담보로 빠른 시전을 행한다.",
-    "instantCastHpPerTenth": 10,
+    "instantCastHpPerTenth": 15,
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -70652,13 +71587,13 @@
   },
   {
     "id": "skill_class_warlock_lightning",
-    "name": "흑마법사 · 암흑 번개",
+    "name": "암흑 번개",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_암흑 번개.png",
     "description": "여러 대상에게 연계되는 피해를 입힘.",
     "slot": "active",
-    "cooldown": 6,
-    "castTime": 2,
+    "cooldown": 8,
+    "castTime": 3.5,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -70793,7 +71728,7 @@
   },
   {
     "id": "skill_class_warlock_dragon",
-    "name": "흑마법사 · 암흑용",
+    "name": "암흑용",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_암흑용.png",
     "description": "암흑의 용을 불러 적을 지속시간동안 괴롭힙니다.",
@@ -71134,7 +72069,7 @@
   },
   {
     "id": "skill_class_warlock_zone",
-    "name": "흑마법사 · 암흑지대",
+    "name": "암흑지대",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_암흑지대.png",
     "description": "암흑의 지대를 펼쳐 저항력을 감소 시킨다.",
@@ -71359,7 +72294,7 @@
   },
   {
     "id": "skill_class_warlock_collapse_ultimate",
-    "name": "흑마법사 · 암흑붕괴",
+    "name": "암흑붕괴",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_암흑붕괴.png",
     "description": "주변 적에게 강력한 암흑 피해를 입히고 입힌 피해만큼 hp 회복",
@@ -71615,7 +72550,7 @@
   },
   {
     "id": "skill_class_warlock_demonic_bite",
-    "name": "흑마법사 · 악마물기",
+    "name": "악마물기",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_악마물기.png",
     "description": "[암흑물기]의 회복량이 마력-50% 증가",
@@ -71755,7 +72690,7 @@
   },
   {
     "id": "skill_class_warlock_overwhelming",
-    "name": "흑마법사 · 압도적인 자",
+    "name": "압도적인 자",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_압도적인 자.png",
     "description": "[암흑용] 시전 중 받는 피해 15% 감소",
@@ -71895,7 +72830,7 @@
   },
   {
     "id": "skill_class_warlock_lightning_mage",
-    "name": "흑마법사 · 번개술사",
+    "name": "번개술사",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_번개술사.png",
     "description": "[암흑 번개]의 재사용-2 감소",
@@ -72035,7 +72970,7 @@
   },
   {
     "id": "skill_class_warlock_beneficial_zone",
-    "name": "흑마법사 · 이로운 지대",
+    "name": "이로운 지대",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_이로운 지대.png",
     "description": "[암흑지대] 에 방어력-10 감소 효과 추가",
@@ -72374,7 +73309,7 @@
   },
   {
     "id": "skill_class_warlock_thrift",
-    "name": "흑마법사 · 근검절약",
+    "name": "근검절약",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_근검절약.png",
     "description": "[광속시전]의 hp 소모량-8로 감소",
@@ -72514,7 +73449,7 @@
   },
   {
     "id": "skill_class_warlock_fallen_genius",
-    "name": "흑마법사 · 타락한 천재",
+    "name": "타락한 천재",
     "className": "흑마법사",
     "icon": "assets/images/skills/흑마법사_타락한 천재.png",
     "description": "hp-500, 방어력-5, 저항력-5 증가, 마력-5% 감소",
@@ -72989,7 +73924,7 @@
   },
   {
     "id": "skill_class_archer_critical",
-    "name": "궁사 · 치명타",
+    "name": "치명타",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_치명타.png",
     "description": "일반공격 5회 시 2배의 공격력으로 일반 공격을 가한다.",
@@ -73024,7 +73959,7 @@
   },
   {
     "id": "skill_class_archer_guard",
-    "name": "궁사 · 방벽설치",
+    "name": "방벽설치",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_방벽설치.png",
     "description": "내 피해를 3회 막아주는 방벽 감싼다.",
@@ -73249,7 +74184,7 @@
   },
   {
     "id": "skill_class_archer_push",
-    "name": "궁사 · 밀쳐내기",
+    "name": "밀쳐내기",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_밀쳐내기.png",
     "description": "근접한 적에게 피해를 입히고 밀어내고 느려지게 한다.",
@@ -73694,7 +74629,7 @@
   },
   {
     "id": "skill_class_archer_archery_ultimate",
-    "name": "궁사 · 궁도",
+    "name": "궁도",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_궁도.png",
     "description": "자신의 공속을 상승시키고 자신을 강화시킴",
@@ -74118,7 +75053,7 @@
   },
   {
     "id": "skill_class_archer_deadly_man",
-    "name": "궁사 · 치명적인 남자",
+    "name": "치명적인 남자",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_치명적인 남자.png",
     "description": "[치명타]의 발동 조건이 4회로 감소",
@@ -74258,7 +75193,7 @@
   },
   {
     "id": "skill_class_archer_bow_mastery",
-    "name": "궁사 · 궁술",
+    "name": "궁술",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_궁술.png",
     "description": "활을 무기로 사용시 공격력+50",
@@ -74481,7 +75416,7 @@
   },
   {
     "id": "skill_class_archer_quadruple_shot",
-    "name": "궁사 · 쿼드로플샷",
+    "name": "쿼드로플샷",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_쿼드로플샷.png",
     "description": "[멀티샷]의 대상1체 추가된다. 공격력+10%",
@@ -74706,7 +75641,7 @@
   },
   {
     "id": "skill_class_archer_endurance",
-    "name": "궁사 · 지구력",
+    "name": "지구력",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_지구력.png",
     "description": "[방벽]의 hp+300, 자신의hp+300",
@@ -74931,7 +75866,7 @@
   },
   {
     "id": "skill_class_archer_sharp_shot",
-    "name": "궁사 · 날카로운 사격",
+    "name": "날카로운 사격",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_날카로운 사격.png",
     "description": "[강한사격] 시 상대의 방어력을 15 무시 합니다.",
@@ -75071,7 +76006,7 @@
   },
   {
     "id": "skill_class_archer_concentration",
-    "name": "궁사 · 집중력",
+    "name": "집중력",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_집중력.png",
     "description": "[강한사격]이 시전시간이 +1초 늘어납니다. 공격력이 30% 증가",
@@ -75211,7 +76146,7 @@
   },
   {
     "id": "skill_class_priest_explosion",
-    "name": "성직자 · 신성폭발",
+    "name": "신성폭발",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_신성폭발.png",
     "description": "시전시간-1.5초, 범위 10m, 공격력 계수- 마력 20%, 아군에게는 치유를 적군에게는 피해를 입힘.",
@@ -75466,7 +76401,7 @@
   },
   {
     "id": "skill_class_priest_revival_ultimate",
-    "name": "성직자 · 부활",
+    "name": "부활",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_부활.png",
     "description": "아군을 부활시킨다.",
@@ -75613,7 +76548,7 @@
   },
   {
     "id": "skill_class_priest_quick_blessing",
-    "name": "성직자 · 빠른축복",
+    "name": "빠른축복",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_빠른축복.png",
     "description": "[축복] 시전시간-0 으로 고정, [축복]의 소모mp-5 증가",
@@ -75753,7 +76688,7 @@
   },
   {
     "id": "skill_class_priest_descent",
-    "name": "성직자 · 강림",
+    "name": "강림",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_강림.png",
     "description": "[부활]을 받은 아군에게 6초간 무적 부여",
@@ -75893,7 +76828,7 @@
   },
   {
     "id": "skill_class_priest_gentleness",
-    "name": "성직자 · 온화함",
+    "name": "온화함",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_온화함.png",
     "description": "[감응]의 체력 회복량이 10%로 증가",
@@ -76033,7 +76968,7 @@
   },
   {
     "id": "skill_class_priest_quick_smite",
-    "name": "성직자 · 신속강타",
+    "name": "신속강타",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_신속강타.png",
     "description": "[신성강타]의 시전시간-2초로 감소",
@@ -76173,7 +77108,7 @@
   },
   {
     "id": "skill_class_priest_inner_barrier",
-    "name": "성직자 · 내면의 보호막",
+    "name": "내면의 보호막",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_내면의 보호막.png",
     "description": "[신성보호막]이 파괴 되면(공격을 받아), 50% 효율의 보호막 재생성",
@@ -76313,7 +77248,7 @@
   },
   {
     "id": "skill_class_priest_return",
-    "name": "성직자 · 환원",
+    "name": "환원",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_환원.png",
     "description": "[축복]이 만료되면 소모된 mp 반환",
@@ -76453,7 +77388,7 @@
   },
   {
     "id": "skill_class_medic_veteran",
-    "name": "의무병 · 역전용사",
+    "name": "역전용사",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_역전용사.png",
     "description": "각종 피해를 입었을 시 강력한 저항력을 가집니다.",
@@ -76885,7 +77820,7 @@
   },
   {
     "id": "skill_class_medic_stimulant",
-    "name": "의무병 · 각성제",
+    "name": "각성제",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_각성제.png",
     "description": "전투불능인 아군을 6초간 움직이게 합니다.",
@@ -77031,7 +77966,7 @@
   },
   {
     "id": "skill_class_medic_evacuation_ultimate",
-    "name": "의무병 · 응급후송",
+    "name": "응급후송",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_응급후송.png",
     "description": "아군의 체력이 10% 미만으로 떨어지면 즉시 아군을 최후방으로 보내고 체력을 회복시킨다.",
@@ -77279,7 +78214,7 @@
   },
   {
     "id": "skill_class_medic_battlefield_feet",
-    "name": "의무병 · 전장의 발",
+    "name": "전장의 발",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_전장의 발.png",
     "description": "이동속도-20% 증가",
@@ -77502,7 +78437,7 @@
   },
   {
     "id": "skill_class_medic_overprescription",
-    "name": "의무병 · 과다처방",
+    "name": "과다처방",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_과다처방.png",
     "description": "[과다투약 금지]의 지속시간 3초 감소",
@@ -77642,7 +78577,7 @@
   },
   {
     "id": "skill_class_medic_medical_agreement",
-    "name": "의무병 · 의무협약",
+    "name": "의무협약",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_의무협약.png",
     "description": "[응급처치] 시 받는 피해 15% 감소",
@@ -77782,7 +78717,7 @@
   },
   {
     "id": "skill_class_medic_zombie",
-    "name": "의무병 · 좀비",
+    "name": "좀비",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_좀비.png",
     "description": "[각성제] 지속시간 동안 공격속도-20% 증가, 시전시간-20% 감소",
@@ -77922,7 +78857,7 @@
   },
   {
     "id": "skill_class_medic_veteran_counter",
-    "name": "의무병 · 역전용사의 역습",
+    "name": "역전용사의 역습",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_역전용사의 역습.png",
     "description": "[역전용사] 발동 시 공격력-20% 증가",
@@ -78261,7 +79196,7 @@
   },
   {
     "id": "skill_class_medic_additional_healing",
-    "name": "의무병 · 부가치유",
+    "name": "부가치유",
     "className": "의무병",
     "icon": "assets/images/skills/의무병_부가치유.png",
     "description": "[집중치료] 시 회복이 발동 될때 마다 질병, 독, 출혈 중 1개를 제거",
@@ -78605,7 +79540,7 @@
   },
   {
     "id": "skill_class_paladin_punishment",
-    "name": "성기사 · 징벌대상",
+    "name": "징벌대상",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_징벌대상.png",
     "description": "신성한 이름으로 격퇴한다.",
@@ -78640,7 +79575,7 @@
   },
   {
     "id": "skill_class_paladin_judgement_sword",
-    "name": "성기사 · 심판의검",
+    "name": "심판의검",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_심판의검.png",
     "description": "신성한 검을 내려 타격한다.",
@@ -78978,7 +79913,7 @@
   },
   {
     "id": "skill_class_paladin_stigmata",
-    "name": "성기사 · 성흔",
+    "name": "성흔",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_성흔.png",
     "description": "나에게 성흔 내려 내가 입는 피해의 20%를 [징벌대상]에게 전이시킴",
@@ -79203,7 +80138,7 @@
   },
   {
     "id": "skill_class_paladin_magic_guardian",
-    "name": "성기사 · 마법수호자",
+    "name": "마법수호자",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_마법수호자.png",
     "description": "방패를 올려 주문을 방어한다.",
@@ -79626,7 +80561,7 @@
   },
   {
     "id": "skill_class_paladin_flash",
-    "name": "성기사 · 빛의 섬광",
+    "name": "빛의 섬광",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_빛의 섬광.png",
     "description": "주변에 빛을 방출하여 실명시키고 피해를 입힘",
@@ -79965,7 +80900,7 @@
   },
   {
     "id": "skill_class_paladin_divine_protection_ultimate",
-    "name": "성기사 · 신의 가호",
+    "name": "신의 가호",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_신의 가호.png",
     "description": "신의 가호를 받아 아군의 받는 피해를 감소시킨다.",
@@ -80389,7 +81324,7 @@
   },
   {
     "id": "skill_class_paladin_alone",
-    "name": "성기사 · 나홀로 외로이",
+    "name": "나홀로 외로이",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_나홀로 외로이.png",
     "description": "[성흔]이 내가 받는 치유의 효과의 20%도 [징벌대상]에게 피해를 입힌다.",
@@ -80529,7 +81464,7 @@
   },
   {
     "id": "skill_class_paladin_faith",
-    "name": "성기사 · 신앙심",
+    "name": "신앙심",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_신앙심.png",
     "description": "성기사의 방어력-5% 감소 시키고, 저항력-15% 증가",
@@ -80836,7 +81771,7 @@
   },
   {
     "id": "skill_class_paladin_scripture",
-    "name": "성기사 · 성경구독",
+    "name": "성경구독",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_성경구독.png",
     "description": "일반 공격 시 mp-1 회복",
@@ -80976,7 +81911,7 @@
   },
   {
     "id": "skill_class_paladin_dim_light",
-    "name": "성기사 · 희미한 빛",
+    "name": "희미한 빛",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_희미한 빛.png",
     "description": "[빛의 섬광]의 범위-3 증가, 공격력-20%로 감소",
@@ -81116,7 +82051,7 @@
   },
   {
     "id": "skill_class_paladin_holy_judgement",
-    "name": "성기사 · 신성한 심판",
+    "name": "신성한 심판",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_신성한 심판.png",
     "description": "[징벌대상]에게 주는 마법 피해 20% 증가",
@@ -81256,7 +82191,7 @@
   },
   {
     "id": "skill_class_paladin_reflected_light",
-    "name": "성기사 · 반사광",
+    "name": "반사광",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_반사광.png",
     "description": "[마법수호자]로 방어한 1회의 마법 공격을 반사한다.(그대로 돌려줌)",
@@ -87762,7 +88697,7 @@
   },
   {
     "id": "skill_class_magic_hunter_weakness",
-    "name": "마법사냥꾼 · 마법쇠약",
+    "name": "마법쇠약",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_마법쇠약.png",
     "description": "5m 적의 마력을 5초간 50% 감소. ST 15, 시전 0.5초, 재사용 15초.",
@@ -87987,7 +88922,7 @@
   },
   {
     "id": "skill_class_magic_hunter_mental_breakdown",
-    "name": "마법사냥꾼 · 정신붕괴",
+    "name": "정신붕괴",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_정신붕괴.png",
     "description": "자신의 마법쇠약이 유지되는 동안 대상의 시전시간을 두 배로 늘립니다. 선택한 경우에만 적용됩니다.",
@@ -88326,7 +89261,7 @@
   },
   {
     "id": "skill_class_magic_hunter_trivial_magic",
-    "name": "마법사냥꾼 · 하찮은 마력",
+    "name": "하찮은 마력",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_하찮은 마력.png",
     "description": "기본 공격 적중 시 대상 MP 5 감소. 대상 마력이 자신보다 높으면 5초 방어력 -10, 중첩 없이 갱신.",
@@ -88674,7 +89609,7 @@
   },
   {
     "id": "skill_class_magic_hunter_depletion",
-    "name": "마법사냥꾼 · 마력고갈",
+    "name": "마력고갈",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_마력고갈.png",
     "description": "대상 MP 10 감소 후 공격력 130% 물리 피해. 이번 감소로 MP가 양수에서 0이 된 경우에만 피해 30% 증가. 원래 MP 0이면 추가 증가 없음.",
@@ -88931,7 +89866,7 @@
   },
   {
     "id": "skill_class_magic_hunter_shattering_throw",
-    "name": "마법사냥꾼 · 분쇄의 투척",
+    "name": "분쇄의 투척",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_분쇄의 투척.png",
     "description": "공격력 40% 물리 피해 후 대상의 BP와 시간제 보호막 전체 제거.",
@@ -89074,7 +90009,7 @@
   },
   {
     "id": "skill_class_magic_hunter_triple_hop",
-    "name": "마법사냥꾼 · 3단 뛰기",
+    "name": "3단 뛰기",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_3단 뛰기.png",
     "description": "단계마다 ST 1을 소모하여 대상 방향으로 최대 3m씩 세 번 도약. 단계 사이 0.5초, 완주 후 재사용 15초.",
@@ -89550,7 +90485,7 @@
   },
   {
     "id": "skill_class_magic_hunter_magic_mirror",
-    "name": "마법사냥꾼 · 마법거울",
+    "name": "마법거울",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_마법거울.png",
     "description": "5m 이내에 반경 5m 거울을 6초 설치. 범위 안 적이 시전을 완료하는 MP 소모 스킬을 자신에게 되돌림. 자기 대상·기본 공격·발동·재반사 제외. 전투 30초 이후 1회.",
@@ -89692,7 +90627,7 @@
   },
   {
     "id": "skill_class_magic_hunter_dukes_guard",
-    "name": "마법사냥꾼 · 공작대",
+    "name": "공작대",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_공작대.png",
     "description": "기본 사거리 1m 이하 양손 무기 장착 시 저항력 +20. 중복 장착해도 한 번 적용.",
@@ -89915,7 +90850,7 @@
   },
   {
     "id": "skill_class_magic_hunter_diffuse_reflection",
-    "name": "마법사냥꾼 · 난반사",
+    "name": "난반사",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_난반사.png",
     "description": "마법거울 설치 시 해당 범위 적의 마력을 6초간 30% 증가.",
@@ -90254,7 +91189,7 @@
   },
   {
     "id": "skill_class_magic_hunter_crushing_step",
-    "name": "마법사냥꾼 · 발걸음 분쇄",
+    "name": "발걸음 분쇄",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_발걸음 분쇄.png",
     "description": "분쇄의 투척 대상에게 3초간 속박 추가.",
@@ -90592,7 +91527,7 @@
   },
   {
     "id": "skill_class_magic_hunter_resource_exhaustion",
-    "name": "마법사냥꾼 · 자원의 고갈",
+    "name": "자원의 고갈",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_자원의 고갈.png",
     "description": "하찮은 마력의 MP 감소 5→7, 마력고갈의 MP 감소 10→15.",
@@ -90733,7 +91668,7 @@
   },
   {
     "id": "skill_class_magic_hunter_resource_recycling",
-    "name": "마법사냥꾼 · 자원재사용",
+    "name": "자원재사용",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_자원재사용.png",
     "description": "ST가 최대치 미만이면 매초 MP 10을 지불하여 ST 10 회복. MP가 부족하면 발동하지 않음.",
@@ -90765,7 +91700,7 @@
   },
   {
     "id": "skill_class_disease_severe_weakness",
-    "name": "질병형 · 숟가락 들 힘도 없는 쇠약함",
+    "name": "숟가락 들 힘도 없는 쇠약함",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_숟가락 들 힘도 없는 쇠약함.png",
     "description": "자신의 쇠약의 질병이 유지되는 동안 대상 공격력 30% 감소. 선택 시에만 적용.",
@@ -91104,7 +92039,7 @@
   },
   {
     "id": "skill_class_disease_invisible_disease",
-    "name": "질병형 · 티나지 않는 질병",
+    "name": "티나지 않는 질병",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_티나지 않는 질병.png",
     "description": "기본 공격 시 10초간 매초 마력 5% 마법 피해. 실제 피해 전부를 자신의 HP로 흡수. 중첩 없이 갱신.",
@@ -91357,7 +92292,7 @@
   },
   {
     "id": "skill_class_disease_incurable_ultimate",
-    "name": "질병형 · 불치병",
+    "name": "불치병",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_불치병.png",
     "description": "비용 없음/시전 1초. 자신 주변 6m 적에게 무기한 불치병. 매초 마력 10% 마법+10% 물리 피해. 해제 가능. 전투 30초 이후 1회.",
@@ -91605,7 +92540,7 @@
   },
   {
     "id": "skill_class_disease_psychic_virus",
-    "name": "질병형 · 정신파 바이러스",
+    "name": "정신파 바이러스",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_정신파 바이러스.png",
     "description": "바이러스가 매초 대상 MP를 최대 1 흡수.",
@@ -91745,7 +92680,7 @@
   },
   {
     "id": "skill_class_disease_healing_disease",
-    "name": "질병형 · 회복의 질병",
+    "name": "회복의 질병",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_회복의 질병.png",
     "description": "고통증폭의 실제 피해 10%만큼 자신의 HP 회복.",
@@ -91885,7 +92820,7 @@
   },
   {
     "id": "skill_class_disease_relapse",
-    "name": "질병형 · 재발병",
+    "name": "재발병",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_재발병.png",
     "description": "불치병 대상에게 자신이 부여한 질병 디버프의 남은 지속시간을 초기 지속시간으로 복원.",
@@ -92025,7 +92960,7 @@
   },
   {
     "id": "skill_class_disease_visible_disease",
-    "name": "질병형 · 조금 티나는 질병",
+    "name": "조금 티나는 질병",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_조금 티나는 질병.png",
     "description": "티나지 않는 질병의 피해 두 배.",
@@ -92165,7 +93100,7 @@
   },
   {
     "id": "skill_class_disease_already_happened",
-    "name": "질병형 · 이미 벌어진 일",
+    "name": "이미 벌어진 일",
     "className": "질병형",
     "icon": "assets/images/skills/질병형_이미 벌어진 일.png",
     "description": "벌어지는 상처의 시전시간을 1초로 감소(3초→1초).",
@@ -92305,7 +93240,7 @@
   },
   {
     "id": "skill_class_keratin_swamp",
-    "name": "각질형 · 늪지대",
+    "name": "늪지대",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_늪지대.png",
     "description": "5m 이내에 반경 4m 늪을 10초 생성. 내부 적 이동속도 -40%·공격속도 -10%·시전시간 +10%.",
@@ -92465,7 +93400,7 @@
   },
   {
     "id": "skill_class_keratin_spikes",
-    "name": "각질형 · 돌연변이 스파이크",
+    "name": "돌연변이 스파이크",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_돌연변이 스파이크.png",
     "description": "돌연변이 껍질의 물리 반사 피해를 스택의 두 배로 증가.",
@@ -92605,7 +93540,7 @@
   },
   {
     "id": "skill_class_keratin_gas",
-    "name": "각질형 · 역겨운 가스",
+    "name": "역겨운 가스",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_역겨운 가스.png",
     "description": "주변 2m 적에게 매초 공격력 30% 마법 피해. 활성 중 적 유무와 관계없이 매초 HP 10 소모. 중복 활성 불가. HP 10 미만이면 종료, 정확히 10이면 소모로 사망할 수 있음.",
@@ -92748,7 +93683,7 @@
   },
   {
     "id": "skill_class_keratin_metamorphosis_ultimate",
-    "name": "각질형 · 변태",
+    "name": "변태",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_변태.png",
     "description": "즉시/비용 없음/10초 채널. 매초 최대 HP 6% 회복. 채널 중 외부 피해·회복의 대상 지정 차단. 자신의 회복은 허용. 전투 30초 이후 1회.",
@@ -93089,7 +94024,7 @@
   },
   {
     "id": "skill_class_keratin_excess_shell",
-    "name": "각질형 · 역겁의 껍질",
+    "name": "역겁의 껍질",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_역겁의 껍질.png",
     "description": "[돌연변이 껍질]의 스택 최대치-50 증가",
@@ -93229,7 +94164,7 @@
   },
   {
     "id": "skill_class_keratin_self_burst",
-    "name": "각질형 · 스스로 터지는 보호막",
+    "name": "스스로 터지는 보호막",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_스스로 터지는 보호막.png",
     "description": "[역겨운 보호막]이 조건부 공격이 아닌 지속시간이 만료되어 해제되도 디버프와 피해를 입힌다.",
@@ -93369,7 +94304,7 @@
   },
   {
     "id": "skill_class_keratin_fall_into_swamp",
-    "name": "각질형 · 늪에 빠지다",
+    "name": "늪에 빠지다",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_늪에 빠지다.png",
     "description": "[늪지대]에 들어올 시 2초간 속박",
@@ -93707,7 +94642,7 @@
   },
   {
     "id": "skill_class_keratin_noxious_gas",
-    "name": "각질형 · 지독한 가스냄새",
+    "name": "지독한 가스냄새",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_지독한 가스냄새.png",
     "description": "[역겨운 가스]의 피해량-20%로 감소, 범위-4로 증가",
@@ -93847,7 +94782,7 @@
   },
   {
     "id": "skill_class_keratin_trained_shell",
-    "name": "각질형 · 단련되어있는 껍질",
+    "name": "단련되어있는 껍질",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_단련되어있는 껍질.png",
     "description": "[돌연변이 껍질]이 30스택 주어진 상태로 전투 돌입",
@@ -93987,7 +94922,7 @@
   },
   {
     "id": "skill_class_jester_no_defense",
-    "name": "광대 · 방어도금지",
+    "name": "방어도금지",
     "className": "광대",
     "icon": "assets/images/skills/광대_방어도금지.png",
     "description": "[공격금지]의 대상의 방어력-10, 저항력-5 감소",
@@ -94334,7 +95269,7 @@
   },
   {
     "id": "skill_class_jester_sheep_ranch",
-    "name": "광대 · 양떼목장",
+    "name": "양떼목장",
     "className": "광대",
     "icon": "assets/images/skills/광대_양떼목장.png",
     "description": "[양치기소년]의 범위-7로 증가",
@@ -94474,7 +95409,7 @@
   },
   {
     "id": "skill_class_jester_frugality",
-    "name": "광대 · 절약정신",
+    "name": "절약정신",
     "className": "광대",
     "icon": "assets/images/skills/광대_절약정신.png",
     "description": "모든 스킬의 소모mp-3 감소",
@@ -94620,7 +95555,7 @@
   },
   {
     "id": "skill_class_jester_number_prank",
-    "name": "광대 · 숫자 장난",
+    "name": "숫자 장난",
     "className": "광대",
     "icon": "assets/images/skills/광대_숫자 장난.png",
     "description": "적군에게 숫자장난을 쳐 해당 대상에게 치유되는 치유량을 피해량으로 전환시켜 버린다.",
@@ -94845,7 +95780,7 @@
   },
   {
     "id": "skill_class_jester_endless_number_prank",
-    "name": "광대 · 끝나지 않는 숫자 장난",
+    "name": "끝나지 않는 숫자 장난",
     "className": "광대",
     "icon": "assets/images/skills/광대_끝나지 않는 숫자 장난.png",
     "description": "[숫자 장난]의 지속시간 1초 증가",
@@ -94985,7 +95920,7 @@
   },
   {
     "id": "skill_class_jester_strong_clones",
-    "name": "광대 · 만만하지 않은 분신",
+    "name": "만만하지 않은 분신",
     "className": "광대",
     "icon": "assets/images/skills/광대_만만하지 않은 분신.png",
     "description": "[분신]의 능력치가 본체의 15%가 된다.",
@@ -95125,7 +96060,7 @@
   },
   {
     "id": "skill_class_jester_heavy_prank",
-    "name": "광대 · 무거운 장난",
+    "name": "무거운 장난",
     "className": "광대",
     "icon": "assets/images/skills/광대_무거운 장난.png",
     "description": "[가벼운 장난] 시 피해량-30% 증가(평타 공격 피해량 증가)",
@@ -95265,7 +96200,7 @@
   },
   {
     "id": "skill_class_cheer_shout",
-    "name": "응원가 · 기합",
+    "name": "기합",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_기합.png",
     "description": "주변 아군의 st를 회복한다.",
@@ -95406,7 +96341,7 @@
   },
   {
     "id": "skill_class_cheer_real_freedom",
-    "name": "응원가 · 진짜 날뛰기",
+    "name": "진짜 날뛰기",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_진짜 날뛰기.png",
     "description": "[자 날뛰어봐]의 대상의 이동속도-30% 증가",
@@ -95745,7 +96680,7 @@
   },
   {
     "id": "skill_class_cheer_encourage_myself",
-    "name": "응원가 · 나도 힘낼게",
+    "name": "나도 힘낼게",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_나도 힘낼게.png",
     "description": "[모두 힘내]의 대상이 마력-15% 증가",
@@ -96084,7 +97019,7 @@
   },
   {
     "id": "skill_class_cheer_efficient_heal",
-    "name": "응원가 · 알짜 회복",
+    "name": "알짜 회복",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_알짜 회복.png",
     "description": "[모두 힘내]의 hp회복량 2배 증가",
@@ -96224,7 +97159,7 @@
   },
   {
     "id": "skill_class_cheer_positive_energy",
-    "name": "응원가 · 끝없는 긍정의 에너지",
+    "name": "끝없는 긍정의 에너지",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_끝없는 긍정의 에너지.png",
     "description": "응원가의 체력은 끝이 없다. 실제 ST 100 소비마다 누적값을 0으로 초기화하고 최대 ST +5/최대 HP +25, ST 100과 최대 HP 5% 회복.",
@@ -96467,7 +97402,7 @@
   },
   {
     "id": "skill_class_cheer_allies_only_ultimate",
-    "name": "응원가 · 아군만 응원하기",
+    "name": "아군만 응원하기",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_아군만 응원하기.png",
     "description": "큰 소리를 내어 아군은 보호막을 적의 시전은 방해하고 침묵을 시키는 광역 방해를 함. 비용 없음/즉시/10m, 최대 HP 15% 보호막 8초·적 시전 차단/침묵 3초.",
@@ -96890,7 +97825,7 @@
   },
   {
     "id": "skill_class_cheer_innate_extrovert",
-    "name": "응원가 · 선천적 외향인",
+    "name": "선천적 외향인",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_선천적 외향인.png",
     "description": "[끝없는 긍정의 에너지]가 5 쌓인채 시작",
@@ -97030,7 +97965,7 @@
   },
   {
     "id": "skill_class_cheer_wholehearted_cheer",
-    "name": "응원가 · 혼신의 응원",
+    "name": "혼신의 응원",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_혼신의 응원.png",
     "description": "[정열의 응원]의 대상의 공격속도-20% 증가, [정열의 응원] 소모st-20 증가(총50)",
@@ -97371,7 +98306,7 @@
   },
   {
     "id": "skill_class_cheer_rest_too",
-    "name": "응원가 · 본인도 쉬기",
+    "name": "본인도 쉬기",
     "className": "응원가",
     "icon": "assets/images/skills/응원가_본인도 쉬기.png",
     "description": "[끝없는 긍정의 에너지]로 st가 회복되는 양이 2배로 증가(200, 잉여 회복량은 따지지 않음)",
@@ -97511,7 +98446,7 @@
   },
   {
     "id": "skill_class_fiend_destruction",
-    "name": "마귀 · 파괴본능",
+    "name": "파괴본능",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_파괴본능.png",
     "description": "스킬이 다수의 대상을 공격하면 피해량이 증가한다. 대상 하나당 피해량 3% 증가. 연쇄폭파는 폭발마다 별도 계산하며 메테오는 30% 보정.",
@@ -97745,7 +98680,7 @@
   },
   {
     "id": "skill_class_fiend_chain_blast",
-    "name": "마귀 · 연쇄폭파",
+    "name": "연쇄폭파",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_연쇄폭파.png",
     "description": "대상을 지정하고 주변에 폭파를 전이하여 피해를 입힌다.",
@@ -97886,7 +98821,7 @@
   },
   {
     "id": "skill_class_fiend_gravity",
-    "name": "마귀 · 중력장",
+    "name": "중력장",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_중력장.png",
     "description": "범위의 적들의 개체를 한 지점으로 모으고 느리게 한다.",
@@ -98140,7 +99075,7 @@
   },
   {
     "id": "skill_class_fiend_small_meteor",
-    "name": "마귀 · 작은운석",
+    "name": "작은운석",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_작은운석.png",
     "description": "작은 운석을 즉시 시전하여 적 1체와 주변을 타격한다. 짧게 기절 시킨다.",
@@ -98478,7 +99413,7 @@
   },
   {
     "id": "skill_class_fiend_meteor_ultimate",
-    "name": "마귀 · 메테오",
+    "name": "메테오",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_메테오.png",
     "description": "지속시간동안 운석을 소환하여 모든 적들에게 운석 피해를 입히고 짧게 기절시킨다.",
@@ -98816,7 +99751,7 @@
   },
   {
     "id": "skill_class_fiend_hellfire",
-    "name": "마귀 · 지옥불 대지",
+    "name": "지옥불 대지",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_지옥불 대지.png",
     "description": "[아마겟돈] 시전 후 해당 범위에 2초간 매초-마력-30%의 피해를 입히는 지옥불 대지를 설치",
@@ -99071,7 +100006,7 @@
   },
   {
     "id": "skill_class_fiend_apocalypse",
-    "name": "마귀 · 대운석 종말",
+    "name": "대운석 종말",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_대운석 종말.png",
     "description": "[메테오]의 운석 소환이 1회 추가된다. 채널링은 10초로 고정하고 2초당 한번씩 운석을 발사",
@@ -99211,7 +100146,7 @@
   },
   {
     "id": "skill_class_fiend_collector",
-    "name": "마귀 · 운석수집가",
+    "name": "운석수집가",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_운석수집가.png",
     "description": "[작은운석],[메테오]의 피해가-10% 증가",
@@ -99352,7 +100287,7 @@
   },
   {
     "id": "skill_class_fiend_gravity_return",
-    "name": "마귀 · 중력회귀",
+    "name": "중력회귀",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_중력회귀.png",
     "description": "[중력장]의 이동속도 감소 효과는 없어지지만 중심부를 이탈한 적이 중심부를 5m 벗어나면(범위) 다시 한번 적을 끌어 당긴다.",
@@ -99492,7 +100427,7 @@
   },
   {
     "id": "skill_class_fiend_timid",
-    "name": "마귀 · 소심한 파괴자",
+    "name": "소심한 파괴자",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_소심한 파괴자.png",
     "description": "[파괴본능]의 인식 대상수 1당 mp-1 회복",
@@ -99632,7 +100567,7 @@
   },
   {
     "id": "skill_class_fiend_blast_maniac",
-    "name": "마귀 · 폭파광",
+    "name": "폭파광",
     "className": "마귀",
     "icon": "assets/images/skills/마귀_폭파광.png",
     "description": "[연쇄폭파]의 범위-4로 증가",
@@ -99772,7 +100707,7 @@
   },
   {
     "id": "skill_class_scholar_great_strength_ultimate",
-    "name": "학자 · 괴력 강화",
+    "name": "괴력 강화",
     "className": "학자",
     "icon": "assets/images/skills/학자_괴력 강화.png",
     "description": "자신을 해방시켜 지속시간동안 주변의 적을 강하게 공격할 수 있는 괴력상태가 된다.",
@@ -100009,7 +100944,7 @@
   },
   {
     "id": "skill_class_scholar_muscle_pig",
-    "name": "학자 · 근육돼지",
+    "name": "근육돼지",
     "className": "학자",
     "icon": "assets/images/skills/학자_근육돼지.png",
     "description": "공격속도-20%,이동속도-10% 감소, 마력-10%, 방어력-10 증가",
@@ -100486,7 +101421,7 @@
   },
   {
     "id": "skill_class_scholar_slight_magic",
-    "name": "학자 · 미량의 마법",
+    "name": "미량의 마법",
     "className": "학자",
     "icon": "assets/images/skills/학자_미량의 마법.png",
     "description": "[가짜보호막] 시전 시 증가한 hp-30%만큼의 bp도 회복",
@@ -100741,7 +101676,7 @@
   },
   {
     "id": "skill_class_scholar_distant_smite",
-    "name": "학자 · 먼강타",
+    "name": "먼강타",
     "className": "학자",
     "icon": "assets/images/skills/학자_먼강타.png",
     "description": "[가짜마법강타]의 사정거리-5로 증가",
@@ -100881,7 +101816,7 @@
   },
   {
     "id": "skill_class_scholar_numbing_echo",
-    "name": "학자 · 얼얼한 울림",
+    "name": "얼얼한 울림",
     "className": "학자",
     "icon": "assets/images/skills/학자_얼얼한 울림.png",
     "description": "[가짜마법폭발] 피해 시 대상 2초간 침묵",
@@ -101219,7 +102154,7 @@
   },
   {
     "id": "skill_class_scholar_strong_life",
-    "name": "학자 · 괴력같은 생명",
+    "name": "괴력같은 생명",
     "className": "학자",
     "icon": "assets/images/skills/학자_괴력같은 생명.png",
     "description": "[괴력 강화] 시 자신의 모든 hp 회복",
@@ -101474,7 +102409,7 @@
   },
   {
     "id": "skill_class_scholar_memory",
-    "name": "학자 · 암기력",
+    "name": "암기력",
     "className": "학자",
     "icon": "assets/images/skills/학자_암기력.png",
     "description": "[가짜마법화살]의 시전시간-1.5로 감소",
@@ -101614,7 +102549,7 @@
   },
   {
     "id": "skill_class_inquisitor_aftershock",
-    "name": "이단심문관 · 후유증",
+    "name": "후유증",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_후유증.png",
     "description": "고문이 끝난 적에게 이단심문관이 직접 일반 공격을 가하면 대상은 시전한 고문스킬의 채널링 시간만큼을 다시 디버프로 얻고 공격력 150%의 고정피해를 입는다.",
@@ -101847,7 +102782,7 @@
   },
   {
     "id": "skill_class_inquisitor_tendon",
-    "name": "이단심문관 · 힘줄고문",
+    "name": "힘줄고문",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_힘줄고문.png",
     "description": "상대방의 근육을 고문해서 물리적 공격능력이 약해지게 만든다.",
@@ -102085,7 +103020,7 @@
   },
   {
     "id": "skill_class_inquisitor_mind",
-    "name": "이단심문관 · 정신고문",
+    "name": "정신고문",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_정신고문.png",
     "description": "상대방의 정신을 고문해서 마법관련 능력이 약해지게 만든다.",
@@ -102323,7 +103258,7 @@
   },
   {
     "id": "skill_class_inquisitor_body",
-    "name": "이단심문관 · 육신고문",
+    "name": "육신고문",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_육신고문.png",
     "description": "상대의 육신을 괴롭게 고문해서 방어관련 능력이 약해지게 만든다.",
@@ -102568,7 +103503,7 @@
   },
   {
     "id": "skill_class_inquisitor_food",
-    "name": "이단심문관 · 식고문",
+    "name": "식고문",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_식고문.png",
     "description": "상대에게 강제로 음식을 투여해 괴롭게 만든다. 적의 체력이 미량 회복된다.",
@@ -102713,13 +103648,16 @@
   },
   {
     "id": "skill_class_inquisitor_truth_room_ultimate",
-    "name": "이단심문관 · 진실의방",
+    "name": "진실의방",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_진실의방.png",
     "description": "적 1명을 이단심문관과 격리하여 모든 고문을 겪고 모든 후유증을 맞이한다.",
     "torture": {
       "kind": "truth",
       "isolation": true
+    },
+    "tuning": {
+      "range": 3
     },
     "slot": "ultimate",
     "cooldown": 0,
@@ -103485,7 +104423,7 @@
   },
   {
     "id": "skill_class_inquisitor_torture_path",
-    "name": "이단심문관 · 고문의길",
+    "name": "고문의길",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_고문의길.png",
     "description": "고문 스킬들을 채널링 하는 순간에는 받는 피해가 10% 감소",
@@ -103629,7 +104567,7 @@
   },
   {
     "id": "skill_class_inquisitor_burst_belly",
-    "name": "이단심문관 · 배터짐",
+    "name": "배터짐",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_배터짐.png",
     "description": "[식고문]의 치유량이 3배가 되지만 [식고문]으로 인한 [후유증] 피해 시 2배의 피해(총4배)",
@@ -103770,7 +104708,7 @@
   },
   {
     "id": "skill_class_inquisitor_swift_torture",
-    "name": "이단심문관 · 신속고문",
+    "name": "신속고문",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_신속고문.png",
     "description": "모든 고문의 채널링 시간-0.5초 감소",
@@ -103914,7 +104852,7 @@
   },
   {
     "id": "skill_class_inquisitor_instant_aftershock",
-    "name": "이단심문관 · 즉결후유증",
+    "name": "즉결후유증",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_즉결후유증.png",
     "description": "고문 스킬 이후 일반 공격의 시전시간-0 으로 감소(즉시 공격)",
@@ -104058,7 +104996,7 @@
   },
   {
     "id": "skill_class_inquisitor_seek_prey",
-    "name": "이단심문관 · 먹잇감을 찾아",
+    "name": "먹잇감을 찾아",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_먹잇감을 찾아.png",
     "description": "이동속도-15% 증가",
@@ -104283,7 +105221,7 @@
   },
   {
     "id": "skill_class_inquisitor_masochism",
-    "name": "이단심문관 · 마조히즘",
+    "name": "마조히즘",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_마조히즘.png",
     "description": "고문 스킬 시전후 공격력-1 증가(영구히)",
@@ -104427,7 +105365,7 @@
   },
   {
     "id": "skill_class_rune_word",
-    "name": "룬술사 · 룬어",
+    "name": "룬어",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_룬어.png",
     "description": "즉시 룬들을 발동시킨다. 기존 발동시간에 영향주지 않는다.",
@@ -104568,7 +105506,7 @@
   },
   {
     "id": "skill_class_rune_focus",
-    "name": "룬술사 · 룬집중",
+    "name": "룬집중",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_룬집중.png",
     "description": "정신 집중하여 룬의 발동시간을 감소시킨다. 정신 집중한 시간의 150%만큼 발동시간이 감소한다.",
@@ -104599,7 +105537,7 @@
   },
   {
     "id": "skill_class_rune_moon_guard",
-    "name": "룬술사 · 달의 가호",
+    "name": "달의 가호",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_달의 가호.png",
     "description": "아군을 달의 가호로 감싸 지속시간 동안 받는 피해를 감소시키고 mp를 회복한다.",
@@ -104843,7 +105781,7 @@
   },
   {
     "id": "skill_class_rune_release_ultimate",
-    "name": "룬술사 · 룬해방",
+    "name": "룬해방",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_룬해방.png",
     "description": "정신을 집중하여 지속시간 동안 매초 룬이 발동된다. 룬해방이 끝난 후 모든 룬은 발동시간이 초기화 된다.",
@@ -104989,7 +105927,7 @@
   },
   {
     "id": "skill_class_rune_moon_healing",
-    "name": "룬술사 · 달의 회복",
+    "name": "달의 회복",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_달의 회복.png",
     "description": "[달의 가호] 대상이 매초-hp-2%가 회복된다.",
@@ -105347,7 +106285,7 @@
   },
   {
     "id": "skill_class_rune_warrior",
-    "name": "룬술사 · 룬의 전사",
+    "name": "룬의 전사",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_룬의 전사.png",
     "description": "근접 무기 착용 시 [룬일격]의 소모mp-0이 되고, 재사용-3 으로 줄어든다.",
@@ -105489,7 +106427,7 @@
   },
   {
     "id": "skill_class_rune_wisdom",
-    "name": "룬술사 · 달의 지혜",
+    "name": "달의 지혜",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_달의 지혜.png",
     "description": "지혜가 증가한다. 지혜-10 증가",
@@ -105714,7 +106652,7 @@
   },
   {
     "id": "skill_class_rune_merchant",
-    "name": "룬술사 · 룬장사",
+    "name": "룬장사",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_룬장사.png",
     "description": "[룬]을 한개 더 설치할 수 있다.",
@@ -105854,7 +106792,7 @@
   },
   {
     "id": "skill_class_rune_blessing",
-    "name": "룬술사 · 룬의 축복",
+    "name": "룬의 축복",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_룬의 축복.png",
     "description": "[룬해방] 사용 시 룬술사의 체력이 100% 회복된다.",
@@ -106109,7 +107047,7 @@
   },
   {
     "id": "skill_class_rune_uniform",
-    "name": "룬술사 · 맞춤룬",
+    "name": "맞춤룬",
     "className": "룬술사",
     "icon": "assets/images/skills/룬술사_맞춤룬.png",
     "description": "신화룬, 종말룬 한가지로만 룬을 통일하면 발동효과가 발동시간이 2초 감소한다.",
@@ -106249,7 +107187,7 @@
   },
   {
     "id": "skill_rune_effect_joy",
-    "name": "기쁨룬 · 발동효과",
+    "name": "발동효과",
     "className": "기쁨룬",
     "icon": "assets/images/skills/룬술사_기쁨룬.png",
     "description": "기쁨룬의 범위 발동 효과.",
@@ -106475,7 +107413,7 @@
   },
   {
     "id": "skill_rune_effect_harvest",
-    "name": "수확룬 · 발동효과",
+    "name": "발동효과",
     "className": "수확룬",
     "icon": "assets/images/skills/룬술사_수확룬.png",
     "description": "수확룬의 범위 발동 효과.",
@@ -106701,7 +107639,7 @@
   },
   {
     "id": "skill_rune_effect_sun",
-    "name": "태양룬 · 발동효과",
+    "name": "발동효과",
     "className": "태양룬",
     "icon": "assets/images/skills/룬술사_태양룬.png",
     "description": "태양룬의 범위 발동 효과.",
@@ -106927,7 +107865,7 @@
   },
   {
     "id": "skill_rune_effect_ice",
-    "name": "얼름룬 · 발동효과",
+    "name": "발동효과",
     "className": "얼름룬",
     "icon": "assets/images/skills/룬술사_얼름룬.png",
     "description": "얼름룬의 범위 발동 효과.",
@@ -107152,7 +108090,7 @@
   },
   {
     "id": "skill_rune_effect_tyr",
-    "name": "티르룬 · 발동효과",
+    "name": "발동효과",
     "className": "티르룬",
     "icon": "assets/images/skills/룬술사_티르룬.png",
     "description": "티르룬의 범위 발동 효과.",
@@ -107294,7 +108232,7 @@
   },
   {
     "id": "skill_class_mimic_life",
-    "name": "복제술사 · 복제술사의 삶",
+    "name": "복제술사의 삶",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_복제술사의 삶.png",
     "description": "복제술사의 계수는 적응형 능력치로 적용된다. 복제술사의 적응형 능력치가 공격력이면 스킬에 있는 마력 관련 계수는 공격력으로 보고, 마법 특화면 공격력 관련 계수는 마력으로 본다.",
@@ -107451,7 +108389,7 @@
   },
   {
     "id": "skill_class_mimic_copy1",
-    "name": "복제술사 · 복제1",
+    "name": "복제1",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_복제_일.png",
     "description": "선택 스킬 아군 캐릭터의 1개를 복제(테스트에서는 모든 캐릭)",
@@ -107483,7 +108421,7 @@
   },
   {
     "id": "skill_class_mimic_copy2",
-    "name": "복제술사 · 복제2",
+    "name": "복제2",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_복제_이.png",
     "description": "[복제1]과 동일",
@@ -107515,7 +108453,7 @@
   },
   {
     "id": "skill_class_mimic_copy3",
-    "name": "복제술사 · 복제3",
+    "name": "복제3",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_복제_삼.png",
     "description": "[복제1]과 동일",
@@ -107547,7 +108485,7 @@
   },
   {
     "id": "skill_class_mimic_copy4",
-    "name": "복제술사 · 복제4",
+    "name": "복제4",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_복제_사.png",
     "description": "[복제1]과 동일",
@@ -107579,7 +108517,7 @@
   },
   {
     "id": "skill_class_mimic_self_clone",
-    "name": "복제술사 · 자신복제",
+    "name": "자신복제",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_자신복제.png",
     "description": "복제술사를 복제한다. 복제된 복제 술사는 지속시간동안 스킬 및 공격 활동을 하고 사라진다. 소환, 지속-15",
@@ -107745,7 +108683,7 @@
   },
   {
     "id": "skill_class_mimic_frugal",
-    "name": "복제술사 · 자원절약",
+    "name": "자원절약",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_자원절약.png",
     "description": "복제한 스킬의 소모값-10% 감소",
@@ -107886,7 +108824,7 @@
   },
   {
     "id": "skill_class_mimic_wide",
-    "name": "복제술사 · 광범위",
+    "name": "광범위",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_광범위.png",
     "description": "복제한 스킬의 범위-1 증가",
@@ -108027,7 +108965,7 @@
   },
   {
     "id": "skill_class_mimic_healer",
-    "name": "복제술사 · 회복술사",
+    "name": "회복술사",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_회복술사.png",
     "description": "회복력-30%(회복 스킬로 인한)",
@@ -108168,7 +109106,7 @@
   },
   {
     "id": "skill_class_mimic_talkative",
-    "name": "복제술사 · 수다쟁이",
+    "name": "수다쟁이",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_수다쟁이.png",
     "description": "복제한 스킬의 재사용-0.5 감소",
@@ -108309,7 +109247,7 @@
   },
   {
     "id": "skill_class_mimic_efficient",
-    "name": "복제술사 · 효율복제",
+    "name": "효율복제",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_효율복제.png",
     "description": "복제한 스킬의 계수-10% 증가(고정값이 있는 스킬에는 효과가 없음)",
@@ -108450,7 +109388,7 @@
   },
   {
     "id": "skill_class_mimic_perfect",
-    "name": "복제술사 · 완벽한 창조물",
+    "name": "완벽한 창조물",
     "className": "복제술사",
     "icon": "assets/images/skills/복제술사_완벽한 창조물.png",
     "description": "[자신복제] 시 능력치-100%로 증가",
@@ -108590,7 +109528,7 @@
   },
   {
     "id": "skill_class_robot_cycle",
-    "name": "어정쩡 로봇 · 모드 순환",
+    "name": "모드 순환",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_모드 순환.png",
     "description": "14.5초마다 형태를 바꾼다. 형태를 바꿀때는 0.5초 동안 무적 판정을 받는다. 기사(1종) -> 암살자(2종) -> 파괴자(마법사) -> 지원가(지원가) -> 1종 순으로 변신한다. 무기는 각 모드마다 1개씩 착용할 수 있지만 방어구는 한개로 고정된다. 어떤 모드로 시작할 지 선택한다.",
@@ -108706,6 +109644,11 @@
         }
       ]
     },
+    "tuning": {
+      "period": 15,
+      "transition": 0.5,
+      "heal": 5
+    },
     "choiceScope": "character",
     "slot": "passive",
     "cooldown": 0,
@@ -108734,7 +109677,7 @@
   },
   {
     "id": "skill_class_robot_knight_strike",
-    "name": "어정쩡 로봇 · 메카강공",
+    "name": "메카강공",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카강공.png",
     "description": "적에게 강한 피해를 입히고 공격력을 감소시킨다. 피해/디버프, 물리피해-공격력-100%, 시전-0.5, 재사용-4, 소모-st-10, 지속-3",
@@ -109074,7 +110017,7 @@
   },
   {
     "id": "skill_class_robot_knight_push",
-    "name": "어정쩡 로봇 · 메카밀치기",
+    "name": "메카밀치기",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카밀치기.png",
     "description": "적을 밀어쳐 피해를 입히고 기절시킨다. 피해/기절, 물리피해-공격력-60%, 시전-0.5, 재사용-8, 소모-st-5, 기절-2",
@@ -109413,7 +110356,7 @@
   },
   {
     "id": "skill_class_robot_knight_taunt",
-    "name": "어정쩡 로봇 · 메카도발",
+    "name": "메카도발",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카도발.png",
     "description": "적을 짧게 도발한다. 도발, 지속-2, 시전-0, 재사용-7, 소모-st-5",
@@ -109638,7 +110581,7 @@
   },
   {
     "id": "skill_class_robot_knight_guard",
-    "name": "어정쩡 로봇 · 메카방어모드",
+    "name": "메카방어모드",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카방어모드.png",
     "description": "지속시간동안 1회의 물리 피해를 막아낸다. 버프, 지속-4, 소모-st-5, 재사용-10",
@@ -109863,7 +110806,7 @@
   },
   {
     "id": "skill_class_robot_assassin_combo",
-    "name": "어정쩡 로봇 · 메카연쇄베기",
+    "name": "메카연쇄베기",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카연쇄베기.png",
     "description": "적을 빠르게 2회 베어 넘긴다. 연계/피해, 물리피해-공격력-120%/120%, 시전-0.5, 재사용-5, 소모-st-5/5",
@@ -110249,7 +111192,7 @@
   },
   {
     "id": "skill_class_robot_assassin_stealth",
-    "name": "어정쩡 로봇 · 스텔스",
+    "name": "스텔스",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_스텔스.png",
     "description": "은신하여 숨는다. 다음 일반 공격이 추가 데미지를 입힌다. 은신/버프, 지속-4, 소모-st-10, 재사용-15, 시전-0",
@@ -110474,7 +111417,7 @@
   },
   {
     "id": "skill_class_robot_assassin_bleed",
-    "name": "어정쩡 로봇 · 메카칼날",
+    "name": "메카칼날",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카칼날.png",
     "description": "상처를 찢어 출혈 피해를 입힌다. 디버프, 지속-6, 시전-1, 재사용-8, 소모-st-10",
@@ -110722,7 +111665,7 @@
   },
   {
     "id": "skill_class_robot_assassin_silence",
-    "name": "어정쩡 로봇 · 메카침묵",
+    "name": "메카침묵",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카침묵.png",
     "description": "적을 침묵시킨다. 침묵, 지속-3, 시전-0, 소모-st-10, 재사용-10",
@@ -110947,7 +111890,7 @@
   },
   {
     "id": "skill_class_robot_destroyer_arrow",
-    "name": "어정쩡 로봇 · 메카화살",
+    "name": "메카화살",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카화살.png",
     "description": "기계화 마법화살을 시전하여 단일 개체를 공격한다. 피해, 시전-2.5, 소모-mp-10, 재사용-0, 마법피해-마력-100%",
@@ -111089,7 +112032,7 @@
   },
   {
     "id": "skill_class_robot_destroyer_blast",
-    "name": "어정쩡 로봇 · 메카폭발",
+    "name": "메카폭발",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카폭발.png",
     "description": "메카폭발물을 던져 광역 피해를 입힌다. 광역/피해, 시전-1, 소모-mp-20, 재사용-6, 마법피해-마력-80%, 범위-4",
@@ -111231,7 +112174,7 @@
   },
   {
     "id": "skill_class_robot_destroyer_vulcan",
-    "name": "어정쩡 로봇 · 메카발칸",
+    "name": "메카발칸",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카발칸.png",
     "description": "지속시간동안 강력한 메카 화살을 발사한다. 채널링/피해, 채널링-3, 소모-mp-15, 재사용-10, 마법피해-매초-마력-150%",
@@ -111373,7 +112316,7 @@
   },
   {
     "id": "skill_class_robot_destroyer_root",
-    "name": "어정쩡 로봇 · 메카속박",
+    "name": "메카속박",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카속박.png",
     "description": "범위의 적들을 속박시키는 속박장을 발동시킨다. 범위/속박, 시전-2, 소모-mp-10, 속박-2, 재사용-10",
@@ -111598,7 +112541,7 @@
   },
   {
     "id": "skill_class_robot_support_heal",
-    "name": "어정쩡 로봇 · 메카회복",
+    "name": "메카회복",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카회복.png",
     "description": "지속시간동안 집중하여 아군 1을 회복시킨다. 채널링/회복, 회복-hp-매초-마력-20%, 채널링-3, 재사용-0, 소모-mp-5",
@@ -111740,7 +112683,7 @@
   },
   {
     "id": "skill_class_robot_support_totem",
-    "name": "어정쩡 로봇 · 메카토템",
+    "name": "메카토템",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카토템.png",
     "description": "지속시간동안 주변 아군을 회복시키는 토템을 설치한다. 지역/회복, 범위-4, 회복-hp-매초-마력-10%, 지속-6, 시전-0.5, 재사용-10, 소모-mp-15",
@@ -111882,7 +112825,7 @@
   },
   {
     "id": "skill_class_robot_support_agility",
-    "name": "어정쩡 로봇 · 메카발진",
+    "name": "메카발진",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카발진.png",
     "description": "주변 아군의 민첩이 증가한다. 버프/광역, 지속-4, 시전-0.5, 소모-mp-10, 재사용-12",
@@ -112306,7 +113249,7 @@
   },
   {
     "id": "skill_class_robot_support_cleanse",
-    "name": "어정쩡 로봇 · 메카정화",
+    "name": "메카정화",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_메카정화.png",
     "description": "아군 대상의 디버프 1개를 해제한다. 해제, 소모-mp-10, 재사용-7, 시전-0.5",
@@ -112533,7 +113476,7 @@
   },
   {
     "id": "skill_class_robot_helper",
-    "name": "어정쩡 로봇 · 강한 조력자",
+    "name": "강한 조력자",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_강한 조력자.png",
     "description": "집중한 시간동안 자신을 제외한 모든 아군의 적응형 능력치를 일정시간 증가시킨다. 채널링/버프, 대상-아군전체, 채널링-5",
@@ -112759,10 +113702,14 @@
   },
   {
     "id": "skill_class_robot_weighted",
-    "name": "어정쩡 로봇 · 비중증가",
+    "name": "비중증가",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_비중 증가.png",
     "description": "원하는 한가지 모드의 지속시간을 30초로 늘림, 다른 모드 지속시간은 10초로 줄임(30->10->10->10) 순으로 변한다. 패시브에서 시작으로 선택한 모드의 지속시간이 늘어나는거임",
+    "tuning": {
+      "start": 30,
+      "other": 10
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -112902,10 +113849,13 @@
   },
   {
     "id": "skill_class_robot_golden",
-    "name": "어정쩡 로봇 · 금빛변신",
+    "name": "금빛변신",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_금빛변신.png",
     "description": "변신중 무적시간이 1.5초로 증가(무적시간은 늘어나지만 딜로스가 있음)",
+    "tuning": {
+      "transition": 1.5
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -113045,10 +113995,17 @@
   },
   {
     "id": "skill_class_robot_module_r",
-    "name": "어정쩡 로봇 · R-모듈",
+    "name": "R-모듈",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_R-모듈.png",
     "description": "R-모듈을 장착",
+    "tuning": {
+      "area": 3,
+      "speed": 30,
+      "duration": 4,
+      "root": 1,
+      "agility": 2
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -113188,10 +114145,17 @@
   },
   {
     "id": "skill_class_robot_module_p",
-    "name": "어정쩡 로봇 · P-모듈",
+    "name": "P-모듈",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_P-모듈.png",
     "description": "P-모듈을 장착",
+    "tuning": {
+      "taunt": 1,
+      "combo": 135,
+      "cooldown": 2,
+      "channel": 2,
+      "heal": 30
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -113331,10 +114295,15 @@
   },
   {
     "id": "skill_class_robot_module_k",
-    "name": "어정쩡 로봇 · K-모듈",
+    "name": "K-모듈",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_K-모듈.png",
     "description": "K-모듈을 장착",
+    "tuning": {
+      "uses": 2,
+      "bleed": 2,
+      "cast": 1
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -113474,10 +114443,16 @@
   },
   {
     "id": "skill_class_robot_accumulate",
-    "name": "어정쩡 로봇 · 무한축적",
+    "name": "무한축적",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_무한축적.png",
     "description": "각 모드로 변신할 때 마다 아래의 각 능력치가 계속 누적되서 쌓인다.",
+    "tuning": {
+      "knight": 20,
+      "assassin": 1,
+      "destroyer": 1,
+      "support": 4
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -113617,10 +114592,13 @@
   },
   {
     "id": "skill_class_knight_order",
-    "name": "기사 · 기사단",
+    "name": "기사단",
     "className": "기사",
     "icon": "assets/images/skills/기사_기사단.png",
     "description": "주변 5m 아군에게 10초간 마법말을 부여한다(자신 제외). 기존 말은 유지하며, 이후 탑승 중인 아군 전체에게 가속을 부여한다.",
+    "tuning": {
+      "speed": 30
+    },
     "slot": "ultimate",
     "cooldown": 0,
     "castTime": 0,
@@ -113782,7 +114760,7 @@
   },
   {
     "id": "skill_class_mage_explosion",
-    "name": "마법사 · 마력폭발",
+    "name": "마력폭발",
     "className": "마법사",
     "icon": "assets/images/skills/마법사_마력폭발.png",
     "description": "큰 폭발을 일으켜 범위 내 적들에게 피해를 주고 이동속도를 느리게 한다.",
@@ -114121,7 +115099,7 @@
   },
   {
     "id": "skill_class_serum_blood_world",
-    "name": "혈청형 · 피의세상",
+    "name": "피의세상",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_피의세상.png",
     "description": "6m 영역을 5초간 생성한다. 영역 내 모든 유닛이 받은 실제 피해의 20%를 축적하여 만료 시 영역 안 살아있는 아군에게 균등하게 회복한다.",
@@ -114262,7 +115240,7 @@
   },
   {
     "id": "skill_class_sniper_destruction_arrow",
-    "name": "저격수 · 파괴의 화살",
+    "name": "파괴의 화살",
     "className": "저격수",
     "icon": "assets/images/skills/저격수_파괴의 화살.png",
     "description": "HP가 80% 이상인 적에게 공격력 300%의 물리 고정 피해를 입힌다.",
@@ -114403,7 +115381,7 @@
   },
   {
     "id": "skill_class_fire_shock",
-    "name": "화염술사 · 화염충격",
+    "name": "화염충격",
     "className": "화염술사",
     "icon": "assets/images/skills/화염술사_화염충격.png",
     "description": "적에게 충격을 주는 화염 공격을 한다.",
@@ -114422,7 +115400,7 @@
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 15
+        "value": 20
       }
     ],
     "actions": [
@@ -114501,7 +115479,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 130,
+            "value": 150,
             "effectId": ""
           }
         ],
@@ -114544,10 +115522,15 @@
   },
   {
     "id": "skill_class_spellblade_harmony",
-    "name": "마검사 · 마검의 조화",
+    "name": "마검의 조화",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_마검의 조화.png",
     "description": "검을 착용하면 마검을 부여하여 마검의 능력을 활용가능하다. 마검의 능력으로 마력과 무력을 조화롭게 활용할 수 있음. st-10 소모 시 mp-2 회복, mp-10소모 시 st-2 회복, 공격력이 증가 마력-15%, 마력이 증가 공격력-15% (두 증가분은 서로 중복되지 않음 ex> 마력으로 인한 공격력 증가분으로 인한 공격력 증가분으로 또 마력을 증가시키지 않음)",
+    "tuning": {
+      "rate": 15,
+      "spent": 10,
+      "gain": 2
+    },
     "spellbladeHarmony": true,
     "slot": "passive",
     "cooldown": 0,
@@ -114572,7 +115555,7 @@
   },
   {
     "id": "skill_class_spellblade_blessing",
-    "name": "마검사 · 가호",
+    "name": "가호",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_가호.png",
     "description": "마검과 동조하여 자신을 강화시킨다, 강화, 지속-5, 소모-mp-10/소모-st-10, 재사용-20",
@@ -115000,7 +115983,7 @@
   },
   {
     "id": "skill_class_spellblade_wave",
-    "name": "마검사 · 춤추는 검의 파동",
+    "name": "춤추는 검의 파동",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_춤추는 검의 파동.png",
     "description": "마검으로 주변에 공격을 가한다. 연계/광역/피해, 범위-3/3/5, 시전-0.5/0.5/0.5, 재사용-10, 물리피해-공격력-60%/마법피해-마력-60%/고정피해-공격력-30%+마력-30%, 소모-st-10/소모-mp-10/소모-st,mp-20",
@@ -115540,7 +116523,7 @@
   },
   {
     "id": "skill_class_spellblade_supreme",
-    "name": "마검사 · 최고자",
+    "name": "최고자",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_최고자.png",
     "description": "상대 1명을 지속시간동안 크게 약화시킨다. 디버프, 지속-8, 시전-1",
@@ -116161,7 +117144,7 @@
   },
   {
     "id": "skill_class_spellblade_protector",
-    "name": "마검사 · 보호자",
+    "name": "보호자",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_보호자.png",
     "description": "가호 시전 시 마력-40%의 보호막 부여",
@@ -116499,10 +117482,13 @@
   },
   {
     "id": "skill_class_spellblade_balance",
-    "name": "마검사 · 균형감각",
+    "name": "균형감각",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_균형감각.png",
     "description": "[마검의 조화]의 회복 효과가 사라지고 공격력, 마력 증가분이 각각 10%씩 증가(25%)",
+    "tuning": {
+      "rate": 25
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -116639,7 +117625,7 @@
   },
   {
     "id": "skill_class_spellblade_cripple",
-    "name": "마검사 · 불구",
+    "name": "불구",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_불구.png",
     "description": "[최고자]의 대상의 이동속도-10%로 감소",
@@ -116978,7 +117964,7 @@
   },
   {
     "id": "skill_class_spellblade_long_battle",
-    "name": "마검사 · 장기전",
+    "name": "장기전",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_장기전.png",
     "description": "[춤추는 검의 파동]의 소모값 5씩 감소 5/5/15",
@@ -117118,10 +118104,13 @@
   },
   {
     "id": "skill_class_spellblade_guardian_deity",
-    "name": "마검사 · 수호신",
+    "name": "수호신",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_수호신.png",
     "description": "[마검술]의 회복이 본인에게만 사용 가능, 치유량 2배로 증가",
+    "tuning": {
+      "factor": 2
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -117258,7 +118247,7 @@
   },
   {
     "id": "skill_class_spellblade_all_magic",
-    "name": "마검사 · 마력올인",
+    "name": "마력올인",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_마력올인.png",
     "description": "지능-10 증가",
@@ -117481,7 +118470,7 @@
   },
   {
     "id": "skill_class_soul_reaper_smoke",
-    "name": "영혼수확자 · 연막",
+    "name": "연막",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_연막.png",
     "description": "주변에 연막을 펼쳐 적군을 이로운 스킬의 대상이 될수 없도록 한다. 지역/디버프, 지속-5, 시전-0.5, 소모st-5, 재사용-20, 범위-3",
@@ -117623,7 +118612,7 @@
   },
   {
     "id": "skill_class_soul_reaper_shift",
-    "name": "영혼수확자 · 영혼이동술",
+    "name": "영혼이동술",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_영혼이동술.png",
     "description": "영혼의 빠른 이동능력을 빌려 순식간에 적에게로 이동한다. 이동, 사정거리-5, 소모-st-5, 재사용-8, 시전-0, 적 대상에게 즉시 이동",
@@ -117756,7 +118745,7 @@
   },
   {
     "id": "skill_class_soul_reaper_tetanus",
-    "name": "영혼수확자 · 파상풍",
+    "name": "파상풍",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_파상풍.png",
     "description": "적에게 파상풍 독을 입혀 지속 피해를 입힌다. 디버프, 지속-8, 소모-st-10, 재사용-5, 중첩되지 않음",
@@ -118000,7 +118989,7 @@
   },
   {
     "id": "skill_class_soul_reaper_kiss",
-    "name": "영혼수확자 · 영혼입맞춤",
+    "name": "영혼입맞춤",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_영혼입맞춤.png",
     "description": "아군에게 영혼의 기운을 불어 넣어 회복시킨다. 회복, 재사용-5, 시전-0.5, 회복-hp-공격력-200%, 소모-0",
@@ -118142,11 +119131,15 @@
   },
   {
     "id": "skill_class_soul_reaper_share",
-    "name": "영혼수확자 · 영혼 나누기",
+    "name": "영혼 나누기",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_영혼 나누기.png",
     "description": "아군에게 사용할 수 없는 내 능력치를 나누어 준다. 버프/디버프, 지속-5, 시전-0.5 소모-0, 영혼수확자의 방어력, 저항력을 버프 대상에게 옮겨준다는 설정(영혼수확자는 지속시간동안 방어력, 저항력이 0이 되고[필요없으니까] 받는 대상은 그만큼 방어력, 저항력이 올라감)",
     "internal": true,
+    "tuning": {
+      "range": 5,
+      "duration": 5
+    },
     "soulRole": "share",
     "slot": "active",
     "cooldown": 0,
@@ -118170,11 +119163,14 @@
   },
   {
     "id": "skill_class_soul_reaper_ascend",
-    "name": "영혼수확자 · 승천",
+    "name": "승천",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_승천.png",
     "description": "자신의 영혼을 쪼개어 아군에게 회복을 시켜준다. 조건/회복/전체, 조건-체력-100%가 되었을 경우(승천을 시전 후 육신상태로 전환), 소모-0, 시전-1, 회복-hp-모든아군-영혼수확자 hp-100%를 나누어 회복",
     "internal": true,
+    "tuning": {
+      "rate": 100
+    },
     "soulRole": "ascend",
     "slot": "active",
     "cooldown": 0,
@@ -118198,10 +119194,13 @@
   },
   {
     "id": "skill_class_soul_reaper_separate",
-    "name": "영혼수확자 · 영혼분리",
+    "name": "영혼분리",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_영혼분리.png",
     "description": "육신상태일 경우 동일한 영혼 1개체를, 영혼상태일 경우 동일한 육신 1개체를 소환한다. 각각 전환조건이 다다르면 사라진다. ex> 육신은 체력을 모두 소진하면 소멸, 영혼은 hp를 모두 회복해 변신 상황이 되야하면 소멸, 시전-0.5",
+    "tuning": {
+      "hp": 1
+    },
     "soulRole": "separate",
     "slot": "ultimate",
     "cooldown": 0,
@@ -118225,10 +119224,14 @@
   },
   {
     "id": "skill_class_soul_reaper_battle_maniac",
-    "name": "영혼수확자 · 전투광",
+    "name": "전투광",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_전투광.png",
     "description": "[육신상태]에서 받는 피해 증가량이 20%로 감소, 이동속도-10% 증가",
+    "tuning": {
+      "speed": 10,
+      "received": 120
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -118363,7 +119366,7 @@
   },
   {
     "id": "skill_class_soul_reaper_full_robbery",
-    "name": "영혼수확자 · 전신착복",
+    "name": "전신착복",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_전신착복.png",
     "description": "[영혼갈취] 대상이 채널링 시간동안 이동속도-20%, 공격속도-10% 감소",
@@ -118900,7 +119903,7 @@
   },
   {
     "id": "skill_class_soul_reaper_sweet_kiss",
-    "name": "영혼수확자 · 달콤한 입맞춤",
+    "name": "달콤한 입맞춤",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_달콤한 입맞춤.png",
     "description": "[영혼입맞춤]의 회복량-30% 증가(총:공격력-260%)",
@@ -119040,7 +120043,7 @@
   },
   {
     "id": "skill_class_soul_reaper_tetanus_heat",
-    "name": "영혼수확자 · 파상열화",
+    "name": "파상열화",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_파상열화.png",
     "description": "[파상풍] 대상의 방어력-20 감소",
@@ -119379,10 +120382,13 @@
   },
   {
     "id": "skill_class_soul_reaper_inclusive_soul",
-    "name": "영혼수확자 · 포괄영혼",
+    "name": "포괄영혼",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_포괄영혼.png",
     "description": "[영혼 나누기] 대상의 공격력만큼 영혼수확자의 공격력이 증가한다.(이건 가져오는 개념이 아니고 추가되는 개념)",
+    "tuning": {
+      "duration": 5
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -119517,7 +120523,7 @@
   },
   {
     "id": "skill_class_soul_reaper_dagger_specialist",
-    "name": "영혼수확자 · 단검전문화",
+    "name": "단검전문화",
     "className": "영혼수확자",
     "icon": "assets/images/skills/영혼수확자_단검전문화.png",
     "description": "단검 무기 착용 시 공격력-30 증가",
@@ -119740,10 +120746,14 @@
   },
   {
     "id": "skill_class_forbidden_mark",
-    "name": "금기술사 · 공허 징표",
+    "name": "공허 징표",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_공허 징표.png",
     "description": "금기술사 자체는 능력치가 약하나 자신이 공격한 대상에게 추가 피해를 입히는 징표를 찍어준다. 디버프, 지속-3, 금기술사의 피해를 입은 대상에게 [비겁한 징표] 발동",
+    "tuning": {
+      "damageIncrease": 20,
+      "duration": 3
+    },
     "tabooRole": "mark",
     "slot": "passive",
     "cooldown": 0,
@@ -119768,7 +120778,7 @@
   },
   {
     "id": "skill_class_forbidden_choice_1",
-    "name": "금기술사 · 금기술1",
+    "name": "금기술1",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_금기술1.png",
     "description": "금기술 중 1개를 택 1, 선택스킬",
@@ -119837,7 +120847,7 @@
   },
   {
     "id": "skill_class_forbidden_choice_2",
-    "name": "금기술사 · 금기술2",
+    "name": "금기술2",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_금기술2.png",
     "description": "금기술 중 1개를 택 1, 선택스킬",
@@ -119906,7 +120916,7 @@
   },
   {
     "id": "skill_class_forbidden_choice_3",
-    "name": "금기술사 · 금기술3",
+    "name": "금기술3",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_금기술3.png",
     "description": "금기술 중 1개를 택 1, 선택스킬",
@@ -119975,10 +120985,13 @@
   },
   {
     "id": "skill_class_forbidden_combine",
-    "name": "금기술사 · 결합",
+    "name": "결합",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_결합.png",
     "description": "지속시간동안 크게 쓸데 없는 금기술사의 능력치를 아군에게 지속시간동안 전이시킨다. 버프/디버프, 지속-10, 금기술사는 지속시간동안 스탯을 모두 잃는다. 버프 받은 대상은 지속시간동안 금기술사의 스탯을 받는다.",
+    "tuning": {
+      "duration": 10
+    },
     "tabooRole": "combine",
     "slot": "ultimate",
     "cooldown": 0,
@@ -120002,7 +121015,7 @@
   },
   {
     "id": "skill_class_forbidden_rule_none",
-    "name": "금기술사 · 미선택",
+    "name": "미선택",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_미선택.png",
     "description": "미선택",
@@ -120031,11 +121044,16 @@
   },
   {
     "id": "skill_class_forbidden_rule_reuse",
-    "name": "금기술사 · 재사용",
+    "name": "재사용",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_재사용.png",
     "description": "가장 먼저 죽은 아군을 바로 부활시킨다. 1번만 사용 가능",
     "internal": true,
+    "tuning": {
+      "hp": 50,
+      "mp": 100,
+      "st": 100
+    },
     "tabooRule": "reuse",
     "slot": "passive",
     "cooldown": 0,
@@ -120060,7 +121078,7 @@
   },
   {
     "id": "skill_class_forbidden_rule_no_synergy",
-    "name": "금기술사 · 조합불능",
+    "name": "조합불능",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_조합불능.png",
     "description": "시너지 효과를 받을 수 없다.",
@@ -120089,11 +121107,14 @@
   },
   {
     "id": "skill_class_forbidden_rule_dull",
-    "name": "금기술사 · 지루하지 않는 경기",
+    "name": "지루하지 않는 경기",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_지루하지 않는 경기.png",
     "description": "게임 내 모든 치유량이 50%로 감소",
     "internal": true,
+    "tuning": {
+      "healing": 50
+    },
     "tabooRule": "dull",
     "slot": "passive",
     "cooldown": 0,
@@ -120118,11 +121139,15 @@
   },
   {
     "id": "skill_class_forbidden_rule_feast",
-    "name": "금기술사 · 광적인 잔치",
+    "name": "광적인 잔치",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_광적인 잔치.png",
     "description": "궁극기를 사용하고 나서 10초후 1번 더 쓸 수 있다",
     "internal": true,
+    "tuning": {
+      "seconds": 10,
+      "uses": 1
+    },
     "tabooRule": "feast",
     "slot": "passive",
     "cooldown": 0,
@@ -120147,7 +121172,7 @@
   },
   {
     "id": "skill_class_forbidden_rule_seal",
-    "name": "금기술사 · 봉책",
+    "name": "봉책",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_봉책.png",
     "description": "궁극기를 사용할 수 없다.",
@@ -120176,10 +121201,13 @@
   },
   {
     "id": "skill_class_forbidden_void_land",
-    "name": "금기술사 · 공허의 땅",
+    "name": "공허의 땅",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_공허의 땅.png",
     "description": "[공허화살]이 범위공격이 된다. 범위-3",
+    "tuning": {
+      "radius": 3
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -120316,7 +121344,7 @@
   },
   {
     "id": "skill_class_forbidden_physicist",
-    "name": "금기술사 · 물리학자",
+    "name": "물리학자",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_물리학자.png",
     "description": "금기술사의 str,agi,vit-5 증가",
@@ -120707,7 +121735,7 @@
   },
   {
     "id": "skill_class_forbidden_psychiatrist",
-    "name": "금기술사 · 정신의학자",
+    "name": "정신의학자",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_정신의학자.png",
     "description": "금기술사의 int,wiz,dex-5 증가",
@@ -121098,10 +122126,13 @@
   },
   {
     "id": "skill_class_forbidden_perfect_match",
-    "name": "금기술사 · 천생연분",
+    "name": "천생연분",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_천생연분.png",
     "description": "[결합]의 지속시간이 5초 증가",
+    "tuning": {
+      "extra": 5
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -121236,10 +122267,14 @@
   },
   {
     "id": "skill_class_forbidden_thanks",
-    "name": "금기술사 · 답례",
+    "name": "답례",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_답례.png",
     "description": "금기술사를 직접 회복한 아군에게 mp-5, st-5 회복",
+    "tuning": {
+      "mp": 5,
+      "st": 5
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -121374,10 +122409,14 @@
   },
   {
     "id": "skill_class_forbidden_bystander",
-    "name": "금기술사 · 방관자",
+    "name": "방관자",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_방관자.png",
     "description": "금기술사가 아군 버프에 포함될 경우 해당 스킬을 시전한 아군의 mp-5, st-5 회복",
+    "tuning": {
+      "mp": 5,
+      "st": 5
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -121512,7 +122551,7 @@
   },
   {
     "id": "skill_class_fairy_hunter_poison_bomb",
-    "name": "요정 사냥꾼 · 독폭탄",
+    "name": "독폭탄",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_독폭탄.png",
     "description": "독폭탄을 던져 해당 지역에 피해를 입힌다. 광역/피해/디버프, 재사용-15, 시전-1, 물리공격-공격력-20%, 지속-7, 범위-4, 지속-10, 소모-st-15",
@@ -121988,7 +123027,7 @@
   },
   {
     "id": "skill_class_fairy_hunter_blade_cloak",
-    "name": "요정 사냥꾼 · 칼날망토",
+    "name": "칼날망토",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_칼날망토.png",
     "description": "자신 주변에 칼날을 뿌려 출혈 피해를 입힌다. 광역/피해/디버프, 재사용-20, 시전-0.5, 범위-5(자신기준), 소모-st-25, 물리피해-공격력-80%",
@@ -122348,7 +123387,7 @@
   },
   {
     "id": "skill_class_fairy_hunter_nature_extinction",
-    "name": "요정 사냥꾼 · 자연절멸",
+    "name": "자연절멸",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_자연절멸.png",
     "description": "요정 사냥꾼의 모든 디버프의 남은 지속시간만큼 피해를 즉시 입히고 지속시간을 초기화 시킨다.",
@@ -122375,10 +123414,13 @@
   },
   {
     "id": "skill_class_fairy_hunter_poison_cycle",
-    "name": "요정 사냥꾼 · 독의 순환",
+    "name": "독의 순환",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_독의 순환.png",
     "description": "독계열 주기적 피해를 입히면 요정사냥꾼의 st-1 회복",
+    "tuning": {
+      "gain": 1
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -122513,10 +123555,13 @@
   },
   {
     "id": "skill_class_fairy_hunter_bleed_value",
-    "name": "요정 사냥꾼 · 출혈의 가치",
+    "name": "출혈의 가치",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_출혈의 가치.png",
     "description": "출혈 계열 주기적 피해를 입히면 요정사냥꾼의 hp-30 회복",
+    "tuning": {
+      "gain": 30
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -122651,10 +123696,13 @@
   },
   {
     "id": "skill_class_fairy_hunter_absolute_value",
-    "name": "요정 사냥꾼 · 절대가치",
+    "name": "절대가치",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_절대가치.png",
     "description": "요정사냥꾼의 활성화된 디버프 개수마다 공격속도-5% 증가",
+    "tuning": {
+      "rate": 5
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -122789,10 +123837,13 @@
   },
   {
     "id": "skill_class_fairy_hunter_more_butterflies",
-    "name": "요정 사냥꾼 · 더 많은 나비들",
+    "name": "더 많은 나비들",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_더 많은 나비들.png",
     "description": "[나비독]의 재사용-5로 감소",
+    "tuning": {
+      "seconds": 5
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -122929,10 +123980,13 @@
   },
   {
     "id": "skill_class_fairy_hunter_blade_arrow",
-    "name": "요정 사냥꾼 · 칼끝 화살",
+    "name": "칼끝 화살",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_칼끝 화살.png",
     "description": "[날카로운 화살]의 지속-8로 증가",
+    "tuning": {
+      "seconds": 8
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -123069,10 +124123,13 @@
   },
   {
     "id": "skill_class_fairy_hunter_nature_tracking",
-    "name": "요정 사냥꾼 · 자연추적",
+    "name": "자연추적",
     "className": "요정 사냥꾼",
     "icon": "assets/images/skills/요정 사냥꾼_자연추적.png",
     "description": "[자연절멸]이 지속시간을 초기화 시키고, 각 디버프의 지속시간을 2배로 갱신한다.",
+    "tuning": {
+      "factor": 2
+    },
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -123209,7 +124266,7 @@
   },
   {
     "id": "skill_class_duke_mutual_destruction",
-    "name": "공작 · 동귀어진",
+    "name": "동귀어진",
     "className": "공작",
     "icon": "assets/images/skills/공작_동귀어진.png",
     "description": "자신과 가까운 적 1명의 체력을 최대 HP의 30%까지 감소시킨다. 이미 30% 이하면 유지한다.",

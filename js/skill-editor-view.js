@@ -7,7 +7,52 @@ function renderSkillClassIdentity(skill) {
   return `<span class="skill-class-identity">${icon}<span>${escapeHtml(className)}</span></span>`;
 }
 
+// Display-only links for effects implemented outside targetSkillIds.
+const OPTIONAL_SUMMARY_TARGETS = {
+  skill_class_viking_dried_herring:"skill_class_viking_giant",
+  skill_class_soul_reaper_inclusive_soul:"skill_class_soul_reaper_share",
+  skill_class_forbidden_perfect_match:"skill_class_forbidden_combine"
+};
+
+const OPTIONAL_SUMMARY_LABELS = {
+  skill_class_tamer_legion:"대상: 야수",
+  skill_class_tamer_one_body:"대상: 합체",
+  skill_class_engineer_artillery_king:"대상: 16미리 무반동포",
+  skill_class_demon_minion_horde:"대상: 졸개무리",
+  skill_class_mimic_frugal:"대상: 복제",
+  skill_class_mimic_wide:"대상: 복제",
+  skill_class_mimic_talkative:"대상: 복제",
+  skill_class_mimic_efficient:"대상: 복제",
+  skill_class_magic_hunter_resource_recycling:"자원 회복",
+  skill_class_forbidden_thanks:"자원 회복",
+  skill_class_forbidden_bystander:"자원 회복",
+  skill_class_fairy_hunter_poison_cycle:"자원 회복",
+  skill_class_fairy_hunter_bleed_value:"자원 회복",
+  skill_class_admiral_rotten_wine:"자원 회복"
+};
+
+function getOptionalSkillSummary(skill) {
+  if (Object.hasOwn(OPTIONAL_SUMMARY_LABELS,skill.id)) return OPTIONAL_SUMMARY_LABELS[skill.id];
+  const modifier=skill.selectionModifier;
+  const targetIds=modifier?.targetSkillIds?.length ? modifier.targetSkillIds : [OPTIONAL_SUMMARY_TARGETS[skill.id]];
+  const names=targetIds.map(getSkillById).filter(Boolean).map(getSkillShortName);
+  if (names.length) return "대상: "+names.join(", ");
+  if (modifier?.statEffects?.length || modifier?.mimicModifier?.healingPercent ||
+      modifier?.companion?.attackAdd || modifier?.companion?.attackPercent>100 ||
+      modifier?.summonModifiers?.some(row=>row.hpAdd || row.atkAdd || row.attackIntervalAdd || row.focusAttackPercent || row.movementBasePercent<100) ||
+      ["skill_class_soul_reaper_battle_maniac","skill_class_fairy_hunter_absolute_value"].includes(skill.id)) return "능력치";
+  return "";
+}
+
 function formatSkillValueSummary(skill) {
+  if (skill?.slot === "optional") {
+    const summary=getOptionalSkillSummary(skill);
+    if (summary) return `<span class="skill-value-summary">${escapeHtml(summary)}</span>`;
+  }
+  if (skill.tuning) {
+    const summary=Object.entries(skill.tuning).map(([key,value])=>SKILL_TUNING[skill.id][key][1]+": "+value);
+    return '<span class="skill-value-summary">'+escapeHtml(summary.join(" · "))+'</span>';
+  }
   if (skill?.lethalActivation) return `<span class="skill-value-summary">전투 ${ULTIMATE_UNLOCK_SECONDS}초 이후 치명 피해 시 자동 시전 / 전투당 1회</span>`;
   if (skill?.weaponControl) return `<span class="skill-value-summary">검 최대 ${skill.weaponControl.maxWeapons}자루 / 검마다 ${skill.weaponControl.basicPercent}% / 공격당 MP ${skill.weaponControl.attackMpCost}</span>`;
   if (skill?.weaponCommand) return `<span class="skill-value-summary">${escapeHtml(skill.description || "현재 사용 가능한 검으로 명령 수행")}</span>`;
@@ -18,7 +63,7 @@ function formatSkillValueSummary(skill) {
   if (skill?.instantCastHpPerTenth>0) return `<span class="skill-value-summary"><span><strong>광속시전</strong> 모든 시전 0초</span><span>보정 후 줄인 0.1초당 HP ${skill.instantCastHpPerTenth}</span></span>`;
   if (skill?.slot === "optional") {
     const targets=(skill.selectionModifier?.targetSkillIds ?? []).map(id=>getSkillById(id)).filter(Boolean).map(getSkillShortName);
-    return `<span class="skill-value-summary"><span><strong>선택 강화</strong> 캐릭터별 최대 3개</span><span><strong>대상</strong> ${escapeHtml(targets.join(", ") || "장착 스킬")}</span></span>`;
+    return `<span class="skill-value-summary"><span><strong>선택 스킬</strong> 캐릭터별 최대 3개</span><span><strong>대상</strong> ${escapeHtml(targets.join(", ") || "장착 스킬")}</span></span>`;
   }
   if (isChoiceSkill(skill)) {
     const choice = normalizeSkillChoice(skill.choice);
@@ -51,8 +96,7 @@ function renderSkillPage() {
   const query = String(document.getElementById("skillSearch")?.value ?? "").trim().toLocaleLowerCase("ko");
   const slotFilter = document.getElementById("skillSlotFilter")?.value ?? "all";
   const rows = skillsJson.map((skill, index) => ({ skill, index })).filter(({skill}) =>
-    (!skill.selectionModifier || skill.slot === "optional")
-    && (selectedClass === "all" || inferSkillClassName(skill) === selectedClass)
+    (selectedClass === "all" || inferSkillClassName(skill) === selectedClass)
     && (slotFilter === "all" || skill.slot === slotFilter)
     && (!query || `${skill.name} ${getSkillDescription(skill)}`.toLocaleLowerCase("ko").includes(query)));
   skillTableBodyEl.innerHTML = rows.map(({skill, index}) => `
@@ -112,7 +156,7 @@ function renderSkillChoiceOptions(choice = {}) {
       <label><input type="radio" name="skillChoiceDefault" value="${escapeHtml(option.id)}" ${option.id === normalized.defaultOptionId || (!normalized.defaultOptionId && index === 0) ? "checked" : ""}> 기본</label>
       <input class="skill-choice-label" value="${escapeHtml(option.label)}" placeholder="선택지 이름">
       <select class="skill-choice-skill"><option value="">적용 스킬 선택</option>${getChoiceTargetSkillOptions(option.skillId)}</select>
-      <label>해금에 필요한 선택 강화<select class="skill-choice-required-skill"><option value="">조건 없음</option>${skillsJson.filter(skill=>skill.slot === "optional").map(skill=>`<option value="${escapeHtml(skill.id)}" ${option.requiredSkillId === skill.id ? "selected" : ""}>${escapeHtml(skill.name)}</option>`).join("")}</select></label>
+      <label>해금에 필요한 선택 스킬<select class="skill-choice-required-skill"><option value="">조건 없음</option>${skillsJson.filter(skill=>skill.slot === "optional").map(skill=>`<option value="${escapeHtml(skill.id)}" ${option.requiredSkillId === skill.id ? "selected" : ""}>${escapeHtml(skill.name)}</option>`).join("")}</select></label>
       <button type="button" onclick="this.closest('.skill-choice-option-row').remove()">삭제</button>
       <input class="skill-choice-id" type="hidden" value="${escapeHtml(option.id)}">
     </div>`).join("");

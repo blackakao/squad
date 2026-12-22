@@ -33,6 +33,6 @@
     "speed": 0,
     "attackSpeed": 3,
     "castTime": 0.5,
-    "attackRange": 10
+    "attackRange": 7
   }
 }

@@ -210,8 +210,8 @@ function renderStatAbilityPreview() {
   }
 
   syncStatDraftAttributes();
-  const currentCharacter = applyCharacterStatAbilities(character);
-  const previewCharacter = applyCharacterStatAbilities({
+  const currentCharacter = getCharacterStatPreview(character);
+  const previewCharacter = getCharacterStatPreview({
     ...character,
     attributes: statDraftAttributes
   });

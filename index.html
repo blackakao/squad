@@ -435,7 +435,7 @@
     <div class="skill-list-filters" aria-label="스킬 목록 필터">
       <label>검색<input id="skillSearch" type="search" placeholder="스킬 이름 또는 설명" oninput="renderSkillPage()"></label>
       <label>클래스<select id="skillClassFilter" onchange="renderSkillPage()"><option value="all">전체 클래스</option></select></label>
-      <label>타입<select id="skillSlotFilter" onchange="renderSkillPage()"><option value="all">전체 타입</option><option value="basic">베이직</option><option value="active">액티브</option><option value="passive">패시브</option><option value="optional">선택 강화 (최대 3개)</option><option value="choice_team">팀편성 선택</option><option value="choice_prebattle">전투 직전 선택</option></select></label>
+      <label>타입<select id="skillSlotFilter" onchange="renderSkillPage()"><option value="all">전체 타입</option><option value="basic">베이직</option><option value="active">액티브</option><option value="passive">패시브</option><option value="optional">선택 스킬</option><option value="choice_team">팀편성 선택</option><option value="choice_prebattle">전투 직전 선택</option></select></label>
     </div>
     <div class="skill-list-shell">
       <table class="data-table skill-table">
@@ -895,7 +895,7 @@
           <div class="skill-form-grid">
             <div class="form-row"><label for="skillName">이름</label><input id="skillName" required placeholder="스킬 이름"></div>
             <div class="form-row"><label for="skillClassName">클래스</label><select id="skillClassName" required></select></div>
-            <div class="form-row"><label for="skillSlot">타입</label><select id="skillSlot" required onchange="updateSkillTypeFields()"><option value="basic">베이직</option><option value="active">액티브</option><option value="passive">패시브</option><option value="optional">선택 강화 (최대 3개)</option><option value="choice_team">팀편성 선택</option><option value="choice_prebattle">전투 직전 선택</option></select></div>
+            <div class="form-row"><label for="skillSlot">타입</label><select id="skillSlot" required onchange="updateSkillTypeFields()"><option value="basic">베이직</option><option value="active">액티브</option><option value="passive">패시브</option><option value="optional">선택 스킬</option><option value="choice_team">팀편성 선택</option><option value="choice_prebattle">전투 직전 선택</option></select></div>
             <div id="skillsImageEditor" class="skill-form-field-wide"></div>
             <div class="form-row skill-form-field-wide"><label for="skillDescription">설명</label><textarea id="skillDescription" rows="3" placeholder="스킬 효과와 특징을 입력하세요. 목록에는 요약해서 표시됩니다."></textarea></div>
           </div>
@@ -947,7 +947,7 @@
             <small>조건 충족 시 즉시 실행합니다. 아래 자원 소모와 쿨타임을 적용하며, 동일 패시브는 한 전투 틱에 한 번만 발동합니다. 패시브 효과로 다른 패시브를 연쇄 발동하지 않습니다. 기절·침묵 중에도 발동하지만 사망한 유닛은 발동하지 않습니다.</small>
           </div>
           <label>조건·사후 자폭·부활 전용·쿨다운 감소 설정 (JSON)<textarea id="skillExecutionRules" rows="5" oninput="updateSkillTypeFields()"></textarea></label>
-          <label id="skillOptionalFields" class="hidden">선택 강화 설정 (JSON)<textarea id="skillOptionalModifier" rows="8"></textarea></label>
+          <label id="skillOptionalFields" class="hidden">선택 스킬 설정 (JSON)<textarea id="skillOptionalModifier" rows="8"></textarea></label>
           <div id="skillChoiceFields" class="skill-settings-card hidden">
             <div class="skill-settings-card-title">선택 스킬 설정</div>
             <p>기존 스킬을 선택지로 연결합니다. 선택하지 않으면 기본 선택지가 전투에 적용됩니다.</p>
@@ -1050,7 +1050,7 @@
       </div>
       <div class="form-row">
         <label for="weaponCategoryAttackRange">사정거리</label>
-        <input id="weaponCategoryAttackRange" type="number" min="1" step="0.1" required>
+        <input id="weaponCategoryAttackRange" type="number" min="0" step="0.1" required>
       </div>
       <div class="form-row">
         <label for="weaponCategoryAttackSpeed">기본 공격속도</label>
@@ -1120,7 +1120,7 @@
 <script src="js/portrait/catalog.js?v=20261007-parts1"></script>
 <script src="js/ui.js?v=20261221-st"></script>
 <script src="js/ui-portrait-editor.js?v=20261104-refactor1"></script>
-<script src="js/ui-battle-view.js?v=20261216-status-skill-order"></script>
+<script src="js/ui-battle-view.js?v=20261223-weapon-cycle-display"></script>
 <script src="js/ui-page-navigation.js?v=20261104-refactor1"></script>
 <script src="js/portrait/bridge.js?v=20260929-bald1"></script>
 <script src="js/api.js?v=20260914-image-assets"></script>
@@ -1129,11 +1129,11 @@
 <script src="js/battle-events.js?v=20261222-origin"></script>
 <script src="js/skill-channel.js?v=20261217-contributions"></script>
 <script src="js/skill-passives.js?v=20261221-st"></script>
-<script src="js/skill-effects.js?v=20261222-origin"></script>
-  <script src="js/skill.js?v=20261222-origin"></script>
+<script src="js/skill-effects.js?v=20261222-skill-tuning"></script>
+  <script src="js/skill.js?v=20261222-skill-tuning"></script>
 <script src="js/rune.js?v=20261107-rune-mount-ui"></script>
-<script src="js/skill-number-editor.js?v=20261212-id-index"></script>
-<script src="js/skill-editor-view.js?v=20261221-entity-skill"></script>
+<script src="js/skill-number-editor.js?v=20261222-skill-tuning"></script>
+<script src="js/skill-editor-view.js?v=20261222-skill-tuning"></script>
 <script src="js/entity.js?v=20261221-entity-skill"></script>
 <script src="js/layout.js?v=20260817-layout"></script>
 <script src="js/combat-power.js?v=20261014-v1"></script>
@@ -1148,13 +1148,13 @@
 <script src="js/team.js?v=20261220-selection-synergy-icons"></script>
 <script src="js/stats.js?v=20261221-st"></script>
 <script src="js/record.js?v=20261222-origin"></script>
-<script src="js/battle.js?v=20261222-origin"></script>
+<script src="js/battle.js?v=20261222-skill-tuning"></script>
 <script src="https://js.puter.com/v2/"></script>
 <script src="js/image-generator.js?v=20261005-image-actions"></script>
 <script src="js/icon-background.js?v=20261009"></script>
 <script src="js/icons.js?v=20261009-icon-background"></script>
 <script src="js/expected-dps.js?20261118-dancer"></script>
-<script src="js/robot.js?v=20261207-robot-final"></script>
+<script src="js/robot.js?v=20261222-skill-tuning"></script>
 <script src="js/main.js?v=20261221-st"></script>
 <script src="js/simulation-analysis.js?v=20261222-origin"></script>
 <script src="js/simulation-focus.js?v=20261218"></script>

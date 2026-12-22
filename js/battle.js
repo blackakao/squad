@@ -257,8 +257,16 @@ function summonBattleUnits(source, action, skill, target = source) {
 
 function createSummonedBattleUnit(source, config,skill=null) {
     const owner = getSummonOwner(source);
-    const angle = (nextSummonId * 2.4) % (Math.PI * 2);
+    let angle = (nextSummonId * 2.4) % (Math.PI * 2);
     const center=config.spawnCenter ?? source;
+    if (isFixedArtillery(config) && !source.isEntityPreview) {
+      const enemy=getPlacementEnemies(source)[0];
+      // Keep the normal spread unless it would put the gun behind its firing line.
+      if (enemy && Math.hypot(center.x+Math.cos(angle)*COLLISION_DISTANCE-enemy.x,
+          center.y+Math.sin(angle)*COLLISION_DISTANCE-enemy.y)>getArtilleryRange(config)) {
+        angle=Math.atan2(enemy.y-center.y,enemy.x-center.x)+(nextSummonId%2 ? 1 : -1)*Math.PI/3;
+      }
+    }
     const unit = {
       id: `summon_${nextSummonId++}`, side: source.side, isSummon: true,
       summoner: owner, owner, ownerId: owner?.id ?? null, ownerEventId: owner ? snapshotEventUnit(owner).id : null,
@@ -1000,6 +1008,55 @@ function getContactSupportApproach(unit, skills = getEquippedSkills(unit)) {
   return null;
 }
 
+function isFixedArtillery(config) {
+  return config?.ai === "stationary" && config.entityId.startsWith("engineer_");
+}
+
+function getArtilleryRange(config) {
+  const attack=getUnitSkill(config)?.actions.find(action=>action.type === "deal_damage");
+  return attack ? getActionRangePixels(config,attack) : getUnitRange(config);
+}
+
+function getPlacementEnemies(unit) {
+  return getActiveBattleEntities(unit.side === "enemy" ? playerSquad : enemySquad)
+    .filter(enemy=>canDirectlyTarget(unit,enemy)).sort((a,b)=>distance(unit,a)-distance(unit,b));
+}
+
+// Movement and cast selection must agree even when the weapon outranges the installation.
+function getPlacementPlan(unit,skill) {
+  const domain=skill.id === "skill_class_spellblade_ranged";
+  if (!domain && !skill.id?.startsWith("skill_class_engineer_")) return null;
+  let range=Infinity;
+  if (domain) {
+    for (const action of skill.actions) if (action.type === "create_field")
+      range=Math.min(range,action.fieldRadius*ATTACK_RANGE_UNIT);
+  } else {
+    for (const action of skill.actions) {
+      if (action.type !== "summon_entity") continue;
+      const config=getSummonConfiguration(unit,action);
+      if (isFixedArtillery(config) && canSummonBattleUnit(unit,action,skill))
+        range=Math.min(range,getArtilleryRange(config));
+    }
+  }
+  if (!Number.isFinite(range)) return null;
+  const enemies=getPlacementEnemies(unit);
+  if (!domain) return {target:enemies[0],range};
+  const injured=getActiveBattleEntities(getSummonSquad(unit)).filter(ally=>ally!==unit && ally.hp<ally.maxHp);
+  // Compare the first point on each approach where the enemy enters both circles.
+  let best=null,bestScore=-Infinity;
+  for (const target of enemies) {
+    const dist=distance(unit,target),travel=Math.max(0,dist-range);
+    const ratio=travel/(dist || 1);
+    const point={x:unit.x+(target.x-unit.x)*ratio,y:unit.y+(target.y-unit.y)*ratio};
+    const heals=injured.filter(ally=>distance(point,ally)<=range).length;
+    const score=heals*range-travel;
+    if (score>bestScore) {bestScore=score;best=target;}
+  }
+  // When no enemy can be targeted, allow healing only for an actual wound.
+  if (!best && (unit.hp<unit.maxHp || injured.some(ally=>distance(unit,ally)<=range))) return null;
+  return {target:best,range};
+}
+
 function moveUnit(unit, targets) {
   if(isRobotTransition(unit)){unit.vx=unit.vy=0;unit.isMoving=false;return;}
   if (unit.commandOnly || unit.suspendedTicks>0) {unit.vx=unit.vy=0;unit.isMoving=false;return;}
@@ -1039,6 +1096,15 @@ function moveUnit(unit, targets) {
   if (contactSupport) targets=[contactSupport.target];
   const marked=!charm && !taunt && !hasBattleState(unit,"flee") ? getPendingTortureTarget(unit) : null;
   if (marked) targets=[marked];
+  let placement;
+  if (!marked && !taunt && !charm && !contactSupport && !supportForm && !hasBattleState(unit,"flee") && !hasBattleState(unit,"silence")) {
+    for (const skill of getMovementSkills()) {
+      if (unit.skillCooldowns?.[skill.id]>0) continue;
+      const plan=getPlacementPlan(unit,skill);
+      if (!plan?.target || !canActivateSkill(unit,skill) || !canPaySkillResourceCosts(unit,skill,getNextSkillModifier(unit).resourceCostPercent)) continue;
+      placement=plan;targets=[plan.target];break;
+    }
+  }
   const target = targets.find(candidate => candidate.alive || candidate === contactSupport?.target || candidate === taunt);
   if (unit.isSummon) unit.combatFocusTarget=target ?? null;
   if (!target) {
@@ -1068,7 +1134,7 @@ function moveUnit(unit, targets) {
   const weaponRanges=(unit.weaponAttackStates ?? []).filter(state=>!isShieldGuard(state.weapon.attackSkillId)).map(state=>getIndependentWeaponRange(unit,state.weapon)*ATTACK_RANGE_UNIT).filter(range=>range>0);
   const basicRange=!getBasicAttackReplacement(unit) && weaponRanges.length>1 ? Math.min(getUnitRange(unit),...weaponRanges) : getUnitRange(unit);
   const supportAction=supportForm ? getMovementSkills().flatMap(skill=>skill.actions).find(action=>action.type === "heal" && action.target === "ally") : null;
-  const desiredRange=(contactSupport ? COLLISION_DISTANCE : charm ? COLLISION_DISTANCE : supportAction ? getActionRangePixels(unit,supportAction) : readySkill
+  const desiredRange=placement?.range ?? (contactSupport ? COLLISION_DISTANCE : charm ? COLLISION_DISTANCE : supportAction ? getActionRangePixels(unit,supportAction) : readySkill
     ? Math.min(getUnitRange(unit),...readySkill.actions.filter(action=>action.target === "enemy").map(action=>getActionRangePixels(unit,action)))
     : basicRange)+getUnitSizeRangeBonus(unit,target);
 
@@ -1076,9 +1142,10 @@ function moveUnit(unit, targets) {
     unit.vx = -(dx / dist) * speed;
     unit.vy = -(dy / dist) * speed;
   } else if (dist > desiredRange) {
-    unit.vx = (dx / dist) * speed;
-    unit.vy = (dy / dist) * speed;
-  } else if (!charm && dist < desiredRange - 5 && ["ranged", "healer"].includes(unit.ai ?? unit.role)) {
+    const step=placement ? Math.min(speed,dist-desiredRange+0.001) : speed;
+    unit.vx = (dx / dist) * step;
+    unit.vy = (dy / dist) * step;
+  } else if (!placement && !charm && dist < desiredRange - 5 && ["ranged", "healer"].includes(unit.ai ?? unit.role)) {
     unit.vx = -(dx / dist) * speed;
     unit.vy = -(dy / dist) * speed;
   } else {
@@ -1285,9 +1352,11 @@ function showSkillBubble(unit, text, icon = "") {
 
 function resolveSkillTarget(unit, skill, allies, enemies) {
   if (!isSkillExecutable(skill) || !canActivateSkill(unit,skill)) return null;
+  const placement=getPlacementPlan(unit,skill);
+  if (placement && (!placement.target || distance(unit,placement.target)>placement.range)) return null;
   if (skill.runeChannel) return getOwnedBattleRunes(unit).length ? unit : null;
   if (skill.torture) {
-    const range=skill.torture.isolation ? 3*ATTACK_RANGE_UNIT : COLLISION_DISTANCE;
+    const range=skill.torture.isolation ? skill.tuning.range*ATTACK_RANGE_UNIT : COLLISION_DISTANCE;
     return (unit.side === "enemy" ? playerSquad : enemySquad).filter(target=>target.alive && canDirectlyTarget(unit,target) && !target.isolationPartner && distance(unit,target)<=range).sort((a,b)=>distance(unit,a)-distance(unit,b))[0] ?? null;
   }
   if (skill.slot === "basic") {
@@ -1298,7 +1367,7 @@ function resolveSkillTarget(unit, skill, allies, enemies) {
   if(skill.settleOwnedDots) return getOwnedFairyDots(unit).length ? unit : null;
   if (skill.tabooRole === "combine") return allies.filter(ally=>ally!==unit && ally.alive && canDirectlyTarget(unit,ally) && distance(unit,ally)<=getUnitRange(unit))[0] ?? null;
   if (skill.soulRole === "ascend" || skill.soulRole === "separate") return unit;
-  if (skill.soulRole === "share") return allies.filter(ally=>ally!==unit && ally.alive && canDirectlyTarget(unit,ally) && distance(unit,ally)<=5*ATTACK_RANGE_UNIT)[0] ?? null;
+  if (skill.soulRole === "share") return allies.filter(ally=>ally!==unit && ally.alive && canDirectlyTarget(unit,ally) && distance(unit,ally)<=skill.tuning.range*ATTACK_RANGE_UNIT)[0] ?? null;
   const independentActions=skill.actions.filter(action=>!skillActionUsesExecutionResults(action));
   const targetActions=independentActions.length ? independentActions : skill.actions.length ? skill.actions : normalizeSkillChannel(skill.channel).auraActions ?? [];
   for (const action of targetActions) {
@@ -2067,51 +2136,21 @@ function applyHeal(healer, target, skill = getUnitSkill(healer, DEFAULT_HEAL_SKI
   applySkill(healer, target, skill);
 }
 
-const WEAPON_ATTACK_CYCLES = {
-  "skill_basic_oneHandMace": {
-    "every": 6,
-    "state": "stun",
-    "duration": 2
-  },
-  "skill_basic_twoHandMace": {
-    "every": 3,
-    "state": "stun",
-    "duration": 3
-  },
-  "skill_basic_oneHandAxe": {
-    "every": 6,
-    "state": "periodic",
-    "duration": 3,
-    "bleed": 33
-  },
-  "skill_basic_twoHandAxe": {
-    "every": 3,
-    "state": "periodic",
-    "duration": 2,
-    "bleed": 50
-  },
-  "skill_basic_dagger": {
-    "every": 6
-  },
-  "skill_basic_bow": {every:3,knockback:1},
-  "skill_basic_crossbow": {every:3,knockback:2},
-  "skill_basic_whip": {
-    "every": 5,
-    "state": "root",
-    "duration": 2
-  }
+const WEAPON_HIT_STATES = {
+  skill_basic_oneHandMace:"stun", skill_basic_twoHandMace:"stun",
+  skill_basic_oneHandAxe:"periodic", skill_basic_twoHandAxe:"periodic", skill_basic_whip:"root"
 };
 
 function prepareWeaponCycle(unit,skill) {
-  const cycle=WEAPON_ATTACK_CYCLES[skill.id];
-  if (!cycle || skill._weaponCyclePrepared) return skill;
+  const cycle=skill.tuning;
+  if (!cycle?.every || isShieldGuard(skill.id) || skill._weaponCyclePrepared) return skill;
   const key=skill.id+":"+(skill._weaponSlot ?? "single");
   unit.basicAttackCounts ??= {};
   const count=unit.basicAttackCounts[key]=((unit.basicAttackCounts[key] ?? 0)+1)%cycle.every;
   const result={...skill,_weaponCyclePrepared:true};
   if (count===0) {
-    if (cycle.state || cycle.knockback) result._weaponHitEffect=cycle;
-    else result.weaponDamagePercent=(skill.weaponDamagePercent ?? 100)*2;
+    if (WEAPON_HIT_STATES[skill.id] || cycle.knockback) result._weaponHitEffect={...cycle,state:WEAPON_HIT_STATES[skill.id]};
+    else result.weaponDamagePercent=(skill.weaponDamagePercent ?? 100)*(1+cycle.bonus/100);
   }
   return result;
 }
@@ -2710,7 +2749,7 @@ function grantBattleMounts(source,action,skill) {
     // Recipient owns the mount. Caster/recipient optional modifiers must not alter the gift.
     summonBattleUnits(ally,{...action,grantMount:false,area:0,_ignoreSummonModifiers:true},skill,ally);
     applyTimedEffectAction(ally,ally,normalizeSkillAction({type:"add_buff",target:"self",duration:action.duration,
-      effect:{requiredOwnedSummonEntityId:action.entityId,id:"knight_magic_horse_speed",name:"마법말 탑승",stat:"speed",mode:"percent",value:30}}),skill);
+      effect:{requiredOwnedSummonEntityId:action.entityId,id:"knight_magic_horse_speed",name:"마법말 탑승",stat:"speed",mode:"percent",value:skill.tuning.speed}}),skill);
   }
   const haste=getSkillById("skill_class_knight_haste_horse");
   for (const ally of allies) if (getLivingOwnedSummons(ally,action.entityId).length)

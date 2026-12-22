@@ -217,13 +217,13 @@ const DEFAULT_CATEGORIES = {
     {"key": "whip", "label": "채찍", "handType": "oneHand", "attackRange": 3, "attackSpeed": 2.5, "castSpeed": 1, "attackType": "physical", "slotType": "both"},
     {"key": "oneHandAxe", "label": "한손도끼", "handType": "oneHand", "attackRange": 1, "attackSpeed": 2.5, "castSpeed": 1, "attackType": "physical", "slotType": "both"},
     {"key": "twoHandAxe", "label": "양손도끼", "handType": "twoHand", "attackRange": 1, "attackSpeed": 4, "castSpeed": 1.5, "attackType": "physical", "slotType": "mainOnly"},
-    { key: "oneHandSword", label: "한손검", handType: "oneHand", attackRange: 1, attackSpeed: 1, castSpeed: 0.5, attackType: "physical", slotType: "both" },
-    { key: "twoHandSword", label: "양손검", handType: "twoHand", attackRange: 1, attackSpeed: 1.2, castSpeed: 0.5, attackType: "physical", slotType: "mainOnly" },
-    { key: "oneHandMace", label: "한손둔기", handType: "oneHand", attackRange: 1, attackSpeed: 1.1, castSpeed: 0.5, attackType: "physical", slotType: "both" },
-    { key: "twoHandMace", label: "양손둔기", handType: "twoHand", attackRange: 1, attackSpeed: 1.3, castSpeed: 0.5, attackType: "physical", slotType: "mainOnly" },
-    { key: "staff", label: "지팡이", handType: "twoHand", attackRange: 3, attackSpeed: 1, castSpeed: 1, attackType: "magic", slotType: "mainOnly" },
-    { key: "bow", label: "활", handType: "twoHand", attackRange: 5, attackSpeed: 1, castSpeed: 0.5, attackType: "physical", slotType: "mainOnly" },
-    { key: "gun", label: "총", handType: "twoHand", attackRange: 5, attackSpeed: 0.8, castSpeed: 0.5, attackType: "physical", slotType: "mainOnly" }
+    { key: "oneHandSword", label: "한손검", handType: "oneHand", attackRange: 0, attackSpeed: 1, castSpeed: 0.5, attackType: "physical", slotType: "both" },
+    { key: "twoHandSword", label: "양손검", handType: "twoHand", attackRange: 0, attackSpeed: 1.2, castSpeed: 0.5, attackType: "physical", slotType: "mainOnly" },
+    { key: "oneHandMace", label: "한손둔기", handType: "oneHand", attackRange: 0, attackSpeed: 1.1, castSpeed: 0.5, attackType: "physical", slotType: "both" },
+    { key: "twoHandMace", label: "양손둔기", handType: "twoHand", attackRange: 0, attackSpeed: 1.3, castSpeed: 0.5, attackType: "physical", slotType: "mainOnly" },
+    { key: "staff", label: "지팡이", handType: "twoHand", attackRange: 2, attackSpeed: 1, castSpeed: 1, attackType: "magic", slotType: "mainOnly" },
+    { key: "bow", label: "활", handType: "twoHand", attackRange: 4, attackSpeed: 1, castSpeed: 0.5, attackType: "physical", slotType: "mainOnly" },
+    { key: "gun", label: "총", handType: "twoHand", attackRange: 4, attackSpeed: 0.8, castSpeed: 0.5, attackType: "physical", slotType: "mainOnly" }
   ],
   armors: [
     { key: "plate", label: "판금" },
@@ -479,7 +479,7 @@ function getCharacterWeaponAttacks(character) {
     const category=getWeaponCategory(item.weaponCategory);
     if (!category) return [];
     return [{slot:slot.key,itemId:item.id,name:item.name,atk:Math.max(0,Number(item.atk) || 0),attackSkillId:item.attackSkillId ?? "",
-      weaponCategory:category.key,attackType:category.attackType,attackRange:Math.max(1,Number(category.attackRange)||1),
+      weaponCategory:category.key,attackType:category.attackType,attackRange:1 + Math.max(0,Number(category.attackRange)||0),
       attackSpeed:Math.max(0.1,Number(category.attackSpeed)||BARE_HAND_ATTACK_SPEED),
       castSpeed:Math.max(0,Number(category.castSpeed)||0)}];
   });
@@ -757,7 +757,7 @@ function formatBattleEventValue(value) {
 
 function recordBattleActionLog(event) {
   if (!battlePresentationEnabled) return;
-  if (!['damaged', 'heal'].includes(event.type) || !(event.amount > 0)) return;
+  if (event.type !== 'shield_block' && (!['damaged', 'heal'].includes(event.type) || !(event.amount > 0))) return;
   battleEventLogs.push(event);
 }
 

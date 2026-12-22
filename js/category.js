@@ -42,7 +42,7 @@ function normalizeWeaponCategory(category, index) {
     key: String(category?.key ?? fallback.key ?? `weapon_${index}`).trim(),
     label: String(category?.label ?? fallback.label ?? "").trim(),
     handType,
-    attackRange: Number.isFinite(attackRange) && attackRange >= 1 ? attackRange : fallback.attackRange,
+    attackRange: Number.isFinite(attackRange) && attackRange >= 0 ? attackRange : fallback.attackRange,
     attackSpeed: Number.isFinite(attackSpeed) && attackSpeed > 0 ? attackSpeed : fallback.attackSpeed ?? BARE_HAND_ATTACK_SPEED,
     castSpeed: Number.isFinite(castSpeed) && castSpeed >= 0 ? castSpeed : fallback.castSpeed ?? BARE_HAND_CAST_SPEED,
     attackType,
@@ -197,7 +197,7 @@ function renderWeaponDpsTable() {
       <td>${numeric("castSpeed", category.castSpeed, 0, "시전속도")}</td>
       <td>${numeric("attackSpeed", category.attackSpeed, 0, "공격속도")}</td>
       <td><output data-dps>${calculateWeaponDps(item[stat], category.castSpeed, category.attackSpeed).toFixed(2)}</output></td>
-      <td>${numeric("attackRange", category.attackRange, 1, "사정거리")}</td>
+      <td>${numeric("attackRange", category.attackRange, 0, "추가 사정거리")}</td>
       <td><select data-field="attackSkillId" aria-label="${escapeHtml(item.name)} 적용스킬">${getSkillOptionsHtml(item.attackSkillId)}</select></td>
     </tr>`;
   }).join("") || '<tr><td colspan="7">등록된 무기가 없습니다.</td></tr>';
@@ -248,7 +248,7 @@ async function saveWeaponDpsSettings(event) {
     const skillId = value("attackSkillId");
     if (!name || !Number.isFinite(power) || power < 0
       || Object.values(settings).some(number => !Number.isFinite(number))
-      || settings.castSpeed < 0 || settings.attackSpeed <= 0 || settings.attackRange < 1
+      || settings.castSpeed < 0 || settings.attackSpeed <= 0 || settings.attackRange < 0
       || (skillId && !skillsJson.some(skill => skill.id === skillId && skill.slot !== "optional" && skill.slot !== "passive" && !skill.internal && isSkillExecutable(skill)))) {
       status.textContent = "장비명·능력치·주기·사정거리·적용스킬을 확인해주세요.";
       return;
@@ -339,7 +339,7 @@ function openWeaponCategoryModal(index = "") {
   weaponCategoryEditIndexEl.value = category ? index : "";
   weaponCategoryNameEl.value = category?.label ?? "";
   weaponCategoryHandTypeEl.value = category?.handType ?? "oneHand";
-  weaponCategoryAttackRangeEl.value = category?.attackRange ?? 1;
+  weaponCategoryAttackRangeEl.value = category?.attackRange ?? 0;
   weaponCategoryAttackSpeedEl.value = category?.attackSpeed ?? BARE_HAND_ATTACK_SPEED;
   weaponCategoryCastSpeedEl.value = category?.castSpeed ?? BARE_HAND_CAST_SPEED;
   weaponCategoryAttackTypeEl.value = category?.attackType ?? BARE_HAND_ATTACK_TYPE;
@@ -369,7 +369,7 @@ async function saveWeaponCategoryFromForm(event) {
   };
 
   if (!category.label
-    || !Number.isFinite(category.attackRange) || category.attackRange < 1
+    || !Number.isFinite(category.attackRange) || category.attackRange < 0
     || !Number.isFinite(category.attackSpeed) || category.attackSpeed <= 0
     || !Number.isFinite(category.castSpeed) || category.castSpeed < 0
     || !WEAPON_ATTACK_TYPES.some(type => type.key === category.attackType)) {

@@ -74,7 +74,7 @@ function getExternalEntityPreview(entity) {
   if (!owners.length) return {stats:entity.stats,note:'<p>예상 능력치 산출 불가: 연결된 소환자가 없습니다. 아래는 원본 능력치입니다.</p>'};
   const owner=owners[0], source=createDpsPreviewUnit(owner);
   const action=owner.skillIds.map(getSkillById).flatMap(skill=>skill?.actions ?? []).find(action=>action.type === 'summon_entity' && action.entityId===entity.entityId);
-  return {stats:getSummonConfiguration(source,action) ?? entity.stats,note:`<p><strong>${escapeHtml(owner.name)} 기준 예상 능력치</strong> · 현재 스탯·장비·선택 강화 반영, 전투 중 버프 제외. 원본 능력치는 편집창에서 수정합니다.</p>`};
+  return {stats:getSummonConfiguration(source,action) ?? entity.stats,note:`<p><strong>${escapeHtml(owner.name)} 기준 예상 능력치</strong> · 현재 스탯·장비·선택 스킬 반영, 전투 중 버프 제외. 원본 능력치는 편집창에서 수정합니다.</p>`};
 }
 
 function addExternalResource() {

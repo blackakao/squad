@@ -27,13 +27,13 @@ function makeRobotLoadouts(character) {
 function enterRobotMode(unit,modeId,initial=false) {
  const options=getRobotOptions(unit);if(!options)return;
  unit.robotState.mode=modeId;unit.robotState.elapsed=0;unit.robotState.transition=0;unit.robotState.initialized=true;
- if (options.accumulate) {const stat={knight:"maxHp",assassin:"atk",destroyer:"magic",support:"maxMp"}[modeId],amount={knight:20,assassin:1,destroyer:1,support:4}[modeId];unit.robotState.growth[stat]=(unit.robotState.growth[stat] || 0)+amount;unit.robotState.entries++;}
+ if (options.accumulate) {const stat={knight:"maxHp",assassin:"atk",destroyer:"magic",support:"maxMp"}[modeId],amount=classTuning("robot_accumulate")[modeId];unit.robotState.growth[stat]=(unit.robotState.growth[stat] || 0)+amount;unit.robotState.entries++;}
  const index=ROBOT_MODES.findIndex(mode=>mode.id===modeId),loadout=unit.robotLoadouts?.[index];
  if (loadout) {const active=unit.activeEquipmentSet;applyBattleEquipmentLoadout(unit,loadout,active ?? 0);}else recalculateBattleBuffs(unit);
  unit.role=ROBOT_MODES[index].role;
  publishBattleEvents([{type:"transform_start",source:unit,target:unit,skill:getRobotPassive(unit),reason:ROBOT_MODES[index].name}]);
  if (initial) {unit.hp=unit.maxHp;unit.mp=unit.maxMp;unit.st=unit.maxSt;}
- if (modeId === "support") for(const resource of ["HP","MP","ST"]) applyActionHeal(unit,unit,{healResource:resource,coefficients:[{type:"fixed",value:getUnitResourceMax(unit,resource)*.05}]},{id:getRobotPassive(unit).id,name:"지원가 모드 진입",triggered:true});
+ if (modeId === "support") for(const resource of ["HP","MP","ST"]) applyActionHeal(unit,unit,{healResource:resource,coefficients:[{type:"fixed",value:getUnitResourceMax(unit,resource)*classTuning("robot_cycle").heal/100}]},{id:getRobotPassive(unit).id,name:"지원가 모드 진입",triggered:true});
  showSkillBubble(unit,ROBOT_MODES[index].name);
 }
 function initializeRobotCycle(unit) {
@@ -46,8 +46,8 @@ function updateRobotCycles() {
   const base=getRobotPassive(unit);if(!base || isUnitSkillDisabled(unit,base))continue;
   const options=getRobotOptions(unit);
   if (state.transition>0) {if(--state.transition===0)enterRobotMode(unit,ROBOT_MODES[(ROBOT_MODES.findIndex(mode=>mode.id===state.mode)+1)%4].id);continue;}
-  const total=options.weighted ? (state.mode===state.start ? 30 : 10) : 15;
-  const duration=options.golden ? 1.5 : .5;
+  const total=options.weighted ? classTuning("robot_weighted")[state.mode===state.start ? "start" : "other"] : base.tuning.period;
+  const duration=options.golden ? classTuning("robot_golden").transition : base.tuning.transition;
   if (++state.elapsed>=Math.round((total-duration)*BASE_ATTACK_COOLDOWN)) {
    interruptCombatCasting(unit,"모드 전환");unit.skillComboStages={};unit.skillConsecutiveUses={};unit.vx=unit.vy=0;unit.isMoving=false;
    state.transition=Math.round(duration*BASE_ATTACK_COOLDOWN);
@@ -68,21 +68,24 @@ function applyRobotSkillModules(unit,skill) {
  const options=getRobotOptions(unit);if(!options)return skill;
  const copy=structuredClone(skill);copy._robotModulesApplied=true;const id=skill.id.replace("skill_class_robot_","");
  if(options.moduleR) {
-  if(id==="knight_strike") for(const action of copy.actions) {action.area=3;action.areaCenter="target";}
-  if(id==="assassin_stealth") copy.actions.push(normalizeSkillAction({type:"add_buff",target:"self",duration:4,effect:{id:"robot_stealth_speed",name:"스텔스 가속",stat:"speed",mode:"percent",value:30,linkedEffectId:"robot_stealth"}}));
-  if(id==="destroyer_root") for(const action of copy.actions)action.duration+=1;
-  if(id==="support_agility") for(const action of copy.actions)action.duration+=2;
+  const tuning=classTuning("robot_module_r");
+  if(id==="knight_strike") for(const action of copy.actions) {action.area=tuning.area;action.areaCenter="target";}
+  if(id==="assassin_stealth") copy.actions.push(normalizeSkillAction({type:"add_buff",target:"self",duration:tuning.duration,effect:{id:"robot_stealth_speed",name:"스텔스 가속",stat:"speed",mode:"percent",value:tuning.speed,linkedEffectId:"robot_stealth"}}));
+  if(id==="destroyer_root") for(const action of copy.actions)action.duration+=tuning.root;
+  if(id==="support_agility") for(const action of copy.actions)action.duration+=tuning.agility;
  }
  if(options.moduleP) {
-  if(id==="knight_taunt") for(const action of copy.actions)action.duration+=1;
-  if(id==="assassin_combo") {for(const stage of copy.combo?.stages ?? [])for(const action of stage.actions)for(const c of action.coefficients)c.value=135;for(const action of copy.actions)for(const c of action.coefficients)c.value=135;}
-  if(id==="destroyer_vulcan")copy.cooldown=Math.max(0,copy.cooldown-2);
-  if(id==="support_heal") {copy.channel.duration=2;for(const action of copy.actions)for(const c of action.coefficients)c.value=30;}
+  const tuning=classTuning("robot_module_p");
+  if(id==="knight_taunt") for(const action of copy.actions)action.duration+=tuning.taunt;
+  if(id==="assassin_combo") {for(const stage of copy.combo?.stages ?? [])for(const action of stage.actions)for(const c of action.coefficients)c.value=tuning.combo;for(const action of copy.actions)for(const c of action.coefficients)c.value=tuning.combo;}
+  if(id==="destroyer_vulcan")copy.cooldown=Math.max(0,copy.cooldown-tuning.cooldown);
+  if(id==="support_heal") {copy.channel.duration=tuning.channel;for(const action of copy.actions)for(const c of action.coefficients)c.value=tuning.heal;}
  }
  if(options.moduleK) {
-  if(id==="knight_guard")for(const action of copy.actions)action.effect.uses=2;
-  if(id==="assassin_bleed")for(const action of copy.actions)action.duration+=2;
-  if(id==="destroyer_arrow")copy.castTime=Math.max(0,copy.castTime-1);
+  const tuning=classTuning("robot_module_k");
+  if(id==="knight_guard")for(const action of copy.actions)action.effect.uses=tuning.uses;
+  if(id==="assassin_bleed")for(const action of copy.actions)action.duration+=tuning.bleed;
+  if(id==="destroyer_arrow")copy.castTime=Math.max(0,copy.castTime-tuning.cast);
   if(id==="support_totem")copy.resourceCosts=copy.resourceCosts.map(cost=>({...cost,value:0}));
  }
  return copy;
