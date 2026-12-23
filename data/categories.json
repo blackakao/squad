@@ -39,7 +39,7 @@
     "handType": "twoHand",
     "attackRange": 0,
     "attackSpeed": 4,
-    "castSpeed": 1.2,
+    "castSpeed": 1,
     "attackType": "physical",
     "slotType": "mainOnly"
   },
@@ -160,7 +160,7 @@
     "handType": "twoHand",
     "attackRange": 0,
     "attackSpeed": 4,
-    "castSpeed": 1.5,
+    "castSpeed": 1,
     "attackType": "physical",
     "slotType": "mainOnly"
   },

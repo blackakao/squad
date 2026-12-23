@@ -2257,8 +2257,12 @@
     "className": "마법사",
     "icon": "assets/images/skills/마법사_보호막.png",
     "description": "나에게 보호막을 시전",
+    "editedNumberPaths": [
+      "cooldown",
+      "actions.0.duration"
+    ],
     "slot": "active",
-    "cooldown": 10,
+    "cooldown": 7,
     "castTime": 0.5,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -2456,7 +2460,7 @@
         "movePlacement": "target",
         "moveSpeed": 1,
         "distance": 0,
-        "duration": 5,
+        "duration": 4,
         "fieldShape": "circle",
         "fieldRadius": 0,
         "fieldWidth": 2,
@@ -2623,6 +2627,10 @@
     "className": "성직자",
     "icon": "assets/images/skills/_-20261026221836127698.png",
     "description": "대상 1체를 공격",
+    "editedNumberPaths": [
+      "actions.0.coefficients.0.value",
+      "actions.0.coefficients.1.value"
+    ],
     "slot": "active",
     "cooldown": 0,
     "castTime": 3,
@@ -2717,14 +2725,14 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 100,
+            "value": 80,
             "effectId": ""
           },
           {
             "type": "calculated",
             "field": "alliedEffectMagic",
             "calc": "percent",
-            "value": 10,
+            "value": 8,
             "effectId": "priest_blessing"
           }
         ],
@@ -2994,9 +3002,14 @@
     "name": "쉴드배쉬",
     "className": "해병",
     "icon": "assets/images/skills/해병_쉴드배쉬.png",
-    "description": "주무기 사거리의 적에게 공격력 120% + 장착한 방패 방어력 100% 물리 피해. 즉시 시전, ST 10, 재사용 5초.",
+    "description": "주무기 사거리의 적에게 공격력 80% + 장착한 방패 방어력 75% 물리 피해. 즉시 시전, ST 15, 재사용 7초.",
+    "editedNumberPaths": [
+      "cooldown",
+      "actions.0.coefficients.0.value",
+      "actions.0.coefficients.1.value"
+    ],
     "slot": "active",
-    "cooldown": 5,
+    "cooldown": 7,
     "castTime": 1,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -3010,7 +3023,7 @@
       {
         "resource": "ST",
         "mode": "fixed",
-        "value": 10
+        "value": 15
       }
     ],
     "actions": [
@@ -3089,14 +3102,14 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 90,
+            "value": 80,
             "effectId": ""
           },
           {
             "type": "calculated",
             "field": "shieldDefense",
             "calc": "percent",
-            "value": 100,
+            "value": 75,
             "effectId": ""
           }
         ],
@@ -3142,9 +3155,13 @@
     "name": "쉴드부메랑",
     "className": "해병",
     "icon": "assets/images/skills/해병_쉴드 부메랑.png",
-    "description": "4~6m의 적에게 공격력 80% 물리 피해를 주고, 피격 대상 주변 3m 안의 적에게 최초 대상 포함 최대 3명까지 연쇄한다. 맞은 대상은 1m 넉백. 시전 0.5초, ST 15, 재사용 15초.",
+    "description": "6m의 적에게 공격력 40% 물리 피해를 주고, 피격 대상 주변 3m 안의 적에게 최초 대상 포함 최대 3명까지 연쇄한다. 맞은 대상은 1m 넉백. 시전 0.5초, ST 15, 재사용 10초.",
+    "editedNumberPaths": [
+      "cooldown",
+      "actions.0.coefficients.0.value"
+    ],
     "slot": "active",
-    "cooldown": 15,
+    "cooldown": 10,
     "castTime": 0.5,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -3237,7 +3254,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 80,
+            "value": 40,
             "effectId": ""
           }
         ],
@@ -3488,7 +3505,7 @@
             "type": "fixed",
             "field": "atk",
             "calc": "percent",
-            "value": 1400,
+            "value": 1000,
             "effectId": ""
           }
         ],
@@ -7971,9 +7988,12 @@
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_흡혈.png",
     "description": "주무기 사거리의 적에게 마력 100% 마법 피해를 주고 실제 피해량의 60%만큼 자신을 회복한다.",
+    "editedNumberPaths": [
+      "castTime"
+    ],
     "slot": "active",
     "cooldown": 5,
-    "castTime": 1.5,
+    "castTime": 1,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -8225,7 +8245,11 @@
     "name": "헌혈",
     "className": "혈청형",
     "icon": "assets/images/skills/혈청형_헌혈.png",
-    "description": "3초간 매초 최대 HP 5%를 소모하고 그 실제 소모량의 80%를 아군에게 회복한다.",
+    "description": "3초간 매초 최대 HP 8%를 소모하고 그 실제 소모량의 140%를 아군에게 회복한다.",
+    "editedNumberPaths": [
+      "actions.0.coefficients.0.value",
+      "channel.pulseResourceCosts.0.value"
+    ],
     "slot": "active",
     "cooldown": 7,
     "castTime": 0,
@@ -8235,7 +8259,7 @@
         {
           "resource": "HP",
           "mode": "maxPercent",
-          "value": 5
+          "value": 8
         }
       ],
       "duration": 3,
@@ -8327,7 +8351,7 @@
             "type": "calculated",
             "field": "hpResourceSpent",
             "calc": "percent",
-            "value": 80,
+            "value": 140,
             "effectId": ""
           }
         ],
@@ -8628,10 +8652,13 @@
     "name": "공허화살",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_금기 공격.png",
-    "description": "대상에게 고정 피해를 입힘, 피해량이 많지는 않음, 피해, 고정피해-(마력-30%+공격력-50%), 시전-3, 재사용-0, 소모-mp-10",
+    "description": "대상에게 고정 피해를 입힘, 피해량이 많지는 않음, 피해, 고정피해-(마력-30%+공격력-50%), 시전-0.5, 재사용-0, 소모-mp-10",
+    "editedNumberPaths": [
+      "castTime"
+    ],
     "slot": "active",
     "cooldown": 0,
-    "castTime": 3,
+    "castTime": 0.5,
     "castReceivedDamagePercent": 100,
     "channel": {
       "duration": 0,
@@ -11101,7 +11128,10 @@
     "name": "마검술",
     "className": "마검사",
     "icon": "assets/images/skills/마검사_마검술.png",
-    "description": "마검으로 연계 공격과 치유를 행한다. 연계/피해/회복, 재사용-7, 시전-0.5/0.5/0.5, 물리피해-공격력-100%/마법피해-마력-80%/회복-hp-마력-40%, 소모-st-10/소모-mp-5/소모-mp-10, 사정거리-0/0/5",
+    "description": "마검으로 연계 공격과 치유를 행한다. 연계/피해/회복, 재사용-7, 시전-0.5/0.5/0.5, 물리피해-공격력-100%/마법피해-마력-80%/회복-hp-마력-80%, 소모-st-10/소모-mp-5/소모-mp-10, 사정거리-0/0/5",
+    "editedNumberPaths": [
+      "combo.stages.2.actions.0.coefficients.0.value"
+    ],
     "slot": "active",
     "cooldown": 7,
     "castTime": 0.5,
@@ -11455,7 +11485,7 @@
                   "type": "calculated",
                   "field": "magic",
                   "calc": "percent",
-                  "value": 40,
+                  "value": 80,
                   "effectId": ""
                 }
               ],
@@ -11630,8 +11660,11 @@
     "className": "마검사",
     "icon": "assets/images/skills/마검사_마검의 영역.png",
     "description": "마검으로 영역을 전개하여 피해와 회복을 가한다. 지역/피해/회복, 재사용-15, 지속-7, 범위-5, 마법피해-매초-마력-60%, 회복-hp-마력-15%, 소모-mp-30, 시전-2",
+    "editedNumberPaths": [
+      "cooldown"
+    ],
     "slot": "active",
-    "cooldown": 15,
+    "cooldown": 12,
     "castTime": 2,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -28856,7 +28889,10 @@
     "name": "격변",
     "className": "바이킹",
     "icon": "assets/images/skills/바이킹_격변.png",
-    "description": "강하게 대상을 내리쳐 주변까지 피해 입힘. 광역/피해/디버프, 재사용-12, 시전-0.5, 물리피해-공격력-130%, 범위-3, 지속-2, 소모-st-20",
+    "description": "강하게 대상을 내리쳐 주변까지 피해 입힘. 광역/피해/디버프, 재사용-12, 시전-0.5, 물리피해-공격력-100%, 범위-3, 지속-2, 소모-st-20",
+    "editedNumberPaths": [
+      "actions.0.coefficients.0.value"
+    ],
     "slot": "active",
     "cooldown": 12,
     "castTime": 0.5,
@@ -28951,7 +28987,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 130,
+            "value": 100,
             "effectId": ""
           }
         ],
@@ -31008,7 +31044,10 @@
     "name": "감응",
     "className": "성직자",
     "icon": "assets/images/skills/성직자_감응.png",
-    "description": "축복이 걸린 대상에게는 내가 입히는 피해량 혹은 회복량의 20%만큼 회복한다.",
+    "description": "축복이 걸린 대상에게는 내가 입히는 피해량 혹은 회복량의 15%만큼 회복한다.",
+    "editedNumberPaths": [
+      "actions.0.coefficients.0.value"
+    ],
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -31113,7 +31152,7 @@
             "type": "calculated",
             "field": "triggerActualAmount",
             "calc": "percent",
-            "value": 20,
+            "value": 15,
             "effectId": ""
           }
         ],
@@ -37457,8 +37496,11 @@
     "className": "제독",
     "icon": "assets/images/skills/제독_파도.png",
     "description": "적에게 피해를 주고 튕겨내는 파도를 소환한다.",
+    "editedNumberPaths": [
+      "cooldown"
+    ],
     "slot": "active",
-    "cooldown": 7,
+    "cooldown": 6,
     "castTime": 1,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -37472,7 +37514,7 @@
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 5
+        "value": 10
       }
     ],
     "actions": [
@@ -38890,6 +38932,9 @@
     "icon": "assets/images/skills/제독_파도.png",
     "description": "적에게 피해를 주고 튕겨내는 파도를 소환한다.",
     "internal": true,
+    "editedNumberPaths": [
+      "actions.0.coefficients.0.value"
+    ],
     "slot": "active",
     "cooldown": 0,
     "castTime": 0,
@@ -38984,7 +39029,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 50,
+            "value": 150,
             "effectId": ""
           }
         ],
@@ -39582,8 +39627,11 @@
     "className": "제독",
     "icon": "assets/images/skills/제독_소용돌이.png",
     "description": "6m 범위 소용돌이를 10초간 설치해 매초 마력 20% 피해를 주며 중심에 가까울수록 이동 ST 비용을 높입니다.",
+    "editedNumberPaths": [
+      "cooldown"
+    ],
     "slot": "active",
-    "cooldown": 20,
+    "cooldown": 15,
     "castTime": 3,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -47289,7 +47337,10 @@
     "name": "성간거리",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_성간거리.png",
-    "description": "5초간 소환사와 별 사이를 연결하는 폭 1m 광선을 생성한다. 양 끝점을 추적하며 매초 마력 50% 마법 피해를 준다.",
+    "description": "5초간 소환사와 별 사이를 연결하는 폭 1m 광선을 생성한다. 양 끝점을 추적하며 매초 마력 100% 마법 피해를 준다.",
+    "editedNumberPaths": [
+      "actions.0.coefficients.0.value"
+    ],
     "slot": "active",
     "cooldown": 15,
     "castTime": 0,
@@ -47384,7 +47435,7 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 50,
+            "value": 100,
             "effectId": ""
           }
         ],
@@ -47430,9 +47481,14 @@
     "name": "별빛방출",
     "className": "별소환사",
     "icon": "assets/images/skills/별소환사_별빛방출.png",
-    "description": "별을 중심으로 전장 전체 적에게 마력 70% 마법 피해. 거리 2m마다 계수 20%p 감소, 최소 계수 10%.",
+    "description": "별을 중심으로 전장 전체 적에게 마력 70% 마법 피해. 거리 1m마다 계수 10%p 감소, 최소 계수 10%.",
+    "editedNumberPaths": [
+      "cooldown",
+      "actions.0.distanceFalloff.step",
+      "actions.0.distanceFalloff.percent"
+    ],
     "slot": "active",
-    "cooldown": 10,
+    "cooldown": 12,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -47483,8 +47539,8 @@
         "originEntityId": "star_companion",
         "battlefieldArea": true,
         "distanceFalloff": {
-          "step": 2,
-          "percent": 20,
+          "step": 1,
+          "percent": 10,
           "minimum": 10
         },
         "transferDrainedResource": false,
@@ -56870,9 +56926,9 @@
     },
     "resourceCosts": [
       {
-        "resource": "ST",
+        "resource": "MP",
         "mode": "fixed",
-        "value": 10
+        "value": 30
       }
     ],
     "actions": [
@@ -57180,7 +57236,7 @@
             "type": "calculated",
             "field": "maxHp",
             "calc": "percent",
-            "value": 3,
+            "value": 2,
             "effectId": ""
           }
         ],
@@ -57188,7 +57244,7 @@
         "healResource": "HP",
         "fullResourceAlternative": "",
         "drainResource": "MP",
-        "damageType": "physical",
+        "damageType": "magic",
         "area": 4,
         "areaCenter": "self",
         "maxTargets": 0,
@@ -57432,7 +57488,10 @@
     "name": "동정의 시선",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_동정의 시선.png",
-    "description": "5초간 대상의 높은 공격 능력치(공격력 또는 마력) 30% 감소. MP 20/시전 1초/CD 15초/5m.",
+    "description": "4초간 대상의 높은 공격 능력치(공격력 또는 마력) 30% 감소. MP 20/시전 1초/CD 15초/5m.",
+    "editedNumberPaths": [
+      "actions.0.duration"
+    ],
     "slot": "active",
     "cooldown": 15,
     "castTime": 1,
@@ -57632,7 +57691,7 @@
         "movePlacement": "target",
         "moveSpeed": 1,
         "distance": 0,
-        "duration": 5,
+        "duration": 4,
         "fieldShape": "circle",
         "fieldRadius": 0,
         "fieldWidth": 2,
@@ -79593,8 +79652,11 @@
     "className": "성기사",
     "icon": "assets/images/skills/성기사_심판의검.png",
     "description": "신성한 검을 내려 타격한다.",
+    "editedNumberPaths": [
+      "cooldown"
+    ],
     "slot": "active",
-    "cooldown": 12,
+    "cooldown": 6,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -79930,7 +79992,10 @@
     "name": "성흔",
     "className": "성기사",
     "icon": "assets/images/skills/성기사_성흔.png",
-    "description": "나에게 성흔 내려 내가 입는 피해의 20%를 [징벌대상]에게 전이시킴",
+    "description": "나에게 성흔 내려 내가 입는 피해의 40%를 [징벌대상]에게 전이시킴",
+    "editedNumberPaths": [
+      "actions.0.effect.value"
+    ],
     "slot": "active",
     "cooldown": 20,
     "castTime": 0,
@@ -80046,7 +80111,7 @@
           "stat": "atk",
           "sourceStat": "magic",
           "mode": "mark_damage_link",
-          "value": 20,
+          "value": 40,
           "stackBonuses": [],
           "requiredWeaponCount": 0,
           "repeatDelay": 0,
@@ -82348,7 +82413,7 @@
     "name": "방패대포",
     "className": "해병",
     "icon": "assets/images/skills/해병_방패대포.png",
-    "description": "주무기 기본 공격과 별개로 5초마다 방패대포를 발사한다. 시전 1초, 자원 소모 없음.",
+    "description": "주무기 기본 공격과 별개로 6초마다 방패대포를 발사한다. 시전 1초, 자원 소모 없음.",
     "independentAttackSkillId": "skill_class_marine_cannon",
     "slot": "passive",
     "cooldown": 0,
@@ -82376,9 +82441,9 @@
     "name": "방패대포",
     "className": "해병",
     "icon": "assets/images/skills/해병_방패대포.png",
-    "description": "사거리 5m, 반경 3m에 공격력 50% 물리 피해. 시전 1초, 고정 공격 주기 5초, 소모 없음.",
+    "description": "사거리 5m, 반경 3m에 공격력 50% 물리 피해. 시전 1초, 고정 공격 주기 6초, 소모 없음.",
     "internal": true,
-    "fixedAttackInterval": 5,
+    "fixedAttackInterval": 6,
     "editedNumberPaths": [
       "fixedAttackInterval"
     ],
@@ -84390,9 +84455,13 @@
     "name": "검의 결계",
     "className": "검의무희",
     "icon": "assets/images/skills/검의무희_검의 결계.png",
-    "description": "검 2자루를 배정해 5초간 다음 물리 직접 공격 2회를 완전히 방어한다. 소진·만료·해제 시 검이 돌아온다. 즉시 시전, 재사용 10초.",
+    "description": "검 2자루를 배정해 4초간 다음 물리 직접 공격 2회를 완전히 방어한다. 소진·만료·해제 시 검이 돌아온다. 즉시 시전, 재사용 8초.",
+    "editedNumberPaths": [
+      "cooldown",
+      "actions.0.duration"
+    ],
     "slot": "active",
-    "cooldown": 10,
+    "cooldown": 8,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -84589,7 +84658,7 @@
         "movePlacement": "target",
         "moveSpeed": 1,
         "distance": 0,
-        "duration": 5,
+        "duration": 4,
         "fieldShape": "circle",
         "fieldRadius": 0,
         "fieldWidth": 2,
@@ -85145,7 +85214,10 @@
     "name": "날카로운 검",
     "className": "검의무희",
     "icon": "assets/images/skills/검의무희_날카로운 검.png",
-    "description": "장착 시 검 공격 적중마다 피해 점감을 받지 않는 고정 피해 2를 추가한다.",
+    "description": "장착 시 검 공격 적중마다 피해 점감을 받지 않는 고정 피해 5를 추가한다.",
+    "editedNumberPaths": [
+      "selectionModifier.weaponHitFixedDamage"
+    ],
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -85232,7 +85304,7 @@
       "delayedRepeatDuration": 0,
       "extraControlledWeapons": 0,
       "weaponHitHeal": 0,
-      "weaponHitFixedDamage": 2,
+      "weaponHitFixedDamage": 5,
       "attackIntervalAdd": 0,
       "immunityUsesAdd": 0,
       "basicAttackMpGain": 0,
@@ -89281,8 +89353,12 @@
     "name": "하찮은 마력",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_하찮은 마력.png",
-    "description": "기본 공격 적중 시 대상 MP 5 감소. 대상 마력이 자신보다 높으면 5초 방어력 -10, 중첩 없이 갱신.",
+    "description": "기본 공격 적중 시 대상 MP 20 감소. 대상 마력이 자신보다 높으면 5초 방어력 -20, 중첩 없이 갱신.",
     "lockExecutionTarget": true,
+    "editedNumberPaths": [
+      "actions.0.coefficients.0.value",
+      "actions.1.effect.value"
+    ],
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -89384,7 +89460,7 @@
             "type": "fixed",
             "field": "atk",
             "calc": "percent",
-            "value": 5,
+            "value": 20,
             "effectId": ""
           }
         ],
@@ -89519,7 +89595,7 @@
           "stat": "defense",
           "sourceStat": "magic",
           "mode": "flat",
-          "value": -10,
+          "value": -20,
           "stackBonuses": [],
           "requiredWeaponCount": 0,
           "repeatDelay": 0,
@@ -89629,8 +89705,12 @@
     "name": "마력고갈",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_마력고갈.png",
-    "description": "대상 MP 10 감소 후 공격력 130% 물리 피해. 이번 감소로 MP가 양수에서 0이 된 경우에만 피해 30% 증가. 원래 MP 0이면 추가 증가 없음.",
+    "description": "대상 MP 30 감소 후 공격력 200% 물리 피해. 이번 감소로 MP가 양수에서 0이 된 경우에만 피해 30% 증가. 원래 MP 0이면 추가 증가 없음.",
     "lockExecutionTarget": true,
+    "editedNumberPaths": [
+      "actions.1.coefficients.0.value",
+      "actions.0.coefficients.0.value"
+    ],
     "slot": "active",
     "cooldown": 5,
     "castTime": 0,
@@ -89646,7 +89726,7 @@
       {
         "resource": "ST",
         "mode": "fixed",
-        "value": 5
+        "value": 15
       }
     ],
     "actions": [
@@ -89725,7 +89805,7 @@
             "type": "fixed",
             "field": "atk",
             "calc": "percent",
-            "value": 10,
+            "value": 30,
             "effectId": ""
           }
         ],
@@ -89839,7 +89919,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 130,
+            "value": 200,
             "effectId": ""
           }
         ],
@@ -89886,8 +89966,11 @@
     "name": "분쇄의 투척",
     "className": "마법사냥꾼",
     "icon": "assets/images/skills/마법사냥꾼_분쇄의 투척.png",
-    "description": "공격력 40% 물리 피해 후 대상의 BP와 시간제 보호막 전체 제거.",
+    "description": "공격력 80% 물리 피해 후 대상의 BP와 시간제 보호막 전체 제거.",
     "lockExecutionTarget": true,
+    "editedNumberPaths": [
+      "actions.0.coefficients.0.value"
+    ],
     "slot": "active",
     "cooldown": 15,
     "castTime": 0.5,
@@ -89982,7 +90065,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 40,
+            "value": 80,
             "effectId": ""
           }
         ],
@@ -93560,8 +93643,11 @@
     "name": "역겨운 가스",
     "className": "각질형",
     "icon": "assets/images/skills/각질형_역겨운 가스.png",
-    "description": "주변 2m 적에게 매초 마력 30% 마법 피해. 활성 중 적 유무와 관계없이 매초 HP 10 소모. 중복 활성 불가. HP 10 미만이면 종료, 정확히 10이면 소모로 사망할 수 있음.",
+    "description": "주변 2m 적에게 매초 마력 30% 마법 피해. 활성 중 적 유무와 관계없이 매초 HP 30 소모. 중복 활성 불가. HP 10 미만이면 종료, 정확히 10이면 소모로 사망할 수 있음.",
     "maintainedField": true,
+    "editedNumberPaths": [
+      "actions.0.fieldTickHpCost"
+    ],
     "slot": "active",
     "cooldown": 0,
     "castTime": 0,
@@ -93693,7 +93779,7 @@
         "fieldMovementStCostCenter": 0,
         "fieldMovementStCostFalloff": 0,
         "fieldMovementStCostMinimum": 0,
-        "fieldTickHpCost": 10,
+        "fieldTickHpCost": 30,
         "fieldAuras": []
       }
     ]
@@ -104443,7 +104529,10 @@
     "name": "고문의길",
     "className": "이단심문관",
     "icon": "assets/images/skills/이단심문관_고문의길.png",
-    "description": "고문 스킬들을 채널링 하는 순간에는 받는 피해가 10% 감소",
+    "description": "고문 스킬들을 채널링 하는 순간에는 받는 피해가 20% 감소",
+    "editedNumberPaths": [
+      "selectionModifier.channelReceivedDamagePercent"
+    ],
     "slot": "optional",
     "cooldown": 0,
     "castTime": 0,
@@ -104552,7 +104641,7 @@
       "defenseIgnoreFlat": 0,
       "healCoefficientAdd": 0,
       "instantCastHpPerTenth": 0,
-      "channelReceivedDamagePercent": 90,
+      "channelReceivedDamagePercent": 80,
       "summonLimitAdd": 0,
       "summonCostAdd": 0,
       "repeatIntervalAdd": 0,
@@ -109548,7 +109637,7 @@
     "name": "모드 순환",
     "className": "어정쩡 로봇",
     "icon": "assets/images/skills/어정쩡 로봇_모드 순환.png",
-    "description": "14.5초마다 형태를 바꾼다. 형태를 바꿀때는 0.5초 동안 무적 판정을 받는다. 기사(1종) -> 암살자(2종) -> 파괴자(마법사) -> 지원가(지원가) -> 1종 순으로 변신한다. 무기는 각 모드마다 1개씩 착용할 수 있지만 방어구는 한개로 고정된다. 어떤 모드로 시작할 지 선택한다.",
+    "description": "9.5초마다 형태를 바꾼다. 형태를 바꿀때는 0.5초 동안 무적 판정을 받는다. 기사(1종) -> 암살자(2종) -> 파괴자(마법사) -> 지원가(지원가) -> 1종 순으로 변신한다. 무기는 각 모드마다 1개씩 착용할 수 있지만 방어구는 한개로 고정된다. 어떤 모드로 시작할 지 선택한다.",
     "robotCycle": {
       "modes": [
         {
@@ -109662,7 +109751,7 @@
       ]
     },
     "tuning": {
-      "period": 15,
+      "period": 10,
       "transition": 0.5,
       "heal": 5
     },

@@ -1193,9 +1193,9 @@
       "skill_class_inquisitor_body",
       "skill_class_inquisitor_food",
       "skill_class_inquisitor_truth_room_ultimate",
-      "skill_class_inquisitor_burst_belly",
       "skill_class_inquisitor_swift_torture",
-      "skill_class_inquisitor_masochism"
+      "skill_class_inquisitor_masochism",
+      "skill_class_inquisitor_torture_path"
     ],
     "skillSelections": {},
     "portrait": "assets/images/portraits/class-20261210-이단심문관.png",
@@ -1862,17 +1862,17 @@
   {
     "name": "학자",
     "entityGrade": 2,
-    "hp": 4000,
+    "hp": 9000,
     "mp": 200,
-    "st": 150,
+    "st": 100,
     "bp": 0,
     "atk": 112,
     "magic": 505,
-    "speed": 2,
-    "attackSpeed": 0.5,
+    "speed": 1,
+    "attackSpeed": 1,
     "castSpeed": 3,
-    "defense": 7,
-    "resistance": 20,
+    "defense": 17,
+    "resistance": 25,
     "attackRange": 5,
     "role": "ranged",
     "skillIds": [
@@ -1890,8 +1890,8 @@
     "portrait": "assets/images/portraits/class-20261210-학자.png",
     "attributes": {
       "str": 50,
-      "vit": 0,
-      "agi": 50,
+      "vit": 50,
+      "agi": 0,
       "focus": 0,
       "int": 50,
       "wis": 0
