@@ -73,6 +73,7 @@ function resetUnitForBattle(unit) {
   unit.castTimer = 0;
   unit.castDuration = 0;
   unit.pendingAction = null;
+  unit.independentShot = null;
   unit.stats = createStats();
   unit.actualDamageTotal = 0;
   unit.moveDistanceTotal = 0;
@@ -120,6 +121,7 @@ function getSummonOwner(source) {
 
 function clearSummonReferences(unit) {
   unit.pendingAction = null;
+  unit.independentShot = null;
   unit.castTimer = 0; unit.castDuration = 0; unit.summonTicks = null;
   unit.vx = 0; unit.vy = 0; unit.isMoving = false;
   clearBattleChannel(unit);
@@ -587,6 +589,7 @@ function activateWaitingUnit(unit, type) {
   unit.vy = 0;
   if (!preserveState) unit.attackCooldown = 0;
   unit.pendingAction = null;
+  unit.independentShot = null;
   unit.skillBubbleText = "";
   unit.skillBubbleIcon = "";
   if (revival?.instantSkillId) publishBattleEvents([{type:"cast_complete",source:unit,target:unit,skill:getSkillById(revival.instantSkillId)}]);
@@ -607,6 +610,7 @@ function swapBattleUnitWithReserve(source, target, action) {
   clearBattleEffects(target);
   clearBattleChannel(target);
   target.pendingAction = null;
+  target.independentShot = null;
   target.castTimer = 0;
   target.castDuration = 0;
   target.alive = false;
@@ -1228,10 +1232,43 @@ function getBasicBattleSkill(unit) {
   return getUnitSkill(unit, unarmedHealer ? DEFAULT_HEAL_SKILL_ID : DEFAULT_ATTACK_SKILL_ID);
 }
 
+// A passive shot has its own wind-up; it never occupies the main cast or weapon timers.
+function updateIndependentShot(unit, allies, enemies) {
+  const passiveId = unit.skillIds?.find(id => getSkillById(id)?.independentAttackSkillId);
+  const passive = passiveId && getSkillById(passiveId);
+  const base = passive && getSkillById(passive.independentAttackSkillId);
+  if (!base || isUnitSkillDisabled(unit,passive) || isUnitSkillDisabled(unit,base)
+      || hasBattleState(unit,"disarm") || hasBattleState(unit,"stun")
+      || hasBattleState(unit,"flee") || hasBattleState(unit,"charm")) {
+    unit.independentShot = null;
+    return;
+  }
+  if (unit.independentShot?.skill.id !== base.id) unit.independentShot = null;
+  if (!unit.independentShot) {
+    if (unit.skillCooldowns[passive.id] > 0) return;
+    const skill = getRuntimeSelectionSkill(unit,getRuntimeItemSkill(unit,base));
+    const target = resolveSkillTarget(unit,skill,allies,enemies);
+    if (!target) return;
+    const interval = Math.max(1,Math.round(skill.fixedAttackInterval * BASE_ATTACK_COOLDOWN));
+    unit.skillCooldowns[passive.id] = unit.skillCooldownTotals[passive.id] = interval;
+    unit.independentShot = {skill,target,ticks:Math.round(skill.castTime * BASE_ATTACK_COOLDOWN)};
+    if (unit.independentShot.ticks > 0) return;
+  }
+  if (--unit.independentShot.ticks > 0) return;
+  const {skill,target} = unit.independentShot;
+  unit.independentShot = null;
+  if (!target.alive || !canDirectlyTarget(unit,target)) return;
+  recordBattleActionUse(unit,skill);
+  showSkillBubble(unit,skill.name,skill.icon);
+  breakAttackConcealment(unit,skill);
+  dispatchSkillActions(unit,target,skill,true,true);
+}
+
 function takeAction(unit, allies, enemies) {
   if (!unit.alive) return;
   if (unit.commandOnly || unit.suspendedTicks>0) return;
   tickSkillCooldowns(unit);
+  updateIndependentShot(unit,allies,enemies);
   if (isRobotTransition(unit)) return;
   if (unit.weaponFlower) {updateWeaponFlower(unit);return;}
   if (unit.retreatHpBelow > 0 && unit.maxHp > 0 && unit.hp/unit.maxHp*100 <= unit.retreatHpBelow) return;
@@ -1724,7 +1761,7 @@ function getIndependentWeaponRange(unit,weapon) {
 
 function getIndependentWeaponSkill(unit,weapon,target) {
   if (getWeaponControlPassive(unit)) return createControlledWeaponAttack(unit,weapon);
-  const assigned=getSkillById(weapon.attackSkillId);
+  const assigned=getSkillById(getEffectiveWeaponAttack(unit,weapon).attackSkillId);
   const base=isSkillExecutable(assigned) && assigned.slot !== "passive"
     ? assigned : createDefaultAttackSkillForUnit({...unit,attackType:weapon.attackType,attackSkillId:""});
   const skill=structuredClone(getRuntimeItemSkill(unit,base));
@@ -1738,12 +1775,12 @@ function getIndependentWeaponSkill(unit,weapon,target) {
 
 function canPayIndependentWeaponCost(unit,weapon) {
   const control=getWeaponControlPassive(unit)?.weaponControl;if (control) return (Number(unit.mp)||0)>=control.attackMpCost;
-  return weapon.attackType === "magic" ? (Number(unit.mp)||0)>=MP_ACTION_COST : (Number(unit.st)||0)>=getBasicAttackStCost(unit);
+  return getEffectiveWeaponAttack(unit,weapon).attackType === "magic" ? (Number(unit.mp)||0)>=MP_ACTION_COST : (Number(unit.st)||0)>=getBasicAttackStCost(unit);
 }
 
 function spendIndependentWeaponCost(unit,weapon) {
   const control=getWeaponControlPassive(unit)?.weaponControl;if (control) {unit.mp=Math.max(0,(Number(unit.mp)||0)-control.attackMpCost);return;}
-  if (weapon.attackType === "magic") unit.mp=Math.max(0,(Number(unit.mp)||0)-MP_ACTION_COST);
+  if (getEffectiveWeaponAttack(unit,weapon).attackType === "magic") unit.mp=Math.max(0,(Number(unit.mp)||0)-MP_ACTION_COST);
   else {
     const beforeSt=Number(unit.st) || 0;
     unit.st=Math.max(0,(Number(unit.st)||0)-getBasicAttackStCost(unit));
@@ -2313,6 +2350,13 @@ function drawBattleEffectIcons(unit,statusOffset) {
     ctx.font=`bold ${9*scale}px Arial`;ctx.textAlign="center";ctx.lineWidth=2*scale;ctx.strokeStyle="#111827";ctx.fillStyle="#fff";
     const label=effect.summonCount != null ? "" : remaining===null ? "∞" : `${Math.ceil(remaining/BASE_ATTACK_COOLDOWN)}s`;
     ctx.strokeText(label,x+size/2,y+size-2*scale);ctx.fillText(label,x+size/2,y+size-2*scale);
+    const weaponLabel=effect.id==="weapon_shield_guard" ? "가드" :
+      effect.id==="skill_basic_oneHandAxe_hit" || effect.id==="skill_basic_twoHandAxe_hit" ? "출혈" : "";
+    if (weaponLabel) {
+      ctx.fillStyle=harmful ? "#fecaca" : "#bbf7d0";
+      ctx.strokeText(weaponLabel,x+size/2,y+9*scale);
+      ctx.fillText(weaponLabel,x+size/2,y+9*scale);
+    }
     if(effect.summonCount != null) {ctx.textAlign="right";ctx.strokeText(String(effect.summonCount),x+size-1*scale,y+size-2*scale);ctx.fillText(String(effect.summonCount),x+size-1*scale,y+size-2*scale);}
     if(effect.stacks>1 || effect.showStackCount) {ctx.textAlign="right";ctx.fillText(`×${effect.stacks}`,x+size,y+8*scale);}
     ctx.restore();
@@ -2618,6 +2662,7 @@ function resetGame() {
   selectedBattleTeamIds.clear();
   selectedBattleCharacterIds.clear();
   selectedEnemyTeamIndex = "";
+  duelRoleFilters.player = duelRoleFilters.enemy = '';
   duelCharacterIds = {player:[],enemy:[]};
   duelMonsterIds = {player:[],enemy:[]};
   duelSkillChoices = {player:{},enemy:{}};

@@ -105,29 +105,16 @@ const SimulationPage = (() => {
   }
   function actionReport(detail, battles) {
     if (!detail || detail.battles !== battles) return '<p>이 기록에는 전체 출전의 행동별 정보가 없습니다.</p>';
-    const bp = value => detail.hasBarrier ? number(value) : '—';
-    const note = detail.hasBarrier ? '치유에는 실제 BP 흡수량이 포함됩니다.' : '이전 집계 방식의 기록입니다. BP 흡수량은 기록되지 않았습니다.';
+    const note = '치유는 실제 BP 흡수를 포함하며, 막은 피해는 방어 효과로 차단한 양입니다.' +
+      (detail.hasBlocked ? '' : ' 막은 피해는 이전 기록에 없어 —로 표시합니다.');
     const explanation = detail.summonOrigins && !detail.missingOrigins
       ? ' 총 기여는 자율 행동을 소환 스킬에, 명령 공격을 명령 스킬에 합산하며 횟수는 주인 기준입니다.' : '';
     return `<p class="simulation-note">평균은 미사용 전투를 포함한 전체 출전 기준입니다. ${note}${explanation}</p>` +
       SimulationAnalysis.actionSections(detail).map(([title, part]) => {
-        const ids = [...new Set(SimulationAnalysis.actionFields.flatMap(key => Object.keys(part[key])))];
-        const rows = ids.map(id => {
-          const uses = part.skillUsage[id] ?? 0;
-          const damage = part.damageBySkill[id] ?? 0;
-          const healing = part.healingBySkill[id] ?? 0;
-          const summoned = part.summonOrigins?.damageBySkill[id] ?? 0;
-          const split = part.summonOrigins ? `<td>${number(damage-summoned)}</td><td>${number(summoned)}</td>` : '';
-          return `<tr><th scope="row">${renderActionSkillName(id, part.skillNames[id])}</th><td>${number(uses)}</td><td>${number(uses/battles)}</td>
-            ${split}<td>${number(damage)}</td><td>${number(damage/battles)}</td><td>${number(healing)}</td>
-            <td>${number(healing/battles)}</td><td>${bp(part.barrierBySkill[id])}</td></tr>`;
-        }).join('');
+        const table = renderContributionActions(part,battles,detail.hasBlocked);
         const section = `<section><h5>${title}</h5>
-          <p>피해 ${number(part.damageDealt)} · DPS ${number(part.dps/battles)} · 치유 ${number(part.healingDone)} · BP 흡수 ${bp(part.barrierAbsorbed)} · HPS ${number(part.hps/battles)} · 처치 ${number(part.kills)}</p>
-          ${rows ? `<div class="simulation-table-wrap"><table class="data-table"><thead><tr>
-            <th>행동</th><th>수행 횟수</th><th>평균 횟수</th>${part.summonOrigins ? '<th>직접 피해</th><th>소환 피해</th>' : ''}<th>총 피해</th><th>평균 피해</th>
-            <th>총 치유</th><th>평균 치유</th><th>BP 흡수</th>
-          </tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="simulation-note">기록된 행동이 없습니다.</p>'}</section>`;
+          <p>${renderContributionSummary(part,battles,detail.hasBlocked)}</p>
+          ${table ? `<div class="simulation-table-wrap">${table}</div>` : '<p class="simulation-note">기록된 행동이 없습니다.</p>'}</section>`;
         return part === detail.summon
           ? `<details><summary>소환수 실제 행동 보기</summary>${section}</details>` : section;
       }).join('');
@@ -154,7 +141,7 @@ const SimulationPage = (() => {
       body.textContent = message || '행동 기록을 불러오지 못했습니다.';
     };
     try {
-      worker = new Worker('js/simulation-action-worker.js?v=20261222-origin');
+      worker = new Worker('js/simulation-action-worker.js?v=20261223-blocked');
       worker.onerror = () => fail();
       worker.onmessage = ({data}) => {
         worker.terminate();

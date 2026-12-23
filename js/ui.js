@@ -589,7 +589,7 @@ function isMagicRole(role) {
 
 function getUnitAttackType(unit) {
   if (WEAPON_ATTACK_TYPES.some(type => type.key === unit?.attackType)) {
-    return unit.attackType;
+    return getEffectiveWeaponAttack(unit).attackType;
   }
 
   return isMagicRole(unit?.role) ? "magic" : "physical";

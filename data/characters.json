@@ -13,7 +13,7 @@
     "castSpeed": 0.5,
     "defense": 35,
     "resistance": 11,
-    "attackRange": 7,
+    "attackRange": 1,
     "role": "tank",
     "skillIds": [
       "skill_class_dancer_sovereign",
@@ -101,7 +101,7 @@
     "castSpeed": 0.5,
     "defense": 61,
     "resistance": 13,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "tank",
     "skillIds": [
       "skill_class_knight_charge",
@@ -178,7 +178,7 @@
     "castSpeed": 0,
     "defense": 15,
     "resistance": 10,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "healer",
     "skillIds": [
       "skill_class_monk_cycle",
@@ -255,7 +255,7 @@
     "castSpeed": 2,
     "defense": 2,
     "resistance": 30,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "healer",
     "skillIds": [
       "skill_class_priest_resonance",
@@ -332,7 +332,7 @@
     "castSpeed": 2,
     "defense": 2,
     "resistance": 30,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_mage_element_choice",
@@ -414,7 +414,7 @@
     "castSpeed": 1.5,
     "defense": 15,
     "resistance": 10,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "melee",
     "skillIds": [
       "skill_class_archer_critical",
@@ -491,7 +491,7 @@
     "castSpeed": 1.5,
     "defense": 15,
     "resistance": 10,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "melee",
     "skillIds": [
       "skill_class_engineer_engineering",
@@ -568,7 +568,7 @@
     "castSpeed": 0,
     "defense": 2,
     "resistance": 30,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "healer",
     "skillIds": [
       "skill_class_druid_natural_cleanse",
@@ -645,7 +645,7 @@
     "castSpeed": 2.5,
     "defense": 12,
     "resistance": 35,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_warlock_instant_cast",
@@ -722,7 +722,7 @@
     "castSpeed": 0,
     "defense": 61,
     "resistance": 8,
-    "attackRange": 6,
+    "attackRange": 4,
     "role": "tank",
     "skillIds": [
       "skill_class_marine_cannon_passive",
@@ -799,7 +799,7 @@
     "castSpeed": 0,
     "defense": 56,
     "resistance": 8,
-    "attackRange": 6,
+    "attackRange": 4,
     "role": "healer",
     "skillIds": [
       "skill_class_medic_veteran",
@@ -876,7 +876,7 @@
     "castSpeed": 2,
     "defense": 2,
     "resistance": 30,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_admiral_reload",
@@ -953,7 +953,7 @@
     "castSpeed": 2,
     "defense": 2,
     "resistance": 30,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_fire_flame",
@@ -1030,7 +1030,7 @@
     "castSpeed": 0,
     "defense": 36,
     "resistance": 0,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "tank",
     "skillIds": [
       "skill_class_berserker_armor_tattoo",
@@ -1107,7 +1107,7 @@
     "castSpeed": 0,
     "defense": 20,
     "resistance": 25,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "melee",
     "skillIds": [
       "skill_class_sniper_solitude",
@@ -1184,7 +1184,7 @@
     "castSpeed": 0.5,
     "defense": 35,
     "resistance": 15,
-    "attackRange": 5,
+    "attackRange": 3,
     "role": "melee",
     "skillIds": [
       "skill_class_inquisitor_aftershock",
@@ -1261,7 +1261,7 @@
     "castSpeed": 0.5,
     "defense": 61,
     "resistance": 13,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "tank",
     "skillIds": [
       "skill_class_paladin_punishment",
@@ -1338,7 +1338,7 @@
     "castSpeed": 0,
     "defense": 61,
     "resistance": 8,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "tank",
     "skillIds": [
       "skill_class_guardian_endurance",
@@ -1415,7 +1415,7 @@
     "castSpeed": 0,
     "defense": 15,
     "resistance": 10,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "melee",
     "skillIds": [
       "skill_class_succubus_endless_dream",
@@ -1492,7 +1492,7 @@
     "castSpeed": 1,
     "defense": 46,
     "resistance": 5,
-    "attackRange": 2,
+    "attackRange": 1,
     "role": "tank",
     "skillIds": [
       "skill_class_executioner_excitement",
@@ -1569,7 +1569,7 @@
     "castSpeed": 1,
     "defense": 46,
     "resistance": 5,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "tank",
     "skillIds": [
       "skill_class_viking_giant",
@@ -1646,7 +1646,7 @@
     "castSpeed": 2.5,
     "defense": 12,
     "resistance": 35,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "tank",
     "skillIds": [
       "skill_class_demon_duty",
@@ -1723,7 +1723,7 @@
     "castSpeed": 1.5,
     "defense": 15,
     "resistance": 10,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "melee",
     "skillIds": [
       "skill_class_fairy_hunter_blood_and_poison",
@@ -1799,7 +1799,7 @@
     "castSpeed": 0,
     "defense": 15,
     "resistance": 10,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "healer",
     "skillIds": [
       "skill_class_soul_reaper_soul_and_body",
@@ -1873,7 +1873,7 @@
     "castSpeed": 3,
     "defense": 7,
     "resistance": 20,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_scholar_brain_muscle",
@@ -1950,7 +1950,7 @@
     "castSpeed": 2,
     "defense": 2,
     "resistance": 30,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "healer",
     "skillIds": [
       "skill_class_spirit_choice",
@@ -2036,7 +2036,7 @@
     "castSpeed": 0.5,
     "defense": 36,
     "resistance": 0,
-    "attackRange": 2,
+    "attackRange": 1,
     "role": "melee",
     "skillIds": [
       "skill_class_magic_hunter_trivial_magic",
@@ -2113,7 +2113,7 @@
     "castSpeed": 2.5,
     "defense": 12,
     "resistance": 35,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "healer",
     "skillIds": [
       "skill_class_serum_regeneration",
@@ -2190,7 +2190,7 @@
     "castSpeed": 2.5,
     "defense": 12,
     "resistance": 35,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_disease_invisible_disease",
@@ -2267,7 +2267,7 @@
     "castSpeed": 0,
     "defense": 61,
     "resistance": 8,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "tank",
     "skillIds": [
       "skill_class_keratin_shell",
@@ -2344,7 +2344,7 @@
     "castSpeed": 0,
     "defense": 25,
     "resistance": 18,
-    "attackRange": 5,
+    "attackRange": 4,
     "role": "healer",
     "skillIds": [
       "skill_class_cheer_positive_energy",
@@ -2421,7 +2421,7 @@
     "castSpeed": 2.5,
     "defense": 25,
     "resistance": 23,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_jester_light_prank",
@@ -2498,7 +2498,7 @@
     "castSpeed": 1.5,
     "defense": 15,
     "resistance": 8,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "melee",
     "skillIds": [
       "skill_class_tamer_beast",
@@ -2578,7 +2578,7 @@
     "castSpeed": 2,
     "defense": 2,
     "resistance": 30,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_fiend_destruction",
@@ -2655,7 +2655,7 @@
     "castSpeed": 0,
     "defense": 15,
     "resistance": 10,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "melee",
     "skillIds": [
       "skill_class_assassin_quick_finish",
@@ -2732,7 +2732,7 @@
     "castSpeed": 0.5,
     "defense": 36,
     "resistance": 15,
-    "attackRange": 2,
+    "attackRange": 1,
     "role": "healer",
     "skillIds": [
       "skill_class_rune_master",
@@ -2809,7 +2809,7 @@
     "castSpeed": 0,
     "defense": 15,
     "resistance": 10,
-    "attackRange": 2,
+    "attackRange": 1,
     "role": "melee",
     "skillIds": [
       "skill_class_duke_immortality",
@@ -2886,7 +2886,7 @@
     "castSpeed": 0,
     "defense": 10,
     "resistance": 20,
-    "attackRange": 9,
+    "attackRange": 4,
     "role": "healer",
     "skillIds": [
       "skill_class_puppet_master",
@@ -2963,7 +2963,7 @@
     "castSpeed": 2.5,
     "defense": 12,
     "resistance": 35,
-    "attackRange": 6,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_star_companion",
@@ -3040,7 +3040,7 @@
     "castSpeed": 0,
     "defense": 7,
     "resistance": 20,
-    "attackRange": 7,
+    "attackRange": 5,
     "role": "special",
     "skillIds": [
       "skill_class_mimic_life",
@@ -3122,7 +3122,7 @@
     "castSpeed": 0.3,
     "defense": 21,
     "resistance": 22,
-    "attackRange": 2,
+    "attackRange": 1,
     "role": "special",
     "skillIds": [
       "skill_class_robot_cycle",
@@ -3218,7 +3218,7 @@
     "castSpeed": 0.3,
     "defense": 31,
     "resistance": 22,
-    "attackRange": 3,
+    "attackRange": 1,
     "role": "special",
     "skillIds": [
       "skill_class_spellblade_harmony",
@@ -3284,18 +3284,18 @@
   {
     "name": "금기술사",
     "entityGrade": 2,
-    "hp": 7000,
+    "hp": 2000,
     "mp": 200,
     "st": 100,
     "bp": 0,
-    "atk": 22,
+    "atk": 122,
     "magic": 535,
     "speed": 1,
     "attackSpeed": 1,
     "castSpeed": 2.5,
-    "defense": 12,
-    "resistance": 25,
-    "attackRange": 6,
+    "defense": 7,
+    "resistance": 20,
+    "attackRange": 5,
     "role": "ranged",
     "skillIds": [
       "skill_class_forbidden_mark",
@@ -3315,8 +3315,8 @@
     },
     "portrait": "assets/images/portraits/class-20261210-금기술사.png",
     "attributes": {
-      "str": 0,
-      "vit": 50,
+      "str": 50,
+      "vit": 0,
       "agi": 0,
       "focus": 50,
       "int": 50,

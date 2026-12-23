@@ -402,7 +402,13 @@ button.selected,
   padding: var(--page-padding-top) var(--page-padding-x) var(--page-padding-bottom);
 }
 
-.duel-character-buttons, #characters { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0; }
+#characters { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0; }
+.duel-character-buttons, .duel-role-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.duel-character-buttons .duel-character-button[hidden] { display: none; }
+.duel-role-filters { margin: 6px 0 10px; }
+.duel-role-filters button { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; min-height: 32px; margin: 0; }
+.duel-role-filters .category-icon img { width: 21px; height: 21px; }
+.duel-role-filters button[aria-pressed="true"] { color: #17478b; background: #e1efff; border-color: #3977ce; box-shadow: inset 0 -2px #3977ce; }
 .duel-character-button { display: inline-flex; align-items: center; gap: 4px; width: auto; max-width: 100%; margin: 0; text-align: left; }
 .duel-character-button.selected { background: lightblue; }
 .duel-class-icon { display: inline-flex; flex: 0 0 20px; }
@@ -1056,6 +1062,7 @@ div.character-skill-fixed { cursor: default; }
 .data-table.skill-table th:nth-child(5), .data-table.skill-table td:nth-child(5) { width: 28%; }
 .skill-table td:nth-child(1) { word-break: keep-all; overflow-wrap: anywhere; }
 .skill-table td:nth-child(2), .skill-table td:nth-child(3) { white-space: nowrap; }
+.record-basic-attack { display: inline-block; vertical-align: middle; padding: 2px 6px; border-radius: 4px; background: #e6efff; color: #24549b; font-size: 12px; white-space: nowrap; }
 :is(.record-contribution, .simulation-actions) .record-image-name { gap: 6px; vertical-align: middle; }
 :is(.record-contribution, .simulation-actions) .record-image-thumb { width: 22px; height: 22px; flex-basis: 22px; border-radius: 4px; }
 .skill-table .record-image-name { max-width: 100%; }

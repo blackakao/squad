@@ -157,7 +157,7 @@
 
 전투별 characters에는 본체 생존 초(survivalTime)와 종료 시점의 remainingMp, remainingSt를 기록한다. summary.characters의 averageSurvivalTime, averageRemainingMp, averageRemainingSt는 출전당 평균이며 미출전 또는 해당 값이 한 번이라도 누락되면 null이다.
 
-`summary.characters[].actionStats`는 행동 자료가 있는 출전 수(`battles`), BP 기록 여부(`hasBarrier`), `direct`·`summon`을 담습니다. 각 구분에 피해·치유·흡수·처치 합계, 전투별 DPS/HPS의 합계, 행동 ID별 `skillUsage`, `damageBySkill`, `healingBySkill`, `barrierBySkill`, `skillNames`를 저장합니다. 총 기여는 조회 시 합산하며 이전 기록에서는 필드가 없을 수 있습니다.
+`summary.characters[].actionStats`는 행동 자료가 있는 출전 수(`battles`), BP·막은 피해 기록 여부(`hasBarrier`, `hasBlocked`), `direct`·`summon`을 담습니다. 각 구분에 피해·치유·흡수·막은 피해(`damageBlocked`)·처치 합계, 전투별 DPS/HPS의 합계, 행동 ID별 `skillUsage`, `damageBySkill`, `healingBySkill`, `blockedBySkill`, `barrierBySkill`, `skillNames`를 저장합니다. 총 기여는 조회 시 합산하며 이전 기록에서는 필드가 없을 수 있습니다.
 
 웹 Job의 result.json 스키마는 유지하며 JSON 요소별로 나누어 기록합니다. 같은 디렉터리의 summary.json은 result.json에서 inputSnapshot·results를 제외한 조회용 객체입니다(targetMarkdown 포함). 원본과 보고서가 저장된 후 생성하며, 서버는 이 파일이 없으면 기존 원본 읽기를 사용합니다. 복구 기록에는 recovery 객체(recoveredAt/source/originalError/partial)가 추가될 수 있고 이전 메타데이터는 job.before-recovery.json에 보존합니다. `DELETE /api/simulations/<id>`는 종료된 Job 디렉터리 전체 또는 과거 CLI JSON/Markdown 쌍을 삭제하며 활성 작업에는 409를 반환합니다.
 
@@ -697,3 +697,13 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 ## 2026-12-21 — 특수장비 작동스킬
 
 특수장비(slot=special)의 attackSkillId는 무기 기본 공격이 아닌 공용/아이템 내부 패시브를 참조합니다. 스킬의 specialEquipment는 castPercent와 duration(초), firstExhaustionPercent, moveCap(초당 ST), attackDiscount(회당 ST) 중 해당 규칙을 담습니다. 전투 세트의 specialSkillId는 장착 상태에서 파생하며 캐릭터에 저장하지 않습니다.
+
+
+## 2026-12-23 — 해병 방패대포 독립 발사
+
+패시브 independentAttackSkillId는 주무기와 별도로 발사하는 내부 스킬 ID다. 구형 해병 basicAttackSkillId의 방패대포 참조는 로드할 때 독립 발사로 변환한다.
+
+
+## 2026-12-23 — 학자 장비 기본공격 전환
+
+passiveConversions.magicWeaponToPhysical이 true이면 장비의 마법 기본공격을 전투 시 물리공격으로 해석한다. 장비 원본은 변경하지 않는다.

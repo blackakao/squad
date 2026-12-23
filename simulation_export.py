@@ -12,7 +12,7 @@ def action_rows(characters):
             continue
         for section in ("direct", "summon"):
             part = stats[section]
-            fields = ("skillUsage", "damageBySkill", "healingBySkill", "barrierBySkill")
+            fields = ("skillUsage", "damageBySkill", "healingBySkill", "blockedBySkill", "barrierBySkill")
             ids = dict.fromkeys(key for field in fields for key in part.get(field, {}))
             for key in ids:
                 yield dict(characterId=character["characterId"], name=character["name"],
@@ -21,6 +21,7 @@ def action_rows(characters):
                            uses=part["skillUsage"].get(key, 0),
                            damage=part["damageBySkill"].get(key, 0),
                            healing=part["healingBySkill"].get(key, 0),
+                           blocked=part.get("blockedBySkill", {}).get(key, 0) if stats.get("hasBlocked") else None,
                            barrier=part.get("barrierBySkill", {}).get(key, 0) if stats.get("hasBarrier") else None)
 
 

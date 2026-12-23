@@ -71,9 +71,11 @@ function renderBattleSkillRow(unit) {
     const weaponCount=skill.weaponControl ? getAvailableControlledWeapons(unit).length : null;
     const weaponText=weaponCount == null ? "" : ` · 공격 가능한 검 ${weaponCount}자루`;
     const activationText=skill.lethalActivation ? ` · 전투 ${ULTIMATE_UNLOCK_SECONDS}초 이후 치명 피해 시 자동 시전` : "";
-    const ultimateLimit=isUltimateSkill(skill) ? getUltimateUseLimit(unit,skill) : 1;
+    const ultimate=isUltimateSkill(skill);
+    const ultimateLimit=ultimate ? getUltimateUseLimit(unit,skill) : 1;
     const ultimateRemaining=Math.max(0,ultimateLimit-(unit.skillUseCounts?.[skill.id] || 0));
-    const ultimateText=ultimateLimit>1 ? ` · 남은 사용 ${ultimateRemaining}/${ultimateLimit}` : "";
+    const spent=ultimate && ultimateRemaining===0 && !(skill.killChain && isKillChainOpen(unit,skill));
+    const ultimateText=spent ? " · 궁극기 사용 완료" : ultimateLimit>1 ? ` · 남은 사용 ${ultimateRemaining}/${ultimateLimit}` : "";
     const reload=getReloadCastInfo(unit,skill);
     const reloadText=reload ? ` · 장전 ${unit.reloadCharges?.[skill.id] ?? 0}초 · 다음 시전 ${reload.seconds.toFixed(1)}초${reload.free ? " · MP 무료" : reload.bonus ? " · 추가 즉시시전" : ""}` : "";
     const chainText=skill.killChain ? isKillChainOpen(unit,skill) ? ` · 재처형 ${Math.ceil((unit.killChainWindows.get(skill.id)-combatEventTick)/BASE_ATTACK_COOLDOWN*10)/10}초 · HP 제한 없음` : (unit.skillUseCounts?.[skill.id] || 0)>0 ? " · 재사용 종료" : ` · 대상 HP ${skill.killChain.initialTargetHpBelow}% 미만` : "";
@@ -81,7 +83,8 @@ function renderBattleSkillRow(unit) {
     return `<span class="battle-skill-tooltip" data-status-key="skill:${escapeHtml(skill.id)}" data-tooltip="${escapeHtml(tooltip)}" tabindex="0" aria-label="${escapeHtml(tooltip)}">
       <span class="battle-skill-icon" aria-hidden="true">
         ${icon ? `<img src="${escapeHtml(icon)}" alt="" onerror="this.hidden=true">` : `<span class="battle-skill-placeholder">${escapeHtml(String(skill.name).slice(0, 1))}</span>`}
-        ${remaining > 0 ? `<span class="battle-skill-cooldown" style="--cooldown-angle:${angle}deg"></span><span class="battle-skill-time">${seconds}</span>` : ""}
+        ${spent ? '<span class="battle-skill-cooldown" style="background:rgba(0,0,0,.8)"></span>' :
+          remaining > 0 ? `<span class="battle-skill-cooldown" style="--cooldown-angle:${angle}deg"></span><span class="battle-skill-time">${seconds}</span>` : ""}
         ${ultimateLimit>1 ? `<span class="battle-skill-count">${ultimateRemaining}</span>` : ""}
         ${weaponCount == null ? "" : `<span class="battle-skill-count">${weaponCount}</span>`}
       </span>

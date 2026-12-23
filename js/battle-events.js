@@ -151,7 +151,7 @@ function accountBattleEvent(event,source,target,credits,command) {
 }
 
 function emptyBattleContribution() {
-  return {damageDealt:0,healingDone:0,barrierAbsorbed:0,kills:0,resourceRecovery:{},skillUsage:{},skillNames:{},damageBySkill:{},healingBySkill:{},barrierBySkill:{}};
+  return {damageDealt:0,healingDone:0,damageBlocked:0,barrierAbsorbed:0,kills:0,resourceRecovery:{},skillUsage:{},skillNames:{},damageBySkill:{},healingBySkill:{},blockedBySkill:{},barrierBySkill:{}};
 }
 
 // Accounting only: BP absorption must not fire HP-heal reactions or change combat.
@@ -162,6 +162,15 @@ function recordBarrierAbsorption(target, effect, amount) {
   if (source.isEntityPreview || target.isEntityPreview) return;
   if (source.stats) source.stats.heal += amount;
   accumulateBattleContribution({type:'barrier_absorb',amount,skillId:credit?.skillId ?? effect?.skillId ?? '(bp)',skillName:credit?.skillName ?? '기본 BP'},source,target);
+}
+
+// Credit mitigation without publishing a hit, heal or extra skill use.
+function recordBlockedDamage(target, effect, amount) {
+  if (!(amount > 0) || target.isEntityPreview) return;
+  const credit = effectCredit(effect);
+  const skillId = credit?.skillId ?? effect?.skillId ?? effect?.id ?? '(guard)';
+  const skillName = credit?.skillName ?? getSkillById(skillId)?.name ?? effect?.name ?? '방어 효과';
+  accumulateBattleContribution({type:'blocked',amount,skillId,skillName},credit?.source ?? target,target);
 }
 
 function recordBattleActionUse(source, skill) {
@@ -178,7 +187,7 @@ function registerBattleContribution(unit) {
   if (!battleContributions.has(ownerId)) battleContributions.set(ownerId,{direct:emptyBattleContribution(),summon:emptyBattleContribution(),groups:[]});
   const row = battleContributions.get(ownerId);
   if (!unit.isSummon) return {row,part:row.direct};
-  row.summonOrigins ??= {skillNames:{},damageBySkill:{},healingBySkill:{},barrierBySkill:{}};
+  row.summonOrigins ??= {skillNames:{},damageBySkill:{},healingBySkill:{},blockedBySkill:{},barrierBySkill:{}};
   let group = row.groups.find(g=>g.entityId === (unit.entityId ?? null) && g.summonType === (unit.summonType || 'temporary'));
   if (!group) {
     group = {entityId:unit.entityId ?? null,name:unit.summonTemplateName || unit.name,summonType:unit.summonType || 'temporary',count:0,...emptyBattleContribution()};
@@ -193,19 +202,23 @@ function accumulateBattleContribution(event, source, target, keepSkill = false) 
   if (!entry) return;
   const skill = event.skillId ?? '(basic)';
   // A parallel view only: never feed origin amounts back into the battle ledger.
-  if (entry.group && event.amount > 0 && (event.type === 'hit' || event.type === 'barrier_absorb'
+  if (entry.group && event.amount > 0 && (event.type === 'hit' || event.type === 'blocked' || event.type === 'barrier_absorb'
       || (event.type === 'heal' && event.resource === 'HP'))) {
     const origin = entry.row.summonOrigins;
     const autonomous = !keepSkill && (source.summonCreditSkillId ?? source.summonSkillId);
     const id = autonomous || skill;
     origin.skillNames[id] = (autonomous ? source.summonSkillName : event.skillName) || origin.skillNames[id] || id;
-    const amounts = event.type === 'hit' ? origin.damageBySkill : origin.healingBySkill;
+    const amounts = event.type === 'hit' ? origin.damageBySkill : event.type === 'blocked' ? origin.blockedBySkill : origin.healingBySkill;
     amounts[id] = (amounts[id] ?? 0) + event.amount;
     if (event.type === 'barrier_absorb') origin.barrierBySkill[id] = (origin.barrierBySkill[id] ?? 0) + event.amount;
   }
   for (const part of [entry.part,entry.group].filter(Boolean)) {
     const add = (map,key,value) => { map[key] = (map[key] || 0) + value; };
     part.skillNames[skill] = event.skillName || part.skillNames[skill] || (skill === '(basic)' ? '기본공격' : String(skill));
+    if (event.type === 'blocked') {
+      part.damageBlocked += event.amount;
+      add(part.blockedBySkill,skill,event.amount);
+    }
     if (event.type === 'barrier_absorb') {
       part.healingDone += event.amount; part.barrierAbsorbed += event.amount;
       add(part.healingBySkill,skill,event.amount); add(part.barrierBySkill,skill,event.amount);
@@ -227,8 +240,8 @@ function getBattleContribution(unit, duration = 0) {
   const total = emptyBattleContribution();
   for (const part of [row.direct,row.summon]) {
     Object.assign(total.skillNames,part.skillNames);
-    for (const key of ['damageDealt','healingDone','barrierAbsorbed','kills']) total[key] += part[key];
-    for (const key of ['resourceRecovery','skillUsage','damageBySkill','healingBySkill','barrierBySkill']) {
+    for (const key of ['damageDealt','healingDone','barrierAbsorbed','damageBlocked','kills']) total[key] += part[key];
+    for (const key of ['resourceRecovery','skillUsage','damageBySkill','healingBySkill','blockedBySkill','barrierBySkill']) {
       for (const [id,value] of Object.entries(part[key])) total[key][id] = (total[key][id] || 0) + value;
     }
   }

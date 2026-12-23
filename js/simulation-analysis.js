@@ -81,9 +81,9 @@
     return {lines,top:eligible.slice(0,5),provisional:provisional.slice(0,5),minimum};
   }
   // Store only the two independent sources. Total is derived when the modal opens.
-  const actionFields = ['skillUsage','damageBySkill','healingBySkill','barrierBySkill'];
+  const actionFields = ['skillUsage','damageBySkill','healingBySkill','blockedBySkill','barrierBySkill'];
   function mergeActions(target, part) {
-    for (const key of ['damageDealt','healingDone','barrierAbsorbed','kills','dps','hps']) {
+    for (const key of ['damageDealt','healingDone','barrierAbsorbed','damageBlocked','kills','dps','hps']) {
       target[key] = (target[key] ?? 0) + (part[key] ?? 0);
     }
     for (const field of actionFields) {
@@ -95,15 +95,16 @@
   }
   function addActions(row, contribution) {
     if (!contribution?.direct?.skillUsage || !contribution.summon?.skillUsage) return;
-    const detail = row.actionStats ??= {battles:0, direct:{}, summon:{}, hasBarrier:true};
+    const detail = row.actionStats ??= {battles:0, direct:{}, summon:{}, hasBarrier:true, hasBlocked:true};
     detail.battles++;
     if (contribution.summonOrigins) {
       mergeActions(detail.summonOrigins ??= {}, contribution.summonOrigins);
-    } else if (contribution.summon.damageDealt || contribution.summon.healingDone) {
+    } else if (contribution.summon.damageDealt || contribution.summon.healingDone || contribution.summon.damageBlocked) {
       detail.missingOrigins = true;
     }
     for (const source of ['direct','summon']) {
       const part = contribution[source];
+      if (!part.blockedBySkill) detail.hasBlocked = false;
       if (!part.barrierBySkill) detail.hasBarrier = false;
       mergeActions(detail[source], part);
     }

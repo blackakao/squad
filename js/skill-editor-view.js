@@ -56,6 +56,7 @@ function formatSkillValueSummary(skill) {
   if (skill?.lethalActivation) return `<span class="skill-value-summary">전투 ${ULTIMATE_UNLOCK_SECONDS}초 이후 치명 피해 시 자동 시전 / 전투당 1회</span>`;
   if (skill?.weaponControl) return `<span class="skill-value-summary">검 최대 ${skill.weaponControl.maxWeapons}자루 / 검마다 ${skill.weaponControl.basicPercent}% / 공격당 MP ${skill.weaponControl.attackMpCost}</span>`;
   if (skill?.weaponCommand) return `<span class="skill-value-summary">${escapeHtml(skill.description || "현재 사용 가능한 검으로 명령 수행")}</span>`;
+  if (skill?.independentAttackSkillId) return `<span class="skill-value-summary">독립 발사: ${escapeHtml(getSkillById(skill.independentAttackSkillId)?.name ?? skill.independentAttackSkillId)}</span>`;
   if (skill?.basicAttackSkillId) return `<span class="skill-value-summary">기본 공격 교체: ${escapeHtml(getSkillById(skill.basicAttackSkillId)?.name ?? skill.basicAttackSkillId)}</span>`;
   if (skill?.barrageSkillId) return `<span class="skill-value-summary">모든 적에게 ${escapeHtml(getSkillById(skill.barrageSkillId)?.name ?? skill.barrageSkillId)} / 시전 ${skill.castTime}초 / 전투당 1회</span>`;
   if (skill?.singleTargetMark) return `<span class="skill-value-summary">시전자별 징벌대상 1체 / 실제 피해 ${skill.singleTargetMark.bonusPercent}% 추가 마법 피해</span>`;

@@ -713,11 +713,31 @@ function createDuelSquad(side) {
   return squad;
 }
 
+const duelRoleFilters = {player:'',enemy:''};
+
+function filterDuelCharacters(side, role) {
+  duelRoleFilters[side] = role;
+  const list = document.getElementById(`duel-${side}`);
+  list.previousElementSibling.querySelectorAll('[data-role-filter]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.roleFilter === role));
+  });
+  list.querySelectorAll('[data-character-id]').forEach(button => {
+    button.hidden = Boolean(role && normalizeRole(characterJson[button.dataset.characterId].role) !== role);
+  });
+}
+
 function renderDuelPicker(side) {
   const label = side === 'player' ? '아군 캐릭터' : '상대 캐릭터';
-  return `<div id="duel-${side}" class="duel-character-buttons" role="group" aria-label="${label} 선택">${characterJson.map((character,id)=>{
+  const active = duelRoleFilters[side];
+  const filters = ['', ...Object.keys(ROLE_LABELS)].map(role => {
+    const name = role ? getRoleLabel(role) : '전체';
+    const icon = role ? renderCategoryIcon('role',role,name) : name;
+    return `<button type="button" data-role-filter="${role}" aria-pressed="${active === role}" title="${name}" aria-label="${name}" onclick="filterDuelCharacters('${side}','${role}')">${icon}</button>`;
+  }).join('');
+  return `<div class="duel-role-filters" role="group" aria-label="${label} 계열 필터">${filters}</div>
+    <div id="duel-${side}" class="duel-character-buttons" role="group" aria-label="${label} 선택">${characterJson.map((character,id)=>{
     const selected = getDuelCharacterIds(side).includes(id);
-    return `<button type="button" class="duel-character-button ${selected ? 'selected' : ''}" data-character-id="${id}" aria-pressed="${selected}" onclick="selectDuelCharacter('${side}',${id})">${renderBattleCharacterButtonContent(character)}</button>`;
+    return `<button type="button" class="duel-character-button ${selected ? 'selected' : ''}" data-character-id="${id}" ${active && normalizeRole(character.role) !== active ? "hidden" : ""} aria-pressed="${selected}" onclick="selectDuelCharacter('${side}',${id})">${renderBattleCharacterButtonContent(character)}</button>`;
   }).join('') || '<p class="empty-text">등록된 캐릭터가 없습니다.</p>'}</div><hr><h4>몬스터 추가</h4><div>${monsterJson.map((monster,id)=>`<button type="button" onclick="selectDuelMonster('${side}',${id})">+ ${escapeHtml(monster.label)}</button>`).join('')}</div><div>${duelMonsterIds[side].map((id,index)=>`<button type="button" onclick="selectDuelMonster('${side}',${id},${index})">${escapeHtml(monsterJson[id]?.label ?? '삭제된 몬스터')} ×</button>`).join('')}</div>`;
 }
 
@@ -772,6 +792,7 @@ function randomizeBattleCharacters(count) {
       const j=Math.floor(Math.random()*(i+1));
       [ids[i],ids[j]]=[ids[j],ids[i]];
     }
+    duelRoleFilters[side]='';
     duelCharacterIds[side]=ids.slice(0,count);
     duelMonsterIds[side]=[];
     duelSkillChoices[side]={};

@@ -767,7 +767,7 @@ function processStateDamage(source,target,action,actual,skill=null) {
 
 function getUnitPassiveConversions(unit) {
   const ids=resolveSelectedSkillIds(unit?.skillIds,unit?.skillSelections);
-  return ids.map(getSkillById).find(skill=>skill?.slot === "passive" && skill.passiveConversions)?.passiveConversions ?? null;
+  return ids.map(getSkillById).find(skill=>skill?.slot === "passive" && skill.passiveConversions && !isUnitSkillDisabled(unit,skill))?.passiveConversions ?? null;
 }
 
 function restorePassiveStatConversion(unit) {

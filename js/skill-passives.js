@@ -165,11 +165,11 @@ function getPassiveTargetDamageMultiplierPercent(source,target,action=null,attac
     },100);
 }
 
-function getRecentAttackerDamageReductionPercent(target,source) {
+function getRecentAttackerDamageReductionPercent(target,source,incoming=0) {
   if (!target?.alive || !source || target === source) return 0;
   const passives=resolveSelectedSkillIds(target.skillIds,target.skillSelections).map(getSkillById)
     .filter(skill=>skill?.slot === "passive" && skill.passiveTrigger?.recentAttackerMitigation?.enabled && isSkillExecutable(skill) && !isUnitSkillDisabled(target,skill));
-  let strongest=0;
+  let strongest=0, provider=null;
   target.passiveRecentAttackers ??= new Map();
   for (const skill of passives) {
     const config=normalizePassiveTrigger(skill.passiveTrigger).recentAttackerMitigation;
@@ -180,8 +180,10 @@ function getRecentAttackerDamageReductionPercent(target,source) {
     attackers.set(source,combatEventTick);
     if (attackers.size < config.threshold) continue;
     const reduction=config.initialReductionPercent+(attackers.size-config.threshold)*config.additionalReductionPercent;
-    strongest=Math.max(strongest,Math.min(config.maxReductionPercent,reduction));
+    const capped=Math.min(config.maxReductionPercent,reduction);
+    if (capped>strongest) { strongest=capped; provider=skill; }
   }
+  if (provider && incoming>0) recordBlockedDamage(target,provider,incoming*Math.min(100,strongest)/100);
   return Math.max(0,Math.min(100,strongest));
 }
 

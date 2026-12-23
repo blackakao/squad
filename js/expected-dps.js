@@ -138,7 +138,7 @@ function getWeaponDpsPreviews(character,item) {
     const weapon=getCharacterWeaponAttacks(draft).find(entry=>entry.slot===slot.key && entry.itemId===item.id)
       || getCharacterWeaponAttacks(draft).find(entry=>entry.itemId===item.id);
     if (!weapon || isShieldGuard(weapon.attackSkillId)) return {label:slot.label,result:null};
-    const assigned=getSkillById(weapon.attackSkillId);
+    const assigned=getSkillById(getEffectiveWeaponAttack(draft,weapon).attackSkillId);
     const skill=isSkillExecutable(assigned) && assigned.slot!=='passive' ? assigned
       : createDefaultAttackSkillForUnit({...createDpsPreviewUnit(draft),attackType:weapon.attackType,attackSkillId:''});
     return {label:slot.label,result:estimateSkillDps(draft,skill,{...weapon,independent:getCharacterWeaponAttacks(draft).length>1})};

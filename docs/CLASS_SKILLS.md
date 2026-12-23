@@ -98,7 +98,7 @@
 | 성직자 · 신성폭발 | `skill_class_priest_explosion` | 본체 중심 10m 마력 20% 적 피해·아군 회복·CD 10 |
 | 성직자 · 부활 | `skill_class_priest_revival_ultimate` | 시전 3초·주무기 사거리·HP 50% 사망 위치 복귀·전투당 1회 |
 | 성직자 · 선택 6종 | `slot: optional` | 장착한 최대 3개만 적용 |
-| 해병 · 방패대포 | `skill_class_marine_cannon_passive` → `skill_class_marine_cannon` | 무료 기본 공격, 5m/반경 3m/공격력 300%/시전 1초/고정 주기 3초 |
+| 해병 · 방패대포 | `skill_class_marine_cannon_passive` → `skill_class_marine_cannon` | 주무기와 독립 발사, 소모 없음, 5m/반경 3m/공격력 50%/시전 1초/고정 주기 4초(재장전 3.5초) |
 | 해병 · 쉴드배쉬 | `skill_class_marine_bash` | 공격력 150%+방패 방어력 100%, 주무기 사거리/ST 10/CD 5 |
 | 해병 · 쉴드부메랑 | `skill_class_marine_boomerang` | 4~6m, 최초 포함 3명/연쇄 3m/넉백 1m/ST 15/CD 15 |
 | 해병 · 가드 | `skill_class_marine_guard` | 다음 물리 직접 공격 2회 방어/ST 5/CD 7 |

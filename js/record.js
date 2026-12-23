@@ -125,7 +125,7 @@ function renderRecordHpBar(member) {
 function renderMemberContribution(member) {
   const c = member.contribution;
   if (!c) return '';
-  const line = (label,part) => `<div><strong>${escapeHtml(label)}</strong> · 피해 ${part.damageDealt.toFixed(1)} · DPS ${part.dps.toFixed(1)} · 치유 ${part.healingDone.toFixed(1)} (BP 흡수 ${(part.barrierAbsorbed ?? 0).toFixed(1)}) · HPS ${part.hps.toFixed(1)} · 처치 ${part.kills}</div>${renderContributionActions(part)}`;
+  const line = (label,part) => `<div><strong>${escapeHtml(label)}</strong> · ${renderContributionSummary(part,1,!!c.direct.blockedBySkill)}</div>${renderContributionActions(part,1,!!c.direct.blockedBySkill)}`;
   const total = c.summonOrigins ? SimulationAnalysis.actionSections(c)[0][1] : c.total;
   const summons = c.groups.map(g=>line(`${g.name} ×${g.count} (${g.summonType === 'persistent' ? '영구' : '임시'})`,g)).join('');
   return `<div class="record-contribution">${line('총 기여',total)}
@@ -134,17 +134,32 @@ function renderMemberContribution(member) {
     ${summons ? `<details><summary>소환수별 실제 행동 보기</summary>${line('소환수',c.summon)}${summons}</details>` : ''}</div>`;
 }
 
-function renderContributionActions(part) {
-  const ids = [...new Set(['skillUsage','damageBySkill','healingBySkill'].flatMap(key=>Object.keys(part[key] ?? {})))];
+function contributionAverage(value, battles) {
+  return ((Number(value) || 0) / battles).toLocaleString('ko-KR',{maximumFractionDigits:2});
+}
+
+function renderContributionSummary(part, battles, hasBlocked) {
+  const avg = value => contributionAverage(value,battles);
+  return `피해 ${avg(part.damageDealt)} · DPS ${avg(part.dps)} · 치유 ${avg(part.healingDone)} · HPS ${avg(part.hps)} · 막은 피해 ${hasBlocked ? avg(part.damageBlocked) : '—'} · 처치 ${avg(part.kills)}`;
+}
+
+function renderContributionActions(part, battles, hasBlocked) {
+  const fields = ['skillUsage','damageBySkill','healingBySkill','blockedBySkill'];
+  const ids = [...new Set(fields.flatMap(key=>Object.keys(part[key] ?? {})))];
   if (!ids.length) return '';
-  const value = (key,id) => Number(part[key]?.[id]) || 0;
-  const origins = part.summonOrigins;
-  const split = id => {
-    if (!origins) return '';
-    const summoned = origins.damageBySkill[id] ?? 0;
-    return `<td>${(value('damageBySkill',id)-summoned).toFixed(1)}</td><td>${summoned.toFixed(1)}</td>`;
-  };
-  return `<table><thead><tr><th>행동</th><th>수행 횟수</th>${origins ? '<th>직접 피해</th><th>소환 피해</th><th>총 피해</th>' : '<th>피해</th>'}<th>치유 (BP 포함)</th><th>BP 흡수</th></tr></thead><tbody>${ids.map(id=>`<tr><td>${renderActionSkillName(id, part.skillNames?.[id])}</td><td>${value('skillUsage',id)}</td>${split(id)}<td>${value('damageBySkill',id).toFixed(1)}</td><td>${value('healingBySkill',id).toFixed(1)}</td><td>${value('barrierBySkill',id).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
+  const rows = ids.map(id => {
+    const cells = fields.map(key => key === 'blockedBySkill' && !hasBlocked
+      ? '—' : contributionAverage(part[key]?.[id],battles));
+    // The basic slot also contains triggered reactions, so check attack assignments.
+    const basicAttack = id !== DEFAULT_HEAL_SKILL_ID && !isShieldGuard(id) && (
+      isDefaultSkill(id) || Object.values(WEAPON_BASIC_SKILLS).includes(id) ||
+      skillsJson.some(skill => skill.basicAttackSkillId === id) ||
+      entitiesJson.some(entity => entity.attackSkillId === id)
+    );
+    const badge = basicAttack ? ' <small class="record-basic-attack">기본공격</small>' : '';
+    return `<tr><td>${renderActionSkillName(id,part.skillNames?.[id])}${badge}</td>${cells.map(value=>`<td>${value}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<table class="data-table"><thead><tr><th>행동</th><th>횟수</th><th>피해</th><th>치유</th><th>막은 피해</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function toggleRecordContribution(button) {

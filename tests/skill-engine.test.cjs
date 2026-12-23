@@ -5440,11 +5440,32 @@ function marineEngine(options=[]) {
  const s=e.owner=unit(e),t=e.target=unit(e,'enemy',145);s.atk=100;s.defense=50;s.shieldDefense=20;s.attackRange=6;s.hp=s.maxHp=2000;t.hp=t.maxHp=10000;
  e.marine=id=>e.getSkillById('skill_class_marine_'+id);s.skillIds=['cannon_passive','barrage','expansion','guard','bash','boomerang',...options].map(id=>e.marine(id).id);e.runtime=id=>e.getRuntimeSelectionSkill(s,e.marine(id));return e;
 }
-test('marine replaces basic attacks with a free fixed interval cannon and only selected reload changes it',()=>{
- const e=marineEngine(['reload']),s=e.owner,t=e.target,c=e.getBasicAttackReplacement(s);assert.equal(c.fixedAttackInterval,2.5);assert.equal(c.castTime,1);assert.equal(c.actions[0].area,3);assert.equal(e.getUnitSkill(s).id,c.id);
- const ui=fs.readFileSync(path.join(__dirname,'..','js/ui.js'),'utf8');for(const name of ['getUnitRange','getAttackCooldown']){const start=ui.indexOf('function '+name+'(');vm.runInContext(ui.slice(start,ui.indexOf('\n}',start)+2),e);}assert.equal(e.getAttackCooldown(s),150);assert.equal(e.getUnitRange(s),50);assert.equal(e.getActionRangePixels(s,e.runtime('bash').actions[0]),60);
- const st=s.st,mp=s.mp;s.skillIds=[e.marine('cannon_passive').id,e.marine('reload').id];e.takeAction(s,[s],[t]);assert.equal(s.st,st);assert.equal(s.mp,mp);assert.equal(s.castTimer,60);
- s.skillIds=[e.marine('cannon_passive').id];assert.equal(e.getBasicAttackReplacement(s).fixedAttackInterval,3);s.skillIds=[];assert.equal(e.getBasicAttackReplacement(s),null);
+test('marine fires a free independent cannon while the gun attacks on its own timer',()=>{
+ const e=marineEngine(['reload']),s=e.owner,t=e.target;
+ s.skillIds=['cannon_passive','reload'].map(id=>e.marine(id).id);
+ const passive=e.marine('cannon_passive'),c=e.runtime('cannon');
+ assert.equal(passive.independentAttackSkillId,c.id);
+ assert.equal(e.getBasicAttackReplacement(s),null);
+ assert.equal(e.getUnitSkill(s).id,'skill_basic_weapon_attack');
+ const gun={attackSkillId:'',attackType:'physical',attackRange:6,attackSpeed:1,castSpeed:0};
+ s.weaponAttacks=[gun,{...gun,attackSkillId:'skill_basic_shield'}];
+ s.weaponAttackStates=s.weaponAttacks.map(weapon=>({weapon,cooldown:0,castTimer:0}));
+ const tick=()=>e.takeAction(s,[s],[t]);
+ tick();
+ assert.equal(s.independentShot.ticks,60);
+ assert.equal(s.skillCooldowns[passive.id],210);
+ assert.equal(s.st,90);
+ assert.equal(e.projectiles[0].skill.id,'skill_basic_weapon_attack');
+ for(let i=0;i<60;i++) tick();
+ assert.equal(s.st,80);
+ assert.equal(e.projectiles.filter(p=>p.skill.id===c.id).length,1);
+ assert.equal(e.projectiles.filter(p=>p.skill.id==='skill_basic_weapon_attack').length,2);
+ assert.equal(s.mp,100);
+ for(let i=0;i<150;i++) tick();
+ assert.equal(s.independentShot.ticks,60);
+ s.skillIds=[];
+ tick();
+ assert.equal(s.independentShot,null);
 });
 test('marine expansion raises shield-only defense bash damage and future guard uses until expiry',()=>{
  const e=marineEngine(),s=e.owner,t=e.target;assert.equal(e.getActionCoefficientValue(e.runtime('bash').actions[0],s,t),170);
@@ -5462,15 +5483,15 @@ test('marine boomerang respects the minimum range chains once per target and kno
  t.x=130;assert.notEqual(e.resolveSkillTarget(s,b,[s],[t]),t);t.x=145;e.applySkill(s,t,b);for(const u of [t,...others]){assert.equal(u.hp,9900);assert(u.x>=(u===t?145:155));}
 });
 test('marine cannon roar stuns only damaged targets and enlarges the splash',()=>{
- const e=marineEngine(['roar']),s=e.owner,t=e.target;const near=unit(e,'enemy',180);near.hp=near.maxHp=10000;const far=unit(e,'enemy',200);far.hp=far.maxHp=10000;const c=e.getBasicAttackReplacement(s);assert.equal(c.actions[0].area,4);e.doAttack(s,t,c);assert.equal(t.hp,9700);assert.equal(near.hp,9700);assert(e.hasBattleState(t,'stun'));assert(e.hasBattleState(near,'stun'));assert.equal(far.hp,10000);assert.equal(e.hasBattleState(far,'stun'),false);
+ const e=marineEngine(['roar']),s=e.owner,t=e.target;const near=unit(e,'enemy',180);near.hp=near.maxHp=10000;const far=unit(e,'enemy',200);far.hp=far.maxHp=10000;const c=e.runtime('cannon');assert.equal(c.actions[0].area,4);e.applySkill(s,t,c);assert.equal(t.hp,9950);assert.equal(near.hp,9950);assert(e.hasBattleState(t,'stun'));assert(e.hasBattleState(near,'stun'));assert.equal(far.hp,10000);assert.equal(e.hasBattleState(far,'stun'),false);
 });
 test('marine barrage fires one overlapping cannon per enemy and uses selected raid and roar modifiers',()=>{
  const e=marineEngine(['air_raid','roar']),s=e.owner,t=e.target;const near=unit(e,'enemy',150);near.hp=near.maxHp=10000;const far=unit(e,'enemy',1000);far.hp=far.maxHp=10000;
- e.applySkill(s,t,e.runtime('barrage'));assert.equal(t.hp,9220);assert.equal(near.hp,9220);assert.equal(far.hp,9610);assert(e.hasBattleState(far,'stun'));assert.equal(e.marine('barrage').castTime,.5);assert.equal(e.marine('barrage').maxUses,1);
+ e.applySkill(s,t,e.runtime('barrage'));assert.equal(t.hp,9870);assert.equal(near.hp,9870);assert.equal(far.hp,9935);assert(e.hasBattleState(far,'stun'));assert.equal(e.marine('barrage').castTime,.5);assert.equal(e.marine('barrage').maxUses,1);
  e.dispatchSkillActions(s,t,e.runtime('barrage'),true);assert.equal(e.projectiles.length,3);assert(e.projectiles.every(p=>p.skill.id===e.marine('barrage').id && p.skillAction.area===4));
 });
 test('marine optional skills apply only three equipped choices and preserve extension metadata',()=>{
- const e=marineEngine(['one_chance','haze','roar','reload']),s=e.owner;assert.equal(e.runtime('expansion').actions[0].duration,8);assert.equal(e.getBasicAttackReplacement(s).fixedAttackInterval,3);assert.equal(e.getBasicAttackReplacement(s).actions[0].area,4);
+ const e=marineEngine(['one_chance','haze','roar','reload']),s=e.owner;assert.equal(e.runtime('expansion').actions[0].duration,8);assert.equal(e.runtime('cannon').fixedAttackInterval,4);assert.equal(e.runtime('cannon').actions[0].area,4);
  assert.equal(e.runtime('expansion').actions[0].effect.skillModifiers.length,2);assert.equal(e.isSkillExecutable(e.marine('cannon_passive')),true);assert.equal(e.isSkillExecutable(e.marine('expansion')),true);
 });
 
@@ -5714,14 +5735,14 @@ function keratinRedesign(options=[]) {
  e.runtime=id=>e.getRuntimeSelectionSkill(e.owner,e.keratin(id));e.ticks=n=>{for(let i=0;i<n;i++)e.updateBattleFields();};return e;
 }
 test('keratin redesign gas follows owner pays every second and cannot duplicate',()=>{
- const e=keratinRedesign(),s=e.owner,t=unit(e,'enemy',115);s.atk=100;t.hp=t.maxHp=1000;
- const gas=e.runtime('gas');e.applySkill(s,t,gas);e.applySkill(s,t,gas);assert.equal(e.canActivateSkill(s,gas),false);e.ticks(60);assert.equal(s.hp,990);assert.equal(t.hp,970);
+ const e=keratinRedesign(),s=e.owner,t=unit(e,'enemy',115);s.atk=40;s.magic=100;t.hp=t.maxHp=1000;
+ const gas=e.runtime('gas');assert.equal(gas.actions[0].damageType,'magic');e.applySkill(s,t,gas);e.applySkill(s,t,gas);assert.equal(e.canActivateSkill(s,gas),false);e.ticks(60);assert.equal(s.hp,990);assert.equal(t.hp,970);
  t.x=200;e.ticks(60);assert.equal(s.hp,980);assert.equal(t.hp,970);s.x=190;e.ticks(60);assert.equal(t.hp,940);
  s.hp=9;e.ticks(60);assert.equal(s.hp,9);assert.equal(e.canActivateSkill(s,gas),false);
 });
 test('keratin redesign gas optional trades coefficient for four meter radius',()=>{
- const e=keratinRedesign(['noxious_gas']),s=e.owner,t=unit(e,'enemy',139);s.atk=100;t.hp=t.maxHp=1000;
- const gas=e.runtime('gas');assert.equal(gas.actions[0].fieldRadius,4);assert.equal(gas.actions[0].rangeValue,4);e.applySkill(s,t,gas);e.ticks(60);assert(Math.abs(t.hp-980)<1e-8);
+ const e=keratinRedesign(['noxious_gas']),s=e.owner,t=unit(e,'enemy',139);s.atk=40;s.magic=100;t.hp=t.maxHp=1000;
+ const gas=e.runtime('gas');assert.equal(gas.actions[0].damageType,'magic');assert.equal(gas.actions[0].fieldRadius,4);assert.equal(gas.actions[0].rangeValue,4);e.applySkill(s,t,gas);e.ticks(60);assert(Math.abs(t.hp-980)<1e-8);
 });
 test('keratin redesign initial stacks cap and spike apply only when selected and once per entry',()=>{
  const e=keratinRedesign(['trained_shell','excess_shell','spikes']),s=e.owner,t=unit(e,'enemy',105);t.hp=t.maxHp=100000;
@@ -5879,12 +5900,19 @@ test('fiend destruction scales each explosion and restores recognized MP only wh
 test('fiend chain explodes at every hop counts each blast and has no twenty hop cap',()=>{
  const e=fiendEngine(['timid']),a=e.enemy(140),b=e.enemy(165),c=e.enemy(190),far=e.enemy(250);
  e.applySkill(e.owner,a,e.runtime('chain_blast'));
- // Nonoverlapping radius 2, but consecutive centers are within chain range 3.
- for(const t of [a,b,c])assert(Math.abs(t.hp-(10000-82.4))<1e-8);
- assert.equal(far.hp,10000);assert.equal(e.owner.mp,3);
- const f=fiendEngine(['timid']),x=f.enemy(140),y=f.enemy(150),z=f.enemy(175);
- f.applySkill(f.owner,x,f.runtime('chain_blast'));
- assert(Math.abs(x.hp-(10000-84.8*2))<1e-8);assert(Math.abs(y.hp-(10000-84.8*2))<1e-8);assert(Math.abs(z.hp-(10000-82.4))<1e-8);assert.equal(f.owner.mp,5);
+ // First blast hits A/B, second A/B/C, third only C (B already took two hits).
+ for(const t of [a,b])assert(Math.abs(t.hp-(10000-63.6-32.7))<1e-8);
+ assert(Math.abs(c.hp-(10000-65.4-30.9))<1e-8);
+ assert.equal(far.hp,10000);assert.equal(e.owner.mp,6);
+ const f=fiendEngine(['timid']),group=[140,145,150,155,160].map(x=>f.enemy(x));
+ for(let cast=1;cast<=2;cast++){
+   f.applySkill(f.owner,group[0],f.runtime('chain_blast'));
+   for(const t of group)assert(Math.abs(t.hp-(10000-69*1.5*cast))<1e-8);
+   assert.equal(f.owner.mp,10*cast);
+ }
+ const solo=fiendEngine(['timid']),enemy=solo.enemy(140);
+ solo.applySkill(solo.owner,enemy,solo.runtime('chain_blast'));
+ assert.equal(enemy.hp,10000-61.8);assert.equal(solo.owner.mp,1);
  const g=fiendEngine();for(let i=0;i<25;i++)g.enemy(140+i*25);
  const targets=g.getSkillActionTargets(g.owner,g.enemySquad[0],g.runtime('chain_blast').actions[0],g.runtime('chain_blast'));assert.equal(targets.length,25);
 });
@@ -5944,12 +5972,23 @@ test('fiend data normalizes repeatedly with twelve supported skills and preserve
 });
 
 
+test('fiend blocked blast grants no MP and does not consume the first damaging hit',()=>{
+ const e=fiendEngine(['timid']),a=e.enemy(140),b=e.enemy(145);
+ e.applyTimedEffectAction(a,a,{type:'add_buff',duration:5,effect:{
+   id:'block_once',name:'block',mode:'damage_immunity',polarity:'beneficial',uses:1
+ }},e.fiend('chain_blast'));
+ e.applySkill(e.owner,a,e.runtime('chain_blast'));
+ assert(Math.abs(a.hp-(10000-63.6))<1e-8);
+ assert(Math.abs(b.hp-(10000-63.6*1.5))<1e-8);
+ assert.equal(e.owner.mp,3);
+});
+
 test('fiend chain retains selected impact centers after earlier blasts kill a later anchor',()=>{
- const e=fiendEngine(['timid']),a=e.enemy(140),b=e.enemy(155),c=e.enemy(175);b.hp=1;
+ const e=fiendEngine(['timid']),a=e.enemy(140),b=e.enemy(160),c=e.enemy(180);b.hp=1;
  e.applySkill(e.owner,a,e.runtime('chain_blast'));
  assert.equal(b.alive,false);
  // First blast sees a/b, second sees a/c, third sees c, despite b dying first.
- assert(Math.abs(a.hp-(10000-84.8*2))<1e-8);assert(Math.abs(c.hp-(10000-84.8-82.4))<1e-8);assert.equal(e.owner.mp,5);
+ assert(Math.abs(a.hp-(10000-63.6*1.5))<1e-8);assert(Math.abs(c.hp-(10000-63.6-30.9))<1e-8);assert.equal(e.owner.mp,5);
 });
 
 test('fiend meteor cannot start before thirty seconds and interruption stops remaining pulses',()=>{
@@ -5968,6 +6007,36 @@ function scholarEngine(options=[]) {
  e.resetUnitForBattle(e.owner);e.owner.speed=1;e.owner.attackSpeed=1;e.owner.resistance=0;e.owner.defense=0;
  e.target=unit(e,'enemy',115);e.target.hp=e.target.maxHp=10000;e.runtime=id=>e.getRuntimeSelectionSkill(e.owner,e.scholar(id));return e;
 }
+
+test('scholar converts staff attacks and payment without changing healing or the equipped item',()=>{
+ const e=scholarEngine(),s=e.owner,t=e.target;
+ const ui=fs.readFileSync(path.join(__dirname,'../js/ui.js'),'utf8');
+ e.WEAPON_ATTACK_TYPES=[{key:'magic'},{key:'physical'}];
+ for (const name of ['getUnitAttackType','isMagicAttackUnit','isPhysicalAttackUnit']) {
+   const start=ui.indexOf('function '+name+'(');
+   vm.runInContext(ui.slice(start,ui.indexOf('\n}',start)+2),e);
+ }
+ const staff={attackType:'magic',attackSkillId:'skill_basic_magic_attack',attackRange:5};
+ Object.assign(s,staff,{skillIds:[e.scholar('brain_muscle').id]});
+ assert.equal(e.getUnitAttackType(s),'physical');
+ const basic=e.getUnitSkill(s);
+ assert.equal(basic.id,'skill_basic_weapon_attack');
+ assert.equal(basic.actions[0].coefficients[0].field,'atk');
+ assert.equal(e.getIndependentWeaponSkill(s,staff,t).id,basic.id);
+ assert.equal(e.canPayIndependentWeaponCost(s,staff),true);
+ const st=s.st;
+ e.takeAction(s,[s],[t]);
+ assert.equal(s.st,st-10);
+ e.spendIndependentWeaponCost(s,staff);
+ assert.equal(s.st,st-20);
+ assert.equal(s.mp,0);
+ assert.equal(e.getEffectiveWeaponAttack(s,{...staff,attackSkillId:'skill_basic_heal'}).attackSkillId,'skill_basic_heal');
+ assert.equal(e.getEffectiveWeaponAttack(s,{...staff,attackSkillId:''}).attackType,'physical');
+ assert.equal(staff.attackSkillId,'skill_basic_magic_attack');
+ s.skillIds=[];
+ assert.equal(e.getUnitSkill(s).id,staff.attackSkillId);
+ assert.equal(e.getUnitAttackType(s),'magic');
+});
 
 test('scholar redesign applies physical coefficients stamina costs and contact ranges with selected overrides',()=>{
  const e=scholarEngine(['memory','distant_smite']);assert.equal(e.runtime('fake_arrow').castTime,1.5);
@@ -6778,7 +6847,7 @@ test('duke ultimate real cast chooses nearest enemy and applies HP ceiling on co
 
 test('common item skills split physical magic and healing and default weapons retain their damage type',()=>{
  const e=engine();e.skillsJson=e.normalizeSkillJson(JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')));
- const group=e.skillsJson.filter(skill=>skill.className==='공용/아이템' && skill.slot==='basic');assert.equal(group.length,3);assert.deepEqual(Array.from(group,skill=>skill.name).sort(),['기본회복','마법공격','물리공격'].sort());
+ const group=e.skillsJson.filter(skill=>skill.className==='공용/아이템' && skill.slot==='basic' && e.isDefaultSkill(skill.id));assert.equal(group.length,3);assert.deepEqual(Array.from(group,skill=>skill.name).sort(),['기본회복','마법공격','물리공격'].sort());
  const source=unit(e);source.attackType='physical';assert.equal(e.getUnitSkill(source).id,'skill_basic_weapon_attack');assert.equal(e.getUnitSkill(source).actions[0].damageType,'physical');
  source.attackType='magic';assert.equal(e.getUnitSkill(source).id,'skill_basic_magic_attack');assert.equal(e.getUnitSkill(source).actions[0].coefficients[0].field,'magic');
  source.attackSkillId='skill_basic_heal';assert.equal(e.getUnitSkill(source).id,'skill_basic_heal');
