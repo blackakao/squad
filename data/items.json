@@ -210,6 +210,9 @@
     "attackRange": 0
   },
   {
+    "statModifiers": {
+      "vit": 3
+    },
     "id": "item_basic_plate_top",
     "name": "기본 판금 상의",
     "slot": "top",
@@ -218,9 +221,6 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "plate",
-    "statModifiers": {
-      "vit": 3
-    },
     "hp": 300,
     "mp": 0,
     "st": 0,
@@ -230,10 +230,13 @@
     "attackSpeed": 0,
     "castSpeed": 0,
     "defense": 15,
-    "resistance": 0,
+    "resistance": -5,
     "attackRange": 0
   },
   {
+    "statModifiers": {
+      "vit": 2
+    },
     "id": "item_basic_plate_bottom",
     "name": "기본 판금 하의",
     "slot": "bottom",
@@ -242,9 +245,6 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "plate",
-    "statModifiers": {
-      "vit": 2
-    },
     "hp": 200,
     "mp": 0,
     "st": 0,
@@ -254,10 +254,13 @@
     "attackSpeed": 0,
     "castSpeed": 0,
     "defense": 15,
-    "resistance": 0,
+    "resistance": -5,
     "attackRange": 0
   },
   {
+    "statModifiers": {
+      "str": 3
+    },
     "id": "item_basic_chain_top",
     "name": "기본 사슬 상의",
     "slot": "top",
@@ -266,9 +269,6 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "chain",
-    "statModifiers": {
-      "str": 3
-    },
     "hp": 0,
     "mp": 0,
     "st": 0,
@@ -277,11 +277,14 @@
     "speed": 0,
     "attackSpeed": 0,
     "castSpeed": 0,
-    "defense": 8,
-    "resistance": 2,
+    "defense": 10,
+    "resistance": 0,
     "attackRange": 0
   },
   {
+    "statModifiers": {
+      "int": 3
+    },
     "id": "item_basic_chain_bottom",
     "name": "기본 사슬 하의",
     "slot": "bottom",
@@ -290,9 +293,6 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "chain",
-    "statModifiers": {
-      "int": 3
-    },
     "hp": 0,
     "mp": 0,
     "st": 0,
@@ -301,11 +301,15 @@
     "speed": 0,
     "attackSpeed": 0,
     "castSpeed": 0,
-    "defense": 7,
-    "resistance": 1,
+    "defense": 10,
+    "resistance": 0,
     "attackRange": 0
   },
   {
+    "statModifiers": {
+      "agi": 3,
+      "focus": 2
+    },
     "id": "item_basic_leather_top",
     "name": "기본 가죽 상의",
     "slot": "top",
@@ -314,10 +318,6 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "leather",
-    "statModifiers": {
-      "agi": 3,
-      "focus": 2
-    },
     "hp": 0,
     "mp": 0,
     "st": 0,
@@ -327,10 +327,14 @@
     "attackSpeed": 0,
     "castSpeed": 0,
     "defense": 5,
-    "resistance": 5,
+    "resistance": 8,
     "attackRange": 0
   },
   {
+    "statModifiers": {
+      "agi": 2,
+      "focus": 1
+    },
     "id": "item_basic_leather_bottom",
     "name": "기본 가죽 하의",
     "slot": "bottom",
@@ -339,10 +343,6 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "leather",
-    "statModifiers": {
-      "agi": 2,
-      "focus": 1
-    },
     "hp": 0,
     "mp": 0,
     "st": 0,
@@ -352,10 +352,13 @@
     "attackSpeed": 0,
     "castSpeed": 0,
     "defense": 5,
-    "resistance": 5,
+    "resistance": 7,
     "attackRange": 0
   },
   {
+    "statModifiers": {
+      "int": 3
+    },
     "id": "item_basic_cloth_top",
     "name": "기본 천 상의",
     "slot": "top",
@@ -364,9 +367,6 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "cloth",
-    "statModifiers": {
-      "int": 3
-    },
     "hp": 0,
     "mp": 30,
     "st": 0,
@@ -376,10 +376,13 @@
     "attackSpeed": 0,
     "castSpeed": 0,
     "defense": 1,
-    "resistance": 10,
+    "resistance": 15,
     "attackRange": 0
   },
   {
+    "statModifiers": {
+      "int": 2
+    },
     "id": "item_basic_cloth_bottom",
     "name": "기본 천 하의",
     "slot": "bottom",
@@ -388,9 +391,6 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "cloth",
-    "statModifiers": {
-      "int": 2
-    },
     "hp": 0,
     "mp": 20,
     "st": 0,
@@ -400,7 +400,7 @@
     "attackSpeed": 0,
     "castSpeed": 0,
     "defense": 1,
-    "resistance": 5,
+    "resistance": 10,
     "attackRange": 0
   },
   {

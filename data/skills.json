@@ -1473,7 +1473,10 @@
     "name": "멀티샷",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_멀티샷.png",
-    "description": "사정거리-주장비, 공격력계수 125%, 대상 3체(단 주대상에게서 5m 이내를 벗어나면 대상에게서 선택되지 않는다), 즉시시전, 재사용대기시간 5초",
+    "description": "사정거리-주장비, 공격력계수 90%, 대상 3체(단 주대상에게서 5m 이내를 벗어나면 대상에게서 선택되지 않는다), 즉시시전, 재사용대기시간 5초",
+    "editedNumberPaths": [
+      "actions.0.coefficients.0.value"
+    ],
     "slot": "active",
     "cooldown": 5,
     "castTime": 0,
@@ -1568,7 +1571,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 125,
+            "value": 90,
             "effectId": ""
           }
         ],
@@ -8652,9 +8655,11 @@
     "name": "공허화살",
     "className": "금기술사",
     "icon": "assets/images/skills/금기술사_금기 공격.png",
-    "description": "대상에게 고정 피해를 입힘, 피해량이 많지는 않음, 피해, 고정피해-(마력-30%+공격력-50%), 시전-0.5, 재사용-0, 소모-mp-10",
+    "description": "대상에게 고정 피해를 입힘, 피해량이 많지는 않음, 피해, 고정피해-(마력-20%+공격력-30%), 시전-0.5, 재사용-0, 소모-mp-5",
     "editedNumberPaths": [
-      "castTime"
+      "castTime",
+      "actions.0.coefficients.0.value",
+      "actions.0.coefficients.1.value"
     ],
     "slot": "active",
     "cooldown": 0,
@@ -8671,7 +8676,7 @@
       {
         "resource": "MP",
         "mode": "fixed",
-        "value": 10
+        "value": 5
       }
     ],
     "actions": [
@@ -8750,14 +8755,14 @@
             "type": "calculated",
             "field": "magic",
             "calc": "percent",
-            "value": 30,
+            "value": 20,
             "effectId": ""
           },
           {
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 50,
+            "value": 30,
             "effectId": ""
           }
         ],

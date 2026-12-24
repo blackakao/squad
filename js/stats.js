@@ -24,7 +24,7 @@ function renderStatsPage() {
   if (!characterJson.length) {
     selectedStatCharacterIndex = "";
   } else if (selectedStatCharacterIndex === "" || !characterJson[selectedStatCharacterIndex]) {
-    selectedStatCharacterIndex = 0;
+    selectedStatCharacterIndex = characterEntriesByName()[0][0];
   }
 
   syncStatDraftAttributes();
@@ -34,7 +34,7 @@ function renderStatsPage() {
 }
 
 function renderStatCharacterButtons() {
-  statCharacterButtonsEl.innerHTML = characterJson.map((character, index) => `
+  statCharacterButtonsEl.innerHTML = characterEntriesByName().map(([index,character]) => `
     <button
       type="button"
       class="stat-character-button ${Number(selectedStatCharacterIndex) === index ? "selected" : ""}"
@@ -89,6 +89,54 @@ function fillStRules(rules) {
       ? Number((rules[key] * ST_RULE_TICKS_PER_SECOND).toPrecision(15))
       : rules[key];
   }
+}
+
+function openBaseStats() {
+  renderBaseStats(baseStats);
+  document.getElementById("baseStatsDialog").showModal();
+}
+
+function renderBaseStats(values) {
+  const table = document.getElementById("baseStatsTable");
+  table.innerHTML = `<thead><tr><th>능력치</th><th>전체</th>${ROLES.map(role =>
+    `<th scope="col">${getRoleLabel(role)}</th>`).join("")}</tr></thead>
+    <tbody>${ABILITY_ROWS.map(([label,key]) => {
+      const limits = `type="number" min="${BASE_STAT_MIN[key] ?? 0}" step="${key === 'speed' ? 0.1 : 'any'}"`;
+      return `<tr><th scope="row">${label}</th>
+        <td><input ${limits} aria-label="전체 ${label}" placeholder="일괄 입력" oninput="copyBaseStat(this)"></td>
+        ${ROLES.map(role => `<td><input ${limits} required name="${role}-${key}" aria-label="${getRoleLabel(role)} ${label}"
+          value="${values[role][key]}" oninput="this.closest('tr').querySelector('input').value=''"></td>`).join("")}</tr>`;
+    }).join("")}</tbody>`;
+}
+
+function copyBaseStat(input) {
+  if (input.value === "") return;
+  input.closest("tr").querySelectorAll("input[name]").forEach(field => { field.value = input.value; });
+}
+
+async function saveBaseStats(event) {
+  event.preventDefault();
+  if (isBattleRunning) return alert("전투 종료 후 저장해주세요.");
+  const form = event.currentTarget;
+  const dialog = form.closest("dialog");
+  const fields = form.querySelector("fieldset");
+  const rows = ROLES.map(role => ({role, ...Object.fromEntries(ABILITY_ROWS.map(([,key]) =>
+    [key,form.elements.namedItem(`${role}-${key}`).valueAsNumber]))}));
+  fields.disabled = true;
+  dialog.oncancel = e => e.preventDefault();
+  try {
+    await saveJsonFile("baseStats",rows);
+    baseStats = normalizeBaseStats(rows);
+  } catch (error) {
+    logError("stats","기본 스탯 저장 실패",error);
+    alert("기본 스탯을 저장하지 못했습니다.");
+    return;
+  } finally {
+    fields.disabled = false;
+    dialog.oncancel = null;
+  }
+  dialog.close();
+  refreshStatCharacters();
 }
 
 function openStRules() {
@@ -186,8 +234,13 @@ async function saveStatRules(event) {
     dialog.oncancel = null;
   }
   dialog.close();
+  refreshStatCharacters();
+}
+
+function refreshStatCharacters() {
   characterJson = characterJson.map(character => applyCharacterStatAbilities(character));
-  playerSquad = [];
+  rebuildPlayerSquadFromSelection();
+  if (battleMode === "duel") enemySquad = createDuelSquad("enemy");
   refreshCharacterUI();
   renderStatsPage();
 }

@@ -13,6 +13,7 @@ module.exports = function combatPowerContext(data = loadData()) {
   context.data = structuredClone(data);
   vm.runInContext(`
     stRules = normalizeStRules(data.stRules);
+    baseStats = normalizeBaseStats(data.baseStats);
     statRules = normalizeStatRules(data.statRules);
     categoriesJson = normalizeCategoryJson(data.categories);
     itemsJson = normalizeItemJson(data.items);

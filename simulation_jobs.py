@@ -147,6 +147,8 @@ class SimulationJobs:
                 ("characters", "categories", "items", "skills", "factions", "teams")}
         st_rules = self.data_dir / "st-rules.json"
         data["stRules"] = read_json(st_rules) if st_rules.exists() else []
+        base_stats = self.data_dir / "base-stats.json"
+        data["baseStats"] = read_json(base_stats) if base_stats.exists() else []
         rules = self.data_dir / "stat-rules.json"
         data["statRules"] = read_json(rules) if rules.exists() else []
         data["synergies"] = read_json(self.data_dir / "synergies.json") if (self.data_dir / "synergies.json").exists() else []

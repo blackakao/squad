@@ -486,52 +486,6 @@
     ]
   },
   {
-    "icon": "assets/images/synergies/시너지_생존성.png",
-    "id": "synergy_95ff04c0-6354-4d92-9a39-531f1f2cb653",
-    "name": "생존성",
-    "condition": {
-      "type": "role",
-      "value": "healer"
-    },
-    "stacking": "highest",
-    "thresholds": [
-      {
-        "count": 2,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "defense",
-            "value": 2,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "resistance",
-            "value": 2,
-            "target": "team"
-          }
-        ]
-      },
-      {
-        "count": 4,
-        "effects": [
-          {
-            "type": "stat",
-            "stat": "defense",
-            "value": 5,
-            "target": "team"
-          },
-          {
-            "type": "stat",
-            "stat": "resistance",
-            "value": 5,
-            "target": "team"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "icon": "assets/images/synergies/시너지_날렵쟁이들.png",
     "id": "synergy_d88ad65a-0939-4280-b013-c954463cbc2e",
     "name": "날렵쟁이들",
@@ -571,6 +525,52 @@
             "type": "stat",
             "stat": "speed",
             "value": 1.5,
+            "target": "team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "assets/images/synergies/시너지_생존성.png",
+    "id": "synergy_95ff04c0-6354-4d92-9a39-531f1f2cb653",
+    "name": "생존성",
+    "condition": {
+      "type": "role",
+      "value": "healer"
+    },
+    "stacking": "highest",
+    "thresholds": [
+      {
+        "count": 2,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "defense",
+            "value": 2,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "resistance",
+            "value": 2,
+            "target": "team"
+          }
+        ]
+      },
+      {
+        "count": 4,
+        "effects": [
+          {
+            "type": "stat",
+            "stat": "defense",
+            "value": 4,
+            "target": "team"
+          },
+          {
+            "type": "stat",
+            "stat": "resistance",
+            "value": 4,
             "target": "team"
           }
         ]

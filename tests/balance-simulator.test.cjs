@@ -5,6 +5,33 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createEngine,loadData,ROOT} = require('../balance/simulator/engine.cjs');
 
+test('base stats apply before bonuses, preserve role defaults and keep roster IDs when sorted', () => {
+  const build = require('../balance/simulator/build-context.cjs');
+  const data = loadData();
+  delete data.baseStats;
+  const before = build(data);
+  const role = before.characters[0].role;
+  const base = before.getBaseCharacterAbilities(role);
+  data.baseStats = [{role,hp:base.hp+321,mp:0,attackSpeed:1.7,castSpeed:0,attackRange:3,atk:-1}];
+  const after = build(data);
+  assert.equal(after.getBaseCharacterAbilities(role).atk,base.atk);
+  assert.equal(after.getBaseCharacterAbilities(role).mp,0);
+  assert.equal(after.getWeaponCombatSettings({role,equipment:{}}).attackSpeed,1.7);
+  assert.equal(after.getWeaponCombatSettings({role,equipment:{}}).castSpeed,0);
+  for (const [id,c] of after.characters.entries()) {
+    assert.equal(c.hp,before.characters[id].hp+(c.role===role ? 321 : 0));
+    assert.equal(c.attackRange,before.characters[id].attackRange+(c.role===role ? 2 : 0));
+  }
+  const names=after.characters.map(c=>c.name);
+  const entries=after.characterEntriesByName();
+  entries.forEach(([id,c],i)=>{
+    assert.equal(names[id],c.name);
+    if (i) assert.ok(after.compareCharacterNames(entries[i-1][1],c)<=0);
+  });
+  assert.deepEqual(after.characters.map(c=>c.name),names);
+  assert.equal(createEngine(data).roster.length,names.length);
+});
+
 test('stat rules preserve defaults, allow replacement and deletion, and keep the roster valid', () => {
   const context = require('../balance/simulator/build-context.cjs');
   const data = loadData();

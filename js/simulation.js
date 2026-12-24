@@ -177,17 +177,18 @@ const SimulationPage = (() => {
     const host=el('Matchups'), data=result.summary.matchups;
     if(!data) {host.textContent='이전 기록의 상대별 통계를 불러오지 못했습니다. 기록을 다시 선택해 주세요.';return;}
     if(!data.battles) {host.textContent='1:1 완료 전투가 없습니다. 1 vs 1로 실행하면 클래스별 직접 상성을 확인할 수 있습니다. 팀전은 위 전체 클래스 출전 승률을 참고하세요.';return;}
+    const classes=[...data.classes].sort(compareCharacterNames);
     const roles=[...new Set([...Object.keys(SimulationAnalysis.roleLabels),...data.classes.map(c=>c.role)])];
     const roleName=role=>SimulationAnalysis.roleLabels[role] || role || '미분류';
     host.innerHTML=`<p>1:1 ${number(data.battles)}회 · 상대 조합 ${data.measuredPairs}/${data.possiblePairs}개 측정 · 표본 충족 ${data.sufficientPairs}개</p>
       <p class="simulation-note">클래스는 실행 당시 캐릭터 항목 기준입니다. 승률 = 승 / 전체 출전 수입니다. 계열 승률은 상대별 승률의 단순 평균이 아닌 전투 수 기준 합산입니다. 미측정과 0%는 구분합니다.</p>
-      <label>분석할 클래스 <select id="simulationMatchupClass">${data.classes.map(c=>`<option value="${c.characterId}">${html(c.name)} · ${html(roleName(c.role))}</option>`).join('')}</select></label>
+      <label>분석할 클래스 <select id="simulationMatchupClass">${classes.map(c=>`<option value="${c.characterId}">${html(c.name)} · ${html(roleName(c.role))}</option>`).join('')}</select></label>
       <div id="simulationMatchupDetail"></div>
-      <details><summary>전체 클래스 × 상대 클래스 승률표</summary><div class="simulation-table-wrap"><table class="data-table"><caption>행 클래스가 열 클래스를 상대한 승률 · 승/전투 수</caption><thead><tr><th>클래스</th>${data.classes.map(c=>`<th>${identity(c)}</th>`).join('')}</tr></thead><tbody>${data.classes.map(c=>`<tr><th scope="row">${identity(c)}</th>${data.classes.map(other=>`<td>${c.characterId===other.characterId?'—':matchupCell(c.opponents.find(o=>o.opponentId===other.characterId))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+      <details><summary>전체 클래스 × 상대 클래스 승률표</summary><div class="simulation-table-wrap"><table class="data-table"><caption>행 클래스가 열 클래스를 상대한 승률 · 승/전투 수</caption><thead><tr><th>클래스</th>${classes.map(c=>`<th>${identity(c)}</th>`).join('')}</tr></thead><tbody>${classes.map(c=>`<tr><th scope="row">${identity(c)}</th>${classes.map(other=>`<td>${c.characterId===other.characterId?'—':matchupCell(c.opponents.find(o=>o.opponentId===other.characterId))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
     function detail() {
       const c=data.classes.find(row=>String(row.characterId)===el('MatchupClass').value);
       el('MatchupDetail').innerHTML=`<h6>${identity(c)} · 전체 상대 승률 ${matchupCell(c)}</h6><div class="simulation-table-wrap"><table class="data-table"><caption>상대 계열별 승률</caption><thead><tr>${roles.map(role=>`<th>${html(roleName(role))}</th>`).join('')}</tr></thead><tbody><tr>${roles.map(role=>`<td>${matchupCell(c.roles.find(row=>row.role===role))}</td>`).join('')}</tr></tbody></table></div>
-        <div class="simulation-table-wrap"><table class="data-table"><caption>상대 클래스별 1:1 결과</caption><thead><tr><th>상대 클래스</th><th>계열</th><th>승률 · 승/전투 수</th><th>패</th></tr></thead><tbody>${data.classes.filter(other=>other.characterId!==c.characterId).map(other=>{const row=c.opponents.find(o=>o.opponentId===other.characterId);return `<tr><th>${identity(other)}</th><td>${html(roleName(other.role))}</td><td>${matchupCell(row)}</td><td>${row?.losses??'—'}</td></tr>`;}).join('')}</tbody></table></div>`;
+        <div class="simulation-table-wrap"><table class="data-table"><caption>상대 클래스별 1:1 결과</caption><thead><tr><th>상대 클래스</th><th>계열</th><th>승률 · 승/전투 수</th><th>패</th></tr></thead><tbody>${classes.filter(other=>other.characterId!==c.characterId).map(other=>{const row=c.opponents.find(o=>o.opponentId===other.characterId);return `<tr><th>${identity(other)}</th><td>${html(roleName(other.role))}</td><td>${matchupCell(row)}</td><td>${row?.losses??'—'}</td></tr>`;}).join('')}</tbody></table></div>`;
     }
     el('MatchupClass').addEventListener('change',detail);detail();
   }
@@ -322,7 +323,7 @@ const SimulationPage = (() => {
   async function open() {
     error(null);
     const previous=el('FocusCharacter').value;
-    el('FocusCharacter').innerHTML=characterJson.map((c,id)=>`<option value="${id}">${html(c.name)}</option>`).join('');
+    el('FocusCharacter').innerHTML=characterEntriesByName().map(([id,c])=>`<option value="${id}">${html(c.name)}</option>`).join('');
     if([...el('FocusCharacter').options].some(o=>o.value===previous))el('FocusCharacter').value=previous;
     el('FocusSettings').oninput=()=>{el('FocusPreview').textContent='설정이 바뀌었습니다. 미리보기를 다시 확인하세요.';};
     if(!targetsLoaded) {

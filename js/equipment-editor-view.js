@@ -107,7 +107,7 @@ function renderEquipmentPage() {
   if (!characterJson.length) {
     selectedEquipmentCharacterIndex = "";
   } else if (selectedEquipmentCharacterIndex === "" || !characterJson[selectedEquipmentCharacterIndex]) {
-    selectedEquipmentCharacterIndex = 0;
+    selectedEquipmentCharacterIndex = characterEntriesByName()[0][0];
   }
 
   renderEquipmentCharacterButtons();
@@ -119,7 +119,7 @@ function renderEquipmentPage() {
 }
 
 function renderEquipmentCharacterButtons() {
-  equipmentCharacterButtonsEl.innerHTML = characterJson.map((character, index) => `
+  equipmentCharacterButtonsEl.innerHTML = characterEntriesByName().map(([index,character]) => `
     <button
       type="button"
       class="stat-character-button ${Number(selectedEquipmentCharacterIndex) === index ? "selected" : ""}"

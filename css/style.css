@@ -674,14 +674,24 @@ button.selected,
   gap: 6px;
 }
 :is(.stat-selected-name, .stat-character-button) .category-icon img { width: 20px; height: 20px; object-fit: contain; }
-:is(#statRulesDialog, #stRulesDialog) { width: min(560px, 96vw); max-height: 90vh; padding: 20px; border: 1px solid #ccd5df; border-radius: 10px; color: var(--bs-body-color); background: var(--bs-body-bg); }
-:is(#statRulesDialog, #stRulesDialog)::backdrop { background: #14263d66; }
-:is(#statRulesDialog, #stRulesDialog) p { font-size: 13px; color: var(--bs-secondary-color); }
+:is(#statRulesDialog, #stRulesDialog, #baseStatsDialog) { width: min(560px, 96vw); max-height: 90vh; padding: 20px; border: 1px solid #ccd5df; border-radius: 10px; color: var(--bs-body-color); background: var(--bs-body-bg); }
+:is(#statRulesDialog, #stRulesDialog, #baseStatsDialog)::backdrop { background: #14263d66; }
+:is(#statRulesDialog, #stRulesDialog, #baseStatsDialog) p { font-size: 13px; color: var(--bs-secondary-color); }
 .st-rule-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-bottom: 10px; }
 .st-rule-fields label { display: grid; gap: 4px; font-size: 14px; }
 .st-rule-fields input { width: 100%; min-width: 0; }
 .stat-rule-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 54px; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; }
 .stat-rule-grid > * { min-width: 0; }
+#baseStatsDialog { width: min(880px, 96vw); }
+.stat-settings-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.base-stats-scroll { overflow: auto; max-height: 60vh; margin-bottom: 14px; }
+#baseStatsTable { width: 100%; white-space: nowrap; }
+#baseStatsTable :is(th,td) { padding: 4px; text-align: center; }
+#baseStatsTable th { position: sticky; background: var(--bs-body-bg, white); }
+#baseStatsTable thead th { top: 0; z-index: 1; }
+#baseStatsTable tbody th { left: 0; }
+#baseStatsTable input { width: 100%; min-width: 78px; padding: 4px; border: 1px solid #bbc6d4; border-radius: 4px; text-align: right; }
+#baseStatsTable td:first-of-type input { background: #edf5ff; color: #17478b; }
 .stat-rule-actions { display: flex; gap: 6px; }
 .stat-rule-actions button:first-child { margin-right: auto; }
 #statRuleRows:empty::after { content: "적용할 능력치가 없습니다."; display: block; padding: 12px 0; }

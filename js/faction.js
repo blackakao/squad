@@ -53,7 +53,7 @@ function renderFactionPage() {
   ensureCharacterFactions();
 
   factionTableBodyEl.innerHTML = factionsJson.map((faction, index) => {
-    const members = characterJson.filter(character => character.faction === faction);
+    const members = characterJson.filter(character => character.faction === faction).sort(compareCharacterNames);
 
     return `
       <tr>

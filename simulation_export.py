@@ -91,7 +91,7 @@ uses가 0이어도 효과 기여량이 있을 수 있습니다. barrier는 heali
         for name in ("focusPlan", "focusSummary"):
             if name in run:
                 add_json(name, run[name])
-        for name in ("characters", "skills", "synergies", "statRules", "stRules", "runes", "items", "entities", "factions", "categories"):
+        for name in ("characters", "skills", "synergies", "baseStats", "statRules", "stRules", "runes", "items", "entities", "factions", "categories"):
             if name in snapshot:
                 add_json("classes" if name == "characters" else name, snapshot[name])
     return out.getvalue()

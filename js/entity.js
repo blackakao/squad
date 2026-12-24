@@ -70,7 +70,7 @@ function openExternalResource(id) {
 
 function getExternalEntityPreview(entity) {
   if (entity.entityId !== 'puppet_doll') return {stats:entity.stats,note:''};
-  const owners=characterJson.filter(character => (character.skillIds ?? []).some(id => getSkillById(id)?.actions?.some(action => action.type === 'summon_entity' && action.entityId === entity.entityId)));
+  const owners=characterJson.filter(character => (character.skillIds ?? []).some(id => getSkillById(id)?.actions?.some(action => action.type === 'summon_entity' && action.entityId === entity.entityId))).sort(compareCharacterNames);
   if (!owners.length) return {stats:entity.stats,note:'<p>예상 능력치 산출 불가: 연결된 소환자가 없습니다. 아래는 원본 능력치입니다.</p>'};
   const owner=owners[0], source=createDpsPreviewUnit(owner);
   const action=owner.skillIds.map(getSkillById).flatMap(skill=>skill?.actions ?? []).find(action=>action.type === 'summon_entity' && action.entityId===entity.entityId);

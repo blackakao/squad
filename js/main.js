@@ -7,6 +7,7 @@ async function initApp() {
     log("앱 초기화를 시작합니다.", "main");
     await Promise.all([
       loadJsonFile("stRules").then(rows => { stRules = normalizeStRules(rows); }),
+      loadJsonFile("baseStats").then(rows => { baseStats = normalizeBaseStats(rows); }),
       loadJsonFile("statRules").then(rows => { statRules = normalizeStatRules(rows); }),
       loadIconMappings(),
       loadMonsterJson(),

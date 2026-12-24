@@ -255,6 +255,7 @@ const EXHAUSTED_MOVE_MULTIPLIER = 0.5;
 const EXHAUSTED_ATTACK_SPEED_MULTIPLIER = 0.7;
 const API_URLS = {
   stRules: "/api/st-rules",
+  baseStats: "/api/base-stats",
   statRules: "/api/stat-rules",
   runes: "/api/runes",
   synergies: "/api/synergies",
@@ -394,9 +395,25 @@ function getAttributeTotal(attributes) {
   return CHARACTER_STAT_DEFS.reduce((total, stat) => total + Number(attributes?.[stat.key] ?? 0), 0);
 }
 
+const BASE_STAT_MIN = {hp:1,atk:1,speed:0.1,attackSpeed:0.1,attackRange:1};
+function normalizeBaseStats(rows) {
+  return Object.fromEntries(ROLES.map(role => {
+    const defaults = ROLE_STATS[role];
+    const source = Array.isArray(rows) && rows.find(row => row?.role === role);
+    const stats = {role, ...defaults, speed:defaults.speedMultiplier,
+      attackSpeed:BARE_HAND_ATTACK_SPEED, castSpeed:BARE_HAND_CAST_SPEED};
+    for (const [,key] of ABILITY_ROWS) {
+      const value = source?.[key];
+      if (Number.isFinite(value) && value >= (BASE_STAT_MIN[key] ?? 0)) stats[key] = value;
+    }
+    return [role,stats];
+  }));
+}
+let baseStats = normalizeBaseStats([]);
+
 function getBaseCharacterAbilities(role) {
   const normalizedRole = normalizeRole(role);
-  const roleStat = ROLE_STATS[normalizedRole] ?? ROLE_STATS.melee;
+  const roleStat = baseStats[normalizedRole] ?? baseStats.melee;
 
   return {
     hp: roleStat.hp,
@@ -405,7 +422,7 @@ function getBaseCharacterAbilities(role) {
     bp: roleStat.bp,
     atk: roleStat.atk,
     magic: roleStat.magic,
-    speed: roleStat.speedMultiplier,
+    speed: roleStat.speed,
     attackSpeed: roleStat.attackSpeed,
     castSpeed: roleStat.castSpeed,
     defense: roleStat.defense,
@@ -479,7 +496,7 @@ function getCharacterWeaponAttacks(character) {
     const category=getWeaponCategory(item.weaponCategory);
     if (!category) return [];
     return [{slot:slot.key,itemId:item.id,name:item.name,atk:Math.max(0,Number(item.atk) || 0),attackSkillId:item.attackSkillId ?? "",
-      weaponCategory:category.key,attackType:category.attackType,attackRange:1 + Math.max(0,Number(category.attackRange)||0),
+      weaponCategory:category.key,attackType:category.attackType,attackRange:getBaseCharacterAbilities(character.role).attackRange + Math.max(0,Number(category.attackRange)||0),
       attackSpeed:Math.max(0.1,Number(category.attackSpeed)||BARE_HAND_ATTACK_SPEED),
       castSpeed:Math.max(0,Number(category.castSpeed)||0)}];
   });
@@ -487,14 +504,15 @@ function getCharacterWeaponAttacks(character) {
 
 function getWeaponCombatSettings(character) {
   const weapon = getEquippedWeaponItemForCombat(character);
-  const category = getWeaponCategory(weapon?.weaponCategory);
+  const category = weapon ? getWeaponCategory(weapon.weaponCategory) : null;
   const categoryAttackSpeed = Number(category?.attackSpeed);
   const categoryCastSpeed = Number(category?.castSpeed);
 
   if (!category) {
+    const base = getBaseCharacterAbilities(character.role);
     return {
-      attackSpeed: BARE_HAND_ATTACK_SPEED,
-      castSpeed: BARE_HAND_CAST_SPEED,
+      attackSpeed: base.attackSpeed,
+      castSpeed: base.castSpeed,
       attackType: BARE_HAND_ATTACK_TYPE
     };
   }

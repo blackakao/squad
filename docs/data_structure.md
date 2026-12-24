@@ -299,6 +299,8 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 
 ## 공통 스탯 변동 규칙
 
+`GET/PUT /api/base-stats` → `data/base-stats.json`. 계열별 객체 배열로 role과 hp, mp, st, atk, magic, speed, attackSpeed, castSpeed, defense, resistance, attackRange를 저장한다. 누락된 계열·능력치는 내장 기본값을 쓴다. 공격·시전속도는 무기가 없을 때만 적용한다. 전투 테스트 입력과 분석 ZIP에는 baseStats로 포함한다.
+
 `GET/PUT /api/stat-rules` → `data/stat-rules.json` 배열. 예: `[{"stat":"str","effects":[["atk",1,1],["defense",10,1]]}]`. 각 효과는 [능력치 키, 양의 정수 간격, 증감값]입니다. 대상은 스탯 미리보기의 11종이며 스탯 내 중복은 허용하지 않습니다. 간격 1은 유효 포인트에 비례하고 그 외에는 완성한 구간 수만 반영합니다. 파일 또는 스탯 항목이 없으면 기존 기본 공식, 빈 효과 배열이면 해당 스탯 보너스 없음입니다. 전투 테스트 입력은 `statRules`에 실행 당시 규칙을 담습니다.
 
 ## 공용 스탯 시너지

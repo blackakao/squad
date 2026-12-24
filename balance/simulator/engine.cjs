@@ -26,6 +26,8 @@ function loadData(root = ROOT) {
   }
   const stPath = path.join(root, "data/st-rules.json");
   data.stRules = fs.existsSync(stPath) ? JSON.parse(fs.readFileSync(stPath, "utf8")) : [];
+  const basePath = path.join(root, "data/base-stats.json");
+  data.baseStats = fs.existsSync(basePath) ? JSON.parse(fs.readFileSync(basePath, "utf8")) : [];
   const rules = path.join(root, "data/stat-rules.json");
   data.statRules = fs.existsSync(rules) ? JSON.parse(fs.readFileSync(rules, "utf8")) : [];
   data.runes = fs.existsSync(path.join(root,'data/runes.json')) ? JSON.parse(fs.readFileSync(path.join(root,'data/runes.json'),'utf8')) : [];
@@ -82,6 +84,7 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
     showSkillAreaImpact = () => {};
     showSkillChainImpact = () => {};
     stRules = normalizeStRules(inputData.stRules);
+    baseStats = normalizeBaseStats(inputData.baseStats);
     statRules = normalizeStatRules(inputData.statRules);
     categoriesJson = normalizeCategoryJson(inputData.categories);
     itemsJson = normalizeItemJson(inputData.items);

@@ -22,8 +22,15 @@ const CHARACTER_TABLE_COLUMNS = [
   ['speed', '이동속도'], ['attackSpeed', '공격속도'], ['castSpeed', '시전속도'],
   ['defense', '방어력'], ['resistance', '저항력'], ['attackRange', '사정거리']
 ];
-let characterTableSort = { key: '', direction: 'asc' };
+let characterTableSort = { key: 'name', direction: 'asc' };
 const characterNameCollator = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' });
+function compareCharacterNames(a,b) {
+  return characterNameCollator.compare(a.name ?? '',b.name ?? '');
+}
+
+function characterEntriesByName() {
+  return Array.from(characterJson.entries()).sort((a,b) => compareCharacterNames(a[1],b[1]));
+}
 let characterDeletePending = false;
 
 function characterSortValue(character, key) {
@@ -522,11 +529,11 @@ function initCharacters() {
   charactersEl.innerHTML = "";
   allCharacters = [];
 
-  characterJson.forEach((characterData, index) => {
+  characterEntriesByName().forEach(([index,characterData]) => {
     const character = createCharacter(characterData, index);
     const button = document.createElement("button");
 
-    allCharacters.push(character);
+    allCharacters[index] = character;
     button.type = 'button';
     button.className = 'duel-character-button';
     button.innerHTML = renderBattleCharacterButtonContent(characterData);
