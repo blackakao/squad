@@ -1,5 +1,19 @@
 # 데이터 구조
 
+[유저 저장 계약](users.md): `data/users/<id>.json`은 계정·길드·소유 캐릭터 및 장비·거점 진행의 단일 저장 단위입니다. `data/user-start.json`은 신규 지급용이며 기존 테스트 진행과 별개입니다.
+
+거점 구성원의 선택 필드 st는 마지막 사냥 종료 시 ST 잔량(0~10000, 만분율)입니다. 이전 진행 데이터에는 필드가 없을 수 있으며 표시 기본값은 100%입니다.
+
+거점 진행: deployments는 주둔 팀별 name·hub·party·example 배열, teamMembers[팀명][캐릭터명]은 팀별 HP·MP·피로도·경험치입니다. 배정 해제 후에도 수치는 유지합니다. jobs.team은 명령 팀명이며 팀 없는 활동은 기존 members를 사용합니다. [팀 주둔](regions.md)
+
+야외 활동 정의: gather.method는 fish/herb/mine/mana, hunt.goods와 quantity는 승리 시 지급할 자원 ID와 수량, patrol.xp는 인당 경험치입니다. 기존 필드 없는 정의는 이전 보상 그대로 처리합니다.
+
+토산물(goods)의 category는 상위 분류(goodsCategory)의 ID입니다. 분류를 변경해도 거점 배치·거래·가방은 기존 토산물 ID를 유지합니다. [분류와 크래프팅 계획](regions.md#토산물-분류와-크래프팅-계획)
+
+숙소(lodging)의 fatigue는 회복량(%p), notes는 비고입니다. 거점 진행의 members[이름].fatigue는 현재 피로도(0~100)입니다. [숙소 규칙](regions.md)
+
+[지역 정의와 진행 상태](regions.md): 버전별 객체인 `regions.json`, `region-progress.json`은 일반 배열 API 대상이 아닙니다.
+
 - `items.json`의 선택 필드 `icon`은 전용 이미지 경로(`assets/images/items/파일명.png`)입니다. 미지정 시 카테고리 또는 슬롯 매핑을 사용합니다.
 
 ### 어정쩡 로봇 (2026-12-07)
@@ -292,6 +306,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 
 `/api/st-rules`는 `data/st-rules.json` 배열의 첫 객체를 사용한다. 빈 배열이나 누락된 필드는 기본값을 쓴다. 모든 값은 0 이상이며 비율은 100 이하이다.
 
+- `dualWieldPercent`: 쌍수 물리 기본 공격 ST 증가율(0~100%, 누락 시 25%). 이동·스킬에는 적용하지 않는다.
 - `movePerSecond` 이동 ST/초 1, `attackCost` 물리 기본 공격 ST/회 10, `idlePerTick` 대기 ST/틱 10/60. 설정창에서는 ST/초(기본 10)로 편집하고 저장 시 60으로 나눈다.
 - 기본 이동 비용에 천·미착용·기타 1배, 가죽 2배, 사슬 3배, 판금 5배를 적용한다. 혼합 착용 시 상의, 없으면 첫 방어구 기준이다. 장판 추가 비용에는 방어구 배율을 곱하지 않으며 깔창 상한은 최종 적용한다.
 - `exhaustedAt` 지출 후 진입 ST 이하 0, `releasePercent` 해제 최소 비율 60%. 진입 기준도 넘어야 하며 완전 회복 시 항상 해제한다.
@@ -406,6 +421,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 - `durationSeconds`: 새 기록은 진행한 전투 틱 / 60
 - `contributionVersion`: 4부터 소환 원인별 부분합을 `contribution.summonOrigins`와 전투 테스트 `actionStats.summonOrigins`에 선택적으로 저장한다. 지원 효과 시전자 분배는 3, BP 흡수 치유·행동별 상세 집계는 2, 기존 소유자 집계는 1, 그 이전 기록은 0. 버전 3은 버전 2의 필드 구성을 유지한다. 버전 2부터 각 기여도에 `barrierAbsorbed`, `barrierBySkill`, `skillNames`가 있다. BP 흡수는 `healingDone`/`healingBySkill`에 이미 포함된 부분합이다. [집계 기준](BATTLE_CONTRIBUTIONS.md).
 - `events`: 최근 최대 1,000개 상세 전투 이벤트
+- 영혼수확자의 상태별 기본 스킬은 이벤트와 행동 통계에 실제 사용한 스킬 ID로 저장합니다. 이전 슬롯별 합산 기록은 소급 분리하지 않습니다.
 - `shield_block`: 방어 성공 시 방어자(source), 공격자(target), 방패 스킬(skillId), 막은 공격명(reason)을 기록합니다. 방패의 `skillUsage`는 가드 준비가 아닌 실제 방어 횟수입니다.
 
 멤버 결과는 `name`, `role`, `hp`, `maxHp`, `mp`, `maxMp`, `st`, `maxSt`와 소유자 합계 `damageDealt`, `healingDone`, `kills`, `dps`, `hps`, 전투별 `eventId`, `contribution`을 저장합니다. `contribution`의 `direct/summon/total/groups`는 본체·소환·합계·템플릿/종류별 기여도입니다. DPS/HPS는 합산 누적량/전투시간입니다. 이전 기록은 소유 관계를 추측하지 않고 보존하며 없는 `events`는 빈 배열입니다. [저장 규칙과 호환성](BATTLE_CONTRIBUTIONS.md).

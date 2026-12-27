@@ -6,6 +6,7 @@ async function loadCharacterJson() {
 }
 
 async function saveCharacterJson() {
+  if (globalThis.Accounts?.player) return Accounts.save();
   await saveJsonFile("characters", characterJson);
   log("캐릭터 데이터가 저장되었습니다.");
 }
@@ -17,7 +18,7 @@ function refreshCharacterUI() {
 }
 
 const CHARACTER_TABLE_COLUMNS = [
-  ['name', '이름'], ['role', '계열'], ['faction', '진영'],
+  ['faction', '진영'], ['name', '이름'],
   ['combatPower', '종합전투력'], ['hp', 'HP'], ['mp', 'MP'], ['st', 'ST'], ['atk', '공격력'], ['magic', '마력'],
   ['speed', '이동속도'], ['attackSpeed', '공격속도'], ['castSpeed', '시전속도'],
   ['defense', '방어력'], ['resistance', '저항력'], ['attackRange', '사정거리']
@@ -52,6 +53,13 @@ function sortCharacterTable(key) {
 }
 
 function renderCharacterTable() {
+  const restoreFocus = characterRoleFilterEl.contains(document.activeElement);
+  characterRoleFilterEl.innerHTML = ['all', ...ROLES].map(role => {
+    const label = role === 'all' ? '전체' : getRoleLabel(role);
+    const content = role === 'all' ? label : renderCategoryIcon('role', role, label);
+    return `<button type="button" data-role-filter="${role}" aria-pressed="${selectedCharacterRoleFilter === role}" title="${label}" aria-label="${label}" onclick="changeCharacterRoleFilter(this.dataset.roleFilter)">${content}</button>`;
+  }).join('');
+  if (restoreFocus) characterRoleFilterEl.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
   const header = document.getElementById('characterTableHeader');
   if (!header.children.length) {
     header.innerHTML = CHARACTER_TABLE_COLUMNS.map(([key, label]) => `<th scope="col" data-sort-key="${key}" onclick="sortCharacterTable('${key}')"><button type="button" class="character-sort-button" title="${label}: 클릭하여 정렬">${label}<span class="character-sort-direction" aria-hidden="true"></span></button></th>`).join('');
@@ -77,9 +85,8 @@ function renderCharacterTable() {
 
   characterTableBodyEl.innerHTML = visibleCharacters.map(({ character, index }) => `
     <tr data-character-index="${index}" tabindex="0" aria-label="${escapeHtml(character.name)} 상세 열기" onclick="openCharacterModal(${index})" onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCharacterModal(${index}); }">
-      <td><div class="character-identity"><span class="character-portrait">${renderPortraitCell(character.portrait, character.name)}</span><span class="character-name">${escapeHtml(character.name)}</span></div></td>
-      <td>${renderCategoryIcon("role", normalizeRole(character.role), getRoleLabel(character.role))}</td>
       <td>${renderCategoryIcon("faction", character.faction ?? getDefaultFactionName(), character.faction ?? getDefaultFactionName())}</td>
+      <td><div class="character-identity">${renderBattleCharacterButtonContent(character)}</div></td>
       <td data-cp="total" title="${COMBAT_POWER_TOOLTIP}">${formatCombatPower(getCharacterCombatPower(character).total)}</td>
       <td>${character.hp}</td>
       <td>${character.mp}</td>
@@ -87,13 +94,13 @@ function renderCharacterTable() {
       <td>${character.atk}</td>
       <td>${character.magic}</td>
       <td>${character.speed}</td>
-      <td>${character.attackSpeed}</td>
+      <td>${isDualWielding(character) ? `<span title="${dualWieldSummary()}">쌍수 1초</span>` : character.attackSpeed}</td>
       <td>${character.castSpeed}</td>
       <td>${character.defense}</td>
       <td>${character.resistance}</td>
       <td>${character.attackRange}</td>
     </tr>
-  `).join("") || '<tr><td colspan="15" class="character-empty">조건에 맞는 캐릭터가 없습니다.</td></tr>';
+  `).join("") || '<tr><td colspan="14" class="character-empty">조건에 맞는 캐릭터가 없습니다.</td></tr>';
 }
 
 function changeCharacterRoleFilter(role) {
@@ -265,8 +272,9 @@ function renderCharacterSkillPicker(selectedSkillIds = null) {
   const active = visibleSkills.filter(skill => skill.slot === 'active' || skill.slot === 'basic' || skill.copyChoice || skill.tabooChoice);
   const ultimate = skills.find(skill => skill.slot === 'ultimate') ?? active.find(isUltimateSkill);
   const basics = active.filter(skill => skill !== ultimate);
+  const pairs = passive.find(skill => skill.soulRole === 'cycle')?.passiveTrigger?.lethalTransformation?.transform?.skillReplacements;
   characterSkillsEl.innerHTML = `<div class="character-passive-slot">${passive.length ? passive.map(skill => renderCharacterSkillBox(skill, '패시브')).join('') : renderCharacterSkillBox(null,'패시브')}</div>`
-    + Array.from({length:4}, (_,i) => renderCharacterSkillBox(basics[i], `기본 ${i+1}`)).join('')
+    + Array.from({length:4}, (_,i) => pairs ? `<div class="character-passive-slot">${renderCharacterSkillBox(basics[i], `육신 · 기본 ${i+1}`)}${renderCharacterSkillBox(getSkillById(pairs.find(pair => pair.skillId === basics[i]?.id)?.replacementSkillId), `영혼 · 기본 ${i+1}`)}</div>` : renderCharacterSkillBox(basics[i], `기본 ${i+1}`)).join('')
     + renderCharacterSkillBox(ultimate, '궁극기');
   const optional = skills.filter(skill => skill.slot === 'optional');
   document.getElementById('characterSelectedSkills').innerHTML = Array.from({length:6}, (_,i) => renderCharacterSkillBox(optional[i], `선택 ${i+1}`)).join('');
@@ -365,11 +373,14 @@ function selectCharacterSkillChoice(button) {
 
 function renderCharacterCurrentDetails() {
   const saved = characterEditIndexEl.value !== '' ? characterJson[Number(characterEditIndexEl.value)] : {};
-  const character = applyCharacterStatAbilities({...structuredClone(saved), name: characterNameEl.value.trim(), role: characterRoleEl.value,
+  const character = getCharacterStatPreview({...structuredClone(saved), name: characterNameEl.value.trim(), role: characterRoleEl.value,
     skillIds: getCharacterSelectedSkillIds(), skillSelections: structuredClone(characterChoiceSelections)});
-  const stats = [['hp','HP'],['mp','MP'],['st','ST'],['atk','공격력'],['magic','마력'],['defense','방어력'],['resistance','저항력'],['attackSpeed','공격속도'],['speed','이동속도']];
-  document.getElementById('characterCurrentStats').innerHTML = stats.map(([key,label]) => `<div><span>${label}</span><strong>${Number(Number(character[key] || 0).toFixed(2))}</strong></div>`).join('');
-  document.getElementById('characterCurrentEquipment').innerHTML = getCharacterEquipmentSlots(character).map(slot => {
+  document.getElementById('characterCurrentStats').innerHTML = ABILITY_ROWS.map(([label, key]) => {
+    const value = key === 'attackSpeed' && isDualWielding(character) ? '쌍수 1초' : character[key];
+    return `<div><span>${label}</span><strong>${value}</strong></div>`;
+  }).join('');
+  document.getElementById('characterCurrentEquipment').innerHTML =
+    (isDualWielding(character) ? `<div style="grid-column:1/-1">${dualWieldSummary()}</div>` : '') + getCharacterEquipmentSlots(character).map(slot => {
     const item = getItemById(character.equipment?.[slot.key]);
     return `<div><span>${escapeHtml(slot.label)}</span><strong class="character-equipped-item">${item ? equipmentItemIcon(item,slot.key) : ''}${escapeHtml(item?.name || '미착용')}</strong></div>`;
   }).join('');

@@ -21,7 +21,7 @@ let triggeredCredits = new WeakMap();
 let periodicCredits = new WeakMap();
 
 function rememberEffectCredit(effect,source,skill) {
-  if (source && skill?.id) effectCredits.set(effect,{source,skillId:skill.id,skillName:skill.name});
+  if (source && skill?.id) effectCredits.set(effect,{source,skillId:battleRecordSkillId(skill),skillName:skill.name});
   else effectCredits.delete(effect);
   return effect;
 }
@@ -173,10 +173,15 @@ function recordBlockedDamage(target, effect, amount) {
   accumulateBattleContribution({type:'blocked',amount,skillId,skillName},credit?.source ?? target,target);
 }
 
+// Soul forms share cooldown slots, not contribution or event identities.
+function battleRecordSkillId(skill) {
+  return skill?.formVariantId?.startsWith("skill_class_soul_reaper_") ? skill.formVariantId : skill?.id;
+}
+
 function recordBattleActionUse(source, skill) {
   // A transferred reaction is part of the originating buff, not another cast.
   if (triggeredCredits.get(skill)?.some(c=>c.source!==source)) return;
-  accumulateBattleContribution({type:'action_use',skillId:skill?.id ?? '(basic)',skillName:skill?.name ?? '기본공격'},source,null);
+  accumulateBattleContribution({type:'action_use',skillId:battleRecordSkillId(skill) ?? '(basic)',skillName:skill?.name ?? '기본공격'},source,null);
 }
 
 function registerBattleContribution(unit) {
@@ -274,7 +279,7 @@ function publishBattleEvents(events) {
     if (combatEventQueue.length >= 128) break;
     const snapshot = Object.freeze({id:++combatEventSequence,tick:combatEventTick,type:event.type,
       source:snapshotEventUnit(event.source),target:snapshotEventUnit(event.target),
-      skillId:event.skill?.id ?? null,skillName:event.skill?.name ?? "",
+      skillId:battleRecordSkillId(event.skill) ?? null,skillName:event.skill?.name ?? "",
       actionUsageCounted:event.actionUsageCounted === true,
       amount:Number(event.amount) || 0,hpDamage:Number(event.hpDamage) || 0,barrierDamage:Number(event.barrierDamage) || 0,
       damageType:event.damageType ?? null,resource:event.resource ?? null,moveType:event.moveType ?? null,

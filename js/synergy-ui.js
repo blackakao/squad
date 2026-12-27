@@ -2,8 +2,8 @@ let synergyEditingId = null;
 let synergySaving = false;
 const synergyEl = id => document.getElementById(id);
 
-function synergyEffectsText(effects) {
-  return effects.map(e => `${getSynergyStatDefs().find(s => s.key === e.stat)?.label || e.stat} ${e.value >= 0 ? '+' : ''}${e.value} (${e.target === 'matching' ? '조건 대상' : '전체 아군 캐릭터'})`).join(', ');
+function synergyEffectsText(effects, showTarget = true) {
+  return effects.map(e => `${getSynergyStatDefs().find(s => s.key === e.stat)?.label || e.stat} ${e.value >= 0 ? '+' : ''}${e.value}${showTarget ? (e.target === 'matching' ? ' (조건 대상)' : ' (전체 아군 캐릭터)') : ''}`).join(', ');
 }
 
 function renderSynergyPage() {
@@ -109,5 +109,19 @@ function renderTeamSynergyPreview() {
   if (!getSelectedTeam()) { el.innerHTML = '<p>팀을 선택해주세요.</p>'; return; }
   const result = evaluateSynergies([...new Set(selectedTeamMemberIds)].map(id => characterJson[id]));
   const active = result.states.filter(s=>s.active.length);
-  el.innerHTML = '<h5>활성 시너지</h5>' + (active.map(s=>`<div class="synergy-preview active"><strong>${renderRecordImageName(s.definition)}</strong>${s.active.map(t=>`<p>${t.count}명 효과 · ${escapeHtml(synergyEffectsText(t.effects))}</p>`).join('')}</div>`).join('') || '<p class="empty-text">활성 시너지가 없습니다.</p>');
+  const allTeam = active.every(s => s.active.every(t => t.effects.every(e => e.target !== 'matching')));
+  const cards = active.map(({definition, count, active: tiers}) => {
+    const effects = tiers.map(t => {
+      const prefix = tiers.length > 1 ? `${t.count}명: ` : '';
+      return `<div>${prefix}${escapeHtml(synergyEffectsText(t.effects, !allTeam))}</div>`;
+    }).join('');
+    return `<li class="team-synergy-card">
+      <header>${renderRecordImageName(definition)}
+        <span title="현재 인원 / 적용 단계 필요 인원">${count}/${tiers[tiers.length - 1].count}명</span>
+      </header>
+      ${effects}
+    </li>`;
+  }).join('');
+  el.innerHTML = `<h5>활성 시너지 <b>${active.length}개</b>${active.length && allTeam ? '<small>전체 아군 캐릭터에 적용</small>' : ''}</h5>
+    ${cards ? `<ul>${cards}</ul>` : '<p class="empty-text">활성 시너지가 없습니다.</p>'}`;
 }

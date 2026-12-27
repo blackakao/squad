@@ -342,7 +342,7 @@ const ARMOR_MOVE_ST_MULTIPLIERS = new Map([
   ["cloth", 1], ["leather", 2], ["chain", 3], ["plate", 5]
 ]);
 const DEFAULT_ST_RULES = Object.freeze({
-  movePerSecond: 1, attackCost: 10, exhaustedAt: 0, idlePerTick: 10 / 60,
+  movePerSecond: 1, attackCost: 10, dualWieldPercent: 25, exhaustedAt: 0, idlePerTick: 10 / 60,
   exhaustedPerSecond: 25, exhaustedPercent: 5, releasePercent: 60
 });
 let stRules = DEFAULT_ST_RULES;
@@ -420,8 +420,9 @@ function getSpecialRule(unit) {
   return getSkillById(unit.specialSkillId)?.specialEquipment;
 }
 
-function getBasicAttackStCost(unit) {
-  return Math.max(0, stRules.attackCost * getCombatStMultiplier(unit,true) - (getSpecialRule(unit)?.attackDiscount ?? 0));
+function getBasicAttackStCost(unit, weapon) {
+  const multiplier = weapon?.dualHand ? 1 + stRules.dualWieldPercent / 100 : 1;
+  return Math.max(0, stRules.attackCost * multiplier * getCombatStMultiplier(unit,true) - (getSpecialRule(unit)?.attackDiscount ?? 0));
 }
 
 function triggerSpecialCastBonus(unit,skill) {
@@ -815,7 +816,7 @@ async function finishBattle(result) {
   renderBattleEventLogs();
 }
 
-function prepareBattleSession({ openScreen = true } = {}) {
+function prepareBattleSession({ openScreen = true, hunt = null } = {}) {
   clearBattleSummons();
   resetBattleEvents();
   skillAreaImpacts = [];
@@ -825,15 +826,19 @@ function prepareBattleSession({ openScreen = true } = {}) {
   playerSquad = playerSquad.filter(unit => !unit.isSummon);
   enemySquad = enemySquad.filter(unit => !unit.isSummon);
   projectiles = [];
-  rebuildPlayerSquadFromSelection();
-  if (battleMode === 'duel') {
+  if (hunt) {
+    playerSquad = createSquadFromCharacterIds(hunt.ids);
+    enemySquad = [];
+    for (const index of hunt.enemies) enemySquad.push(createEnemy(index));
+  } else rebuildPlayerSquadFromSelection();
+  if (!hunt && battleMode === 'duel') {
     enemySquad = createDuelSquad('enemy');
     if (playerSquad.length < 1 || enemySquad.length < 1 || playerSquad.length > 10 || enemySquad.length > 10) {
       alert('양쪽 진영에 캐릭터와 몬스터를 합쳐 각각 1~10명을 선택해주세요.');
       return false;
     }
   }
-  if (battleMode === "team" && selectedEnemyTeamIndex !== "") {
+  if (!hunt && battleMode === "team" && selectedEnemyTeamIndex !== "") {
     const enemyTeam = teamsJson[Number(selectedEnemyTeamIndex)];
     enemySquad = createSquadFromCharacterIds(getTeamCharacterIds(enemyTeam), "enemy", enemyTeam?.activeMemberCount, enemyTeam?.skillSelections);
   }
@@ -866,6 +871,7 @@ function prepareBattleSession({ openScreen = true } = {}) {
   enemySquad.forEach(resetUnitForBattle);
   placeSquadForBattle(playerSquad, "player");
   placeSquadForBattle(enemySquad, "enemy");
+  if (hunt) hunt.initialize(playerSquad);
 
   initializeTabooRules();
   lastBattleDurationMs = 0;
@@ -1775,7 +1781,7 @@ function getIndependentWeaponSkill(unit,weapon,target) {
 
 function canPayIndependentWeaponCost(unit,weapon) {
   const control=getWeaponControlPassive(unit)?.weaponControl;if (control) return (Number(unit.mp)||0)>=control.attackMpCost;
-  return getEffectiveWeaponAttack(unit,weapon).attackType === "magic" ? (Number(unit.mp)||0)>=MP_ACTION_COST : (Number(unit.st)||0)>=getBasicAttackStCost(unit);
+  return getEffectiveWeaponAttack(unit,weapon).attackType === "magic" ? (Number(unit.mp)||0)>=MP_ACTION_COST : (Number(unit.st)||0)>=getBasicAttackStCost(unit,weapon);
 }
 
 function spendIndependentWeaponCost(unit,weapon) {
@@ -1783,7 +1789,7 @@ function spendIndependentWeaponCost(unit,weapon) {
   if (getEffectiveWeaponAttack(unit,weapon).attackType === "magic") unit.mp=Math.max(0,(Number(unit.mp)||0)-MP_ACTION_COST);
   else {
     const beforeSt=Number(unit.st) || 0;
-    unit.st=Math.max(0,(Number(unit.st)||0)-getBasicAttackStCost(unit));
+    unit.st=Math.max(0,(Number(unit.st)||0)-getBasicAttackStCost(unit,weapon));
     recordStConsumption(unit,beforeSt-unit.st);
   }
 }
@@ -1803,6 +1809,7 @@ function resolveIndependentWeaponAttack(unit,state) {
 function updateIndependentWeaponAttacks(unit,enemies,startNew=true) {
   if (hasBattleState(unit,"disarm") || hasBattleState(unit,"flee")) return;
   const resolving=[];
+  const main = unit.weaponAttackStates.find(state => state.weapon.dualHand && state.weapon.slot === "mainWeapon");
   unit.weaponAttackStates.forEach(state=>{
     if (isShieldGuard(state.weapon.attackSkillId)) return;
     if (getWeaponControlPassive(unit) && !getAvailableControlledWeapons(unit).includes(state)) return;
@@ -1811,6 +1818,7 @@ function updateIndependentWeaponAttacks(unit,enemies,startNew=true) {
       if (state.castTimer<=0) resolving.push(state);
       return;
     }
+    if (main && state.weapon.dualHand && (main.cooldown > 0 || state.weapon.slot !== (main.subTurn ? "subWeapon" : "mainWeapon"))) return;
     if (!startNew || state.cooldown>0 || !canPayIndependentWeaponCost(unit,state.weapon)) return;
     const range=getIndependentWeaponRange(unit,state.weapon)*ATTACK_RANGE_UNIT;
     const skill=getIndependentWeaponSkill(unit,state.weapon,null);
@@ -1825,7 +1833,13 @@ function updateIndependentWeaponAttacks(unit,enemies,startNew=true) {
     state.target=target;
     state.focusTarget=target;
     state.preparedAttackSkill=prepareAttackOutcome(unit,target,skill);
-    state.cooldown=Math.max(1,Math.round(BASE_ATTACK_COOLDOWN*state.weapon.attackSpeed/(unit.effectAttackRateMultiplier ?? 1)));
+    if (main && state.weapon.dualHand) {
+      // Both hands share the main state's timer; a new equipment set starts right-handed.
+      main.subTurn = state === main;
+      main.cooldown = BASE_ATTACK_COOLDOWN;
+    } else {
+      state.cooldown=Math.max(1,Math.round(BASE_ATTACK_COOLDOWN*state.weapon.attackSpeed/(unit.effectAttackRateMultiplier ?? 1)));
+    }
     const tortureInstant=unit.tortureInstantAttack;if (tortureInstant) unit.tortureInstantAttack=false;
     state.castTimer=getInstantCastPassive(unit) || tortureInstant ? 0 : Math.max(0,Math.round(BASE_ATTACK_COOLDOWN*Math.max(0,state.weapon.castSpeed+(unit.effectCastTimeAdd || 0))*getBattleCastMultiplier(unit)));
     if (state.castTimer<=0) resolving.push(state);

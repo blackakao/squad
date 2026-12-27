@@ -9,6 +9,7 @@ function setup(){
  const start=source.indexOf('function gameLoop()');vm.runInContext(source.slice(start,source.indexOf('\n// A mirror',start)),e);
  const speed=source.indexOf('function setSpeed(');vm.runInContext(source.slice(speed,source.indexOf('\n}',speed)+2),e);
  e.runBattleTick=()=>{e.count=(e.count||0)+1;e.now+=5;};e.state=()=>vm.runInContext('({pending:pendingBattleTicks,fraction:battleTickFraction})',e);
+ e.updateBattleSpeedButtons=()=>{};
  return {e,timers};
 }
 test('budget yields after ticks, carries debt, and counts elapsed only once',()=>{

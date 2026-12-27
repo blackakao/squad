@@ -45,13 +45,14 @@ test('all six real attribute investments change CP and recovery restores it', ()
 
 test('actual sword/shield/armor equip, remove, repeated recalc and item attribute modifiers', () => {
   const c=buildContext();
-  const base={...c.characters[0],attributes:{},equipment:{}};
+  const base={...c.characters[0],attributes:{},equipment:{},equipmentRules:{}};
   const before=JSON.stringify(base), total=c.getCharacterCombatPower(base).total;
-  for (const name of ['한손검샘플','방패샘플']) {
-    const item=c.items.find(i=>i.name===name);
+  const sword=c.items.find(i=>i.weaponCategory==='oneHandSword');
+  const shield=c.items.find(i=>['shield','방패'].includes(i.weaponCategory));
+  for (const [name,item] of [['mainWeapon',sword],['subWeapon',shield]]) {
     assert.ok(item,name);
     const build={...base,equipment:{}};
-    c.equipItemToSlot(build.equipment,item,name==='방패샘플'?'subWeapon':'mainWeapon',build);
+    c.equipItemToSlot(build.equipment,item,name,build);
     const value=c.getCharacterCombatPower(build).total;
     assert.ok(value>total,name);
     for(let n=0;n<10;n++) assert.equal(c.getCharacterCombatPower(c.applyCharacterStatAbilities(build)).total,value);
@@ -59,7 +60,6 @@ test('actual sword/shield/armor equip, remove, repeated recalc and item attribut
   }
   const armor=c.items.find(i=>i.slot==='top' && i.defense>0);
   assert.ok(c.getCharacterCombatPower({...base,equipment:{top:armor.id}}).total>total);
-  const sword=c.items.find(i=>i.name==='한손검샘플');
   const build={...base,equipment:{mainWeapon:sword.id}};
   const initial=c.getCharacterCombatPower(build);
   sword.statModifiers={str:5};
@@ -79,6 +79,7 @@ test('runtime synergy, skill metadata, raw attributes and current HP are not sep
 
 test('all stored builds match the battle unit final stats and selected loadouts', () => {
   const c=buildContext();
+  c.structuredClone=structuredClone;
   for (const [index, character] of c.characters.entries()) {
     const before=JSON.stringify(character);
     const unit=c.createCharacter(character,index);

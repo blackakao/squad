@@ -21,6 +21,8 @@ Desktop.ini
 
 # Disposable profiling workspace; archived evidence stays in balance/profiles
 /.tmp-balance-profile/
+/data/region-progress.json
+/data/users/
 # Do not broadly ignore *.cpuprofile, *.log, balance/, data/, or assets/.
 
 # New local runs only; existing tracked baselines remain tracked.

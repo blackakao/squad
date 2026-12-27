@@ -210,9 +210,6 @@
     "attackRange": 0
   },
   {
-    "statModifiers": {
-      "vit": 3
-    },
     "id": "item_basic_plate_top",
     "name": "기본 판금 상의",
     "slot": "top",
@@ -221,6 +218,9 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "plate",
+    "statModifiers": {
+      "vit": 3
+    },
     "hp": 300,
     "mp": 0,
     "st": 0,
@@ -234,9 +234,6 @@
     "attackRange": 0
   },
   {
-    "statModifiers": {
-      "vit": 2
-    },
     "id": "item_basic_plate_bottom",
     "name": "기본 판금 하의",
     "slot": "bottom",
@@ -245,6 +242,9 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "plate",
+    "statModifiers": {
+      "vit": 2
+    },
     "hp": 200,
     "mp": 0,
     "st": 0,
@@ -258,9 +258,6 @@
     "attackRange": 0
   },
   {
-    "statModifiers": {
-      "str": 3
-    },
     "id": "item_basic_chain_top",
     "name": "기본 사슬 상의",
     "slot": "top",
@@ -269,6 +266,9 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "chain",
+    "statModifiers": {
+      "str": 3
+    },
     "hp": 0,
     "mp": 0,
     "st": 0,
@@ -282,9 +282,6 @@
     "attackRange": 0
   },
   {
-    "statModifiers": {
-      "int": 3
-    },
     "id": "item_basic_chain_bottom",
     "name": "기본 사슬 하의",
     "slot": "bottom",
@@ -293,6 +290,9 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "chain",
+    "statModifiers": {
+      "int": 3
+    },
     "hp": 0,
     "mp": 0,
     "st": 0,
@@ -306,10 +306,6 @@
     "attackRange": 0
   },
   {
-    "statModifiers": {
-      "agi": 3,
-      "focus": 2
-    },
     "id": "item_basic_leather_top",
     "name": "기본 가죽 상의",
     "slot": "top",
@@ -318,6 +314,10 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "leather",
+    "statModifiers": {
+      "agi": 3,
+      "focus": 2
+    },
     "hp": 0,
     "mp": 0,
     "st": 0,
@@ -331,10 +331,6 @@
     "attackRange": 0
   },
   {
-    "statModifiers": {
-      "agi": 2,
-      "focus": 1
-    },
     "id": "item_basic_leather_bottom",
     "name": "기본 가죽 하의",
     "slot": "bottom",
@@ -343,6 +339,10 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "leather",
+    "statModifiers": {
+      "agi": 2,
+      "focus": 1
+    },
     "hp": 0,
     "mp": 0,
     "st": 0,
@@ -356,9 +356,6 @@
     "attackRange": 0
   },
   {
-    "statModifiers": {
-      "int": 3
-    },
     "id": "item_basic_cloth_top",
     "name": "기본 천 상의",
     "slot": "top",
@@ -367,6 +364,9 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "cloth",
+    "statModifiers": {
+      "int": 3
+    },
     "hp": 0,
     "mp": 30,
     "st": 0,
@@ -380,9 +380,6 @@
     "attackRange": 0
   },
   {
-    "statModifiers": {
-      "int": 2
-    },
     "id": "item_basic_cloth_bottom",
     "name": "기본 천 하의",
     "slot": "bottom",
@@ -391,6 +388,9 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "cloth",
+    "statModifiers": {
+      "int": 2
+    },
     "hp": 0,
     "mp": 20,
     "st": 0,
@@ -509,9 +509,9 @@
     "attackRange": 0
   },
   {
+    "icon": "assets/images/items/아이템_룬검.png",
     "id": "item_1797775361799",
     "name": "룬검",
-    "icon": "assets/images/items/아이템_룬검.png",
     "slot": "mainWeapon",
     "weaponCategory": "twoHandSword",
     "handType": "twoHand",
@@ -522,7 +522,7 @@
     "mp": 0,
     "st": 0,
     "atk": 270,
-    "magic": 400,
+    "magic": 200,
     "speed": 0,
     "attackSpeed": 3.5,
     "castSpeed": 1,
@@ -715,7 +715,7 @@
     "attackType": "",
     "attackSkillId": "",
     "armorCategory": "",
-    "hp": 2000,
+    "hp": 1000,
     "mp": 0,
     "st": 0,
     "atk": 0,
@@ -723,6 +723,27 @@
     "speed": 0,
     "attackSpeed": 0,
     "castSpeed": 0,
+    "defense": 0,
+    "resistance": 0,
+    "attackRange": 0
+  },
+  {
+    "id": "item_1798260283185",
+    "name": "마법벼린 검",
+    "slot": "mainWeapon",
+    "weaponCategory": "oneHandSword",
+    "handType": "oneHand",
+    "attackType": "physical",
+    "attackSkillId": "",
+    "armorCategory": "",
+    "hp": 0,
+    "mp": 0,
+    "st": 0,
+    "atk": 100,
+    "magic": 80,
+    "speed": 0,
+    "attackSpeed": 2,
+    "castSpeed": 0.5,
     "defense": 0,
     "resistance": 0,
     "attackRange": 0

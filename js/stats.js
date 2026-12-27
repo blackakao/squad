@@ -60,7 +60,8 @@ function renderStatEditor() {
   const usedPoints = getAttributeTotal(statDraftAttributes);
 
   statSelectedNameEl.innerHTML = renderBattleCharacterButtonContent(character);
-  statPointSummaryEl.innerText = `${usedPoints} / ${CHARACTER_STAT_TOTAL}`;
+  statPointSummaryEl.innerText = `${usedPoints} / ${CHARACTER_STAT_TOTAL}` +
+    (globalThis.Accounts?.player ? ` · 남은 포인트 ${CHARACTER_STAT_TOTAL-usedPoints}` : "");
   statPointSummaryEl.classList.toggle("over", usedPoints > CHARACTER_STAT_TOTAL);
   statRowsEl.innerHTML = CHARACTER_STAT_DEFS.map(stat => {
     const value = statDraftAttributes[stat.key] ?? 0;
@@ -70,7 +71,8 @@ function renderStatEditor() {
 
     return `
       <div class="stat-row">
-        <button type="button" class="stat-label" onclick="openStatRules('${stat.key}')" title="공통 능력치 변동값 편집">${stat.label} <small>편집</small></button>
+        ${globalThis.Accounts?.player ? `<span class="stat-label">${stat.label}</span>` :
+          `<button type="button" class="stat-label" onclick="openStatRules('${stat.key}')" title="공통 능력치 변동값 편집">${stat.label} <small>편집</small></button>`}
         <button type="button" onclick="changeCharacterStat('${stat.key}', -${CHARACTER_STAT_STEP})" ${canDecrease ? "" : "disabled"}>-</button>
         <div class="stat-value">${value}</div>
         <button type="button" onclick="changeCharacterStat('${stat.key}', ${CHARACTER_STAT_STEP})" ${canIncrease ? "" : "disabled"}>+</button>

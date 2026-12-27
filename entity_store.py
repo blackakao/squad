@@ -85,9 +85,10 @@ class EntityStore:
         return [{"id": s.get("id"), "name": s.get("name", "")} for s in self.read(self.data_dir / "skills.json", [])
                 if any(a.get("type") == "summon_entity" and a.get("entityId") == entity_id for a in s.get("actions", []))]
 
-    def list(self):
+    def list(self, *, migrate=True):
         with self.lock:
-            self.migrate()
+            if migrate:
+                self.migrate()
             return [self.read(p) for p in sorted(self.directory.glob("*.json"))]
 
     def get(self, entity_id):

@@ -20,6 +20,15 @@ import atexit
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
+from region_store import RegionStore
+REGIONS = RegionStore(DATA_DIR)
+from user_store import UserStore
+from http.cookies import SimpleCookie
+import secrets
+USERS = UserStore(REGIONS)
+# Only the loopback alpha launcher issues this capability. Replace the launcher
+# and local developer default together when connecting an identity provider.
+LOCAL_DEVELOPER = secrets.token_urlsafe()
 ENTITY_STORE = EntityStore(DATA_DIR)
 SIMULATION_JOBS = None
 SIMULATION_LOCK = threading.Lock()
@@ -149,6 +158,8 @@ def get_api_file_path(path):
         return None
 
     file_stem = API_FILE_ALIASES.get(api_name, api_name)
+    if file_stem.lower() in ("regions", "region-progress", "user-start"):
+        return None
     return DATA_DIR / f"{file_stem}.json"
 
 
@@ -181,6 +192,84 @@ def save_asset_image(asset_kind, image_bytes, name, ext):
 
 
 class BattleHandler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        if getattr(self, "mode_cookie", None):
+            self.send_header("Set-Cookie", self.mode_cookie)
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def parse_request(self):
+        if not super().parse_request():
+            return False
+        self.mode_cookie = None
+        path = self.path.split("?", 1)[0]
+        cookie = SimpleCookie(self.headers.get("Cookie", ""))
+        mode_key = f"rpg_test_{self.server.server_port}"
+        token = cookie[mode_key].value if mode_key in cookie else None
+        def set_mode(value):
+            self.mode_cookie = f"{mode_key}={value}; HttpOnly; SameSite=Strict; Path=/"
+        developer = token == LOCAL_DEVELOPER
+        if developer:
+            token = None
+        host = self.headers.get("Host", "")
+        if (host.split(":")[0] not in ("localhost", "127.0.0.1")
+                or self.headers.get("Origin", "http://" + host) != "http://" + host):
+            self.send_json_error(403, "Local alpha only")
+            return False
+        target = Path(self.translate_path(path)).resolve()
+        if target.is_relative_to(USERS.files.root.resolve()) or target.is_relative_to(ROOT / ".git"):
+            self.send_json_error(403, "Private data")
+            return False
+        if path in ("/api/users", "/api/play", "/api/leave", "/api/mode"):
+            try:
+                with REGIONS.lock:
+                    session = USERS.sessions.get(token)
+                    if path == "/api/mode":
+                        if not token:
+                            set_mode(LOCAL_DEVELOPER)
+                        result = dict(player=bool(token), id=session and session[0])
+                    else:
+                        if self.command != "POST" or self.headers.get("Content-Type") != "application/json":
+                            raise PermissionError()
+                        cmd = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                        if path == "/api/users" and developer:
+                            result = USERS.manage(cmd)
+                            if cmd["op"] == "test":
+                                token = secrets.token_urlsafe()
+                                secret = secrets.token_urlsafe()
+                                USERS.sessions[token] = (result["id"], secret)
+                                result = dict(secret=secret)
+                                set_mode(token)
+                        elif path == "/api/play" and session:
+                            result = USERS.play(session[0], cmd)
+                        elif path == "/api/leave" and token and (not session or session[1] == cmd.get("secret")):
+                            USERS.sessions.pop(token, None)
+                            set_mode(LOCAL_DEVELOPER)
+                            result = {}
+                        else:
+                            raise PermissionError()
+                self.send_json(result)
+            except PermissionError:
+                self.send_json_error(403, "권한이 없습니다.")
+            except Exception as error:
+                self.send_json_error(400, str(error) or "잘못된 요청")
+            return False
+        if token:
+            common = {"skills","categories","st-rules","base-stats","stat-rules","runes",
+                      "synergies","icon-mappings","monsters","factions","entities/"}
+            public = path in ("/", "/index.html", "/data/regions.json") or any(
+                target.is_relative_to(ROOT / folder) and target.is_file() for folder in ("js","css","assets"))
+            if self.command != "GET" or not (public or path in {"/api/"+k for k in common}):
+                self.send_json_error(403, "유저 모드에서 허용되지 않습니다.")
+                return False
+            # The developer GET handlers may migrate legacy summon definitions.
+            if path in ("/api/entities/", "/api/skills"):
+                with ENTITY_STORE.lock:
+                    self.send_json(ENTITY_STORE.list(migrate=False) if path.endswith("/")
+                                   else self.read_json(DATA_DIR / "skills.json"))
+                return False
+        return True
+
     def handle_simulation_request(self, path):
         if not (path in ("/api/simulation-focus-plan", "/api/simulation-targets", "/api/simulations") or path.startswith("/api/simulations/")):
             return False
@@ -306,6 +395,13 @@ class BattleHandler(SimpleHTTPRequestHandler):
         self.handle_api_write()
 
     def do_POST(self):
+        if self.path == "/api/region":
+            try:
+                command = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                self.send_json(REGIONS.execute(command, check_users=USERS.check_regions))
+            except Exception as error:
+                self.send_json_error(400, str(error) or "지역 요청 오류")
+            return
         path = self.path.split("?", 1)[0]
         if self.handle_simulation_request(path):
             return
@@ -594,6 +690,17 @@ class BattleHandler(SimpleHTTPRequestHandler):
                     self.write_json(api_file_path, data)
             elif api_file_path == DATA_DIR / "skills.json":
                 ENTITY_STORE.save_skills(data)
+            elif api_file_path.stem.lower() in ("characters", "monsters", "items"):
+                with REGIONS.lock:
+                    kind = api_file_path.stem.lower()
+                    if kind != "items":
+                        REGIONS.execute({}, {kind[:-1]: data})
+                    if kind in ("characters", "items"):
+                        keys = {r["name" if kind == "characters" else "id"] for r in data}
+                        for user in USERS.users():
+                            if not set(user["owned" if kind == "characters" else "items"]) <= keys:
+                                raise ValueError("유저가 소유한 캐릭터 또는 장비입니다.")
+                    self.write_json(api_file_path, data)
             else:
                 self.write_json(api_file_path, data)
             server_log(f"{self.command} {path} saved {len(data)} records")

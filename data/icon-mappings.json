@@ -382,5 +382,637 @@
     "icon": "assets/images/icons/slot-special.png",
     "removeBackground": false,
     "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_iron",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_철광석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_copper",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_구리광석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_tin",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_주석광석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_silver",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_은광석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_gold",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_금광석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_coal",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_석탄.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_quartz",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_수정_원석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_garnet",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_석류석_원석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_jade",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_옥_원석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_mineral_sapphire",
+    "label": "",
+    "icon": "assets/images/icons/토산물_광물_청옥_원석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_licorice",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_감초.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_ginseng",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_인삼.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_mugwort",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_쑥.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_mint",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_박하.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_angelica",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_당귀.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_bellflower",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_도라지.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_schisandra",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_오미자.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_indigo",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_쪽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_safflower",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_홍화.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_herb_gardenia",
+    "label": "",
+    "icon": "assets/images/icons/토산물_약초_치자.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_rabbit",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_토끼가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_deer",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_사슴가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_goat",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_염소가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_sheep",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_양가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_cow",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_소가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_boar",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_멧돼지가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_wolf",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_늑대가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_bear",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_곰가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_snake",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_뱀가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_leather_crocodile",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가죽_악어가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_cotton",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_무명.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_hemp",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_삼베.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_ramie",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_모시.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_linen",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_아마포.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_wool",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_모직물.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_felt",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_펠트.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_silk",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_비단.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_gauze",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_견사망사.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_brocade",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_금란.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_cloth_canvas",
+    "label": "",
+    "icon": "assets/images/icons/토산물_옷감_범포.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_rice",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_쌀.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_wheat",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_밀.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_bean",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_콩.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_potato",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_감자.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_radish",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_무.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_garlic",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_마늘.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_shiitake",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_표고버섯.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_meat",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_멧돼지고기.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_fish",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_민물고기.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_food_salt",
+    "label": "",
+    "icon": "assets/images/icons/토산물_식재료_소금.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_fire",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_화염의_결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_ice",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_냉기의_결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_lightning",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_번개의_결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_wind",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_바람의_결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_earth",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_대지의_결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_water",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_물의_결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_light",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_빛의_결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_shadow",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_그림자의_결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_life",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_생명의_결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "goods_crystal_mana",
+    "label": "",
+    "icon": "assets/images/icons/토산물_마력결정_순수_마력결정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "transport",
+    "key": "817ce6f85ffa47c282b4281dd5753c77",
+    "label": "",
+    "icon": "assets/images/icons/교통수단_도보.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "transport",
+    "key": "ddcd91a199594c6ba651f9729f4bf13b",
+    "label": "",
+    "icon": "assets/images/icons/교통수단_마차.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "transport",
+    "key": "a103c36413774fd1adfedb6db08ef474",
+    "label": "",
+    "icon": "assets/images/icons/교통수단_배.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "transport",
+    "key": "10178526efa84eae809dee58a426bc84",
+    "label": "",
+    "icon": "assets/images/icons/교통수단_말.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "transport",
+    "key": "573a2099357e43dba65b54186d5bf48d",
+    "label": "",
+    "icon": "assets/images/icons/교통수단_비행정.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "transport",
+    "key": "4d72680a075a4ff08ac0508d7272727d",
+    "label": "",
+    "icon": "assets/images/icons/교통수단_공간이동.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "lodging",
+    "key": "6258ea6c07a04ee2a6a2351def557e3f",
+    "label": "",
+    "icon": "assets/images/icons/숙소_여관.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "lodging",
+    "key": "63c5a8c569334f819e467f03786e78bb",
+    "label": "",
+    "icon": "assets/images/icons/숙소_노상.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "lodging",
+    "key": "62fe44c05966443ab4cbad0794877abb",
+    "label": "",
+    "icon": "assets/images/icons/숙소_노숙.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "lodging",
+    "key": "aa4559ce985945cfa142f56aff21a593",
+    "label": "",
+    "icon": "assets/images/icons/숙소_종교시설.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "lodging",
+    "key": "e40cb219cdee44ffa3b6468c66d4334c",
+    "label": "",
+    "icon": "assets/images/icons/숙소_성.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "lodging",
+    "key": "d927ad4a72b24850aa292d1b45d35ab9",
+    "label": "",
+    "icon": "assets/images/icons/숙소_민가.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "lodging",
+    "key": "6f48be758e064a18ae522e80811f8a2d",
+    "label": "",
+    "icon": "assets/images/icons/숙소_길드연합.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "auction",
+    "label": "",
+    "icon": "assets/images/icons/거점시설_경매장.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "club",
+    "label": "",
+    "icon": "assets/images/icons/거점시설_용병클럽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "market",
+    "label": "",
+    "icon": "assets/images/icons/거점시설_토산물_상점.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "hunt",
+    "label": "",
+    "icon": "assets/images/icons/거점활동_사냥.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "gather",
+    "label": "",
+    "icon": "assets/images/icons/거점활동_채집.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "patrol",
+    "label": "",
+    "icon": "assets/images/icons/거점활동_치안활동.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
   }
 ]

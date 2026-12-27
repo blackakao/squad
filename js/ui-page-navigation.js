@@ -1,5 +1,9 @@
 // Browser page navigation and form option initialization. Loaded after ui.js.
 async function showPage(pageName) {
+  if (!Accounts.allowed(pageName)) return;
+  const custom = ["users","roster","bag"].includes(pageName);
+  document.getElementById("usersPage").classList.toggle("hidden", !custom);
+  RegionPage.open(pageName);
   document.getElementById("runePage")?.classList.toggle("hidden",pageName !== "rune");
   if (pageName === "rune") {await loadSkillJson();await loadRuneJson();await loadEntityJson();renderRunePage();renderExternalResources();}
   document.getElementById("synergyPage")?.classList.toggle("hidden", pageName !== "synergy");
@@ -20,6 +24,11 @@ async function showPage(pageName) {
   layoutPageEl.classList.toggle("hidden", pageName !== "layout");
   logPageEl.classList.toggle("hidden", pageName !== "log");
 
+  if (custom) return Accounts.open(pageName);
+  if (Accounts.player && ["stats","equipment"].includes(pageName)) {
+    await Accounts.request("sync");
+    return pageName === "stats" ? renderStatsPage() : renderEquipmentPage();
+  }
   if (pageName === "synergy") {
     await loadFactionJson();
     await loadSynergyJson();
@@ -98,9 +107,6 @@ function initRoleOptions() {
   const roleOptions = ROLES.map(role => `<option value="${role}">${getRoleLabel(role)}</option>`).join("");
   monsterRoleEl.innerHTML = roleOptions;
   characterRoleEl.innerHTML = roleOptions;
-  if (characterRoleFilterEl) {
-    characterRoleFilterEl.innerHTML = `<option value="all">전체</option>${roleOptions}`;
-  }
   itemSlotEl.innerHTML = EQUIPMENT_SLOTS.map(slot => `<option value="${slot.key}">${slot.label}</option>`).join("");
   renderCategoryOptions();
   if (itemSlotFilterEl) {

@@ -1,0 +1,783 @@
+{
+  "version": 37,
+  "rows": [
+    {
+      "type": "gather",
+      "id": "hs_fish",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "name": "낚시",
+      "method": "fish",
+      "goods": "goods_food_fish",
+      "seconds": 30,
+      "quantity": 2,
+      "chance": 100,
+      "required": 1
+    },
+    {
+      "type": "gather",
+      "id": "hs_herb",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "name": "약초채집",
+      "method": "herb",
+      "goods": "goods_herb_mugwort",
+      "seconds": 30,
+      "quantity": 2,
+      "chance": 100,
+      "required": 1
+    },
+    {
+      "type": "gather",
+      "id": "hs_mine",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "name": "채광",
+      "method": "mine",
+      "goods": "goods_mineral_iron",
+      "seconds": 30,
+      "quantity": 2,
+      "chance": 100,
+      "required": 1
+    },
+    {
+      "type": "gather",
+      "id": "hs_mana",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "name": "마력수집",
+      "method": "mana",
+      "goods": "goods_crystal_mana",
+      "seconds": 30,
+      "quantity": 2,
+      "chance": 100,
+      "required": 1
+    },
+    {
+      "type": "hunt",
+      "id": "hs_hunt",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "name": "근교 사냥",
+      "monsters": [
+        "슬라임"
+      ],
+      "level": 1,
+      "xp": 5,
+      "gold": 0,
+      "goods": "goods_food_shiitake",
+      "quantity": 1
+    },
+    {
+      "type": "patrol",
+      "id": "hs_patrol",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "name": "거점 순찰",
+      "difficulty": "기본",
+      "seconds": 60,
+      "gold": 0,
+      "rep": 1,
+      "xp": 1
+    },
+    {
+      "type": "gather",
+      "id": "dr_fish",
+      "hub": "1d63cdd45f504285a9dbfedd9f02ea55",
+      "name": "낚시",
+      "method": "fish",
+      "goods": "goods_food_fish",
+      "seconds": 30,
+      "quantity": 2,
+      "chance": 100,
+      "required": 1
+    },
+    {
+      "type": "gather",
+      "id": "dr_herb",
+      "hub": "1d63cdd45f504285a9dbfedd9f02ea55",
+      "name": "약초채집",
+      "method": "herb",
+      "goods": "goods_herb_mint",
+      "seconds": 30,
+      "quantity": 2,
+      "chance": 100,
+      "required": 1
+    },
+    {
+      "type": "gather",
+      "id": "dr_mine",
+      "hub": "1d63cdd45f504285a9dbfedd9f02ea55",
+      "name": "채광",
+      "method": "mine",
+      "goods": "goods_mineral_copper",
+      "seconds": 30,
+      "quantity": 2,
+      "chance": 100,
+      "required": 1
+    },
+    {
+      "type": "gather",
+      "id": "dr_mana",
+      "hub": "1d63cdd45f504285a9dbfedd9f02ea55",
+      "name": "마력수집",
+      "method": "mana",
+      "goods": "goods_crystal_mana",
+      "seconds": 30,
+      "quantity": 2,
+      "chance": 100,
+      "required": 1
+    },
+    {
+      "type": "hunt",
+      "id": "dr_hunt",
+      "hub": "1d63cdd45f504285a9dbfedd9f02ea55",
+      "name": "근교 사냥",
+      "monsters": [
+        "오크"
+      ],
+      "level": 2,
+      "xp": 8,
+      "gold": 0,
+      "goods": "goods_leather_boar",
+      "quantity": 1
+    },
+    {
+      "type": "patrol",
+      "id": "dr_patrol",
+      "hub": "1d63cdd45f504285a9dbfedd9f02ea55",
+      "name": "거점 순찰",
+      "difficulty": "기본",
+      "seconds": 60,
+      "gold": 0,
+      "rep": 1,
+      "xp": 1
+    },
+    {
+      "type": "goodsCategory",
+      "id": "goods_mineral",
+      "name": "광물",
+      "description": "대장장이, 보석세공"
+    },
+    {
+      "type": "goodsCategory",
+      "id": "goods_herb",
+      "name": "약초",
+      "description": "약물 제작, 잉크 제작"
+    },
+    {
+      "type": "goodsCategory",
+      "id": "goods_leather",
+      "name": "가죽",
+      "description": "가죽 방어구 연마·제작"
+    },
+    {
+      "type": "goodsCategory",
+      "id": "goods_cloth",
+      "name": "옷감",
+      "description": "재봉술"
+    },
+    {
+      "type": "goodsCategory",
+      "id": "goods_food",
+      "name": "식재료",
+      "description": "요리"
+    },
+    {
+      "type": "goodsCategory",
+      "id": "goods_crystal",
+      "name": "마력결정",
+      "description": "마법부여"
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_iron",
+      "category": "goods_mineral",
+      "name": "철광석",
+      "description": "무기와 갑옷의 바탕이 되는 철을 얻는 광석."
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_copper",
+      "category": "goods_mineral",
+      "name": "구리광석",
+      "description": "붉은빛을 띠며 장식과 합금에 쓰이는 광석."
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_tin",
+      "category": "goods_mineral",
+      "name": "주석광석",
+      "description": "구리와 섞어 청동을 만드는 광석."
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_silver",
+      "category": "goods_mineral",
+      "name": "은광석",
+      "description": "은백색 금속을 품은 장신구 재료."
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_gold",
+      "category": "goods_mineral",
+      "name": "금광석",
+      "description": "금빛 알갱이가 박힌 귀금속 광석."
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_coal",
+      "category": "goods_mineral",
+      "name": "석탄",
+      "description": "제련로의 높은 열을 오래 유지하는 연료."
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_quartz",
+      "category": "goods_mineral",
+      "name": "수정 원석",
+      "description": "투명한 결정이 자라난 세공용 원석."
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_garnet",
+      "category": "goods_mineral",
+      "name": "석류석 원석",
+      "description": "짙은 붉은빛을 띠는 보석 원석."
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_jade",
+      "category": "goods_mineral",
+      "name": "옥 원석",
+      "description": "은은한 녹색을 띠며 노리개와 장식에 쓰이는 돌."
+    },
+    {
+      "type": "goods",
+      "id": "goods_mineral_sapphire",
+      "category": "goods_mineral",
+      "name": "청옥 원석",
+      "description": "깊은 푸른빛과 높은 경도를 지닌 보석 원석."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_licorice",
+      "category": "goods_herb",
+      "name": "감초",
+      "description": "단맛이 나는 뿌리로 여러 약재와 함께 달인다."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_ginseng",
+      "category": "goods_herb",
+      "name": "인삼",
+      "description": "굵은 뿌리를 말려 보양 약재로 쓴다."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_mugwort",
+      "category": "goods_herb",
+      "name": "쑥",
+      "description": "향이 강한 잎을 말려 약재로 쓴다."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_mint",
+      "category": "goods_herb",
+      "name": "박하",
+      "description": "잎을 찧으면 시원한 향이 퍼지는 풀."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_angelica",
+      "category": "goods_herb",
+      "name": "당귀",
+      "description": "짙은 향을 지닌 뿌리 약재."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_bellflower",
+      "category": "goods_herb",
+      "name": "도라지",
+      "description": "씁쓸한 뿌리에서 약액을 우려낸다."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_schisandra",
+      "category": "goods_herb",
+      "name": "오미자",
+      "description": "다섯 가지 맛을 지닌 붉은 열매."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_indigo",
+      "category": "goods_herb",
+      "name": "쪽",
+      "description": "잎을 발효해 푸른 잉크의 색소를 얻는다."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_safflower",
+      "category": "goods_herb",
+      "name": "홍화",
+      "description": "꽃잎에서 붉은 색소를 얻는 약초."
+    },
+    {
+      "type": "goods",
+      "id": "goods_herb_gardenia",
+      "category": "goods_herb",
+      "name": "치자",
+      "description": "열매를 말려 노란 잉크의 색소로 쓴다."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_rabbit",
+      "category": "goods_leather",
+      "name": "토끼가죽",
+      "description": "얇고 부드러워 안감에 알맞은 가죽."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_deer",
+      "category": "goods_leather",
+      "name": "사슴가죽",
+      "description": "유연하고 촉감이 부드러운 장갑용 가죽."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_goat",
+      "category": "goods_leather",
+      "name": "염소가죽",
+      "description": "결이 곱고 잘 휘어지는 가죽."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_sheep",
+      "category": "goods_leather",
+      "name": "양가죽",
+      "description": "가볍고 부드러운 방한복 안감 재료."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_cow",
+      "category": "goods_leather",
+      "name": "소가죽",
+      "description": "두껍고 질겨 갑옷의 기본 재료로 쓰인다."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_boar",
+      "category": "goods_leather",
+      "name": "멧돼지가죽",
+      "description": "표면이 거칠고 단단한 보강용 가죽."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_wolf",
+      "category": "goods_leather",
+      "name": "늑대가죽",
+      "description": "촘촘한 털이 남아 있는 방한용 가죽."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_bear",
+      "category": "goods_leather",
+      "name": "곰가죽",
+      "description": "묵직하고 두꺼워 어깨 보호대에 알맞은 가죽."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_snake",
+      "category": "goods_leather",
+      "name": "뱀가죽",
+      "description": "비늘무늬가 선명한 장식용 가죽."
+    },
+    {
+      "type": "goods",
+      "id": "goods_leather_crocodile",
+      "category": "goods_leather",
+      "name": "악어가죽",
+      "description": "단단한 돌기가 있어 보호구 덧대기에 쓰인다."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_cotton",
+      "category": "goods_cloth",
+      "name": "무명",
+      "description": "목화솜에서 뽑은 실로 짠 기본 옷감."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_hemp",
+      "category": "goods_cloth",
+      "name": "삼베",
+      "description": "삼실로 짠 거칠고 통풍이 잘되는 옷감."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_ramie",
+      "category": "goods_cloth",
+      "name": "모시",
+      "description": "가는 모시실로 짠 시원한 여름 옷감."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_linen",
+      "category": "goods_cloth",
+      "name": "아마포",
+      "description": "아마의 줄기 섬유로 짠 질긴 천."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_wool",
+      "category": "goods_cloth",
+      "name": "모직물",
+      "description": "양털을 자아 짠 따뜻한 옷감."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_felt",
+      "category": "goods_cloth",
+      "name": "펠트",
+      "description": "털을 눌러 만든 두툼한 완충용 천."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_silk",
+      "category": "goods_cloth",
+      "name": "비단",
+      "description": "누에고치에서 뽑은 실로 짠 매끄러운 천."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_gauze",
+      "category": "goods_cloth",
+      "name": "견사망사",
+      "description": "비단실을 성기게 짜서 속이 비치는 얇은 천."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_brocade",
+      "category": "goods_cloth",
+      "name": "금란",
+      "description": "금실로 무늬를 넣은 의례복용 비단."
+    },
+    {
+      "type": "goods",
+      "id": "goods_cloth_canvas",
+      "category": "goods_cloth",
+      "name": "범포",
+      "description": "굵은 실로 촘촘히 짠 튼튼한 가방용 천."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_rice",
+      "category": "goods_food",
+      "name": "쌀",
+      "description": "밥과 죽의 바탕이 되는 곡물."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_wheat",
+      "category": "goods_food",
+      "name": "밀",
+      "description": "가루로 빻아 국수와 빵을 만드는 곡물."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_bean",
+      "category": "goods_food",
+      "name": "콩",
+      "description": "두부와 장을 만드는 단백질이 풍부한 작물."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_potato",
+      "category": "goods_food",
+      "name": "감자",
+      "description": "삶거나 구워 먹는 담백한 덩이줄기."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_radish",
+      "category": "goods_food",
+      "name": "무",
+      "description": "국물을 시원하게 내는 뿌리채소."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_garlic",
+      "category": "goods_food",
+      "name": "마늘",
+      "description": "고기의 잡내를 줄이는 알싸한 향신채."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_shiitake",
+      "category": "goods_food",
+      "name": "표고버섯",
+      "description": "말려서 육수를 내면 감칠맛이 짙어지는 버섯."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_meat",
+      "category": "goods_food",
+      "name": "멧돼지고기",
+      "description": "기름기가 있어 구이와 훈제에 알맞은 고기."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_fish",
+      "category": "goods_food",
+      "name": "민물고기",
+      "description": "강과 호수에서 잡아 매운탕에 쓰는 생선."
+    },
+    {
+      "type": "goods",
+      "id": "goods_food_salt",
+      "category": "goods_food",
+      "name": "소금",
+      "description": "음식의 간을 맞추고 식재료를 절이는 데 쓰인다."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_fire",
+      "category": "goods_crystal",
+      "name": "화염의 결정",
+      "description": "불꽃처럼 붉게 일렁이며 열기를 품은 결정."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_ice",
+      "category": "goods_crystal",
+      "name": "냉기의 결정",
+      "description": "표면에 얇은 서리가 맺히는 푸른 결정."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_lightning",
+      "category": "goods_crystal",
+      "name": "번개의 결정",
+      "description": "안쪽에서 가느다란 전류가 튀는 결정."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_wind",
+      "category": "goods_crystal",
+      "name": "바람의 결정",
+      "description": "주변에 작은 소용돌이가 맴도는 결정."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_earth",
+      "category": "goods_crystal",
+      "name": "대지의 결정",
+      "description": "돌처럼 묵직하고 황갈색 층이 겹친 결정."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_water",
+      "category": "goods_crystal",
+      "name": "물의 결정",
+      "description": "맑은 물결이 안에서 흐르는 듯한 결정."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_light",
+      "category": "goods_crystal",
+      "name": "빛의 결정",
+      "description": "어두운 곳에서 은은한 백색광을 내는 결정."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_shadow",
+      "category": "goods_crystal",
+      "name": "그림자의 결정",
+      "description": "주변의 빛을 흡수하는 검보라색 결정."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_life",
+      "category": "goods_crystal",
+      "name": "생명의 결정",
+      "description": "맥박처럼 녹색 빛이 고동치는 결정."
+    },
+    {
+      "type": "goods",
+      "id": "goods_crystal_mana",
+      "category": "goods_crystal",
+      "name": "순수 마력결정",
+      "description": "특정 속성에 치우치지 않은 마력을 품은 결정."
+    },
+    {
+      "type": "region",
+      "name": "쥬신",
+      "description": "쥬신본토",
+      "id": "c2101b95af9541eb840f7e1a2f4a185f"
+    },
+    {
+      "type": "hub",
+      "name": "한성",
+      "region": "c2101b95af9541eb840f7e1a2f4a185f",
+      "description": "쥬신 수도",
+      "id": "0f26981959c94f3f985e77ddd05feee4"
+    },
+    {
+      "type": "hub",
+      "name": "동래",
+      "region": "c2101b95af9541eb840f7e1a2f4a185f",
+      "description": "쥬신 부산",
+      "id": "1d63cdd45f504285a9dbfedd9f02ea55"
+    },
+    {
+      "type": "innSite",
+      "name": "숙소",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "id": "0b7fd530bd87434f989d7227a6fdb3d7"
+    },
+    {
+      "type": "transport",
+      "conditions": "",
+      "name": "도보",
+      "factor": 1,
+      "cost": 0,
+      "id": "817ce6f85ffa47c282b4281dd5753c77"
+    },
+    {
+      "type": "transport",
+      "conditions": "",
+      "name": "마차",
+      "factor": 0.125,
+      "cost": 16,
+      "id": "ddcd91a199594c6ba651f9729f4bf13b"
+    },
+    {
+      "type": "transport",
+      "conditions": "",
+      "name": "배",
+      "factor": 0.25,
+      "cost": 4,
+      "id": "a103c36413774fd1adfedb6db08ef474"
+    },
+    {
+      "type": "transport",
+      "conditions": "",
+      "name": "말",
+      "factor": 0.25,
+      "cost": 8,
+      "id": "10178526efa84eae809dee58a426bc84"
+    },
+    {
+      "type": "transport",
+      "conditions": "",
+      "name": "비행정",
+      "factor": 0.041666666666666664,
+      "cost": 100,
+      "id": "573a2099357e43dba65b54186d5bf48d"
+    },
+    {
+      "type": "transport",
+      "conditions": "",
+      "name": "공간이동",
+      "factor": 0.001001001001001001,
+      "cost": 5000,
+      "id": "4d72680a075a4ff08ac0508d7272727d"
+    },
+    {
+      "type": "clubSite",
+      "name": "용병클럽",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "id": "f1e71df5c5cb436f9cdcb625b72a0102"
+    },
+    {
+      "type": "lodging",
+      "name": "여관",
+      "grade": "5",
+      "cost": 10,
+      "seconds": 240,
+      "fatigue": 100,
+      "notes": "",
+      "id": "6258ea6c07a04ee2a6a2351def557e3f"
+    },
+    {
+      "type": "lodging",
+      "name": "노상",
+      "grade": "1",
+      "cost": 0,
+      "seconds": 480,
+      "fatigue": 40,
+      "notes": "",
+      "id": "63c5a8c569334f819e467f03786e78bb"
+    },
+    {
+      "type": "lodging",
+      "name": "노숙",
+      "grade": "1",
+      "cost": 0,
+      "seconds": 480,
+      "fatigue": 40,
+      "notes": "거점 내 길거리에서 노숙합니다.",
+      "id": "62fe44c05966443ab4cbad0794877abb"
+    },
+    {
+      "type": "lodging",
+      "name": "종교시설",
+      "grade": "4",
+      "cost": 0,
+      "seconds": 300,
+      "fatigue": 80,
+      "notes": "거점 내 종교시설에 묵습니다. 일정 수준 이상의 평판이 필요합니다.",
+      "id": "aa4559ce985945cfa142f56aff21a593"
+    },
+    {
+      "type": "lodging",
+      "name": "성",
+      "grade": "5",
+      "cost": 0,
+      "seconds": 240,
+      "fatigue": 100,
+      "notes": "거점 내 성지에 묵습니다. 매우 높은 평판이 필요합니다.",
+      "id": "e40cb219cdee44ffa3b6468c66d4334c"
+    },
+    {
+      "type": "lodging",
+      "name": "민가",
+      "grade": "2",
+      "cost": 0,
+      "seconds": 420,
+      "fatigue": 50,
+      "notes": "거점 내 민가에 묵습니다. 평판이 조금만 높아도 이용할 수 있지만 회복률은 낮습니다.",
+      "id": "d927ad4a72b24850aa292d1b45d35ab9"
+    },
+    {
+      "type": "lodging",
+      "name": "길드연합",
+      "grade": "3",
+      "cost": 2,
+      "seconds": 360,
+      "fatigue": 60,
+      "notes": "길드 연합에서 제공하는 숙소에 묵습니다. 가격은 저렴하지만 회복률은 낮습니다.",
+      "id": "6f48be758e064a18ae522e80811f8a2d"
+    },
+    {
+      "type": "auction",
+      "name": "경매장",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "id": "5f883865cd954f3880452affc6f93793"
+    },
+    {
+      "type": "lodgingLink",
+      "name": "숙소 배치",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "lodging": "6258ea6c07a04ee2a6a2351def557e3f",
+      "id": "a62cc05e2f9740ffaf225cc9e8e71be3"
+    },
+    {
+      "type": "lodgingLink",
+      "name": "숙소 배치",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "lodging": "62fe44c05966443ab4cbad0794877abb",
+      "id": "83811bc5553c4f63b5d03d36ca085f97"
+    },
+    {
+      "type": "marketSite",
+      "name": "토산물 상점",
+      "hub": "0f26981959c94f3f985e77ddd05feee4",
+      "id": "16716e61342f4b0482d014a144883d28"
+    }
+  ]
+}

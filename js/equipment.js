@@ -275,7 +275,25 @@ function getCharacterArmorCategory(character) {
   return torso?.armorCategory || getCharacterModifierItems(character).find(item=>item.armorCategory)?.armorCategory || "";
 }
 
+const OFF_HAND_ATK_RATE = 0.7;
+
+function isDualWielding(character, equipment = character.equipment) {
+  if (!equipment?.mainWeapon || !equipment.subWeapon || getEffectiveEquipmentRules(character).robotModeWeapons) return false;
+  if (getWeaponControlPassive(character) || getBasicAttackReplacement(character)) return false;
+  return WEAPON_SLOT_KEYS.every(slot => {
+    const item = getItemById(equipment[slot]);
+    return isWeaponItem(item) && !["shield", "방패"].includes(item.weaponCategory)
+      && getWeaponCategory(item.weaponCategory)?.handType === "oneHand"
+      && !isShieldGuard(item.attackSkillId) && canEquipItemToSlot(item, slot, character);
+  });
+}
+
+function dualWieldSummary() {
+  return `쌍수 · 오른손 → 왼손 1초 간격 · 보조무기 공격력 ${OFF_HAND_ATK_RATE * 100}% · 물리 기본 공격 ST +${stRules.dualWieldPercent}%`;
+}
+
 function getCharacterEquipmentBonus(character) {
+  const dual = isDualWielding(character);
   const equipment = createEquipmentSlots(character?.equipment, character);
   const countedTwoHandIds = new Set();
   const primaryWeapon = getEquippedWeaponItemForCombat(character);
@@ -302,7 +320,8 @@ function getCharacterEquipmentBonus(character) {
         if (rangeCounted || item.id !== primaryWeapon?.id) return;
         rangeCounted = true;
       }
-      bonus[key] += Number(item[key]) || 0;
+      const rate = dual && slot.key === "subWeapon" && key === "atk" ? OFF_HAND_ATK_RATE : 1;
+      bonus[key] += (Number(item[key]) || 0) * rate;
     });
     return bonus;
   }, createEmptyItemStats());
@@ -510,13 +529,7 @@ async function dropEquipmentItem(event, slotKey) {
   }
 }
 
-async function unequipItem(slotKey) {
-  const character = characterJson[selectedEquipmentCharacterIndex];
-  if (!character) {
-    return;
-  }
-
-  character.equipment = createEquipmentSlots(character.equipment, character);
+function removeEquipmentFromSlot(character,slotKey) {
   const currentItem = getItemById(character.equipment[slotKey]);
   if (!slotKey.startsWith("modeWeapon_") && isWeaponItem(currentItem) && currentItem.handType === "twoHand" && !getEffectiveEquipmentRules(character).twoHandSingleSlot) {
     WEAPON_SLOT_KEYS.forEach(weaponSlot => {
@@ -527,6 +540,16 @@ async function unequipItem(slotKey) {
   } else {
     character.equipment[slotKey] = "";
   }
+}
+
+async function unequipItem(slotKey) {
+  const character = characterJson[selectedEquipmentCharacterIndex];
+  if (!character) {
+    return;
+  }
+
+  character.equipment = createEquipmentSlots(character.equipment, character);
+  removeEquipmentFromSlot(character,slotKey);
   syncActiveEquipmentSet(character);
   characterJson[Number(selectedEquipmentCharacterIndex)] = applyCharacterStatAbilities(character);
   try {

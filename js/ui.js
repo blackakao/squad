@@ -484,6 +484,7 @@ function getEquippedWeaponItemForCombat(character) {
 function getCharacterWeaponAttacks(character) {
   const equipment=createEquipmentSlots(character?.equipment,character);
   const rules=getEffectiveEquipmentRules(character);
+  const dual = isDualWielding(character, equipment);
   const countedStandardTwoHand=new Set();
   return getCharacterEquipmentSlots(character).flatMap(slot=>{
     if (!isCharacterWeaponSlot(character,slot.key) || (typeof isRobotEquipmentSlotActive === "function" && !isRobotEquipmentSlotActive(character,slot.key))) return [];
@@ -495,7 +496,9 @@ function getCharacterWeaponAttacks(character) {
     }
     const category=getWeaponCategory(item.weaponCategory);
     if (!category) return [];
-    return [{slot:slot.key,itemId:item.id,name:item.name,atk:Math.max(0,Number(item.atk) || 0),attackSkillId:item.attackSkillId ?? "",
+    const dualHand = dual && WEAPON_SLOT_KEYS.includes(slot.key);
+    const rate = dualHand && slot.key === "subWeapon" ? OFF_HAND_ATK_RATE : 1;
+    return [{slot:slot.key,dualHand,itemId:item.id,name:item.name,atk:Math.max(0,Number(item.atk) || 0)*rate,attackSkillId:item.attackSkillId ?? "",
       weaponCategory:category.key,attackType:category.attackType,attackRange:getBaseCharacterAbilities(character.role).attackRange + Math.max(0,Number(category.attackRange)||0),
       attackSpeed:Math.max(0.1,Number(category.attackSpeed)||BARE_HAND_ATTACK_SPEED),
       castSpeed:Math.max(0,Number(category.castSpeed)||0)}];
@@ -545,7 +548,7 @@ function applyCharacterStatAbilities(character) {
     atk: base.atk + bonus.atk + equipmentBonus.atk,
     magic: base.magic + bonus.magic + equipmentBonus.magic,
     speed: Math.round((base.speed + bonus.speed + equipmentBonus.speed) * 10) / 10,
-    attackSpeed: Math.max(0.1, Math.round((weaponCombat.attackSpeed + bonus.attackSpeed) * 100) / 100),
+    attackSpeed: isDualWielding(character, equipment) ? 1 : Math.max(0.1, Math.round((weaponCombat.attackSpeed + bonus.attackSpeed) * 100) / 100),
     castSpeed: Math.max(0, Math.round((weaponCombat.castSpeed + bonus.castSpeed) * 100) / 100),
     attackType: weaponCombat.attackType,
     defense: base.defense + bonus.defense + equipmentBonus.defense,

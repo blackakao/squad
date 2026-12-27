@@ -1473,12 +1473,13 @@
     "name": "멀티샷",
     "className": "궁사",
     "icon": "assets/images/skills/궁사_멀티샷.png",
-    "description": "사정거리-주장비, 공격력계수 90%, 대상 3체(단 주대상에게서 5m 이내를 벗어나면 대상에게서 선택되지 않는다), 즉시시전, 재사용대기시간 5초",
+    "description": "사정거리-주장비, 공격력계수 90%, 대상 3체(단 주대상에게서 5m 이내를 벗어나면 대상에게서 선택되지 않는다), 즉시시전, 재사용대기시간 8초",
     "editedNumberPaths": [
-      "actions.0.coefficients.0.value"
+      "actions.0.coefficients.0.value",
+      "cooldown"
     ],
     "slot": "active",
-    "cooldown": 5,
+    "cooldown": 8,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -25703,7 +25704,15 @@
     "name": "불의일격",
     "className": "광전사",
     "icon": "assets/images/skills/광전사_불의일격.png",
-    "description": "쌍수 무기로 각각 공격력 125%/150%/175% 물리 피해를 주는 3단 연계. 사거리는 주무기 기준, 즉시 시전, 단계당 ST 4. 단계 간격 0.5초, 완주 후 재사용 10초. 기존 완주 보상인 3초간 공격속도 +20%를 유지한다.",
+    "description": "쌍수 무기로 각각 공격력 80%/90%/100% 물리 피해를 주는 3단 연계. 사거리는 주무기 기준, 즉시 시전, 단계당 ST 4. 단계 간격 0.5초, 완주 후 재사용 10초. 기존 완주 보상인 3초간 공격속도 +20%를 유지한다.",
+    "editedNumberPaths": [
+      "combo.stages.0.actions.0.coefficients.0.value",
+      "combo.stages.0.actions.1.coefficients.0.value",
+      "combo.stages.1.actions.0.coefficients.0.value",
+      "combo.stages.1.actions.1.coefficients.0.value",
+      "combo.stages.2.actions.0.coefficients.0.value",
+      "combo.stages.2.actions.1.coefficients.0.value"
+    ],
     "slot": "active",
     "cooldown": 10,
     "castTime": 0,
@@ -25795,7 +25804,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 125,
+                  "value": 80,
                   "effectId": ""
                 }
               ],
@@ -25909,7 +25918,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 125,
+                  "value": 80,
                   "effectId": ""
                 }
               ],
@@ -26028,7 +26037,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 150,
+                  "value": 90,
                   "effectId": ""
                 }
               ],
@@ -26142,7 +26151,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 150,
+                  "value": 90,
                   "effectId": ""
                 }
               ],
@@ -26261,7 +26270,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 175,
+                  "value": 100,
                   "effectId": ""
                 }
               ],
@@ -26375,7 +26384,7 @@
                   "type": "calculated",
                   "field": "atk",
                   "calc": "percent",
-                  "value": 175,
+                  "value": 100,
                   "effectId": ""
                 }
               ],
@@ -31428,7 +31437,10 @@
     "name": "기습",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_기습.png",
-    "description": "대상의 뒤에서 나타나고 200% 물리피해",
+    "description": "대상의 뒤에서 나타나고 250% 물리피해",
+    "editedNumberPaths": [
+      "actions.1.coefficients.0.value"
+    ],
     "slot": "active",
     "cooldown": 10,
     "castTime": 0.3,
@@ -31629,7 +31641,7 @@
             "type": "calculated",
             "field": "atk",
             "calc": "percent",
-            "value": 200,
+            "value": 250,
             "effectId": ""
           }
         ],
@@ -31676,6 +31688,10 @@
     "className": "암살자",
     "icon": "assets/images/skills/암살자_사형선고.png",
     "description": "상대에게 사형선고와 같은 디버프를 부여.",
+    "editedNumberPaths": [
+      "actions.1.duration",
+      "actions.2.duration"
+    ],
     "slot": "active",
     "cooldown": 10,
     "castTime": 0,
@@ -31988,7 +32004,7 @@
         "movePlacement": "target",
         "moveSpeed": 1,
         "distance": 0,
-        "duration": 3,
+        "duration": 5,
         "fieldShape": "circle",
         "fieldRadius": 0,
         "fieldWidth": 2,
@@ -32116,7 +32132,7 @@
         "movePlacement": "target",
         "moveSpeed": 1,
         "distance": 0,
-        "duration": 3,
+        "duration": 5,
         "fieldShape": "circle",
         "fieldRadius": 0,
         "fieldWidth": 2,
@@ -47344,10 +47360,11 @@
     "icon": "assets/images/skills/별소환사_성간거리.png",
     "description": "5초간 소환사와 별 사이를 연결하는 폭 1m 광선을 생성한다. 양 끝점을 추적하며 매초 마력 100% 마법 피해를 준다.",
     "editedNumberPaths": [
-      "actions.0.coefficients.0.value"
+      "actions.0.coefficients.0.value",
+      "cooldown"
     ],
     "slot": "active",
-    "cooldown": 15,
+    "cooldown": 10,
     "castTime": 0,
     "castReceivedDamagePercent": 100,
     "channel": {
@@ -67232,7 +67249,10 @@
     "name": "빠른 승부",
     "className": "암살자",
     "icon": "assets/images/skills/암살자_빠른 승부.png",
-    "description": "교전 시작 10초간 공격력 +50%, ST 비용 3배. 만료 후 은신으로 재준비해야 재발동.",
+    "description": "교전 시작 10초간 공격력 +50%, ST 비용 2배. 만료 후 은신으로 재준비해야 재발동.",
+    "editedNumberPaths": [
+      "passiveTrigger.combatCycle.stMultiplier"
+    ],
     "slot": "passive",
     "cooldown": 0,
     "castTime": 0,
@@ -67248,13 +67268,13 @@
       "event": "combat_start",
       "chance": 100,
       "combatCycle": {
-        "stMultiplier": 3
+        "stMultiplier": 2
       },
       "includePeriodic": false
     },
     "resourceCosts": [
       {
-        "resource": "ST",
+        "resource": "MP",
         "mode": "fixed",
         "value": 0
       }

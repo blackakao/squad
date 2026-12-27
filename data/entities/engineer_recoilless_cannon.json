@@ -31,7 +31,7 @@
     "defense": 0,
     "resistance": 0,
     "speed": 0,
-    "attackSpeed": 5,
+    "attackSpeed": 4,
     "castTime": 1,
     "attackRange": 10
   }

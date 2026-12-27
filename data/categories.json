@@ -59,7 +59,7 @@
     "key": "bow",
     "label": "활",
     "handType": "twoHand",
-    "attackRange": 4,
+    "attackRange": 5,
     "attackSpeed": 2,
     "castSpeed": 2,
     "attackType": "physical",
@@ -126,7 +126,7 @@
     "label": "석궁",
     "handType": "twoHand",
     "attackRange": 4,
-    "attackSpeed": 5,
+    "attackSpeed": 6,
     "castSpeed": 1,
     "attackType": "physical",
     "slotType": "mainOnly"

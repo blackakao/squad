@@ -77,33 +77,12 @@ function closeItemModal() {
 
 
 // Equipment page and character selection rendering.
-function renderAbilityTable(baseCharacter, equippedCharacter) {
-  return `
-    <table class="stat-ability-table">
-      <thead>
-        <tr>
-          <th>능력치</th>
-          <th>기본</th>
-          <th>장비 적용</th>
-          <th>변화</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${ABILITY_ROWS.map(([label, key]) => `
-          <tr>
-            <th>${label}</th>
-            <td>${baseCharacter[key]}</td>
-            <td>${equippedCharacter[key]}</td>
-            <td>${formatAbilityDelta(baseCharacter[key], equippedCharacter[key])}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-  `;
-}
+let inspectedSlot = "";
+let showAllGearStats = false;
 
 function renderEquipmentPage() {
   endEquipmentDrag();
+  inspectedSlot = selectedInventoryItemId = "";
   if (!characterJson.length) {
     selectedEquipmentCharacterIndex = "";
   } else if (selectedEquipmentCharacterIndex === "" || !characterJson[selectedEquipmentCharacterIndex]) {
@@ -115,7 +94,6 @@ function renderEquipmentPage() {
   renderEquipmentSlots();
   initEquipmentFilters();
   renderEquipmentItemTable();
-  renderEquipmentAbilityPreview();
 }
 
 function renderEquipmentCharacterButtons() {
@@ -148,8 +126,6 @@ function equipmentCategoryIcon(item, slotKey = "") {
   return renderCategoryIcon(group, key, label);
 }
 
-// Match the existing equipment bonus policy: a two-handed item is counted once.
-
 // Equipment slots and set control rendering.
 function renderEquipmentSlots() {
   const character = characterJson[selectedEquipmentCharacterIndex];
@@ -160,18 +136,15 @@ function renderEquipmentSlots() {
 
   const equipment = createEquipmentSlots(character.equipment, character);
   const rules = getEffectiveEquipmentRules(character);
-  equipmentSlotGridEl.innerHTML = (rules.robotModeWeapons ? `<div class="equipment-rule-summary">모드별 주무기 4칸 · 현재 모드의 무기만 적용 · 방어구 공용</div>` : `<div class="equipment-rule-summary">추가 무기 ${rules.extraWeaponSlots}칸 · 양손 무기 ${rules.twoHandSingleSlot ? "단일 슬롯" : "두 슬롯 점유"} · 집중 감산 ${rules.sameTargetWeaponPenaltyPercent}%</div>`) + getCharacterEquipmentSlots(character).map(slot => {
+  equipmentSlotGridEl.innerHTML = (isDualWielding(character) ? `<div class="equipment-rule-summary">${dualWieldSummary()}</div>` : "") + (rules.robotModeWeapons ? `<div class="equipment-rule-summary">모드별 주무기 4칸 · 현재 모드의 무기만 적용 · 방어구 공용</div>` : `<div class="equipment-rule-summary">추가 무기 ${rules.extraWeaponSlots}칸 · 양손 무기 ${rules.twoHandSingleSlot ? "단일 슬롯" : "두 슬롯 점유"} · 집중 감산 ${rules.sameTargetWeaponPenaltyPercent}%</div>`) + getCharacterEquipmentSlots(character).map(slot => {
     const item = getItemById(equipment[slot.key]);
     return `
       <div class="equipment-slot ${item ? "occupied" : ""}" data-slot="${slot.key}" ondragover="allowEquipmentDrop(event)" ondragleave="this.classList.remove('drop-hover')" ondrop="dropEquipmentItem(event, '${slot.key}')">
-        <div class="equipment-slot-title">${renderCategoryIcon("slot", slot.key, slot.label)}</div>
-        <button type="button" class="equipment-slot-target" aria-label="${escapeHtml(slot.label)}: ${escapeHtml(item?.name || '비어 있음')}" onclick="equipSelectedInventoryItem('${slot.key}')" ${item ? `draggable="true" data-item-id="${escapeHtml(item.id)}" ondragstart="dragEquipmentItem(event, this.dataset.itemId, '${slot.key}')" ondragend="endEquipmentDrag()"` : ""}>
-          ${equipmentItemIcon(item, slot.key)}
+        <button type="button" class="equipment-slot-target" title="${escapeHtml(slot.label + ' · ' + (item?.name || '비어 있음'))}" onclick="selectEquipmentSlot('${slot.key}')" ${item ? `draggable="true" data-item-id="${escapeHtml(item.id)}" ondragstart="dragEquipmentItem(event, this.dataset.itemId, '${slot.key}')" ondragend="endEquipmentDrag()"` : ""}>
+          ${equipmentItemIcon(item,slot.key)}
+          <span class="gear-caption"><small>${escapeHtml(slot.label)}</small><strong>${escapeHtml(item?.name || "비어 있음")}</strong></span>
         </button>
-        <div class="equipment-slot-item ${item ? "" : "empty"}">
-          ${item ? escapeHtml(item.name) : "비어 있음"}
-        </div>
-        <button type="button" class="equipment-unequip" aria-label="${escapeHtml(slot.label)} 해제" onclick="unequipItem('${slot.key}')" ${item ? "" : "disabled"}>해제</button>
+        <button type="button" class="equipment-unequip" aria-label="${escapeHtml(slot.label)} 해제" onclick="unequipItem('${slot.key}')" ${item ? "" : "disabled"} title="해제">×</button>
       </div>
     `;
   }).join("");
@@ -180,9 +153,11 @@ function renderEquipmentSlots() {
 function renderEquipmentSetControls() {
   const character = characterJson[selectedEquipmentCharacterIndex];
   if (!character) {
+    document.getElementById("gearOwner").textContent = "";
     equipmentSetControlsEl.innerHTML = "";
     return;
   }
+  document.getElementById("gearOwner").textContent = character.name;
   const normalized = normalizeCharacterEquipmentSets(character);
   character.equipmentSets = normalized.equipmentSets;
   character.activeEquipmentSet = normalized.activeEquipmentSet;
@@ -194,6 +169,7 @@ function renderEquipmentSetControls() {
 function renderEquipmentItemTable() {
   const query = document.getElementById("equipmentItemSearch").value.trim().toLocaleLowerCase();
   const filteredItems = getFilteredItems(selectedEquipmentItemSlotFilter).filter(({item}) => item.name.toLocaleLowerCase().includes(query));
+  if (!filteredItems.some(({item})=>item.id===selectedInventoryItemId) && selectedInventoryItemId) inspectedSlot = selectedInventoryItemId = "";
   document.getElementById("equipmentItemCount").textContent = `${filteredItems.length}개`;
   equipmentItemTableBodyEl.innerHTML = filteredItems.map(({ item }) => `
     <button type="button" class="inventory-item ${selectedInventoryItemId === item.id ? 'selected' : ''}" draggable="true" data-item-id="${escapeHtml(item.id)}"
@@ -205,48 +181,104 @@ function renderEquipmentItemTable() {
   renderInventoryItemDetail();
 }
 
+function selectEquipmentSlot(key) {
+  const character = characterJson[selectedEquipmentCharacterIndex];
+  const item = getItemById(selectedInventoryItemId);
+  if (item && canEquipItemToSlot(item,key,character)) return equipSelectedInventoryItem(key);
+  selectedInventoryItemId = "";
+  inspectedSlot = key;
+  renderEquipmentItemTable();
+}
+
 function selectInventoryItem(itemId) {
+  const character = characterJson[selectedEquipmentCharacterIndex];
+  const item = getItemById(itemId);
+  const slots = character ? getCharacterEquipmentSlots(character).filter(s=>canEquipItemToSlot(item,s.key,character)) : [];
+  inspectedSlot = (slots.find(s=>s.key===inspectedSlot) || slots.find(s=>!character.equipment[s.key]) || slots[0])?.key || "";
   selectedInventoryItemId = itemId;
-  equipmentItemTableBodyEl.querySelectorAll('[data-item-id]').forEach(el => {
-    el.classList.toggle('selected', el.dataset.itemId === itemId);
-    el.setAttribute('aria-pressed', String(el.dataset.itemId === itemId));
-  });
   renderInventoryItemDetail();
 }
 
 function renderInventoryItemDetail() {
-  const item = getItemById(selectedInventoryItemId);
-  const detail = document.getElementById('equipmentItemDetail');
-  if (!item) { detail.textContent = '아이템을 선택하면 상세정보를 확인할 수 있습니다.'; return; }
   const character = characterJson[selectedEquipmentCharacterIndex];
-  const slots = character ? getCharacterEquipmentSlots(character).filter(slot => canEquipItemToSlot(item, slot.key, character)).map(slot => slot.label) : [];
-  detail.innerHTML = `<strong>${escapeHtml(item.name)}</strong><div>${escapeHtml(getSlotLabel(item.slot))} · ${escapeHtml(item.weaponCategory ? getWeaponCategoryLabel(item.weaponCategory) : item.armorCategory ? getArmorCategoryLabel(item.armorCategory) : '')}</div><pre>${escapeHtml(getItemStatSummary(item))}</pre><div>장착 가능: ${escapeHtml(slots.join(', ') || '캐릭터를 선택하세요')}</div>`;
-  detail.insertAdjacentHTML('beforeend',renderWeaponDpsPreview(character,item));
-}
-
-
-// Equipment ability preview and selected character UI.
-function renderEquipmentAbilityPreview() {
-  const character = characterJson[selectedEquipmentCharacterIndex];
-  const combatPowerEl = document.getElementById('equipmentCombatPower');
-  if (!character) {
-    equipmentAbilityPreviewEl.innerHTML = "";
-    combatPowerEl.innerHTML = "";
+  const slots = character ? getCharacterEquipmentSlots(character) : [];
+  const slot = slots.find(s=>s.key===inspectedSlot);
+  const candidate = getItemById(selectedInventoryItemId);
+  const item = candidate || getItemById(character?.equipment?.[inspectedSlot]);
+  const available = slots.filter(s=>canEquipItemToSlot(item,s.key,character));
+  const detail = document.getElementById("equipmentItemDetail");
+  equipmentItemTableBodyEl.querySelectorAll("[data-item-id]").forEach(el=>{
+    const selected = el.dataset.itemId===selectedInventoryItemId;
+    el.classList.toggle("selected",selected);
+    el.setAttribute("aria-pressed",String(selected));
+  });
+  equipmentSlotGridEl.querySelectorAll("[data-slot]").forEach(el=>{
+    el.classList.toggle("compatible",!!candidate && available.some(s=>s.key===el.dataset.slot));
+    el.classList.toggle("inspected",el.dataset.slot===inspectedSlot);
+    el.querySelector("button").setAttribute("aria-pressed",String(el.dataset.slot===inspectedSlot));
+  });
+  renderEquipmentAbilityPreview(candidate,slot);
+  if (!item) {
+    detail.innerHTML = `<div class="gear-hint"><strong>${slot ? escapeHtml(slot.label)+" · 비어 있음" : "아이템 정보"}</strong>
+      <span>장비 슬롯이나 인벤토리의 아이템을 선택하세요.</span>
+      <span>아이콘을 슬롯으로 끌면 장착하고, 인벤토리로 끌면 해제합니다.</span></div>`;
     return;
   }
+  const stats = ABILITY_ROWS.filter(([,key])=>Number(item[key])).map(([label,key])=>
+    `<span>${label} <b>${formatSignedValue(item[key])}</b></span>`).join("");
+  const extras = getItemExtraDetails({...item,...Object.fromEntries(ITEM_SECONDARY_STATS.map(([,key])=>[key,0]))});
+  const skill = getSkillById(item.attackSkillId);
+  const type = [getItemCategoryLabel(item), ...(isWeaponItem(item) ? [getHandTypeLabel(item.handType),getWeaponAttackTypeLabel(getWeaponCategory(item.weaponCategory)?.attackType)] : [])].join(" · ");
+  const same = slot && character.equipment[slot.key]===item.id;
+  detail.innerHTML = `<div class="gear-info">
+    <div class="gear-heading">${equipmentItemIcon(item)}<div><strong>${escapeHtml(item.name)}</strong><div>${escapeHtml(type)}</div></div></div>
+    <div class="gear-values">${stats || "기본 능력치 없음"}</div>
+    <div>장착 가능 · ${escapeHtml(available.map(s=>s.label).join(", ") || (character ? "해당 슬롯 없음" : "캐릭터를 선택하세요"))}</div>
+    ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ""}
+    ${skill || extras.length ? `<div class="gear-effects"><b>특수 효과</b> ${[skill?.name,skill?.description,...extras].filter(Boolean).map(escapeHtml).join("<br>")}</div>` : ""}
+    ${renderWeaponDpsPreview(character,item)}
+    </div><div class="gear-actions">
+    ${candidate && available.length ? `<select aria-label="장착 위치" onchange="inspectedSlot=this.value;renderInventoryItemDetail()">${available.map(s=>`<option value="${s.key}" ${s===slot?"selected":""}>${escapeHtml(s.label)} · ${escapeHtml(getItemById(character.equipment[s.key])?.name || "비어 있음")}</option>`).join("")}</select>
+      <button class="gear-apply" type="button" onclick="equipSelectedInventoryItem(inspectedSlot)" ${same?"disabled":""}>${same?"장착 중":character.equipment[inspectedSlot]?"교체":"장착"}</button>` :
+      candidate ? "<span>장착 불가</span>" : `<strong>${escapeHtml(slot.label)} · 장착 중</strong>`}
+    ${same ? '<button class="gear-remove" type="button" onclick="unequipItem(inspectedSlot)">해제</button>' : ""}
+    <button type="button" onclick="inspectedSlot='';selectInventoryItem('')">닫기</button></div>`;
+}
 
-  combatPowerEl.innerHTML = renderCombatPowerComparison(
-    getCharacterCombatPower({...character, equipment: {}}),
-    getCharacterCombatPower(character), ['무장비', '현재']
-  );
-  equipmentAbilityPreviewEl.innerHTML = renderAbilityTable(
-    getCharacterStatPreview({...character,equipment:{}}),
-    getCharacterStatPreview(character)
-  );
-  equipmentAbilityPreviewEl.querySelectorAll('tbody tr').forEach(row => {
-    const delta = row.lastElementChild;
-    delta.classList.toggle('equipment-delta', delta.textContent.trim() !== '-');
-  });
+function renderEquipmentAbilityPreview(candidate,slot) {
+  const character = characterJson[selectedEquipmentCharacterIndex];
+  const power = document.getElementById("equipmentCombatPower");
+  if (!character) {
+    equipmentAbilityPreviewEl.innerHTML = power.innerHTML = "";
+    return;
+  }
+  // Simulate on a fresh slot map; never touch the active set or save from a preview.
+  const changing = slot && (candidate || character.equipment[slot.key]);
+  const before = changing ? character : {...character,equipment:{}};
+  const after = {...character,equipment:createEquipmentSlots(character.equipment,character)};
+  if (changing) {
+    if (candidate) equipItemToSlot(after.equipment,candidate,slot.key,character);
+    else removeEquipmentFromSlot(after,slot.key);
+  }
+  const labels = changing ? ["현재",candidate?"장착 후":"해제 후"] : ["무장비","현재"];
+  const from = getCharacterStatPreview(before), to = getCharacterStatPreview(after);
+  const current = getCharacterCombatPower(before), next = getCharacterCombatPower(after);
+  power.innerHTML = renderCombatPowerComparison(current,next,labels);
+  if (changing && isDualWielding(before) !== isDualWielding(after)) {
+    power.insertAdjacentHTML("beforeend", `<small>${labels[1]}: ${isDualWielding(after) ? dualWieldSummary() : "쌍수 해제"}</small>`);
+  }
+  power.querySelector('[data-cp="delta"]').className = gearDeltaClass(next.total-current.total);
+  const rows = ABILITY_ROWS.map(([label,key])=>({label,key,delta:Math.round((to[key]-from[key])*100)/100}));
+  const main = ["atk","magic","defense","resistance","hp","attackRange"];
+  const ordered = [...rows].sort((a,b)=>Number(!!b.delta)-Number(!!a.delta) || Number(main.includes(b.key))-Number(main.includes(a.key)));
+  equipmentAbilityPreviewEl.innerHTML = `<div class="gear-stat-title"><strong>능력치 변화 <small>${labels[0]} → ${labels[1]}</small></strong>
+    <button type="button" aria-expanded="${showAllGearStats}" onclick="showAllGearStats=!showAllGearStats;renderInventoryItemDetail()">${showAllGearStats?"주요 능력치":"전체 보기"} ${showAllGearStats?"▴":"▾"}</button></div>
+    <div class="gear-stat-list ${showAllGearStats?"expanded":""}">${(showAllGearStats ? rows : ordered.slice(0,6)).map(({label,key,delta})=>
+    `<div><b>${label}</b><span aria-label="${labels[0]}">${from[key]}</span> → <strong aria-label="${labels[1]}">${to[key]}</strong><em class="${gearDeltaClass(delta)}">${delta ? formatSignedValue(delta) : "—"}</em></div>`).join("")}</div>`;
+}
+
+function gearDeltaClass(delta) {
+  return delta>0 ? "gear-up" : delta<0 ? "gear-down" : "";
 }
 
 function selectEquipmentCharacter(index) {
@@ -260,6 +292,7 @@ function dragEquipmentItem(event, itemId, sourceSlot = "") {
   endEquipmentDrag();
   const item = getItemById(itemId);
   if (!item) { event.preventDefault(); return; }
+  inspectedSlot = sourceSlot;
   selectInventoryItem(itemId);
   const preview = event.currentTarget.querySelector('.equipment-icon').cloneNode(true);
   preview.classList.add('equipment-drag-preview');

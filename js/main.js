@@ -3,6 +3,8 @@ window.addEventListener("resize", resizeCanvas);
 
 async function initApp() {
   try {
+    await Accounts.init();
+    if (Accounts.player && !Accounts.data?.guild) return;
     loadLayoutSettings();
     log("앱 초기화를 시작합니다.", "main");
     await Promise.all([
@@ -12,13 +14,19 @@ async function initApp() {
       loadIconMappings(),
       loadMonsterJson(),
       loadFactionJson(),
-      loadBattleRecordsJson(),
+      Accounts.player ? null : loadBattleRecordsJson(),
       loadCategoryJson()
     ]);
-    await loadItemJson();
+    if (!Accounts.player) await loadItemJson();
     await loadEntityJson();
     await loadSkillJson();
     await loadRuneJson();
+    if (Accounts.player) {
+      await loadSynergyJson();
+      Accounts.start();
+      gameLoop();
+      return showPage("hub");
+    }
     await loadCharacterJson();
     await loadTeamJson();
     await loadSynergyJson();

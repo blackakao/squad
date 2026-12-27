@@ -1,0 +1,361 @@
+"""Single-player region commands. All durations in seconds, timestamps in ms."""
+import json
+import random
+import threading
+import time
+import uuid
+
+# field: label, type or foreign key. Shared by validator and editor.
+FIELDS = {
+    "region": ("지역", "description:설명:text"),
+    "hub": ("거점", "region:지역:region description:설명:text"),
+    "tier": ("평판 단계", "region:지역:region threshold:최소평판:int benefits:혜택계획:text"),
+    "transport": ("교통수단", "factor:시간배율:factor cost:비용:int conditions:조건계획:text"),
+    "route": ("이동 경로", "hub:출발:hub destination:도착:hub seconds:기본초:duration transports:교통수단:transport[] enabled:이용가능:bool"),
+    "goodsCategory": ("상위 카테고리", "description:설명:text"),
+    "goods": ("토산물", "category:상위카테고리:goodsCategory description:설명:text"),
+    "localGoods": ("거점 토산물", "hub:거점:hub goods:토산물:goods"),
+    "innSite": ("숙소", "hub:거점:hub"),
+    "shopSite": ("소모품점", "hub:거점:hub"),
+    "clubSite": ("용병클럽", "hub:거점:hub"),
+    "marketSite": ("토산물 상점", "hub:거점:hub"),
+    "supply": ("소모품", "description:설명:text"),
+    "lodging": ("숙소", "grade:등급:str cost:총비용(G):int seconds:소요시간(초):duration fatigue:피로도회복(%):percent notes:비고:text"),
+    "lodgingLink": ("숙소 배치", "hub:거점:hub lodging:숙소:lodging"),
+    "shop": ("소모품점", "hub:거점:hub supply:상품:supply cost:판매가:int enabled:구매가능:bool"),
+    "auction": ("경매장", "hub:거점:hub"),
+    "club": ("용병클럽", "hub:거점:hub character:캐릭터:character growth:성장정보:text cost:비용:int minimum:필요평판:int"),
+    "market": ("토산물 상점", "hub:거점:hub goods:상품:goods cost:상점판매가:int bid:상점매입가:int"),
+    "gather": ("채집", "hub:거점:hub method:채집유형:str goods:자원:goods seconds:초:duration quantity:수량:duration chance:성공률%:percent required:최소인원:duration"),
+    "hunt": ("사냥", "hub:거점:hub monsters:몬스터:monster[] level:권장수준:int xp:인당경험치:int gold:재화:int goods:자원:goods quantity:수량:duration"),
+    "patrol": ("치안활동", "hub:거점:hub difficulty:난도:str seconds:초:duration gold:재화:int rep:평판:int xp:인당경험치:int"),
+}
+FIELDS["inn"] = ("숙소", "hub:거점:hub " + FIELDS["lodging"][1])
+SCHEMA = {k: [label, [f.split(":") for f in spec.split()]] for k, (label, spec) in FIELDS.items()}
+
+
+def require(ok, message="입력값 또는 참조를 확인하세요."):
+    if not ok:
+        raise ValueError(message)
+
+
+def validate(rows, state, catalogs):
+    refs = {k: set() for k in SCHEMA}
+    ids = set()
+    placed = set()
+    for row in rows:
+        if row["type"] == "lodgingLink":
+            pair = (row["hub"], "lodging", row["lodging"])
+            require(pair not in placed, "이 거점에 이미 배치한 숙소입니다.")
+            placed.add(pair)
+        if row["type"] in ("innSite", "shopSite", "clubSite", "marketSite", "auction"):
+            site = (row["hub"], row["type"])
+            require(site not in placed, "이미 배치된 설비입니다.")
+            placed.add(site)
+        allowed = {"id", "name", "type"} | {f[0] for f in SCHEMA[row["type"]][1]}
+        if row["type"] == "hunt" and "goods" not in row:
+            allowed -= {"goods", "quantity"}
+        if row["type"] == "gather" and "method" not in row:
+            allowed.remove("method")
+        if row["type"] == "patrol" and "xp" not in row:
+            allowed.remove("xp")
+        if row["type"] in ("inn", "club", "market", "shop") and "site" in row:
+            allowed.add("site")
+            require(row["site"])
+        if row["type"] == "goods" and "category" not in row:
+            allowed.remove("category")  # Existing uncategorized goods keep their IDs.
+        require(set(row) == allowed, "정의되지 않은 필드 또는 누락된 필드입니다.")
+        key = row["id"]
+        require(isinstance(key, str) and key and key not in ids and row["name"].strip())
+        ids.add(key)
+        refs[row["type"]].add(key)
+    for kind, field in (("character", "name"), ("monster", "label")):
+        names = [c[field] for c in catalogs[kind]]
+        refs[kind] = {n for n in names if names.count(n) == 1}
+    for row in rows:
+        for field, label, kind in SCHEMA[row["type"]][1]:
+            if field not in row:  # Only legacy fields permitted by the key check above.
+                continue
+            v = row[field]
+            if kind in ("int", "duration", "percent", "factor"):
+                low = {"duration": 1, "factor": 0.001}.get(kind, 0)
+                high = {"percent": 100, "factor": 1000, "duration": 31536000}.get(kind, 10**9)
+                valid = type(v) is int or (kind == "factor" and type(v) is float)
+                require(valid and low <= v <= high, label + " 범위 오류")
+            elif kind == "bool":
+                require(type(v) is bool)
+            elif kind in ("str", "text"):
+                require(isinstance(v, str) and (kind == "text" or v.strip()))
+            else:
+                values = v if kind.endswith("[]") else [v]
+                require(isinstance(values, list) and values and all(x in refs[kind.removesuffix("[]")] for x in values),
+                        row["name"] + ": " + label + " 참조 중 또는 이름 중복")
+        if row["type"] == "route":
+            require(row["hub"] != row["destination"])
+        if row["type"] in ("inn", "club", "market", "shop"):
+            # Legacy offers without a site remain valid; linked offers protect their site.
+            if row.get("site"):
+                require(any(r["id"] == row["site"] and r["type"] == row["type"]+"Site"
+                            and r["hub"] == row["hub"] for r in rows), "설비에 등록된 항목을 먼저 삭제하세요.")
+        if row["type"] == "hunt":
+            require(len(row["monsters"]) <= 10)
+        if row["type"] == "gather":
+            require(row["required"] <= 10)
+    stationed = state.get("deployments", [])
+    require(all(t["hub"] in refs["hub"] for t in stationed), "주둔 팀을 먼저 해제하세요.")
+    occupied = {n for t in stationed for n in t["party"]}
+    hired = {n for n, m in state["members"].items() if not m.get("teamOnly")}
+    require((occupied | hired) <= refs["character"], "고용 또는 주둔 중인 캐릭터입니다.")
+    require(set(state["rep"]) <= refs["region"], "평판 기록이 있습니다.")
+    require(set(state["bag"]) <= refs["goods"] | refs["supply"], "보유 중인 상품입니다.")
+    if state["hub"]:
+        require(state["hub"] in refs["hub"], "현재 거점입니다.")
+
+
+def team_options(teams, characters):
+    names = [c["name"] for c in characters]
+    options = []
+    for team in teams:
+        party = []
+        for raw in team.get("memberIds", []):
+            if not str(raw).isdigit() or int(raw) >= len(names):
+                continue
+            name = names[int(raw)]
+            if name not in party:
+                party.append(name)
+        options.append(dict(name=team["name"], party=party[:10]))
+    return options
+
+
+def apply_action(s, rows, cmd, now, teams=(), characters=()):
+    op = cmd["op"]
+    travel = s["travel"]
+    if travel and now >= travel["end"]:
+        # Actual travel moves every team at departure; selectHub only changes the view.
+        for team in s.get("deployments", []):
+            if team["hub"] == s["hub"]:
+                team["hub"] = travel["destination"]
+        s.update(hub=travel["destination"], travel=None)
+    if op == "sync":
+        return
+    require(not s["travel"], "이동 중입니다.")
+    index = {r["id"]: r for r in rows}
+    jobs = s["jobs"]
+    members = s["members"]
+    if op in ("enter", "selectHub"):
+        require((op == "selectHub" or not s["hub"]) and index[cmd["id"]]["type"] == "hub")
+        s["hub"] = cmd["id"]
+        return
+    deployments = s.setdefault("deployments", [])
+    busy = {n for j in jobs if not j["claimed"] and (j.get("team") or None) == (cmd.get("team") or None) for n in j["party"]}
+    if op == "deploy":
+        require(s["hub"] and cmd["hub"] == s["hub"])
+        matches = [t for t in teams if t["name"] == cmd["team"]]
+        require(len(matches) == 1, "팀 이름 중복 또는 편성 변경을 확인하세요.")
+        team = matches[0]
+        require(not any(t["name"] == team["name"] for t in deployments), "이미 배정된 팀입니다.")
+        party = cmd["party"]
+        require(isinstance(party, list) and 1 <= len(party) <= 10 and len(set(party)) == len(party),
+                "구성원을 1~10명 선택하세요.")
+        require(not team["party"] or party == team["party"], "팀 편성이 변경되었습니다. 새로고침하세요.")
+        names = [c["name"] for c in characters]
+        require(all(names.count(n) == 1 for n in party), "캐릭터 이름을 확인하세요.")
+        roster = s["teamMembers"].setdefault(team["name"], {})
+        for name in party:
+            roster.setdefault(name, dict(hp=10000, mp=10000, fatigue=100, xp=0))
+        deployments.append(dict(name=team["name"], hub=s["hub"], party=party, example=not team["party"]))
+        return
+    current = next((t for t in deployments if t["hub"] == s["hub"] and t["name"] == cmd.get("team")), None)
+    if op == "withdraw":
+        require(current and not busy.intersection(current["party"]), "팀 활동을 모두 정산한 후 해제하세요.")
+        deployments.remove(current)
+        return
+    region = index[s["hub"]]["region"]
+    rep = s["rep"].get(region, 0)
+    if op == "adjust":
+        delta = cmd["delta"]
+        require(type(delta) is int and abs(delta) <= 10**9)
+        s["rep"][region] = max(0, rep + delta)
+        return
+
+    def pay(amount):
+        require(s["gold"] >= amount, "재화 부족")
+        s["gold"] -= amount
+
+    def give(key, amount):
+        count = s["bag"].get(key, 0) + amount
+        require(count >= 0, "수량 부족")
+        if count:
+            s["bag"][key] = count
+        else:
+            s["bag"].pop(key, None)
+
+    if op in ("claim", "resolve", "cancel"):
+        job = next((j for j in jobs if j["id"] == cmd["id"]), None)
+        require(job and not job["claimed"] and now >= job["end"], "미완료 또는 이미 처리된 활동")
+        if job.get("team"):
+            members = s["teamMembers"][job["team"]]
+        row = job["row"]
+        region = index[row["hub"]]["region"]
+        rep = s["rep"].get(region, 0)
+        kind = row["type"]
+        require((kind == "hunt") == (op != "claim"))
+        result = "완료"
+        if kind == "hunt":
+            result = "중단" if op == "cancel" else cmd["result"]
+            require(result in ("승리", "패배", "무승부", "중단"))
+            if op == "resolve":
+                for name in job["party"]:
+                    m = members[name]
+                    for field in ("hp", "mp"):
+                        value = cmd["vitals"][name][field]
+                        require(type(value) is int and 0 <= value <= 10000)
+                        m[field] = value
+                    if "st" in cmd["vitals"][name]:
+                        st = cmd["vitals"][name]["st"]
+                        require(type(st) is int and 0 <= st <= 10000)
+                        m["st"] = st
+                    if result == "승리":
+                        m["xp"] += row["xp"]
+                if result == "승리":
+                    pay(-row["gold"])
+                    if row.get("goods"):
+                        give(row["goods"], row["quantity"])
+        elif kind == "inn":
+            for name in job["party"]:
+                member = members[name]
+                member["fatigue"] = min(100, member["fatigue"] + row["fatigue"])
+        elif kind == "patrol":
+            pay(-row["gold"])
+            for name in job["party"]:
+                members[name]["xp"] += row.get("xp", 0)
+            s["rep"][region] = rep + row["rep"]
+        elif kind == "gather":
+            if random.randrange(100) < row["chance"]:
+                give(row["goods"], row["quantity"])
+                result = f'+{row["quantity"]}'
+            else:
+                result = "수집 실패"
+        job.update(claimed=True, result=result, end=now if kind == "hunt" else job["end"])
+        return
+
+    row = index[cmd["id"]]
+    if row["type"] == "lodgingLink":
+        # Snapshot the current resource for the existing rest/claim workflow.
+        row = dict(index[row["lodging"]], type="inn", id=row["id"], hub=row["hub"])
+    kind = row["type"]
+    require(row.get("hub") == s["hub"] and row.get("enabled", True))
+    active = [j for j in jobs if not j["claimed"]]
+    if op == "travel" and kind == "route":
+        require(not active and cmd["via"] in row["transports"], "진행 중 활동을 먼저 정산하세요.")
+        via = index[cmd["via"]]
+        pay(via["cost"])
+        s["travel"] = dict(start=now, end=now+round(row["seconds"]*via["factor"]*1000),
+                           destination=row["destination"], via=via["id"], route=row["id"])
+    elif op == "buy" and kind in ("market", "shop"):
+        pay(row["cost"])
+        give(row.get("goods") or row["supply"], 1)
+    elif op == "sell" and kind == "market":
+        give(row["goods"], -1)
+        pay(-row["bid"])
+    elif op == "hire" and kind == "club":
+        name = row["character"]
+        require((name not in members or members[name].get("teamOnly")) and rep >= row["minimum"], "이미 고용했거나 평판이 부족합니다.")
+        pay(row["cost"])
+        members.setdefault(name, dict(hp=10000, mp=10000, fatigue=100, xp=0)).pop("teamOnly", None)
+    elif op == "start" and kind in ("hunt", "inn", "patrol", "gather"):
+        party = cmd["party"]
+        if cmd.get("team"):
+            require(current, "현재 거점의 주둔 팀을 선택하세요.")
+            members = s["teamMembers"][current["name"]]
+            eligible = set(current["party"])
+        else:
+            eligible = {n for n,m in members.items() if not m.get("teamOnly")}
+        require(isinstance(party, list) and row.get("required", 1) <= len(party) <= 10
+                and len(set(party)) == len(party) and set(party) <= eligible-busy, "배정 인원을 확인하세요.")
+        if kind == "hunt":
+            require(all(members[n]["hp"] for n in party), "HP가 0인 구성원은 사냥할 수 없습니다.")
+        pay(row.get("cost", 0))
+        s["jobs"] = [dict(id=uuid.uuid4().hex, row=row, party=party, team=cmd.get("team"), start=now,
+                          end=now+row.get("seconds", 0)*1000, claimed=False)] + active + [j for j in jobs if j["claimed"]][:9]
+    else:
+        raise ValueError("허용되지 않는 활동입니다.")
+
+
+class RegionStore:
+    def __init__(self, root):
+        self.root = root
+        self.lock = threading.RLock()
+
+    def read(self, name, default):
+        path = self.root / (name + ".json")
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+    def save(self, name, value):
+        path = self.root / (name + ".json")
+        temp = path.with_suffix(".tmp")
+        temp.write_text(json.dumps(value, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+        temp.replace(path)
+
+    def execute(self, cmd, replacement=None, check_users=None):
+        with self.lock:
+            content = self.read("regions", {"version": 0, "rows": []})
+            s = self.read("region-progress", dict(version=0, hub=None, gold=0, bag={}, members={}, rep={}, jobs=[], travel=None))
+            for member in s["members"].values():
+                member.setdefault("fatigue", 100)
+            # Older definitions and in-progress stays used HP/MP percentages.
+            for row in content["rows"] + [job["row"] for job in s["jobs"]]:
+                if row["type"] in ("inn", "lodging") and "hp" in row:
+                    row["fatigue"] = row.pop("hp")
+                    row.pop("mp", None)
+                    row.setdefault("notes", "")
+            catalogs = {k: self.read(k+"s", []) for k in ("character", "monster")}
+            if replacement:
+                catalogs.update(replacement)
+                if content["rows"] or s["members"]:
+                    validate(content["rows"], s, catalogs)
+                return
+            now = time.time_ns() // 1000000
+            s.setdefault("deployments", [])
+            if "teamMembers" not in s:
+                # Preserve deployed characters from the earlier shared roster.
+                s["teamMembers"] = {}
+                for team in s["deployments"]:
+                    roster = s["teamMembers"][team["name"]] = {}
+                    for name in team["party"]:
+                        roster[name] = dict(s["members"][name])
+                        roster[name].pop("teamOnly", None)
+                s["members"] = {n:m for n,m in s["members"].items() if not m.get("teamOnly")}
+            teams = team_options(self.read("teams", []), catalogs["character"])
+            rows = content["rows"]
+            if cmd["op"] != "sync":
+                require(cmd["revision"] == [content["version"], s["version"]], "데이터가 변경되었습니다. 새로고침하세요.")
+            if cmd["op"] in ("save", "delete"):
+                require(not s["travel"] and all(j["claimed"] for j in s["jobs"]), "이동·활동 정산 후 편집하세요.")
+                key = cmd.get("id")
+                require(key or cmd["op"] == "save")
+                if key:
+                    old = next(r for r in rows if r["id"] == key)
+                    rows.remove(old)
+                if cmd["op"] == "save":
+                    kind = cmd["row"]["type"]
+                    if kind == "goods":
+                        require(cmd["row"].get("category"), "상위 카테고리를 선택하세요.")
+                    if kind == "goodsCategory":
+                        name = cmd["row"]["name"].strip().casefold()
+                        require(not any(r["type"] == kind and r["name"].strip().casefold() == name for r in rows),
+                                "이미 등록된 카테고리입니다.")
+                    require(not key or kind == old["type"])
+                    rows.append(dict(cmd["row"], id=key or uuid.uuid4().hex))
+                validate(rows, s, catalogs)
+                if check_users:
+                    check_users(rows)
+                content["version"] += 1
+                self.save("regions", content)
+            else:
+                before = s["travel"]
+                apply_action(s, rows, cmd, now, teams, catalogs["character"])
+                if cmd["op"] != "sync" or before != s["travel"]:
+                    s["version"] += 1
+                    self.save("region-progress", s)
+            return dict(rows=rows, state=s, teams=teams, revision=[content["version"], s["version"]], now=now, schema=SCHEMA)

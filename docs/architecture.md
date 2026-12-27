@@ -1,5 +1,9 @@
 # 아키텍처
 
+[로컬 모드](users.md): `js/users.js`가 세션 및 화면별 조회 범위를 정하고 `server.py`가 테스트 세션을 검사합니다. `user_store.py`는 소유분과 정의를 결합하고 `region_store.apply_action`에 유저 상태를 전달합니다.
+
+지역: `js/regions.js` → `POST /api/region` → `region_store.py`(정의 검증·진행 명령·저장). 사냥은 기존 전투 세션과 틱을 사용합니다. [상세](regions.md)
+
 ### 무렌더링 스킬 처리 (2026-12-16)
 
 [시뮬레이터](../balance/simulator/engine.cjs)가 고정 카탈로그를 정규화하고 ID 인덱스를 만든 뒤 [VM 전용 캐시](../js/simulation-skills.js)를 설치한다. 브라우저 편집기와 일반 재생에는 설치하지 않는다. [캐시 계약](SKILL_ENGINE_CHANGELOG.md#2026-12-16-시뮬레이션-스킬-캐시).

@@ -2231,6 +2231,23 @@ function soulEngine() {
  e.enter=()=>e.hit(1000);return e;
 }
 
+test('soul reaper records both forms separately without changing slot ids',()=>{
+ const e=soulEngine(),source=e.owner,target=e.enemy;
+ const pairs=e.soul('soul_and_body').passiveTrigger.lethalTransformation.transform.skillReplacements;
+ e.enter();
+ for(const {skillId,replacementSkillId} of pairs){
+  const body=e.getSkillById(skillId),ghost=e.getFormSkill(source,body);
+  assert.equal(ghost.id,skillId);
+  e.recordBattleActionUse(source,body);
+  e.publishBattleEvents([{type:'cast_complete',source,target,skill:ghost},{type:'heal',source,target,skill:ghost,resource:'HP',amount:12}]);
+  const part=e.getBattleContribution(source).direct;
+  assert.equal(part.skillUsage[skillId],1);
+  assert.equal(part.skillUsage[replacementSkillId],1);
+  assert.equal(part.healingBySkill[replacementSkillId],12);
+  assert.equal(part.healingBySkill[skillId],undefined);
+ }
+});
+
 test('soul reaper remaining cooldown survives lethal transition and reset clears soul form',()=>{
  const e=soulEngine(),s=e.owner;e.startCast(s,{type:'skill',target:e.enemy,skill:e.getEquippedSkills(s)[0]});e.enter();
  assert.equal(s.pendingAction,null);assert.equal(e.enemy.hp,1000);assert.equal(s.skillCooldowns[e.soul('black_assault').id],300);

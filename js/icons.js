@@ -1,6 +1,14 @@
 // Display mappings are independent of gameplay identifiers and source names.
 const ICON_GROUPS = { role: "잡 클래스", slot: "장비 슬롯", weapon: "무기 카테고리", armor: "방어구 상의", armorBottom: "방어구 하의", skill: "스킬 유형", faction: "진영" };
 let iconMappings = [];
+ICON_GROUPS.activity = '거점 활동';
+const RESOURCE_ICON_GROUPS = {transport:'교통수단', goods:'토산물', lodging:'숙소'};
+Object.assign(ICON_GROUPS, RESOURCE_ICON_GROUPS);
+let resourceIconRows = [];
+const HUB_ACTIVITY_LABELS = {
+  gather:'채집', fish:'낚시', herb:'약초채집', mine:'채광', mana:'마력수집',
+  hunt:'사냥', patrol:'치안활동', inn:'숙소', shop:'소모품점', auction:'경매장', club:'용병클럽', market:'토산물 상점'
+};
 let iconMappingsReady = false;
 let iconSaving = false;
 let iconPreviewVersion = 0;
@@ -11,6 +19,10 @@ function safeCategoryIcon(path) {
 }
 
 function iconTargets(group) {
+  if (Object.hasOwn(RESOURCE_ICON_GROUPS, group)) {
+    return resourceIconRows.filter(r => r.type === group).map(r => ({key:r.id, label:r.name}));
+  }
+  if (group === 'activity') return Object.entries(HUB_ACTIVITY_LABELS).map(([key,label])=>({key,label}));
   if (group === "role") return ROLES.map(key => ({ key, label: getRoleLabel(key) }));
   if (group === "slot") return EQUIPMENT_SLOTS;
   if (group === "weapon") return getWeaponCategories();
@@ -144,6 +156,13 @@ async function previewIconMapping() {
 }
 
 async function renderIconPage() {
+  try {
+    const response = await fetch('data/regions.json', {cache:'no-store'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    resourceIconRows = (await response.json()).rows;
+  } catch (error) {
+    logWarn('icons', '자원 아이콘 대상 목록을 불러오지 못했습니다.', error);
+  }
   if (!iconMappingsReady) await loadIconMappings();
   const form = document.getElementById("iconMappingForm");
   form.elements.group.innerHTML = Object.entries(ICON_GROUPS).map(([key, label]) => `<option value="${key}">${label}</option>`).join("");

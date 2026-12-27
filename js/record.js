@@ -147,6 +147,17 @@ function renderContributionActions(part, battles, hasBlocked) {
   const fields = ['skillUsage','damageBySkill','healingBySkill','blockedBySkill'];
   const ids = [...new Set(fields.flatMap(key=>Object.keys(part[key] ?? {})))];
   if (!ids.length) return '';
+  const forms = new Map();
+  if (ids.some(id => id.startsWith('skill_class_soul_reaper_'))) {
+    const cycle = skillsJson.find(skill => skill.soulRole === 'cycle');
+    for (const pair of cycle?.passiveTrigger?.lethalTransformation?.transform?.skillReplacements ?? []) {
+      // Older records could merge both forms under the body slot.
+      const mixed = part.skillNames?.[pair.skillId] === getSkillById(pair.replacementSkillId)?.name && part.skillNames?.[pair.skillId];
+      forms.set(pair.skillId, mixed ? '구분 불가' : '육신');
+      forms.set(pair.replacementSkillId, '영혼');
+    }
+  }
+  const showForm = ids.some(id => forms.has(id));
   const rows = ids.map(id => {
     const cells = fields.map(key => key === 'blockedBySkill' && !hasBlocked
       ? '—' : contributionAverage(part[key]?.[id],battles));
@@ -157,9 +168,9 @@ function renderContributionActions(part, battles, hasBlocked) {
       entitiesJson.some(entity => entity.attackSkillId === id)
     );
     const badge = basicAttack ? ' <small class="record-basic-attack">기본공격</small>' : '';
-    return `<tr><td>${renderActionSkillName(id,part.skillNames?.[id])}${badge}</td>${cells.map(value=>`<td>${value}</td>`).join('')}</tr>`;
+    return `<tr><td>${renderActionSkillName(id,part.skillNames?.[id])}${badge}</td>${showForm ? `<td>${forms.get(id) ?? '—'}</td>` : ''}${cells.map(value=>`<td>${value}</td>`).join('')}</tr>`;
   }).join('');
-  return `<table class="data-table"><thead><tr><th>행동</th><th>횟수</th><th>피해</th><th>치유</th><th>막은 피해</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="data-table"><thead><tr><th>행동</th>${showForm ? '<th>상태</th>' : ''}<th>횟수</th><th>피해</th><th>치유</th><th>막은 피해</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function toggleRecordContribution(button) {

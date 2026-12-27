@@ -109,9 +109,10 @@ async function loadTeamJson() {
   teamsJson = normalizeTeamJson(rawJson);
 }
 
-async function saveTeamJson() {
-  teamsJson = normalizeTeamJson(teamsJson);
-  await saveJsonFile("teams", teamsJson);
+async function saveTeamJson(teams = teamsJson) {
+  const normalized = normalizeTeamJson(teams);
+  await saveJsonFile("teams", normalized);
+  teamsJson = normalized;
   log("팀 편성 데이터가 저장되었습니다.");
 }
 
@@ -155,6 +156,9 @@ function renderTeamPage() {
     selectedTeamMemberIds = [];
   }
 
+  const team = getSelectedTeam();
+  teamSelectedNameEl.disabled = !team;
+  teamSelectedNameEl.value = team?.name ?? "";
   renderTeamList();
   renderTeamEditor();
 }
@@ -170,7 +174,8 @@ function renderTeamList() {
 }
 
 function renderTeamCharacterIdentity(character) {
-  return `<span class="team-character-identity"><span class="team-portrait">${renderPortraitCell(character.portrait,character.name)}</span><span><strong>${escapeHtml(character.name)}</strong><small>${escapeHtml(getRoleLabel(character.role))} · 개인 전투력 ${formatCombatPower(getCharacterCombatPower(character).total)}</small></span></span>`;
+  const power = formatCombatPower(getCharacterCombatPower(character).total);
+  return `<span class="team-character-identity" title="${escapeHtml(character.name)} · ${escapeHtml(getRoleLabel(character.role))} · 개인 전투력 ${power}"><span class="team-portrait">${renderPortraitCell(character.portrait,character.name)}</span><span><strong>${escapeHtml(character.name)}</strong><small>${renderCategoryIcon('role', normalizeRole(character.role), getRoleLabel(character.role))} CP ${power}</small></span></span>`;
 }
 
 function renderTeamEditor() {
@@ -179,7 +184,6 @@ function renderTeamEditor() {
   const scrollTop = teamCharacterListEl.scrollTop;
   selectedTeamMemberIds = selectedTeamMemberIds.filter(id=>characterJson[id]);
   const selectedIds = new Set(team ? selectedTeamMemberIds : []);
-  teamSelectedNameEl.textContent = team?.name || '팀을 선택하세요';
   teamMemberSummaryEl.textContent = `${selectedIds.size} / ${MAX_PLAYER_SQUAD}`;
   document.getElementById('teamSaveButton').disabled = !team;
   document.getElementById('teamCharacterCount').textContent = `${characterJson.length}명`;
@@ -192,7 +196,7 @@ function renderTeamEditor() {
     <button type="button" class="team-character-button ${selectedIds.has(id) ? 'selected' : ''}"
       data-character-id="${id}" draggable="${Boolean(team)}" aria-pressed="${selectedIds.has(id)}"
       onclick="toggleCharacterInSelectedTeam(${id})" ondragstart="startTeamCharacterDrag(event,${id})" ondragend="endTeamCharacterDrag()">
-      ${renderTeamCharacterIdentity(character)}${selectedIds.has(id) ? '<span class="badge text-bg-secondary">편성 중</span>' : ''}
+      ${renderTeamCharacterIdentity(character)}
     </button>`).join('') || '<p class="empty-text">등록된 캐릭터가 없습니다.</p>';
   teamCharacterListEl.querySelectorAll('img').forEach(img=>{img.draggable=false;});
   teamCharacterListEl.scrollTop = scrollTop;
@@ -400,14 +404,21 @@ async function saveSelectedTeam() {
     return;
   }
 
-  team.memberIds = [...new Set(selectedTeamMemberIds)].slice(0, MAX_PLAYER_SQUAD);
+  const name = teamSelectedNameEl.value.trim();
+  if (!name) {
+    setTeamEditStatus("팀 이름을 입력해주세요.");
+    teamSelectedNameEl.focus();
+    return;
+  }
+  const memberIds = [...new Set(selectedTeamMemberIds)].slice(0, MAX_PLAYER_SQUAD);
+  const updated = teamsJson.map(entry => entry === team ? { ...entry, name, memberIds } : entry);
 
   try {
-    await saveTeamJson();
+    await saveTeamJson(updated);
     renderTeamPage();
     renderBattleTeamButtons();
     renderBattleEnemyControls();
-    setTeamEditStatus('팀 편성을 저장했습니다.');
+    setTeamEditStatus('팀명과 편성을 저장했습니다.');
   } catch (error) {
     logError("team", "팀 저장 처리 중 실패했습니다.", error);
     alert("팀 편성 데이터를 저장하지 못했습니다.");
