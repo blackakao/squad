@@ -47,31 +47,48 @@ const RegionPage = (() => {
   function open(name) {
     root.querySelector('dialog[open]')?.close();
     page = name;
-    const visible = ['hub','region','resources'].includes(name);
+    const visible = ['hub','region','resources','worldmap'].includes(name);
     root.classList.toggle('hidden', !visible);
     if (visible) run(() => request('sync'));
   }
-  let regionId, hubId, resource = 'transport';
+  let landId, regionId, districtId, hubId, resource = 'transport';
   const sites = ['innSite','shopSite','auction','clubSite','marketSite'];
   const transportNames = ['도보','말','마차','비행정','공간이동'];
   const actions = r => button('edit',r.id,'수정')+button('delete',r.id,'삭제');
   const choices = (rows, selected) => rows.map(r=>option(r.id,r.name,r.id===selected)).join('');
   function admin() {
     if (page==='resources') return resources();
-    const regions = list('region');
+    const lands = list('landmass');
+    const allRegions = list('region');
+    const unassigned = {id:'',name:'미지정'};
+    if (allRegions.some(r=>!r.landmass)) lands.push(unassigned);
+    const land = lands.find(r=>r.id===landId) || lands[0];
+    landId = land?.id;
+    const regions = allRegions.filter(r=>(r.landmass||'')===landId);
     const region = regions.find(r=>r.id===regionId) || regions[0];
     regionId = region?.id;
-    const hubs = list('hub').filter(r=>r.region===regionId);
+    const districts = list('district').filter(r=>r.region===regionId);
+    const local = list('hub').filter(r=>r.region===regionId);
+    if (local.some(r=>!r.district)) districts.push(unassigned);
+    const district = districts.find(r=>r.id===districtId) || districts[0];
+    districtId = district?.id;
+    const hubs = local.filter(r=>(r.district||'')===(districtId||''));
     const base = hubs.find(r=>r.id===hubId) || hubs[0];
     hubId = base?.id;
     const picker = (type,rows,current) => `<div class="rg-picker"><label>${model.schema[type][0]}
       <select data-picker="${type}" ${rows.length?'':'disabled'}>${choices(rows,current?.id)||'<option>등록된 항목 없음</option>'}</select></label>
-      ${button('new',type,'등록')}${current?actions(current):''}</div>`;
+      ${button('new',type,'등록')}${current?.id?actions(current):''}</div>`;
     root.innerHTML = `<h2>지역 관리</h2><div class="rg-line rg-panel">
-      ${picker('region',regions,region)}${region?picker('hub',hubs,base):''}</div>
-      <div id="rg-editor"></div><div id="rg-feedback" role="status"></div>${base?configuration(base):'<p>지역과 거점을 등록하면 설비를 배치할 수 있습니다.</p>'}`;
+      ${picker('landmass',lands,land)}${picker('region',regions,region)}
+      ${region?picker('district',districts,district)+picker('hub',hubs,base):''}</div>
+      <p>${h(region?.classification||'')} · 지역 거점 ${local.length}개 / 권역 거점 ${hubs.length}개</p>
+      ${[land,region,district].filter(r=>r?.description).map(r=>'<p><b>'+h(r.name)+'</b> '+h(r.description)+'</p>').join('')}
+      ${base?'<p>'+h([base.name,base.layer,base.kind,base.description,base.x==null?'좌표 미지정':base.x+', '+base.y].filter(Boolean).join(' · '))+'</p>':''}
+      <div id="rg-editor"></div><div id="rg-feedback" role="status"></div>${base?configuration(base):'<p>등록된 거점이 없습니다.</p>'}`;
     root.querySelectorAll('[data-picker]').forEach(select=>select.onchange=()=>{
-      if (select.dataset.picker==='region') regionId=select.value;
+      if (select.dataset.picker==='landmass') landId=select.value;
+      else if (select.dataset.picker==='region') regionId=select.value;
+      else if (select.dataset.picker==='district') districtId=select.value;
       else hubId=select.value;
       admin();
     });
@@ -230,8 +247,16 @@ const RegionPage = (() => {
     const cols = fields(type).filter(([k])=>!['hub','region','conditions'].includes(k));
     const input = (key,t) => {
       const v = row[key] ?? (key==='category'?categoryId:undefined);
+      if (t==='landmass'||t==='district') {
+        const parents=list(t).filter(r=>t==='landmass'||r.region===regionId);
+        const selected=row.id?v:(t==='landmass'?landId:districtId);
+        return `<select name="${key}"><option value="">미지정</option>${choices(parents,selected)}</select>`;
+      }
+      if (t==='layer') return '<select name="layer">'+['지상','지하','탐험'].map(l=>option(l,l,v===l)).join('')+'</select>';
+      if (t==='coordinate') return `<input name="${key}" type="number" min="0" max="1" step="any" value="${h(v??'')}">`;
+      if (key==='description') return `<textarea name="description" rows="3" cols="42">${h(v??'')}</textarea>`;
       if (t==='transport[]') return `<select multiple required name="${key}">${list('transport').map(r=>option(r.id,r.name,v?.includes(r.id))).join('')}</select>`;
-      if (key==='destination') return `<select required name="destination">${choices(list('hub').filter(r=>r.id!==hubId),v)}</select>`;
+      if (key==='destination') return `<select required name="destination">${list('hub').filter(r=>r.id!==hubId).map(r=>option(r.id,hubPath(r),r.id===v)).join('')}</select>`;
       if (t==='goodsCategory') return `<select required name="category"><option value="">카테고리 선택</option>${choices(list(t),v)}</select>`;
       if (t==='bool') return `<input type="checkbox" name="${key}" ${v!==false?'checked':''}>`;
       if (t==='character') return `<input name="character" readonly value="${h(v)}">`;
@@ -249,7 +274,7 @@ const RegionPage = (() => {
     root.querySelector('form').onsubmit = e=>{
       e.preventDefault();
       const data=new FormData(e.target), record={type};
-      if (type==='hub') record.region=regionId;
+      if (type==='hub'||type==='district') record.region=regionId;
       if (type==='transport') record.conditions=row.conditions||'';
       if (fields(type).some(([k])=>k==='hub')) {
         record.hub=hubId;
@@ -258,6 +283,8 @@ const RegionPage = (() => {
       }
       for (const [key,,t] of cols) {
         const value=data.get(key);
+        if ((t==='landmass'||t==='district')&&!value) continue;
+        if (t==='coordinate') { record[key]=value===''?null:Number(value); continue; }
         if (t==='transport[]') { record[key]=data.getAll(key); continue; }
         record[key]=t==='bool'?data.has(key):t==='factor'?1/Number(value):
           ['int','duration','percent'].includes(t)?Number(value):value.trim();
@@ -269,7 +296,10 @@ const RegionPage = (() => {
           categoryId=type==='goodsCategory'?saved.id:saved.category;
           query='';
         }
-        if (type==='region') regionId=saved.id;
+        if (type==='landmass') landId=saved.id;
+        if (type==='region') { landId=saved.landmass||''; regionId=saved.id; }
+        if (type==='district') districtId=saved.id;
+        if (type==='hub') districtId=saved.district||'';
         if (type==='hub') hubId=saved.id;
       });
     };
@@ -389,9 +419,13 @@ const RegionPage = (() => {
     root.append(dialog);
     dialog.showModal();
   }
+  function hubPath(base) {
+    const region=get(base.region);
+    return [get(region.landmass)?.name,region.name,get(base.district)?.name,base.name].filter(Boolean).join(' / ');
+  }
   function hubPicker(s) {
     return `<label>거점 선택 <select id="rg-hub" ${s.travel?'disabled':''}>${list('hub').map(base=>
-      option(base.id,get(base.region).name+' / '+base.name+' · '+s.deployments.filter(t=>t.hub===base.id).length+'팀',s.hub===base.id)
+      option(base.id,hubPath(base)+' · '+s.deployments.filter(t=>t.hub===base.id).length+'팀',s.hub===base.id)
     ).join('')}</select></label>`;
   }
   function memberMeters(m,job) {
@@ -458,8 +492,15 @@ const RegionPage = (() => {
   function hub() {
     const s = model.state, base = get(s.hub);
     if (!base) {
-      root.innerHTML = '<h2>첫 거점 선택</h2>'+ (list('hub').map(r =>
-        button('enter',r.id,get(r.region).name+' / '+r.name)).join('') || '지역 관리에서 지역과 거점을 등록하세요.');
+      const hubs = list('hub');
+      root.innerHTML = '<h2>첫 거점 선택</h2>' + (hubs.length
+        ? '<select id="rg-first"><option value="">거점 선택</option>' +
+          hubs.map(r=>option(r.id,hubPath(r),false)).join('') + '</select>'
+        : '지역 관리에서 지역과 거점을 등록하세요.');
+      if (hubs.length) root.querySelector('#rg-first').onchange=e=>{
+        const id=e.target.value;
+        if (id) run(()=>request('enter',{id}));
+      };
       return;
     }
     const score = s.rep[base.region] || 0;
@@ -518,6 +559,16 @@ const RegionPage = (() => {
     });
   }
   function render() {
+    if (page==='worldmap') WorldMap.render(root,model,hubPath,async (op,args)=>{
+      if (pending) return;
+      await run(async()=>{
+        await request(op,args);
+        if (op!=='mapPosition' && page==='worldmap') {
+          commandTeam=null;
+          page='hub';
+        }
+      },true);
+    });
     if (page==='region' || page==='resources') admin();
     if (page==='hub') hub();
   }

@@ -7,8 +7,10 @@ import uuid
 
 # field: label, type or foreign key. Shared by validator and editor.
 FIELDS = {
-    "region": ("지역", "description:설명:text"),
-    "hub": ("거점", "region:지역:region description:설명:text"),
+    "landmass": ("대륙권", "description:배치·지형:text"),
+    "region": ("국가·세력/지역", "landmass:대륙권:landmass classification:분류:text description:설명:text"),
+    "district": ("권역", "region:지역:region description:설명:text"),
+    "hub": ("거점", "region:지역:region district:권역:district layer:층:layer kind:구분:text x:X:coordinate y:Y:coordinate description:설명:text"),
     "tier": ("평판 단계", "region:지역:region threshold:최소평판:int benefits:혜택계획:text"),
     "transport": ("교통수단", "factor:시간배율:factor cost:비용:int conditions:조건계획:text"),
     "route": ("이동 경로", "hub:출발:hub destination:도착:hub seconds:기본초:duration transports:교통수단:transport[] enabled:이용가능:bool"),
@@ -39,7 +41,12 @@ def require(ok, message="입력값 또는 참조를 확인하세요."):
         raise ValueError(message)
 
 
+def normalized(value):
+    return type(value) in (int, float) and 0 <= value <= 1
+
+
 def validate(rows, state, catalogs):
+    districts = {r["id"]: r["region"] for r in rows if r["type"] == "district"}
     refs = {k: set() for k in SCHEMA}
     ids = set()
     placed = set()
@@ -53,6 +60,13 @@ def validate(rows, state, catalogs):
             require(site not in placed, "이미 배치된 설비입니다.")
             placed.add(site)
         allowed = {"id", "name", "type"} | {f[0] for f in SCHEMA[row["type"]][1]}
+        if row["type"] == "region":
+            allowed -= {"landmass", "classification"} - row.keys()
+        if row["type"] == "hub":
+            allowed -= {"district", "layer", "kind", "x", "y"} - row.keys()
+            if "district" in row:
+                require(districts.get(row["district"]) == row["region"], "권역과 지역이 일치하지 않습니다.")
+            require((row.get("x") is None) == (row.get("y") is None), "좌표는 X와 Y를 함께 입력하세요.")
         if row["type"] == "hunt" and "goods" not in row:
             allowed -= {"goods", "quantity"}
         if row["type"] == "gather" and "method" not in row:
@@ -82,6 +96,10 @@ def validate(rows, state, catalogs):
                 high = {"percent": 100, "factor": 1000, "duration": 31536000}.get(kind, 10**9)
                 valid = type(v) is int or (kind == "factor" and type(v) is float)
                 require(valid and low <= v <= high, label + " 범위 오류")
+            elif kind == "coordinate":
+                require(v is None or normalized(v), "지도 좌표는 0~1 사이입니다.")
+            elif kind == "layer":
+                require(v in ("지상", "지하", "탐험"))
             elif kind == "bool":
                 require(type(v) is bool)
             elif kind in ("str", "text"):
@@ -330,9 +348,20 @@ class RegionStore:
             rows = content["rows"]
             if cmd["op"] != "sync":
                 require(cmd["revision"] == [content["version"], s["version"]], "데이터가 변경되었습니다. 새로고침하세요.")
-            if cmd["op"] in ("save", "delete"):
+            reservations = content.get("reservations", [])
+            if cmd["op"] == "mapPosition":
+                point = next((r for r in rows + reservations if r["id"] == cmd["id"]
+                              and (r.get("type") == "hub" or r.get("status") == "reserved")), None)
+                require(point and normalized(cmd["x"]) and normalized(cmd["y"]), "거점과 지도 좌표를 확인하세요.")
+                point.update(x=cmd["x"], y=cmd["y"])
+                content["version"] += 1
+                self.save("regions", content)
+            elif cmd["op"] in ("save", "delete"):
                 require(not s["travel"] and all(j["claimed"] for j in s["jobs"]), "이동·활동 정산 후 편집하세요.")
                 key = cmd.get("id")
+                if cmd["op"] == "delete":
+                    require(not any(key in (r["district"], r["region"]) for r in reservations),
+                            "예약 거점이 연결되어 있습니다.")
                 require(key or cmd["op"] == "save")
                 if key:
                     old = next(r for r in rows if r["id"] == key)
@@ -358,4 +387,4 @@ class RegionStore:
                 if cmd["op"] != "sync" or before != s["travel"]:
                     s["version"] += 1
                     self.save("region-progress", s)
-            return dict(rows=rows, state=s, teams=teams, revision=[content["version"], s["version"]], now=now, schema=SCHEMA)
+            return dict(rows=rows, reservations=reservations, state=s, teams=teams, revision=[content["version"], s["version"]], now=now, schema=SCHEMA)

@@ -262,6 +262,11 @@ class BattleHandler(SimpleHTTPRequestHandler):
             if self.command != "GET" or not (public or path in {"/api/"+k for k in common}):
                 self.send_json_error(403, "유저 모드에서 허용되지 않습니다.")
                 return False
+            if path == "/data/regions.json":
+                content = REGIONS.read("regions", {"version": 0, "rows": []})
+                content.pop("reservations", None)
+                self.send_json(content)
+                return False
             # The developer GET handlers may migrate legacy summon definitions.
             if path in ("/api/entities/", "/api/skills"):
                 with ENTITY_STORE.lock:

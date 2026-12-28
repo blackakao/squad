@@ -2812,3 +2812,30 @@ body:has(#equipmentPage:not(.hidden)) > :is(h2,.nav) { flex:none; }
   color: #fff;
   font-weight: 700;
 }
+
+/* 월드맵: 배경과 거점은 동일한 정규화 좌표계를 사용한다. */
+.wm-tools, .wm-filter { margin-bottom: 10px; }
+.wm-tools strong { font-size: 1.25rem; margin-right: 12px; }
+.wm-tools select, .wm-tools input { min-width: 0; }
+.wm-filter label { display: inline-block; margin: 4px 10px; }
+.wm-layout { display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:12px; align-items:start; }
+#wm-view { overflow:auto; overscroll-behavior:contain; aspect-ratio:1727/911; background:#082639; border-radius:8px; }
+#wm-plane { position:relative; aspect-ratio:1727/911; cursor:grab; touch-action:none; user-select:none; container-type:inline-size; }
+#wm-plane:active { cursor:grabbing; }
+#wm-plane img { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.wm-under img { filter:grayscale(1) brightness(.38) sepia(.4); }
+.wm-title { position:absolute; right:0; top:0; width:21.2%; height:10.3%; display:grid; place-items:center; background:#191b1e; border:.2cqw double #d0ac68; border-radius:1cqw; color:#f8e5bd; font:bold 2cqw serif; letter-spacing:.4cqw; }
+#regionPage .wm-pin { position:absolute; transform:translate(-50%,-50%); width:clamp(10px,1.2cqw,21px); height:clamp(10px,1.2cqw,21px); font: bold clamp(9px,1cqw,18px)/1 sans-serif; display:grid; place-content:center; margin:0; padding:0; background:#101722; border:1px solid #101722; border-radius:50%; cursor:pointer; }
+.wm-layout [data-kind="수도"] { color:#ffcf43; }
+.wm-layout [data-kind="일반 거점"] { color:#faf5df; }
+.wm-layout [data-kind="군사시설"] { color:#ff7860; }
+.wm-layout [data-kind="탐험지역"] { color:#67eeea; }
+.wm-layout [data-kind="예약"] { color:#c0b7db; opacity:.8; }
+#regionPage .wm-pin[data-kind="수도"] { font-size:clamp(15px,1.6cqw,24px); z-index:1; width:1.25em; height:1.25em; }
+#regionPage .wm-current { box-shadow:0 0 0 2px #5cf092; }
+#regionPage .wm-pin:is(:hover,:focus-visible,.wm-active) { z-index:3; outline:2px solid #ffcc56; opacity:1; }
+.wm-info { padding:14px; background:#122334; color:#f3ebdd; border-radius:8px; overflow-wrap:anywhere; }
+.wm-info h3 { margin:16px 0 8px; font-size:1.25rem; color:#ffda88; }
+.wm-key { display:flex; gap:6px 12px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid #ffffff40; font-size:13px; }
+.wm-info button { background:#f9dfac; color:#192531; border:0; border-radius:5px; padding:6px 10px; }
+@media(max-width:850px) { .wm-layout { grid-template-columns:minmax(0,1fr); } #wm-view { min-height:240px; } }

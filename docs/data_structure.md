@@ -4,6 +4,8 @@
 
 거점 구성원의 선택 필드 st는 마지막 사냥 종료 시 ST 잔량(0~10000, 만분율)입니다. 이전 진행 데이터에는 필드가 없을 수 있으며 표시 기본값은 100%입니다.
 
+지역 정의: landmass ← region(국가·세력 또는 비국가 지역, classification) ← district ← hub. hub.region은 평판 호환용으로 유지하며 district.region과 일치해야 합니다. hub.layer는 지상·지하·탐험, kind는 원문 구분, x/y는 둘 다 null 또는 왼쪽 위를 원점으로 한 0~1 좌표입니다. 기존 행은 신규 필드를 생략할 수 있습니다. 최상위 reservations는 rows와 분리된 개발자 전용 예약 위치(id·district·region·kind·layer·status=reserved·x·y)이며 활동 참조 대상이 아닙니다.
+
 거점 진행: deployments는 주둔 팀별 name·hub·party·example 배열, teamMembers[팀명][캐릭터명]은 팀별 HP·MP·피로도·경험치입니다. 배정 해제 후에도 수치는 유지합니다. jobs.team은 명령 팀명이며 팀 없는 활동은 기존 members를 사용합니다. [팀 주둔](regions.md)
 
 야외 활동 정의: gather.method는 fish/herb/mine/mana, hunt.goods와 quantity는 승리 시 지급할 자원 ID와 수량, patrol.xp는 인당 경험치입니다. 기존 필드 없는 정의는 이전 보상 그대로 처리합니다.
