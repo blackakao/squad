@@ -22,7 +22,7 @@
     const symbols = {'수도':'★','일반 거점':'●','군사시설':'■','탐험지역':'◆','예약':'○'};
     if (!dev) editing=false;
     root.innerHTML=`<div class="rg-line wm-tools">
-      <strong>월드맵</strong><select aria-label="지도 레이어" id="wm-layer"><option>지상</option><option>지하</option></select>
+      <strong>월드맵</strong><button id="wm-three">3D 월드맵</button><select aria-label="지도 레이어" id="wm-layer"><option>지상</option><option>지하</option></select>
       <button id="wm-minus" aria-label="축소">−</button><button id="wm-reset"></button><button id="wm-plus" aria-label="확대">＋</button>
       <input id="wm-search" placeholder="거점명 또는 ID 검색" aria-label="거점 검색">
       <select id="wm-results" aria-label="표시 거점"></select>
@@ -35,6 +35,19 @@
       <aside class="wm-info"><div class="wm-key">${Object.entries(symbols).filter(([k])=>dev||k!=='예약').map(([k,v])=>`<span><b data-kind="${k}">${v}</b> ${k}</span>`).join('')}</div>
       <div id="wm-detail"></div><div id="rg-feedback" role="status"></div></aside></div>`;
     const el=id=>root.querySelector('#wm-'+id);
+    el('three').onclick=()=>{
+      root.innerHTML='<div class="rg-line wm-tools"><button id="wm-flat">← 2D 월드맵</button><button id="wm-full">전체 화면</button></div>';
+      const frame=document.createElement('iframe');
+      frame.title='3D 월드맵';
+      frame.worldData={sync:()=>send('sync',{}),move:args=>send('mapPosition',args),rows:rows.filter(r=>r.type==='hub'||r.type==='region'),
+        developer:dev,reservations:dev?model.reservations||[]:[]};
+      frame.src='assets/world3d/index.html';
+      frame.style.cssText='display:block;width:100%;height:max(460px,calc(100dvh - 240px));border:0;border-radius:10px';
+      root.append(frame);
+      el('flat').onclick=()=>render(root,model,path,send);
+      el('full').onclick=()=>frame.requestFullscreen();
+      el('full').hidden=!document.fullscreenEnabled;
+    };
     const view=el('view'), plane=el('plane'), pins=el('pins'), results=el('results');
     let visible, drag, draft, active;
     function zoom(next,x=view.clientWidth/2,y=view.clientHeight/2) {

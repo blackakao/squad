@@ -158,7 +158,7 @@ def get_api_file_path(path):
         return None
 
     file_stem = API_FILE_ALIASES.get(api_name, api_name)
-    if file_stem.lower() in ("regions", "region-progress", "user-start"):
+    if file_stem.lower() in ("world-navigation", "world-grid", "regions", "region-progress", "user-start"):
         return None
     return DATA_DIR / f"{file_stem}.json"
 
@@ -400,6 +400,14 @@ class BattleHandler(SimpleHTTPRequestHandler):
         self.handle_api_write()
 
     def do_POST(self):
+        if self.path == "/api/world-navigation":
+            from navigation import execute
+            try:
+                command = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                self.send_json(execute(REGIONS, command))
+            except Exception as error:
+                self.send_json_error(400, str(error) or "지도 요청 오류")
+            return
         if self.path == "/api/region":
             try:
                 command = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))

@@ -360,6 +360,10 @@ class RegionStore:
                 require(not s["travel"] and all(j["claimed"] for j in s["jobs"]), "이동·활동 정산 후 편집하세요.")
                 key = cmd.get("id")
                 if cmd["op"] == "delete":
+                    navigation = self.read("world-navigation", {})
+                    require(key not in navigation.get("ports", []) and
+                            not any(key in (e["a"], e["b"]) for e in navigation.get("routes", [])),
+                            "3D 지도에서 연결 경로와 항구 지정을 먼저 해제하세요.")
                     require(not any(key in (r["district"], r["region"]) for r in reservations),
                             "예약 거점이 연결되어 있습니다.")
                 require(key or cmd["op"] == "save")

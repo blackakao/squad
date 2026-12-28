@@ -1,5 +1,5 @@
 {
-  "version": 39,
+  "version": 40,
   "rows": [
     {
       "type": "gather",
@@ -8601,2618 +8601,3139 @@
       "layer": "탐험",
       "x": 0.745043,
       "y": 0.710964
-    }
-  ],
-  "reservations": [
+    },
     {
+      "type": "hub",
       "id": "PRAGA-002",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.227094,
-      "y": 0.241284
+      "y": 0.241284,
+      "name": "크론하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-003",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.278827,
-      "y": 0.242304
+      "y": 0.242304,
+      "name": "카이저호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-004",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.22866,
-      "y": 0.29043
+      "y": 0.29043,
+      "name": "알트본프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-005",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.252357,
-      "y": 0.243278
+      "y": 0.243278,
+      "name": "노이본프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-006",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.279614,
-      "y": 0.289343
+      "y": 0.289343,
+      "name": "레지덴츠",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-007",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.243243,
-      "y": 0.273132
+      "y": 0.273132,
+      "name": "골트브뤼케",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-008",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.264236,
-      "y": 0.264114
+      "y": 0.264114,
+      "name": "아들러호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-009",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.227937,
-      "y": 0.266356
+      "y": 0.266356,
+      "name": "쾨니히스펠트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-010",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.239513,
-      "y": 0.247964
+      "y": 0.247964,
+      "name": "린덴하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-011",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.276841,
-      "y": 0.264511
+      "y": 0.264511,
+      "name": "실버토어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-012",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.264604,
-      "y": 0.240847
+      "y": 0.240847,
+      "name": "슈타트발트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-013",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.251013,
-      "y": 0.288001
+      "y": 0.288001,
+      "name": "로젠탈",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-014",
       "district": "PRAGA-D01",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.269949,
-      "y": 0.281322
+      "y": 0.281322,
+      "name": "부르크하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-015",
       "district": "PRAGA-D02",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.162334,
-      "y": 0.235073
+      "y": 0.235073,
+      "name": "프리덴스토어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-016",
       "district": "PRAGA-D02",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.129136,
-      "y": 0.265441
+      "y": 0.265441,
+      "name": "크로이츠브뤼케",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-017",
       "district": "PRAGA-D02",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.13568,
-      "y": 0.210987
+      "y": 0.210987,
+      "name": "하일리겐베크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-018",
       "district": "PRAGA-D02",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.152508,
-      "y": 0.272553
+      "y": 0.272553,
+      "name": "그렌츠하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-019",
       "district": "PRAGA-D02",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.154566,
-      "y": 0.199882
+      "y": 0.199882,
+      "name": "펠젠토어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-020",
       "district": "PRAGA-D02",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.143184,
-      "y": 0.24451
+      "y": 0.24451,
+      "name": "브뤼켄바흐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-021",
       "district": "PRAGA-D02",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.130347,
-      "y": 0.237312
+      "y": 0.237312,
+      "name": "분데스호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-022",
       "district": "PRAGA-D02",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.150178,
-      "y": 0.223779
+      "y": 0.223779,
+      "name": "호엔베르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-023",
       "district": "PRAGA-D03",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.188191,
-      "y": 0.273629
+      "y": 0.273629,
+      "name": "아이젠탈",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-024",
       "district": "PRAGA-D03",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.187889,
-      "y": 0.206308
+      "y": 0.206308,
+      "name": "쿠퍼베르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-025",
       "district": "PRAGA-D03",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.170496,
-      "y": 0.274674
+      "y": 0.274674,
+      "name": "슈타인펠스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-026",
       "district": "PRAGA-D03",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.179689,
-      "y": 0.242027
+      "y": 0.242027,
+      "name": "베르크하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-027",
       "district": "PRAGA-D03",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.169587,
-      "y": 0.208737
+      "y": 0.208737,
+      "name": "에르츠도르프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-028",
       "district": "PRAGA-D03",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.162857,
-      "y": 0.259056
+      "y": 0.259056,
+      "name": "탄넨베르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-029",
       "district": "PRAGA-D03",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.187453,
-      "y": 0.228459
+      "y": 0.228459,
+      "name": "알펜호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-030",
       "district": "PRAGA-D04",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.174405,
-      "y": 0.162228
+      "y": 0.162228,
+      "name": "티프탈",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-031",
       "district": "PRAGA-D04",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.146573,
-      "y": 0.164079
+      "y": 0.164079,
+      "name": "슐루흐트하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-032",
       "district": "PRAGA-D04",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.160677,
-      "y": 0.170916
+      "y": 0.170916,
+      "name": "펠젠브뤼케",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-033",
       "district": "PRAGA-D04",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.177449,
-      "y": 0.187778
+      "y": 0.187778,
+      "name": "라우슈바흐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-034",
       "district": "PRAGA-D04",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.139112,
-      "y": 0.18636
+      "y": 0.18636,
+      "name": "슈타인토어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-035",
       "district": "PRAGA-D04",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.166486,
-      "y": 0.189061
+      "y": 0.189061,
+      "name": "클람도르프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-036",
       "district": "PRAGA-D04",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.151771,
-      "y": 0.180314
+      "y": 0.180314,
+      "name": "아벤트펠스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-037",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.215716,
-      "y": 0.199303
+      "y": 0.199303,
+      "name": "알트크로네",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-038",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.206109,
-      "y": 0.249292
+      "y": 0.249292,
+      "name": "뤼넨부르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-039",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.201999,
-      "y": 0.21787
+      "y": 0.21787,
+      "name": "쾨니히스그라프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-040",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.214849,
-      "y": 0.27345
+      "y": 0.27345,
+      "name": "알트마르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-041",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.213721,
-      "y": 0.226973
+      "y": 0.226973,
+      "name": "오덴부르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-042",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.191695,
-      "y": 0.250242
+      "y": 0.250242,
+      "name": "에르벤하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-043",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.201026,
-      "y": 0.268495
+      "y": 0.268495,
+      "name": "트뤼머펠트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-044",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.218063,
-      "y": 0.252206
+      "y": 0.252206,
+      "name": "크로넨슈타인",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-045",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.201412,
-      "y": 0.197001
+      "y": 0.197001,
+      "name": "게덴크탈",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-046",
       "district": "PRAGA-D05",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.221612,
-      "y": 0.212755
+      "y": 0.212755,
+      "name": "알트라이히",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-047",
       "district": "PRAGA-D06",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.371088,
-      "y": 0.267735
+      "y": 0.267735,
+      "name": "카이저그루프트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-048",
       "district": "PRAGA-D06",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.327613,
-      "y": 0.210934
+      "y": 0.210934,
+      "name": "크로넨루에",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-049",
       "district": "PRAGA-D06",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.382966,
-      "y": 0.205753
+      "y": 0.205753,
+      "name": "골트잘",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-050",
       "district": "PRAGA-D06",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.312945,
-      "y": 0.267895
+      "y": 0.267895,
+      "name": "에렌하인",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-051",
       "district": "PRAGA-D06",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.353863,
-      "y": 0.226136
+      "y": 0.226136,
+      "name": "슈테른호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-052",
       "district": "PRAGA-D06",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.337579,
-      "y": 0.260947
+      "y": 0.260947,
+      "name": "샤츠부르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-053",
       "district": "PRAGA-D06",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.382122,
-      "y": 0.241171
+      "y": 0.241171,
+      "name": "프리덴스하인",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-054",
       "district": "PRAGA-D06",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.313134,
-      "y": 0.234536
+      "y": 0.234536,
+      "name": "로트바스티온",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-055",
       "district": "PRAGA-D06",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.365336,
-      "y": 0.204054
+      "y": 0.204054,
+      "name": "휘겔하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-056",
       "district": "PRAGA-D07",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.354776,
-      "y": 0.259996
+      "y": 0.259996,
+      "name": "노르트바흐트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-057",
       "district": "PRAGA-D07",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.339449,
-      "y": 0.229328
+      "y": 0.229328,
+      "name": "잔트토어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-058",
       "district": "PRAGA-D07",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.347662,
-      "y": 0.242919
+      "y": 0.242919,
+      "name": "하이데펠트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-059",
       "district": "PRAGA-D07",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.358607,
-      "y": 0.243351
+      "y": 0.243351,
+      "name": "빈트휘겔",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-060",
       "district": "PRAGA-D07",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.334408,
-      "y": 0.243246
+      "y": 0.243246,
+      "name": "플라흐베르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-061",
       "district": "PRAGA-D07",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.346807,
-      "y": 0.262541
+      "y": 0.262541,
+      "name": "모르겐하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-062",
       "district": "PRAGA-D07",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.340843,
-      "y": 0.243657
+      "y": 0.243657,
+      "name": "코른하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-063",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.285198,
-      "y": 0.164184
+      "y": 0.164184,
+      "name": "바이첸펠트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-064",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.248957,
-      "y": 0.16725
+      "y": 0.16725,
+      "name": "로겐도르프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-065",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.269643,
-      "y": 0.188372
+      "y": 0.188372,
+      "name": "게르스텐호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-066",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.22511,
-      "y": 0.163117
+      "y": 0.163117,
+      "name": "뮐렌바흐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-067",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.202225,
-      "y": 0.162252
+      "y": 0.162252,
+      "name": "에른테탈",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-068",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.234625,
-      "y": 0.189814
+      "y": 0.189814,
+      "name": "아커하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-069",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.262288,
-      "y": 0.162509
+      "y": 0.162509,
+      "name": "브로트부르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-070",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.287559,
-      "y": 0.18967
+      "y": 0.18967,
+      "name": "비젠호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-071",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.257534,
-      "y": 0.187734
+      "y": 0.187734,
+      "name": "아펠가르텐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-072",
       "district": "PRAGA-D08",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.213644,
-      "y": 0.172138
+      "y": 0.172138,
+      "name": "우어발트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-073",
       "district": "PRAGA-D09",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.400914,
-      "y": 0.162615
+      "y": 0.162615,
+      "name": "아이헨하인",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-074",
       "district": "PRAGA-D09",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.373973,
-      "y": 0.16271
+      "y": 0.16271,
+      "name": "부헨탈",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-075",
       "district": "PRAGA-D09",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.400698,
-      "y": 0.199618
+      "y": 0.199618,
+      "name": "탄넨하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-076",
       "district": "PRAGA-D09",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.360141,
-      "y": 0.173546
+      "y": 0.173546,
+      "name": "모스그룬트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-077",
       "district": "PRAGA-D09",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.387193,
-      "y": 0.177059
+      "y": 0.177059,
+      "name": "빌트바흐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-078",
       "district": "PRAGA-D09",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.374685,
-      "y": 0.186818
+      "y": 0.186818,
+      "name": "히르슈호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-079",
       "district": "PRAGA-D09",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.397146,
-      "y": 0.179967
+      "y": 0.179967,
+      "name": "그륀발트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-080",
       "district": "PRAGA-D09",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.39142,
-      "y": 0.194774
+      "y": 0.194774,
+      "name": "블라우바스티온",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-081",
       "district": "PRAGA-D10",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.427269,
-      "y": 0.223144
+      "y": 0.223144,
+      "name": "블라우바흐트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-082",
       "district": "PRAGA-D10",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.421714,
-      "y": 0.182403
+      "y": 0.182403,
+      "name": "아르칸하인",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-083",
       "district": "PRAGA-D10",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.410822,
-      "y": 0.223007
+      "y": 0.223007,
+      "name": "차우버투름",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-084",
       "district": "PRAGA-D10",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.419933,
-      "y": 0.205322
+      "y": 0.205322,
+      "name": "룬넨호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-085",
       "district": "PRAGA-D10",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.409666,
-      "y": 0.18181
+      "y": 0.18181,
+      "name": "슈테른크바엘레",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-086",
       "district": "PRAGA-D10",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.429521,
-      "y": 0.196727
+      "y": 0.196727,
+      "name": "몬트하인",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-087",
       "district": "PRAGA-D10",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.410322,
-      "y": 0.201725
+      "y": 0.201725,
+      "name": "마기어토어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-088",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.416608,
-      "y": 0.296415
+      "y": 0.296415,
+      "name": "네벨잘",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-089",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.390642,
-      "y": 0.294517
+      "y": 0.294517,
+      "name": "오스트코른",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-090",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.405487,
-      "y": 0.26179
+      "y": 0.26179,
+      "name": "바펜라거",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-091",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.422962,
-      "y": 0.263959
+      "y": 0.263959,
+      "name": "프로비안트호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-092",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.390292,
-      "y": 0.266038
+      "y": 0.266038,
+      "name": "슈탈데포",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-093",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.397623,
-      "y": 0.23694
+      "y": 0.23694,
+      "name": "로스하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-094",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.404466,
-      "y": 0.289831
+      "y": 0.289831,
+      "name": "하퍼펠트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-095",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.418711,
-      "y": 0.241353
+      "y": 0.241353,
+      "name": "그륀아우",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-096",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.414814,
-      "y": 0.274089
+      "y": 0.274089,
+      "name": "슈미데호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-097",
       "district": "PRAGA-D11",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.407532,
-      "y": 0.243206
+      "y": 0.243206,
+      "name": "라스트부르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-098",
       "district": "PRAGA-D12",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.44511,
-      "y": 0.298299
+      "y": 0.298299,
+      "name": "코른슈파이허",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-099",
       "district": "PRAGA-D12",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.442628,
-      "y": 0.263682
+      "y": 0.263682,
+      "name": "오스트토어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-100",
       "district": "PRAGA-D12",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.4305,
-      "y": 0.311204
+      "y": 0.311204,
+      "name": "호엔파스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-101",
       "district": "PRAGA-D12",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.433227,
-      "y": 0.283666
+      "y": 0.283666,
+      "name": "펠스바흐트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-102",
       "district": "PRAGA-D12",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.445088,
-      "y": 0.280435
+      "y": 0.280435,
+      "name": "베르크슈타이크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-103",
       "district": "PRAGA-D12",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.426128,
-      "y": 0.295481
+      "y": 0.295481,
+      "name": "그렌츠펠스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-104",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.365736,
-      "y": 0.346153
+      "y": 0.346153,
+      "name": "슈타인바흐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-105",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.406027,
-      "y": 0.350914
+      "y": 0.350914,
+      "name": "한델스하펜",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-106",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.385913,
-      "y": 0.349319
+      "y": 0.349319,
+      "name": "슈탈하펜",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-107",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.372079,
-      "y": 0.308584
+      "y": 0.308584,
+      "name": "포르슝스하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-108",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.397369,
-      "y": 0.323863
+      "y": 0.323863,
+      "name": "글라스베르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-109",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.384349,
-      "y": 0.319247
+      "y": 0.319247,
+      "name": "쿠퍼하펜",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-110",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.41271,
-      "y": 0.319717
+      "y": 0.319717,
+      "name": "마시넨호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-111",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.372325,
-      "y": 0.330338
+      "y": 0.330338,
+      "name": "골트마르크트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-112",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.406529,
-      "y": 0.332842
+      "y": 0.332842,
+      "name": "플루스하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-113",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.403713,
-      "y": 0.308699
+      "y": 0.308699,
+      "name": "리히트베르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-114",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.396222,
-      "y": 0.352069
+      "y": 0.352069,
+      "name": "졸넨아우",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-115",
       "district": "PRAGA-D13",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.376934,
-      "y": 0.349874
+      "y": 0.349874,
+      "name": "겔프바스티온",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-116",
       "district": "PRAGA-D14",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.179849,
-      "y": 0.304521
+      "y": 0.304521,
+      "name": "슈바르츠바스티온",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-117",
       "district": "PRAGA-D14",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.206315,
-      "y": 0.302554
+      "y": 0.302554,
+      "name": "마우어토어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-118",
       "district": "PRAGA-D14",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.192665,
-      "y": 0.298524
+      "y": 0.298524,
+      "name": "쉴트마르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-119",
       "district": "PRAGA-D14",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.169112,
-      "y": 0.302956
+      "y": 0.302956,
+      "name": "크리크스호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-120",
       "district": "PRAGA-D14",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.178781,
-      "y": 0.284787
+      "y": 0.284787,
+      "name": "둔켈바흐트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-121",
       "district": "PRAGA-D14",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.206364,
-      "y": 0.285092
+      "y": 0.285092,
+      "name": "아이젠마우어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-122",
       "district": "PRAGA-D14",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.196788,
-      "y": 0.283888
+      "y": 0.283888,
+      "name": "베어브뤼케",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-123",
       "district": "PRAGA-D14",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.186258,
-      "y": 0.289625
+      "y": 0.289625,
+      "name": "슈바르츠펠트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-124",
       "district": "PRAGA-D15",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.32376,
-      "y": 0.338636
+      "y": 0.338636,
+      "name": "바이스바스티온",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-125",
       "district": "PRAGA-D15",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.291836,
-      "y": 0.340171
+      "y": 0.340171,
+      "name": "쥐트바흐트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-126",
       "district": "PRAGA-D15",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.340702,
-      "y": 0.308031
+      "y": 0.308031,
+      "name": "마우어하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-127",
       "district": "PRAGA-D15",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.304068,
-      "y": 0.304704
+      "y": 0.304704,
+      "name": "팔켄부르크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-128",
       "district": "PRAGA-D15",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.321734,
-      "y": 0.304345
+      "y": 0.304345,
+      "name": "그렌츠쉴트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-129",
       "district": "PRAGA-D15",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.27858,
-      "y": 0.320982
+      "y": 0.320982,
+      "name": "베어하인",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "PRAGA-130",
       "district": "PRAGA-D15",
       "region": "PRAGA",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.340416,
-      "y": 0.3399
+      "y": 0.3399,
+      "name": "바이스토어",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-002",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.87813,
-      "y": 0.372292
+      "y": 0.372292,
+      "name": "틀라텔롤코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-003",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.857895,
-      "y": 0.205151
+      "y": 0.205151,
+      "name": "테스코코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-004",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.945725,
-      "y": 0.365654
+      "y": 0.365654,
+      "name": "촐룰란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-005",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.898386,
-      "y": 0.289686
+      "y": 0.289686,
+      "name": "틀라코판",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-006",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.910281,
-      "y": 0.205049
+      "y": 0.205049,
+      "name": "아스카포찰코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-007",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.85629,
-      "y": 0.279091
+      "y": 0.279091,
+      "name": "코요아칸",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-008",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.914021,
-      "y": 0.36914
+      "y": 0.36914,
+      "name": "이츠타팔라판",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-009",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.887002,
-      "y": 0.2376
+      "y": 0.2376,
+      "name": "쿨우아칸",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-010",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.937033,
-      "y": 0.310723
+      "y": 0.310723,
+      "name": "소치밀코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-011",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.857218,
-      "y": 0.344276
+      "y": 0.344276,
+      "name": "미스키크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-012",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.94653,
-      "y": 0.203934
+      "y": 0.203934,
+      "name": "테페야칵",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-013",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.895371,
-      "y": 0.337516
+      "y": 0.337516,
+      "name": "미키스틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-014",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.916521,
-      "y": 0.247859
+      "y": 0.247859,
+      "name": "틀랄리코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-015",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.873696,
-      "y": 0.305213
+      "y": 0.305213,
+      "name": "테틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-016",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.915881,
-      "y": 0.326422
+      "y": 0.326422,
+      "name": "이츠틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-017",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.918613,
-      "y": 0.288844
+      "y": 0.288844,
+      "name": "네스틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-018",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.95437,
-      "y": 0.331669
+      "y": 0.331669,
+      "name": "테페틱팍",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-019",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.858773,
-      "y": 0.241564
+      "y": 0.241564,
+      "name": "쿠아우틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-020",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.876744,
-      "y": 0.338169
+      "y": 0.338169,
+      "name": "치치메칸",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-021",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.954149,
-      "y": 0.292215
+      "y": 0.292215,
+      "name": "아틀라코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-022",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.933607,
-      "y": 0.228166
+      "y": 0.228166,
+      "name": "토날란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-023",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.885635,
-      "y": 0.203017
+      "y": 0.203017,
+      "name": "아틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-024",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.884377,
-      "y": 0.269381
+      "y": 0.269381,
+      "name": "우에이아틀",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-025",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.855899,
-      "y": 0.311477
+      "y": 0.311477,
+      "name": "아칼란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-026",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.897085,
-      "y": 0.379383
+      "y": 0.379383,
+      "name": "아칼코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-027",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.929654,
-      "y": 0.343712
+      "y": 0.343712,
+      "name": "치말아틀",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-028",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.95059,
-      "y": 0.232429
+      "y": 0.232429,
+      "name": "아틀라카",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-029",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.872446,
-      "y": 0.221179
+      "y": 0.221179,
+      "name": "아요틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-030",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.930122,
-      "y": 0.37973
+      "y": 0.37973,
+      "name": "아틀라판",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-031",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.871822,
-      "y": 0.253229
+      "y": 0.253229,
+      "name": "테나미틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-032",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.860362,
-      "y": 0.371236
+      "y": 0.371236,
+      "name": "아카틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-033",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.887461,
-      "y": 0.313067
+      "y": 0.313067,
+      "name": "테페코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-034",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.925419,
-      "y": 0.206247
+      "y": 0.206247,
+      "name": "틀라페치코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-035",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.898062,
-      "y": 0.259209
+      "y": 0.259209,
+      "name": "테스칼코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-036",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.901213,
-      "y": 0.230055
+      "y": 0.230055,
+      "name": "오스토틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-037",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.931552,
-      "y": 0.286358
+      "y": 0.286358,
+      "name": "테페우아칸",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-038",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.924736,
-      "y": 0.266759
+      "y": 0.266759,
+      "name": "아틀라우코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-039",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.904854,
-      "y": 0.314108
+      "y": 0.314108,
+      "name": "테페틀라판",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-040",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.904206,
-      "y": 0.353149
+      "y": 0.353149,
+      "name": "쿠아우테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-041",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.908082,
-      "y": 0.272484
+      "y": 0.272484,
+      "name": "이츠코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-042",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.866284,
-      "y": 0.323575
+      "y": 0.323575,
+      "name": "테나요칸",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-043",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.916965,
-      "y": 0.22297
+      "y": 0.22297,
+      "name": "쿠아우틀라",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-044",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.955165,
-      "y": 0.255075
+      "y": 0.255075,
+      "name": "오코틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-045",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.869758,
-      "y": 0.280793
+      "y": 0.280793,
+      "name": "아우에우에틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-046",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.868681,
-      "y": 0.354967
+      "y": 0.354967,
+      "name": "소치틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-047",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.889643,
-      "y": 0.358592
+      "y": 0.358592,
+      "name": "쿠아우아칸",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-048",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.942512,
-      "y": 0.341034
+      "y": 0.341034,
+      "name": "마사틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-049",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.932087,
-      "y": 0.248864
+      "y": 0.248864,
+      "name": "토치틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-050",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.897827,
-      "y": 0.208962
+      "y": 0.208962,
+      "name": "오셀로틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-051",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.954688,
-      "y": 0.375856
+      "y": 0.375856,
+      "name": "야우틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-052",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.942329,
-      "y": 0.293683
+      "y": 0.293683,
+      "name": "칠란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-053",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.886506,
-      "y": 0.291381
+      "y": 0.291381,
+      "name": "테페틀란코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-054",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.924027,
-      "y": 0.360348
+      "y": 0.360348,
+      "name": "이츠테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-055",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.947146,
-      "y": 0.277154
+      "y": 0.277154,
+      "name": "테포스틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-056",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.875315,
-      "y": 0.203892
+      "y": 0.203892,
+      "name": "테오테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-057",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.922618,
-      "y": 0.307374
+      "y": 0.307374,
+      "name": "시우테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-058",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.91553,
-      "y": 0.349122
+      "y": 0.349122,
+      "name": "테스카테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-059",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.954889,
-      "y": 0.353397
+      "y": 0.353397,
+      "name": "포포카틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-060",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.949824,
-      "y": 0.313444
+      "y": 0.313444,
+      "name": "이스탁테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-061",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.862136,
-      "y": 0.261205
+      "y": 0.261205,
+      "name": "쿠에틀라테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-062",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.863329,
-      "y": 0.296725
+      "y": 0.296725,
+      "name": "치말테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-063",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.912419,
-      "y": 0.30462
+      "y": 0.30462,
+      "name": "코아테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-064",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.906836,
-      "y": 0.331425
+      "y": 0.331425,
+      "name": "테페오스토크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-065",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.934603,
-      "y": 0.35897
+      "y": 0.35897,
+      "name": "아틀라노크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-066",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.928635,
-      "y": 0.321621
+      "y": 0.321621,
+      "name": "아칼테페크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-067",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.862213,
-      "y": 0.22314
+      "y": 0.22314,
+      "name": "아요츠코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-068",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.906319,
-      "y": 0.245921
+      "y": 0.245921,
+      "name": "이츠아틀",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-069",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.886948,
-      "y": 0.378547
+      "y": 0.378547,
+      "name": "코아틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-070",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.936932,
-      "y": 0.203908
+      "y": 0.203908,
+      "name": "미치아칸",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-071",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.924073,
-      "y": 0.238142
+      "y": 0.238142,
+      "name": "아틀라말코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-072",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.941585,
-      "y": 0.237803
+      "y": 0.237803,
+      "name": "네파틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-073",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.88154,
-      "y": 0.219491
+      "y": 0.219491,
+      "name": "틀라토카판",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-074",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.878016,
-      "y": 0.237146
+      "y": 0.237146,
+      "name": "테오칼코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-075",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.867841,
-      "y": 0.237015
+      "y": 0.237015,
+      "name": "치말판",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-076",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.886835,
-      "y": 0.331783
+      "y": 0.331783,
+      "name": "야오칼코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-077",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.877942,
-      "y": 0.322088
+      "y": 0.322088,
+      "name": "틀라치알코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-078",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.936781,
-      "y": 0.270714
+      "y": 0.270714,
+      "name": "테나미코",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-079",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.936835,
-      "y": 0.328352
+      "y": 0.328352,
+      "name": "칼피스칸",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "TEO-080",
       "district": "TEO-D02",
       "region": "TEO",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.939209,
-      "y": 0.378259
+      "y": 0.378259,
+      "name": "테오틀란",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-002",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.537791,
-      "y": 0.260166
+      "y": 0.260166,
+      "name": "미텔파스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-003",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.46755,
-      "y": 0.218746
+      "y": 0.218746,
+      "name": "호흐마르크트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-004",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.556598,
-      "y": 0.213578
+      "y": 0.213578,
+      "name": "라스트하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-005",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.514762,
-      "y": 0.230468
+      "y": 0.230468,
+      "name": "펠젠호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-006",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.472794,
-      "y": 0.299428
+      "y": 0.299428,
+      "name": "베르게르베르게",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-007",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.513585,
-      "y": 0.278713
+      "y": 0.278713,
+      "name": "슈타인촐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-008",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.562608,
-      "y": 0.281564
+      "y": 0.281564,
+      "name": "크로넨베크",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-009",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.464824,
-      "y": 0.260584
+      "y": 0.260584,
+      "name": "바이스티거호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-010",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.533374,
-      "y": 0.299519
+      "y": 0.299519,
+      "name": "바이스펠스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-011",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.489295,
-      "y": 0.219974
+      "y": 0.219974,
+      "name": "바이스크바엘레",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-012",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.533334,
-      "y": 0.215806
+      "y": 0.215806,
+      "name": "티거파스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-013",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.493592,
-      "y": 0.301151
+      "y": 0.301151,
+      "name": "슈네브뤼케",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-014",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.568724,
-      "y": 0.25047
+      "y": 0.25047,
+      "name": "베스트촐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-015",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.549868,
-      "y": 0.243117
+      "y": 0.243117,
+      "name": "펠스라스트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-016",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.547726,
-      "y": 0.291193
+      "y": 0.291193,
+      "name": "블라우드라헨호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-017",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.479273,
-      "y": 0.240933
+      "y": 0.240933,
+      "name": "드라헨크바엘레",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-018",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.483101,
-      "y": 0.318711
+      "y": 0.318711,
+      "name": "블라우탈",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-019",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.522362,
-      "y": 0.255715
+      "y": 0.255715,
+      "name": "오스트파스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-020",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.501882,
-      "y": 0.245122
+      "y": 0.245122,
+      "name": "빈트펠스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-021",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.509262,
-      "y": 0.303282
+      "y": 0.303282,
+      "name": "드라헨브뤼케",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-022",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.498889,
-      "y": 0.277958
+      "y": 0.277958,
+      "name": "오스트라스트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-023",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.571559,
-      "y": 0.303028
+      "y": 0.303028,
+      "name": "슈바르츠쉴트호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-024",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.477115,
-      "y": 0.276098
+      "y": 0.276098,
+      "name": "노르트파스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-025",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.502267,
-      "y": 0.212953
+      "y": 0.212953,
+      "name": "둔켈펠스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-026",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.46014,
-      "y": 0.314356
+      "y": 0.314356,
+      "name": "프로스트하임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-027",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.460186,
-      "y": 0.287724
+      "y": 0.287724,
+      "name": "슈바르츠크바엘레",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-028",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.570542,
-      "y": 0.219137
+      "y": 0.219137,
+      "name": "노르트촐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-029",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.520401,
-      "y": 0.310163
+      "y": 0.310163,
+      "name": "로트포겔호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-030",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.526779,
-      "y": 0.279888
+      "y": 0.279888,
+      "name": "로트펠스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-031",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.550302,
-      "y": 0.267576
+      "y": 0.267576,
+      "name": "몬트크바엘레",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-032",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.556505,
-      "y": 0.306612
+      "y": 0.306612,
+      "name": "쥐트파스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-033",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.534062,
-      "y": 0.240367
+      "y": 0.240367,
+      "name": "포겔라스트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-034",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.5363,
-      "y": 0.317837
+      "y": 0.317837,
+      "name": "몬트브뤼케",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-035",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.543602,
-      "y": 0.223731
+      "y": 0.223731,
+      "name": "골트드라헨호프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-036",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.460006,
-      "y": 0.236991
+      "y": 0.236991,
+      "name": "힘멜스제",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-037",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.56181,
-      "y": 0.233429
+      "y": 0.233429,
+      "name": "골트크바엘레",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-038",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.525284,
-      "y": 0.229609
+      "y": 0.229609,
+      "name": "크로넨파스",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-039",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.486572,
-      "y": 0.28594
+      "y": 0.28594,
+      "name": "호흐라스트",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "MOUNT-040",
       "district": "MOUNT-D01",
       "region": "MOUNT",
       "kind": "거점(세부 유형 미확정)",
       "layer": "지상",
-      "status": "reserved",
       "x": 0.497575,
-      "y": 0.318592
+      "y": 0.318592,
+      "name": "골트촐",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-001",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.339033,
-      "y": 0.061521
+      "y": 0.061521,
+      "name": "니플헤임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-002",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.333292,
-      "y": 0.071918
+      "y": 0.071918,
+      "name": "헬헤임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-003",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.317385,
-      "y": 0.079933
+      "y": 0.079933,
+      "name": "요툰헤임",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-004",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.294956,
-      "y": 0.08373
+      "y": 0.08373,
+      "name": "스바르탈프",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-005",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.271143,
-      "y": 0.082439
+      "y": 0.082439,
+      "name": "흐베르겔미르",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-006",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.251401,
-      "y": 0.076356
+      "y": 0.076356,
+      "name": "엘리바가르",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-007",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.240254,
-      "y": 0.066875
+      "y": 0.066875,
+      "name": "나스트론드",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-008",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.240254,
-      "y": 0.056167
+      "y": 0.056167,
+      "name": "그니파헬리르",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-009",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.251401,
-      "y": 0.046686
+      "y": 0.046686,
+      "name": "걀라르브루",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-010",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.271143,
-      "y": 0.040604
+      "y": 0.040604,
+      "name": "미르크비드",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-011",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.294956,
-      "y": 0.039313
+      "y": 0.039313,
+      "name": "니드회그",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-012",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.317385,
-      "y": 0.04311
+      "y": 0.04311,
+      "name": "스키르니르",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-013",
       "district": "SEAL-D01",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.333292,
-      "y": 0.051125
+      "y": 0.051125,
+      "name": "비드리르",
+      "description": ""
     },
     {
+      "type": "hub",
       "id": "SEAL-015",
       "district": "SEAL-D02",
       "region": "SEAL",
       "kind": "탐험거점",
       "layer": "탐험",
-      "status": "reserved",
       "x": 0.30414,
-      "y": 0.063954
+      "y": 0.063954,
+      "name": "그니파룬",
+      "description": ""
     }
-  ]
+  ],
+  "reservations": []
 }

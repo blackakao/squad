@@ -563,7 +563,7 @@ const RegionPage = (() => {
       if (pending) return;
       await run(async()=>{
         await request(op,args);
-        if (op!=='mapPosition' && page==='worldmap') {
+        if (!['mapPosition','sync'].includes(op) && page==='worldmap') {
           commandTeam=null;
           page='hub';
         }

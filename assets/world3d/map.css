@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;font:14px system-ui,sans-serif;color:#153349;background:#124968}
+main,canvas,#labels{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,aside,nav,footer,#status{position:absolute;border-radius:10px;box-shadow:0 4px 20px #10293933;background:#fffdf4f5}
+header{top:12px;left:12px;right:12px;padding:9px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+strong{font-size:17px;margin-right:8px}
+select,button,input[type=search]{border:1px solid #c3cfd2;border-radius:6px;font:inherit;padding:6px;background:white;color:inherit;min-width:0;max-width:100%}
+select,button,label{cursor:pointer}button:hover{background:#ffe6ad}input[type=search]{width:130px}
+#places{max-width:190px}#country{max-width:170px}
+#labels{pointer-events:none}
+#labels button{pointer-events:auto;position:absolute;transform:translate(-50%,-100%);white-space:nowrap;color:white;font-weight:650;font-size:12px;background:#122e40c9;border:1px solid #fff4;padding:2px 6px}
+#labels button.active,#labels button:hover{background:#ffe199;color:#342b18}
+#labels .region,#labels .feature{position:absolute;transform:translate(-50%,-50%);font-weight:750;color:#fff5cf;white-space:nowrap;text-shadow:0 1px 3px #14242c,0 0 5px #14242c,0 1px 1px #14242c}
+#labels .feature{font-size:12px;color:#ecfaff}
+#status{bottom:12px;left:12px;padding:7px 11px;max-width:80%}
+aside{bottom:53px;left:12px;width:min(310px,78vw);padding:15px}
+aside h2{margin:4px 0}aside p{margin:6px 0;max-height:100px;overflow:auto}
+output{font-size:12px;color:#705021}#close{float:right;border:none;font-size:20px;padding:0 5px}
+nav{bottom:12px;right:12px;display:grid;padding:5px;gap:4px}
+nav button{width:42px;height:38px;font-weight:700}
+footer{bottom:12px;right:76px;padding:7px 12px;font-size:12px}
+@media(max-width:850px){footer{display:none}header{gap:4px;top:5px;left:5px;right:5px;padding:6px}header>*{font-size:12px}#country,#places{max-width:130px}#status{font-size:11px}}
+#routeBox{position:absolute;right:12px;bottom:12px;width:min(318px,90vw);max-height:65%;overflow:auto;padding:12px;background:#fffdf5f5;border-radius:10px;font-size:12px;box-shadow:0 5px 22px #10293940}
+#routeBox label{display:grid;grid-template-columns:105px 1fr;align-items:center;margin:5px 0}
+#routeBox input,#routeBox select{width:100%;min-width:0;padding:4px;border:1px solid #bdcdd4;border-radius:5px}
+#routeBox input[type=checkbox]{width:auto;justify-self:start}
+#routeBox button{margin:3px 4px 3px 0}
+#routeBox div{font-weight:bold;overflow-wrap:anywhere;color:#8a4315;margin-top:6px}

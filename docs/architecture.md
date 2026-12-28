@@ -1,5 +1,7 @@
 # 아키텍처
 
+[3D 월드맵](world3d.md): js/worldmap.js에서 읽기 전용 거점 목록을 assets/world3d/index.html에 전달합니다. Blender 생성기와 Three.js 렌더러는 GLB와 좌표 JSON을 통해 연결되며 지역 저장 API를 변경하지 않습니다.
+
 [로컬 모드](users.md): `js/users.js`가 세션 및 화면별 조회 범위를 정하고 `server.py`가 테스트 세션을 검사합니다. `user_store.py`는 소유분과 정의를 결합하고 `region_store.apply_action`에 유저 상태를 전달합니다.
 
 지역: `js/regions.js` → `POST /api/region` → `region_store.py`(정의 검증·진행 명령·저장). 사냥은 기존 전투 세션과 틱을 사용합니다. [상세](regions.md)
