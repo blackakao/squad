@@ -1,6 +1,7 @@
 """Map-unit graph. No player state or renderer dependency."""
 import heapq, json, math, uuid
 from collections import defaultdict, Counter
+from functools import lru_cache
 from pathlib import Path
 
 ROOT=Path(__file__).parent
@@ -31,19 +32,24 @@ def cells(a,b):
     for l,r in zip(cuts,cuts[1:]):
         yield tuple(int(x+(y-x)*(l+r)/2) for x,y in zip(a,b)),r-l
 
+WIDTH,HEIGHT=load(ASSETS/"terrain.json")["frame"]
+
 def valid_point(p):
-    return len(p)==2 and all(0<=x<n for x,n in zip(p,(1000,528)))
+    return len(p)==2 and all(0<=x<n for x,n in zip(p,(WIDTH,HEIGHT)))
+
+@lru_cache(maxsize=1)
+def _terrain_layers(path,mtime):
+    grid=load(path)
+    return tuple(bytes.fromhex(row) for row in grid["slope"]),tuple(grid["terrain"]),tuple(grid["land"])
 
 class Graph:
     def __init__(self,content,data):
         self.data=data
-        grid=load(ROOT/"data/world-grid.json")
+        path=ROOT/"data/world-grid.json"
         self.district={r["id"]:r["name"] for r in content["rows"] if r["type"]=="district"}
-        self.slope=[bytes.fromhex(row) for row in grid["slope"]]
-        self.grid=grid["terrain"]
-        self.land=grid["land"]
+        self.slope,self.grid,self.land=_terrain_layers(path,path.stat().st_mtime_ns)
         self.hubs={r["id"]:r for r in content["rows"] if r["type"]=="hub"}
-        self.xy={i:(r["x"]*1000,r["y"]*528) for i,r in self.hubs.items() if all(isinstance(r.get(k),(int,float)) for k in ("x","y"))}
+        self.xy={i:(round(r["x"]*WIDTH,9),round(r["y"]*HEIGHT,9)) for i,r in self.hubs.items() if all(isinstance(r.get(k),(int,float)) for k in ("x","y"))}
         self.cache={p["id"]:p for p in load(ASSETS/"settlements.json")["points"]}
         self.walls=[(a,b) for line in data["walls"] for a,b in zip(line,line[1:])]
         self.edges=defaultdict(list)
@@ -214,7 +220,7 @@ def execute(store,cmd):
                 check(v and set(v)<=candidates.keys(),"후보를 다시 확인하세요")
                 for i in v:
                     x,y=candidates[i]["point"]
-                    graph.hubs[i].update(x=x/1000,y=y/528)
+                    graph.hubs[i].update(x=x/WIDTH,y=y/HEIGHT)
                 content["version"]+=1
 
             elif op=="batch":

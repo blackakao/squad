@@ -1,5 +1,38 @@
 # 3D 월드맵 제작·검증 보고서 · 2026-12-29
 
+## 소국 수원·북방 사막 · 현재 절차
+
+[좌표·면적·비교 이미지](../exports/world3d/sources-review.md). 지형 확대에서 신성교단·북방한계령 이북·중립지대·릴마리온·슈련을 선택한다. Blender로 [생성기](../tools/build_world3d.py)를 실행한 후 루트에서 `python -m tools.bake_navigation`, `python -m tools.render_ocean`, `python -m tools.render_sources`, `python -m tools.audit_sources`, `python -m tools.check_navigation`, `python -m tools.audit_navigation` 순서로 실행한다. 전후 검증에는 [직전 백업](../exports/world3d/pre-sources.zip)이 필요하다. 아래 수계 보정 단계의 전후 검증과 이미지 생성은 당시 자료용이며 현재 결과와 구분한다.
+
+## 수계 보정 · 확장 이후 이력
+
+[비교 이미지·측정·이동망](../exports/world3d/water-review.md). Blender 생성 후 루트에서 `python -m tools.bake_navigation`, `python -m tools.render_ocean`(비교 옵션 없이 현재 2D 갱신), `python -m tools.render_water`, `python -m tools.audit_water`, `python -m tools.audit_navigation`, `python -m tools.check_navigation` 순서다. 수변 삼각형만 공유 중점으로 세분화해 좁은 지류도 지표에 새긴다. 비교에는 pre-water.zip이 필요하다. 아래 대양 확장 단계의 audit_ocean은 보정 전 높이·경사까지 동일해야 하는 과거 검증이며 현재 검증에는 사용하지 않는다.
+
+## 대양 확장 · 현재 좌표계
+
+[실측·변경 파일·비교 이미지](../exports/world3d/ocean-review.md). Blender에서 기존 생성기 실행 후 루트에서 `python -m tools.bake_navigation`, `python -m tools.render_ocean --compare`, `python -m tools.audit_ocean`, `python -m tools.audit_navigation` 순서로 갱신·검증한다. 비교에는 확장 직전 백업, Python NumPy·Pillow와 맑은 고딕이 필요하다. 3D 지형 확대 메뉴에서 군도·중립지대·봉인의 섬도 선택 가능하다.
+
+이하 이전 보고서와 자연지형 후보는 확장 전 원본 좌표 기록이다. 후보를 적용할 때는 소속 육지의 offsets를 한 번 더한다. 이전 동부·자연지형 전용 렌더러 대신 현재 전체 지도 렌더러를 사용한다.
+
+## 3개 대륙 자연지형 · 2026-12-29
+
+[전후 이미지·지형 좌표·이동망·웹 측정](../exports/world3d/nature-review.md) · [검토 후보](../exports/world3d/nature-candidates.json)
+
+- 상단 **지형 확대**에서 남부대륙, 누레아 대륙, 누레아 왕국, 테오카틀 왕국, 신목을 선택한다. 지형만 체크하면 거점과 이름표가 숨겨진다. 전체 보기로 초기화한다.
+- [생성기](../tools/build_world3d.py)는 기존 해안의 삼각형 배치를 그대로 두고 [지형 계산](../tools/world_nature.py)과 [수목·지물](../tools/world_details.py)을 적용한다. 수위와 바닥 높이의 차이로 삼각형을 잘라 수면을 만들고, 수면 경계의 새 급경사를 완화한다. 신목은 월드 내부 독립 오브젝트이자 [별도 모델](../assets/world3d/sacred-tree.glb)이다.
+- 현재 재생성 순서: 아래 Blender 명령 → `python tools/bake_navigation.py` → `python tools/render_nature.py` → `python -m tools.audit_navigation`. 이미지 생성은 기존 PNG의 대상 육지와 연안만 합성하며 Pillow·NumPy·맑은 고딕이 필요하다. 쥬신·슈련도 변경했다면 2D 합성 직전에 `python tools/render_east.py`도 실행한다.
+- 역사 비교 전용: `python tools/render_nature.py --compare`는 이번 백업의 PNG를 기준으로 합성하고 전후 이미지를 갱신하므로 이후의 별도 이미지 편집본에는 실행하지 않는다. `python -m tools.audit_nature`는 동일 백업과 비교해 후보를 재작성한다. `python -m tools.check_navigation`은 이번 3개 대륙 작업 직후 스냅샷용이다. 이전 절의 수치는 작업 당시 기준이다.
+
+## 쥬신·슈련 지형 개편 (2026-12-29)
+
+[전후 비교](../exports/world3d/east-comparison.png) · [70개 좌표와 접안점, 여섯 해협, 경로별 판정](../exports/world3d/east-review.md)
+
+- 쥬신은 북쪽 육지 연결을 남기고 서해 만과 남쪽 소도서 네 곳, 탐라를 분리했다. 북부 산지에서 동부 주능선과 남서쪽 보조 능선으로 이어지며 서부 농지와 한성 주변을 열었다. 골트강–압록강은 유지하고 대동수·한수·금수·낙수를 추가했다. 산림은 구릉·산지에 두고 거점 주변의 나무를 줄였다.
+- 슈련은 모토라의 화산·암석, 바하리의 해안 평지, 카부라의 건조 초원·농지와 중앙 우모자의 평지를 구분했다. 외곽 세 섬에 화산이 있으며 모든 섬은 육지 ID가 다르다. 동래–탐라, 우모자–모토라, 린다라–펨바, 린다라–키사라를 위해 항구 7곳을 지정했다. 항로는 검토 상태다.
+- 재생성: 아래 Blender 명령 → `python tools/bake_navigation.py` → `python tools/render_east.py` → `python -m tools.audit_navigation`. 마지막 이미지 단계는 Windows 맑은 고딕·Pillow·NumPy를 사용하며 기존 2D 그림의 동부만 GLB 수직 투영으로 합성한다. 원본 그림을 먼저 백업한다. 거점 표식은 2D·3D 공통 지역 좌표를 사용한다.
+- 생성기의 seedCoasts와 과거 지형 난수 소비는 대상 밖 메시·나무를 보존하기 위한 기준이다. 실제 해안은 coasts, 산지는 jusRidges·shuCones로 조정한다. 격자 재생성은 이동망을 덮어쓰지 않는다. 검토 경로는 별도 저장된 데이터이며 지형을 다시 변경하면 재검증한다.
+- 현재 육지 22개, 하천 16개. 이전 단계의 수치와 항구 미지정 설명은 각 작업 당시 기준이다. `python -m tools.check_navigation`은 이번 개편 스냅샷을 검사한다.
+
 ## 2.5차 · 이동망 정비 (2026-12-29)
 
 [작업 전후·국가별 분리망·미해결 ID 및 조치·좌표 비교·항구 후보](../exports/world3d/navigation-review.md) · [현재 이동망 감사](../exports/world3d/navigation.md)
@@ -17,7 +50,7 @@
 [국가별 연결망·고립 ID·검토 좌표·탐색 결과](../exports/world3d/navigation.md). 기존 서버는 재시작합니다. 개발자 화면에서 월드맵 → 3D 월드맵 → 일반 보기 목록으로 모드를 바꿉니다. 독립 뷰어와 플레이어는 편집기를 로드하지 않습니다.
 
 - 거점 편집: 거점 선택 후 지도 클릭으로 지정에 체크하고 지면을 클릭하거나 좌표 목록을 수정해 저장합니다. 지역 API의 mapPosition을 사용하며 저장 후 지역 화면을 다시 그립니다. 좌표 원본이 달라지면 기존 3D 캐시 대신 브라우저에서 지면을 다시 투영합니다. 지도 편집 중 검토 대상만 필터에는 이동 격자 판정도 포함됩니다.
-- 지형 편집: 15종 공통 규칙을 저장하거나 선택 칸 하나에 유형을 적용합니다. 허용 수단은 쉼표 구분, 공백이면 제한 없음. 조건은 문자열 키 하나이며 테스트 시 충족한 키들을 쉼표로 나열합니다. 위험도는 0~100 메타데이터이며 이벤트는 없습니다.
+- 지형 편집: 20종 공통 규칙을 저장하거나 선택 칸 하나에 유형을 적용합니다. 허용 수단은 쉼표 구분, 공백이면 제한 없음. 조건은 문자열 키 하나이며 테스트 시 충족한 키들을 쉼표로 나열합니다. 위험도는 0~100 메타데이터이며 이벤트는 없습니다.
 - 도로·항로: 출발과 도착을 목록 또는 표식 순서로 지정합니다. 지도 클릭으로 지정은 중간점 추가로 전환합니다. 좌표 목록은 [[x,y],...]로 직접 수정합니다. 저장 후 거리와 차단 사유를 확인합니다. 검토 중을 해제하고 저장하면 확정합니다. 항로는 거점 편집에서 양쪽 항구를 지정해야 하며 접안 칸 외에는 바다만 허용합니다. 자동 생성은 육로만 지원합니다.
 - 국경: 원본 국경선을 초기 성벽으로 복사했습니다. 성벽을 열어도 지정 관문의 국경 통로 유형만 횡단합니다. 경로와 국경선은 편집용 선으로 지표에 밀착한 도로 모델이 아닙니다.
 - 이동 경로 테스트: 다익스트라 최단 시간 기준. 검토 포함 여부를 확인하세요. 기본 속도는 알파용 초당 1 지도 단위, 각 구간 시간은 평면 거리 ÷ 지형 배율 ÷ 경로 배율입니다. 국경 통로는 성벽 교차마다 1단위 통과 시간을 별도로 더합니다. 지하통로는 별도 지하 지형이 없어 도로 규칙을 사용합니다. 실제 이동·정산은 하지 않습니다.

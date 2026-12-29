@@ -2819,8 +2819,8 @@ body:has(#equipmentPage:not(.hidden)) > :is(h2,.nav) { flex:none; }
 .wm-tools select, .wm-tools input { min-width: 0; }
 .wm-filter label { display: inline-block; margin: 4px 10px; }
 .wm-layout { display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:12px; align-items:start; }
-#wm-view { overflow:auto; overscroll-behavior:contain; aspect-ratio:1727/911; background:#082639; border-radius:8px; }
-#wm-plane { position:relative; aspect-ratio:1727/911; cursor:grab; touch-action:none; user-select:none; container-type:inline-size; }
+#wm-view { overflow:auto; overscroll-behavior:contain; aspect-ratio:1700/898; background:#082639; border-radius:8px; }
+#wm-plane { position:relative; aspect-ratio:1700/898; cursor:grab; touch-action:none; user-select:none; container-type:inline-size; }
 #wm-plane:active { cursor:grabbing; }
 #wm-plane img { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .wm-under img { filter:grayscale(1) brightness(.38) sepia(.4); }

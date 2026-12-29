@@ -3,7 +3,7 @@ from collections import defaultdict
 from math import dist, hypot
 from heapq import heappop, heappush
 from uuid import uuid4
-from navigation import cells, crosses, valid_point
+from navigation import WIDTH, HEIGHT, cells, crosses, valid_point
 
 def tile(p):
     return tuple(map(int,p))
@@ -13,8 +13,8 @@ def center(p):
 
 def nearby(p,r):
     x,y=tile(p)
-    return sorted(((i,j) for i in range(max(0,x-r),min(1000,x+r+1))
-                   for j in range(max(0,y-r),min(528,y+r+1))),key=lambda t:dist(center(t),p))
+    return sorted(((i,j) for i in range(max(0,x-r),min(WIDTH,x+r+1))
+                   for j in range(max(0,y-r),min(HEIGHT,y+r+1))),key=lambda t:dist(center(t),p))
 
 def proposals(g):
     result={}
@@ -136,7 +136,12 @@ class Planner:
         if not sea and (not self.zone(src) or self.zone(src)!=self.zone(dst)):return None
         land=g.land[src[1]][src[0]]
         rules=g.data["rules"]
-        scale=.65/max(r["speed"] for r in rules.values())
+        # Octile distance is exact in unobstructed 8-way water. Land keeps the
+        # discounted bound so a cheaper road can still win over a straight path.
+        scale=1/rules["~"]["speed"] if sea else .65/max(r["speed"] for r in rules.values())
+        def estimate(t):
+            dx,dy=abs(t[0]-dst[0]),abs(t[1]-dst[1])
+            return scale*(max(dx,dy)+.4142135623730951*min(dx,dy))
         def cost(t):
             x,y=t
             if not valid_point(t) or t in self.blocked:return 0
@@ -170,7 +175,7 @@ class Planner:
                 new=v+w*hypot(dx,dy)
                 if new<best.get(n,float("inf")):
                     best[n]=new;prev[n]=t
-                    heappush(queue,(new+scale*dist(n,dst),new,n))
+                    heappush(queue,(new+estimate(n),new,n))
         return None
 
     def connect(self,sea=False):

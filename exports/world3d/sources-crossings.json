@@ -1,0 +1,50 @@
+[
+  {
+    "route": "a09ba406f8474b80b9afd207f8d4f231",
+    "a": "NAV-023",
+    "b": "NAV-025",
+    "kind": "도하",
+    "point": [
+      625.5,
+      453.5
+    ],
+    "length": 1.0,
+    "review": true
+  },
+  {
+    "route": "43ec2afdd8da40fda07394fa470d904c",
+    "a": "NAV-023",
+    "b": "NAV-024",
+    "kind": "교량",
+    "point": [
+      627.5,
+      456.5
+    ],
+    "length": 0.83,
+    "review": true
+  },
+  {
+    "route": "577a08c8f1f941a5a2b9372e8866a1c0",
+    "a": "HOLY-004",
+    "b": "HOLY-002",
+    "kind": "교량",
+    "point": [
+      416.5,
+      234.5
+    ],
+    "length": 1.0,
+    "review": true
+  },
+  {
+    "route": "189a518444fe430b94c670789cea5167",
+    "a": "HOLY-007",
+    "b": "HOLY-004",
+    "kind": "교량",
+    "point": [
+      416.5,
+      234.5
+    ],
+    "length": 1.0,
+    "review": true
+  }
+]

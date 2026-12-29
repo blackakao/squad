@@ -1,0 +1,1746 @@
+{
+  "previous": [
+    {
+      "route": "2d7a6bfd8dbd470a80793883a43e4714",
+      "a": "FOREST-004",
+      "b": "FOREST-015",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1225.5,
+        589.5
+      ],
+      "length": 4.0,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "c4058a692ffc4e88a7fcaddf0754a44a",
+      "a": "TEO-001",
+      "b": "TEO-072",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1331.5,
+        295.5
+      ],
+      "length": 6.03,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "34ef4c1d7c9f4b2bb43822825ac71c50",
+      "a": "TEO-007",
+      "b": "TEO-061",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1245.5,
+        311.5
+      ],
+      "length": 0.93,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "34ef4c1d7c9f4b2bb43822825ac71c50",
+      "a": "TEO-007",
+      "b": "TEO-061",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1247.5,
+        307.5
+      ],
+      "length": 5.88,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "cdd1eaae567f48a9883a868b0466717f",
+      "a": "TEO-024",
+      "b": "TEO-053",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1274.5,
+        313.5
+      ],
+      "length": 4.07,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "2d0922de986b4b23945ed0bcd9fdea2f",
+      "a": "TEO-035",
+      "b": "TEO-041",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1294.5,
+        306.5
+      ],
+      "length": 4.68,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "19788bbb3fb64cada811a7accb838b2e",
+      "a": "TEO-014",
+      "b": "TEO-038",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1311.5,
+        302.5
+      ],
+      "length": 3.89,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "29806d4264f547d6b72d2a36b6e6571e",
+      "a": "TEO-008",
+      "b": "TEO-040",
+      "river": "T-R2",
+      "kind": "교량",
+      "point": [
+        1296.5,
+        353.5
+      ],
+      "length": 5.28,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "14801a9bd217488eb26ad514c61c0ca5",
+      "a": "TEO-041",
+      "b": "TEO-068",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1296.5,
+        305.5
+      ],
+      "length": 4.03,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "08ca2d02fe374f65aaf016d7b917a2f0",
+      "a": "TEO-014",
+      "b": "TEO-041",
+      "river": "T-R1",
+      "kind": "도하",
+      "point": [
+        1301.5,
+        302.5
+      ],
+      "length": 1.0,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "08ca2d02fe374f65aaf016d7b917a2f0",
+      "a": "TEO-014",
+      "b": "TEO-041",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1298.5,
+        305.5
+      ],
+      "length": 5.96,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "93e08778cff94a559afb6c8649476387",
+      "a": "TEO-001",
+      "b": "TEO-028",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1335.5,
+        294.5
+      ],
+      "length": 8.04,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "15b3045de5244500ab681ebd24cb68fd",
+      "a": "FOREST-012",
+      "b": "FOREST-015",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1223.5,
+        586.5
+      ],
+      "length": 4.52,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "f79fd7a372f24c3792d9d0e274f84bf7",
+      "a": "TEO-005",
+      "b": "TEO-035",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1287.5,
+        308.5
+      ],
+      "length": 4.0,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "5aae226c4b1d44ce9a3a3863da7f635d",
+      "a": "FOREST-006",
+      "b": "FOREST-012",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1220.5,
+        578.5
+      ],
+      "length": 4.03,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "da3c5fad31f447ad95681e3fbed5a84a",
+      "a": "MUT-013",
+      "b": "PPU-034",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        681.5,
+        647.5
+      ],
+      "length": 5.81,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "7a9349ad5a3b431781e7923bbd86615f",
+      "a": "TEO-005",
+      "b": "TEO-024",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1279.5,
+        311.5
+      ],
+      "length": 6.3,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "553b0a69391d498d81dc0ecc9a947bee",
+      "a": "FOREST-003",
+      "b": "FOREST-030",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1182.5,
+        624.5
+      ],
+      "length": 4.01,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "2039e97c2acc4d08b0a95cf220e76ee0",
+      "a": "TEO-008",
+      "b": "TEO-026",
+      "river": "T-R2",
+      "kind": "교량",
+      "point": [
+        1293.5,
+        362.5
+      ],
+      "length": 6.3,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "70a62a4941b045eba7238b1a9503f74e",
+      "a": "FOREST-005",
+      "b": "FOREST-008",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1201.5,
+        605.5
+      ],
+      "length": 5.05,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "7d9b489583414176ba93a4d235869ce8",
+      "a": "FOREST-001",
+      "b": "FOREST-007",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1221.5,
+        625.5
+      ],
+      "length": 4.0,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "a0b81d0d4bbb4f90a5ce8d4b01db846c",
+      "a": "TEO-061",
+      "b": "TEO-062",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1251.5,
+        308.5
+      ],
+      "length": 4.01,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "12c561b1a6284c6f9a68df77ec59cd3a",
+      "a": "FOREST-003",
+      "b": "FOREST-007",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1204.5,
+        625.5
+      ],
+      "length": 5.0,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "34601f8d955f4758bf932e3548847fb7",
+      "a": "FOREST-002",
+      "b": "FOREST-006",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1204.5,
+        586.5
+      ],
+      "length": 5.02,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "9775ac389d274f499abfa45773d091ba",
+      "a": "FOREST-027",
+      "b": "FOREST-029",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1178.5,
+        640.5
+      ],
+      "length": 5.0,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "cceda0102cfa48cb8ca2de96208d578e",
+      "a": "TEO-007",
+      "b": "TEO-019",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1245.5,
+        309.5
+      ],
+      "length": 5.04,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "248437002bee454a9e69ac849750047e",
+      "a": "FOREST-029",
+      "b": "FOREST-030",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1182.5,
+        632.5
+      ],
+      "length": 5.08,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "248437002bee454a9e69ac849750047e",
+      "a": "FOREST-029",
+      "b": "FOREST-030",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1180.5,
+        629.5
+      ],
+      "length": 0.62,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "11b94b66758c4454a247122f4f216d02",
+      "a": "FOREST-014",
+      "b": "FOREST-015",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1225.5,
+        590.5
+      ],
+      "length": 5.0,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "a92c2b05a0ef4067a4ff5f7ec3a68627",
+      "a": "FOREST-007",
+      "b": "FOREST-025",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1219.5,
+        633.5
+      ],
+      "length": 4.49,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "bb87a792bc70402f825380a4be1aa6f8",
+      "a": "MUT-013",
+      "b": "PPU-031",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        680.5,
+        641.5
+      ],
+      "length": 5.02,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "1aee8bfb80ca4a84bc7c6fe0cb97e2fb",
+      "a": "MUT-009",
+      "b": "PPU-034",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        682.5,
+        650.5
+      ],
+      "length": 4.73,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "a6d47b65fb884df5b159b57b27435831",
+      "a": "MUT-008",
+      "b": "PPU-017",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        684.5,
+        624.5
+      ],
+      "length": 5.47,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "8155d53b176b4b9faf572a54dd5de61d",
+      "a": "IMP-030",
+      "b": "PPU-006",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        540.5,
+        590.5
+      ],
+      "length": 5.18,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "082a579292ac41adbc280f93b30d1a84",
+      "a": "FOREST-003",
+      "b": "FOREST-005",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1203.5,
+        615.5
+      ],
+      "length": 6.56,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "67b702c472614471b8211760b61af0b6",
+      "a": "FOREST-001",
+      "b": "FOREST-005",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1222.5,
+        617.5
+      ],
+      "length": 5.63,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "4e9e5bbf0ea744acb05eb6889319f495",
+      "a": "NUR-002",
+      "b": "NUR-003",
+      "river": "K-R1",
+      "kind": "교량",
+      "point": [
+        1327.5,
+        559.5
+      ],
+      "length": 4.0,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "0458521b1ce94e68ac09da0a5846e23f",
+      "a": "FOREST-008",
+      "b": "FOREST-028",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1174.5,
+        608.5
+      ],
+      "length": 5.07,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "23466385fb564134889a38928550e72a",
+      "a": "FOREST-008",
+      "b": "FOREST-030",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1180.5,
+        619.5
+      ],
+      "length": 4.33,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "78e5f649748a44a6b11262a0283f4ddb",
+      "a": "FOREST-006",
+      "b": "FOREST-008",
+      "river": "N-R3",
+      "kind": "도하",
+      "point": [
+        1205.5,
+        593.5
+      ],
+      "length": 1.17,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "78e5f649748a44a6b11262a0283f4ddb",
+      "a": "FOREST-006",
+      "b": "FOREST-008",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1201.5,
+        597.5
+      ],
+      "length": 8.52,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "dd83105727b542e392e6670cb256ce99",
+      "a": "MUT-028",
+      "b": "PPU-030",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        693.5,
+        674.5
+      ],
+      "length": 4.47,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "75c1aa4d6bc14c7f94dd3cf927176e8e",
+      "a": "FOREST-007",
+      "b": "FOREST-029",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1202.5,
+        632.5
+      ],
+      "length": 9.51,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "5e563dc7dbff44939a5887fef0485927",
+      "a": "MUT-008",
+      "b": "PPU-031",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        685.5,
+        628.5
+      ],
+      "length": 0.07,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "5e563dc7dbff44939a5887fef0485927",
+      "a": "MUT-008",
+      "b": "PPU-031",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        681.5,
+        631.5
+      ],
+      "length": 7.13,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "fe64a261de6e441da7c5aad6def327af",
+      "a": "MUT-009",
+      "b": "PPU-030",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        688.5,
+        656.5
+      ],
+      "length": 5.29,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "0bc68b02658a41d9a0c55671b7d799ff",
+      "a": "FOREST-007",
+      "b": "FOREST-023",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1216.5,
+        641.5
+      ],
+      "length": 7.33,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "31493f7877f04d87be2dfd34109f2692",
+      "a": "MUT-008",
+      "b": "PPU-020",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        685.5,
+        621.5
+      ],
+      "length": 6.16,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "01b9e448a407463481c2a98d46967bdd",
+      "a": "IMP-026",
+      "b": "PPU-006",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        541.5,
+        599.5
+      ],
+      "length": 5.34,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "af69fc66044b4b27a330cbdb44e74adc",
+      "a": "MUT-011",
+      "b": "PPU-020",
+      "river": "S-R2",
+      "kind": "도하",
+      "point": [
+        684.5,
+        609.5
+      ],
+      "length": 0.51,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "af69fc66044b4b27a330cbdb44e74adc",
+      "a": "MUT-011",
+      "b": "PPU-020",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        680.5,
+        607.5
+      ],
+      "length": 6.87,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "6df87fa7bea34c6f881e6c8388f812fb",
+      "a": "IMP-026",
+      "b": "PPU-003",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        548.5,
+        612.5
+      ],
+      "length": 4.12,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "fa6f0b3e2ce6455885c0c92bba692c1a",
+      "a": "FOREST-002",
+      "b": "FOREST-028",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1175.5,
+        603.5
+      ],
+      "length": 9.13,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "4939c28e9adf4f3c9326177f3e2c98c3",
+      "a": "FOREST-023",
+      "b": "FOREST-029",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1216.5,
+        653.5
+      ],
+      "length": 5.48,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "4939c28e9adf4f3c9326177f3e2c98c3",
+      "a": "FOREST-023",
+      "b": "FOREST-029",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1199.5,
+        645.5
+      ],
+      "length": 6.58,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "55ec03e3351e432f9eab00a4d3fc243c",
+      "a": "IMP-017",
+      "b": "PPU-026",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        530.5,
+        655.5
+      ],
+      "length": 5.43,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "55ec03e3351e432f9eab00a4d3fc243c",
+      "a": "IMP-017",
+      "b": "PPU-026",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        533.5,
+        653.5
+      ],
+      "length": 1.08,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "e96a10ec62ee4de0be2fa2c1d57c604c",
+      "a": "IMP-026",
+      "b": "PPU-026",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        542.5,
+        632.5
+      ],
+      "length": 5.59,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": false
+    },
+    {
+      "route": "20046ce7967d499e8a975b36fa69ec13",
+      "a": "MUT-011",
+      "b": "PPU-016",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        680.5,
+        596.5
+      ],
+      "length": 6.03,
+      "review": true,
+      "stillWet": true,
+      "sameCrossing": true
+    },
+    {
+      "route": "03d8d261cd944d78a7b674944c070d76",
+      "a": "FOREST-012",
+      "b": "FOREST-010",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1219.5,
+        570.5
+      ],
+      "length": 3.75,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    },
+    {
+      "route": "364b8f49915f46aea7fb457621bdaa6b",
+      "a": "FOREST-019",
+      "b": "FOREST-002",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1177.5,
+        572.5
+      ],
+      "length": 5.41,
+      "review": true,
+      "stillWet": false,
+      "sameCrossing": false
+    }
+  ],
+  "current": [
+    {
+      "route": "fc50f7b3b5424a1b947d7b48bcc57a5f",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1339.5,
+        287.5
+      ],
+      "length": 0.62,
+      "review": true
+    },
+    {
+      "route": "fc50f7b3b5424a1b947d7b48bcc57a5f",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1338.5,
+        288.5
+      ],
+      "length": 0.74,
+      "review": true
+    },
+    {
+      "route": "2d7a6bfd8dbd470a80793883a43e4714",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1232.5,
+        589.5
+      ],
+      "length": 0.28,
+      "review": true
+    },
+    {
+      "route": "a7edf37c905a40d08022b38201aef9df",
+      "river": "T-R2",
+      "kind": "교량",
+      "point": [
+        1338.5,
+        330.5
+      ],
+      "length": 0.55,
+      "review": true
+    },
+    {
+      "route": "c4058a692ffc4e88a7fcaddf0754a44a",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1331.5,
+        296.5
+      ],
+      "length": 2.01,
+      "review": true
+    },
+    {
+      "route": "c4058a692ffc4e88a7fcaddf0754a44a",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1330.5,
+        292.5
+      ],
+      "length": 1.01,
+      "review": true
+    },
+    {
+      "route": "34ef4c1d7c9f4b2bb43822825ac71c50",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1247.5,
+        308.5
+      ],
+      "length": 4.7,
+      "review": true
+    },
+    {
+      "route": "ac899ef15cf84c7083b1cb72b35beabd",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1233.5,
+        589.5
+      ],
+      "length": 1.73,
+      "review": true
+    },
+    {
+      "route": "cdd1eaae567f48a9883a868b0466717f",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1274.5,
+        313.5
+      ],
+      "length": 2.03,
+      "review": true
+    },
+    {
+      "route": "b78fb66097024ccb9c2b6e3158a10f0c",
+      "river": "T-R2",
+      "kind": "교량",
+      "point": [
+        1338.5,
+        330.5
+      ],
+      "length": 0.53,
+      "review": true
+    },
+    {
+      "route": "2d0922de986b4b23945ed0bcd9fdea2f",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1294.5,
+        306.5
+      ],
+      "length": 2.47,
+      "review": true
+    },
+    {
+      "route": "19788bbb3fb64cada811a7accb838b2e",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1311.5,
+        302.5
+      ],
+      "length": 2.25,
+      "review": true
+    },
+    {
+      "route": "29806d4264f547d6b72d2a36b6e6571e",
+      "river": "T-R2",
+      "kind": "교량",
+      "point": [
+        1296.5,
+        353.5
+      ],
+      "length": 3.06,
+      "review": true
+    },
+    {
+      "route": "14801a9bd217488eb26ad514c61c0ca5",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1296.5,
+        305.5
+      ],
+      "length": 2.02,
+      "review": true
+    },
+    {
+      "route": "6bcb809a77cd44b3b740b8f9f5828422",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1232.5,
+        589.5
+      ],
+      "length": 1.02,
+      "review": true
+    },
+    {
+      "route": "6bcb809a77cd44b3b740b8f9f5828422",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1233.5,
+        587.5
+      ],
+      "length": 1.73,
+      "review": true
+    },
+    {
+      "route": "6bcb809a77cd44b3b740b8f9f5828422",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1235.5,
+        585.5
+      ],
+      "length": 2.98,
+      "review": true
+    },
+    {
+      "route": "6bcb809a77cd44b3b740b8f9f5828422",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1236.5,
+        583.5
+      ],
+      "length": 1.03,
+      "review": true
+    },
+    {
+      "route": "08ca2d02fe374f65aaf016d7b917a2f0",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1299.5,
+        305.5
+      ],
+      "length": 2.38,
+      "review": true
+    },
+    {
+      "route": "93e08778cff94a559afb6c8649476387",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1335.5,
+        294.5
+      ],
+      "length": 3.45,
+      "review": true
+    },
+    {
+      "route": "93e08778cff94a559afb6c8649476387",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1338.5,
+        288.5
+      ],
+      "length": 0.27,
+      "review": true
+    },
+    {
+      "route": "93e08778cff94a559afb6c8649476387",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1339.5,
+        287.5
+      ],
+      "length": 0.32,
+      "review": true
+    },
+    {
+      "route": "15b3045de5244500ab681ebd24cb68fd",
+      "river": "N-R4",
+      "kind": "도하",
+      "point": [
+        1225.5,
+        576.5
+      ],
+      "length": 1.03,
+      "review": true
+    },
+    {
+      "route": "f79fd7a372f24c3792d9d0e274f84bf7",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1287.5,
+        308.5
+      ],
+      "length": 2.0,
+      "review": true
+    },
+    {
+      "route": "83351968c9054afe9d91dd604f3b024e",
+      "river": "T-R2",
+      "kind": "교량",
+      "point": [
+        1338.5,
+        330.5
+      ],
+      "length": 0.56,
+      "review": true
+    },
+    {
+      "route": "1404c88d054946188b7fc1bc7f6326b0",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1232.5,
+        589.5
+      ],
+      "length": 0.75,
+      "review": true
+    },
+    {
+      "route": "1404c88d054946188b7fc1bc7f6326b0",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1228.5,
+        578.5
+      ],
+      "length": 0.02,
+      "review": true
+    },
+    {
+      "route": "1404c88d054946188b7fc1bc7f6326b0",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1227.5,
+        577.5
+      ],
+      "length": 1.07,
+      "review": true
+    },
+    {
+      "route": "5aae226c4b1d44ce9a3a3863da7f635d",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1224.5,
+        575.5
+      ],
+      "length": 1.12,
+      "review": true
+    },
+    {
+      "route": "542e8123047e408998c2ee22c4b11ccf",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1339.5,
+        287.5
+      ],
+      "length": 0.6,
+      "review": true
+    },
+    {
+      "route": "da3c5fad31f447ad95681e3fbed5a84a",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        681.5,
+        646.5
+      ],
+      "length": 2.98,
+      "review": true
+    },
+    {
+      "route": "7a9349ad5a3b431781e7923bbd86615f",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1279.5,
+        311.5
+      ],
+      "length": 3.29,
+      "review": true
+    },
+    {
+      "route": "553b0a69391d498d81dc0ecc9a947bee",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1182.5,
+        624.5
+      ],
+      "length": 2.0,
+      "review": true
+    },
+    {
+      "route": "2039e97c2acc4d08b0a95cf220e76ee0",
+      "river": "T-R2",
+      "kind": "교량",
+      "point": [
+        1293.5,
+        362.5
+      ],
+      "length": 4.2,
+      "review": true
+    },
+    {
+      "route": "56936fd9f4cc4a41a998c619fe6389f2",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1212.5,
+        624.5
+      ],
+      "length": 1.0,
+      "review": true
+    },
+    {
+      "route": "70a62a4941b045eba7238b1a9503f74e",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1201.5,
+        605.5
+      ],
+      "length": 2.95,
+      "review": true
+    },
+    {
+      "route": "a0b81d0d4bbb4f90a5ce8d4b01db846c",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1251.5,
+        308.5
+      ],
+      "length": 3.01,
+      "review": true
+    },
+    {
+      "route": "12c561b1a6284c6f9a68df77ec59cd3a",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1201.5,
+        625.5
+      ],
+      "length": 2.0,
+      "review": true
+    },
+    {
+      "route": "12c561b1a6284c6f9a68df77ec59cd3a",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1210.5,
+        625.5
+      ],
+      "length": 3.0,
+      "review": true
+    },
+    {
+      "route": "34601f8d955f4758bf932e3548847fb7",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1211.5,
+        585.5
+      ],
+      "length": 2.01,
+      "review": true
+    },
+    {
+      "route": "9775ac389d274f499abfa45773d091ba",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1178.5,
+        640.5
+      ],
+      "length": 3.0,
+      "review": true
+    },
+    {
+      "route": "cceda0102cfa48cb8ca2de96208d578e",
+      "river": "T-R1",
+      "kind": "교량",
+      "point": [
+        1245.5,
+        309.5
+      ],
+      "length": 3.02,
+      "review": true
+    },
+    {
+      "route": "248437002bee454a9e69ac849750047e",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1181.5,
+        632.5
+      ],
+      "length": 3.39,
+      "review": true
+    },
+    {
+      "route": "11b94b66758c4454a247122f4f216d02",
+      "river": "N-R4",
+      "kind": "교량",
+      "point": [
+        1232.5,
+        590.5
+      ],
+      "length": 2.0,
+      "review": true
+    },
+    {
+      "route": "bb87a792bc70402f825380a4be1aa6f8",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        680.5,
+        641.5
+      ],
+      "length": 2.01,
+      "review": true
+    },
+    {
+      "route": "1aee8bfb80ca4a84bc7c6fe0cb97e2fb",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        682.5,
+        650.5
+      ],
+      "length": 2.17,
+      "review": true
+    },
+    {
+      "route": "a6d47b65fb884df5b159b57b27435831",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        684.5,
+        624.5
+      ],
+      "length": 2.19,
+      "review": true
+    },
+    {
+      "route": "8155d53b176b4b9faf572a54dd5de61d",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        540.5,
+        590.5
+      ],
+      "length": 3.11,
+      "review": true
+    },
+    {
+      "route": "082a579292ac41adbc280f93b30d1a84",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1199.5,
+        619.5
+      ],
+      "length": 1.55,
+      "review": true
+    },
+    {
+      "route": "67b702c472614471b8211760b61af0b6",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1222.5,
+        616.5
+      ],
+      "length": 1.41,
+      "review": true
+    },
+    {
+      "route": "4e9e5bbf0ea744acb05eb6889319f495",
+      "river": "K-R1",
+      "kind": "교량",
+      "point": [
+        1327.5,
+        559.5
+      ],
+      "length": 2.0,
+      "review": true
+    },
+    {
+      "route": "0458521b1ce94e68ac09da0a5846e23f",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1174.5,
+        608.5
+      ],
+      "length": 2.03,
+      "review": true
+    },
+    {
+      "route": "23466385fb564134889a38928550e72a",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1180.5,
+        618.5
+      ],
+      "length": 2.54,
+      "review": true
+    },
+    {
+      "route": "78e5f649748a44a6b11262a0283f4ddb",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1210.5,
+        588.5
+      ],
+      "length": 2.84,
+      "review": true
+    },
+    {
+      "route": "78e5f649748a44a6b11262a0283f4ddb",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1209.5,
+        590.5
+      ],
+      "length": 0.2,
+      "review": true
+    },
+    {
+      "route": "dd83105727b542e392e6670cb256ce99",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        694.5,
+        674.5
+      ],
+      "length": 2.24,
+      "review": true
+    },
+    {
+      "route": "af7b01cf57814c1ab99a730cb162983f",
+      "river": "T-R2",
+      "kind": "교량",
+      "point": [
+        1338.5,
+        330.5
+      ],
+      "length": 1.86,
+      "review": true
+    },
+    {
+      "route": "75c1aa4d6bc14c7f94dd3cf927176e8e",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1211.5,
+        625.5
+      ],
+      "length": 0.11,
+      "review": true
+    },
+    {
+      "route": "75c1aa4d6bc14c7f94dd3cf927176e8e",
+      "river": "N-R5",
+      "kind": "교량",
+      "point": [
+        1207.5,
+        628.5
+      ],
+      "length": 0.9,
+      "review": true
+    },
+    {
+      "route": "75c1aa4d6bc14c7f94dd3cf927176e8e",
+      "river": "N-R5",
+      "kind": "도하",
+      "point": [
+        1206.5,
+        629.5
+      ],
+      "length": 1.19,
+      "review": true
+    },
+    {
+      "route": "75c1aa4d6bc14c7f94dd3cf927176e8e",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1197.5,
+        634.5
+      ],
+      "length": 4.75,
+      "review": true
+    },
+    {
+      "route": "5e563dc7dbff44939a5887fef0485927",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        681.5,
+        631.5
+      ],
+      "length": 3.57,
+      "review": true
+    },
+    {
+      "route": "fe64a261de6e441da7c5aad6def327af",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        687.5,
+        656.5
+      ],
+      "length": 2.85,
+      "review": true
+    },
+    {
+      "route": "31493f7877f04d87be2dfd34109f2692",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        685.5,
+        621.5
+      ],
+      "length": 1.81,
+      "review": true
+    },
+    {
+      "route": "01b9e448a407463481c2a98d46967bdd",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        541.5,
+        599.5
+      ],
+      "length": 2.67,
+      "review": true
+    },
+    {
+      "route": "af69fc66044b4b27a330cbdb44e74adc",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        680.5,
+        606.5
+      ],
+      "length": 3.44,
+      "review": true
+    },
+    {
+      "route": "6df87fa7bea34c6f881e6c8388f812fb",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        548.5,
+        612.5
+      ],
+      "length": 2.06,
+      "review": true
+    },
+    {
+      "route": "fa6f0b3e2ce6455885c0c92bba692c1a",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1176.5,
+        601.5
+      ],
+      "length": 0.44,
+      "review": true
+    },
+    {
+      "route": "fa6f0b3e2ce6455885c0c92bba692c1a",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1174.5,
+        604.5
+      ],
+      "length": 3.91,
+      "review": true
+    },
+    {
+      "route": "4939c28e9adf4f3c9326177f3e2c98c3",
+      "river": "N-R3",
+      "kind": "교량",
+      "point": [
+        1196.5,
+        644.5
+      ],
+      "length": 3.29,
+      "review": true
+    },
+    {
+      "route": "55ec03e3351e432f9eab00a4d3fc243c",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        530.5,
+        654.5
+      ],
+      "length": 3.26,
+      "review": true
+    },
+    {
+      "route": "e96a10ec62ee4de0be2fa2c1d57c604c",
+      "river": "S-R1",
+      "kind": "교량",
+      "point": [
+        542.5,
+        633.5
+      ],
+      "length": 2.74,
+      "review": true
+    },
+    {
+      "route": "20046ce7967d499e8a975b36fa69ec13",
+      "river": "S-R2",
+      "kind": "교량",
+      "point": [
+        680.5,
+        596.5
+      ],
+      "length": 3.02,
+      "review": true
+    },
+    {
+      "route": "03d8d261cd944d78a7b674944c070d76",
+      "river": "N-R4",
+      "kind": "도하",
+      "point": [
+        1223.5,
+        573.5
+      ],
+      "length": 1.17,
+      "review": true
+    },
+    {
+      "route": "364b8f49915f46aea7fb457621bdaa6b",
+      "river": "N-R1",
+      "kind": "교량",
+      "point": [
+        1178.5,
+        573.5
+      ],
+      "length": 1.41,
+      "review": true
+    }
+  ]
+}

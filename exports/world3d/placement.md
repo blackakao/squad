@@ -4,16 +4,10 @@
 
 ## 거점 840개
 
-{'ok': 727, 'steep': 109, 'sea': 2, 'lake': 2}
+{'ok': 738, 'steep': 98, 'sea': 2, 'lake': 2}
 
 |ID|판정|경사|
 |---|---|---:|
-|SHU-001|steep|54.63|
-|SHU-003|steep|66.32|
-|SHU-006|steep|49.02|
-|SHU-007|steep|50.58|
-|SHU-012|steep|53.21|
-|SHU-019|steep|48.71|
 |MOON-017|steep|52.66|
 |MOON-030|steep|69.96|
 |MOON-032|steep|69.61|
@@ -24,29 +18,28 @@
 |MOON-051|steep|48.56|
 |MOON-052|steep|48.72|
 |HOLY-006|steep|53.36|
-|HOLY-008|steep|60.58|
+|HOLY-008|steep|60.57|
 |HOLY-009|steep|62.16|
 |HOLY-014|steep|53.13|
-|HOLY-017|steep|59.29|
+|HOLY-017|steep|57.69|
 |HOLY-019|sea|0|
 |NORTH-006|steep|56.08|
 |NORTH-014|steep|70.35|
 |IMP-001|steep|61.82|
-|IMP-008|steep|58.97|
-|IMP-010|steep|73.44|
-|IMP-011|steep|50.39|
-|IMP-013|steep|59.7|
-|IMP-014|steep|53.23|
+|IMP-008|steep|58.08|
+|IMP-010|steep|72.3|
+|IMP-011|steep|49.31|
+|IMP-013|steep|59.29|
+|IMP-014|steep|53.24|
 |IMP-015|steep|58.56|
-|IMP-016|steep|59.78|
+|IMP-016|steep|49.12|
 |IMP-027|steep|60.16|
 |IRON-005|steep|59.82|
 |IRON-006|steep|55.12|
-|IRON-011|steep|63.92|
+|IRON-011|steep|63.24|
 |IRON-014|steep|49.08|
 |IRON-016|steep|56.72|
 |IRON-024|steep|53.0|
-|FOREST-013|steep|48.49|
 |FOREST-020|sea|0|
 |RYUK-018|steep|54.28|
 |RYUK-035|lake|40.38|
@@ -87,11 +80,7 @@
 |PRAGA-103|steep|48.23|
 |TEO-009|steep|55.45|
 |TEO-036|steep|53.93|
-|TEO-045|steep|59.42|
-|TEO-052|steep|48.22|
-|TEO-055|steep|50.3|
-|TEO-058|steep|59.63|
-|TEO-071|steep|60.6|
+|TEO-071|steep|59.47|
 |MOUNT-002|steep|71.31|
 |MOUNT-003|steep|54.51|
 |MOUNT-004|steep|54.48|

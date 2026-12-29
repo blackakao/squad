@@ -11,21 +11,55 @@ const read=async path=>{
 };
 const descriptions={ok:'지형 위',sea:'바다 · 좌표 검토',steep:'급경사 · 좌표 검토',lake:'호수 · 좌표 검토'};
 const vector=new T.Vector3();
-const view=new T.PerspectiveCamera(42,1,0.5,4000);
+const view=new T.PerspectiveCamera(42,1,0.5,12000);
 const ray=new T.Raycaster();
 const scene=new T.Scene();
 let renderer, controls, forest, pins, selected, focusRing, dirty=false;
-let visible=[], points=[], land=[], labels=[], landmarks=[], cfg;
+let visible=[], points=[], land=[], lakes=[], labels=[], landmarks=[], cfg;
 const underground=()=>$('layer').value==='지하';
 const origin=new T.Vector3();
 const distance=()=>view.position.distanceTo(controls.target);
+function frameTerrain(){
+  const sacred=cfg.features.find(f=>f.type==='SACRED_TREE');
+  const area={
+    main:[416,165,855,345,'Main'],neutral:[64,247,160,120,'Neutral'],
+    holy:[86,78,145,106,'Main'],north:[498,65,264,132,'Main'],
+    seal:[289,33,180,95,'Seal'],lilm:[335,256,163,116,'LilmCentral'],
+    shu:[767,256,170,148,'ShuCentral'],
+    south:[285,389,515,218,'South'],nurea:[784,392,472,230,'Nurea'],
+    kingdom:[941,344,126,135,'NureaEast'],teo:[907,145,192,214,'Tepetlan'],
+    tree:[...sacred.point,90,90,sacred.land]
+  }[$('focusArea').value];
+  pick(null);
+  if(!area)return reset();
+  const [x,y,w,h,land]=area, [dx,dy]=cfg.offsets[land];
+  const d=Math.max(h,w/view.aspect)*.57/Math.tan(T.MathUtils.degToRad(view.fov/2));
+  const tree=$('focusArea').value==='tree';
+  controls.target.set(x+dx-cfg.frame[0]/2,tree?sacred.height*.56:0,y+dy-cfg.frame[1]/2);
+  view.position.copy(controls.target).add(tree?new T.Vector3(d*.24,d*.34,d*.6):new T.Vector3(0,d*.9,d*.48));
+  controls.update();
+  invalidate();
+}
 function reset(){
-  const height=innerWidth<600?1.55:1.22;
-  const d=Math.max(528*height,1060/view.aspect)/2/Math.tan(T.MathUtils.degToRad(view.fov/2));
-  controls.maxDistance=Math.max(1600,d*1.35);
+  $('focusArea').value='';
+  const [w,h]=cfg.frame;
+  const d=Math.max(h*1.12,w*1.08/view.aspect)/2/Math.tan(T.MathUtils.degToRad(view.fov/2));
+  controls.maxDistance=Math.max(w*1.5,d*1.35);
+  view.far=controls.maxDistance+2*w;
+  view.updateProjectionMatrix();
   controls.target.copy(origin);
   view.position.set(0,d*.925,d*.41);
   controls.update();
+  invalidate();
+}
+function clampPan(){
+  const [w,h]=cfg.frame;
+  const target=controls.target;
+  const x=T.MathUtils.clamp(target.x,-w/2,w/2);
+  const z=T.MathUtils.clamp(target.z,-h/2,h/2);
+  view.position.x+=x-target.x;
+  view.position.z+=z-target.z;
+  target.set(x,target.y,z);
   invalidate();
 }
 function resize(){
@@ -40,13 +74,13 @@ function invalidate(){
 function draw(){
   dirty=false;
   const d=distance(), below=underground();
-  forest.visible=!below && d<1050;
+  forest.visible=!below && d<cfg.frame[0]*1.16;
   view.updateMatrixWorld();
   const scale=T.MathUtils.clamp(d/430,.24,1.85);
   const matrix=new T.Matrix4();
   const bounds=[];
   const top=document.querySelector('header').getBoundingClientRect().bottom;
-  const overview=d>480 && !$('country').value && !$('search').value && !$('issues').checked;
+  const overview=!$('focusArea').value && d>480 && !$('country').value && !$('search').value && !$('issues').checked;
   pins.visible=!$('relief').checked;
   for(const item of landmarks){
     const el=item.el;
@@ -151,7 +185,7 @@ function project(row,cache){
     return {pos:new T.Vector3(...cache.position),status:cache.status};
   ray.set(new T.Vector3(x,160,z),new T.Vector3(0,-1,0));
   const hit=ray.intersectObjects(land,false)[0];
-  const lake=Object.values(cfg.lakes).some(([a,b,r,s])=>((row.x*w-a)/r)**2+((row.y*h-b)/s)**2<1);
+  const lake=ray.intersectObjects(lakes,false).length>0 || Object.values(cfg.lakes).some(([a,b,r,s])=>((row.x*w-cfg.offsets.Main[0]-a)/r)**2+((row.y*h-cfg.offsets.Main[1]-b)/s)**2<1);
   const state=!hit?'sea':lake?'lake':hit.face.normal.y<Math.cos(cfg.slopeLimit*Math.PI/180)?'steep':'ok';
   return {pos:new T.Vector3(x,(hit?.point.y||0)-(row.layer==='지하'?cfg.undergroundDepth:0),z),status:state};
 }
@@ -171,6 +205,8 @@ async function init(){
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse(o=>{
     if(o.isMesh&&o.name.startsWith('Land_'))land.push(o);
+    if(o.isMesh && o.name.startsWith('Water_') &&
+       cfg.features.some(f=>f.id===o.name.slice(6) && ['L','Q'].includes(f.rule)))lakes.push(o);
     if(o.name==='Detail_Forest')forest=o;
   });
   if(!forest||!land.length)throw Error('지형 레이어 누락');
@@ -186,6 +222,10 @@ async function init(){
     return {...r,...project(r,cache.get(r.id)),reserved,country:countries.get(r.region),
       title:reserved?'예약 '+r.id:r.name,capital:!reserved&&(/수도|중심도시/.test(r.kind)||r.name==='한성')};
   });
+  function localPoint(x,y,land){
+    const [dx,dy]=cfg.offsets[land];
+    return project({x:(x+dx)/cfg.frame[0],y:(y+dy)/cfg.frame[1]}).pos;
+  }
   function landmark(title,pos,region=false){
     const el=document.createElement('span');
     el.className=region?'region':'feature';
@@ -201,9 +241,15 @@ async function init(){
     landmark(name,center,true);
   }
   for(const [name,[x,y]] of Object.entries({...cfg.summits,...cfg.lakes,'마법사 성역':cfg.sanctuary})){
-    const point=project({x:x/cfg.frame[0],y:y/cfg.frame[1]}).pos;
+    const point=localPoint(x,y,"Main");
     point.y+=4;
     landmark(name,point);
+  }
+  for(const feature of cfg.features.filter(f=>f.landmark)){
+    const [x,y]=feature.point || feature.area || feature.path[Math.floor(feature.path.length/2)];
+    const point=localPoint(x,y,feature.land);
+    point.y+=(feature.height || 0)+3;
+    landmark(feature.name,point);
   }
   const geometry=new T.OctahedronGeometry(1.6);
   geometry.scale(1,1.38,1).translate(0,2.3,0);
@@ -218,7 +264,7 @@ async function init(){
   controls.minDistance=18;
   controls.maxPolarAngle=Math.PI*.46;
   controls.screenSpacePanning=false;
-  controls.addEventListener('change',invalidate);
+  controls.addEventListener('change',clampPan);
   resize();reset();filter();
   addEventListener('resize',resize);
   let down;
@@ -229,17 +275,18 @@ async function init(){
     const hit=ray.intersectObject(pins,false)[0];
     if(editor?.placing()){
       const target=ray.intersectObjects(land,false)[0]?.point || ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
-      if(target)editor.place([+(target.x+500).toFixed(3),+(target.z+264).toFixed(3)]);
+      if(target)editor.place([+(target.x+cfg.frame[0]/2).toFixed(3),+(target.z+cfg.frame[1]/2).toFixed(3)]);
     }else if(hit)pick(visible[hit.instanceId],false);
   });
   for(const key of ['layer','country','reserved','issues'])$(key).onchange=()=>{filter();if(key==='layer')reset();};
   $('search').oninput=filter;
   $('relief').onchange=()=>{pick(null);};
   $('places').onchange=e=>pick(visible.find(p=>p.id===e.target.value));
+  $('focusArea').onchange=frameTerrain;
   $('reset').onclick=()=>{pick(null);reset();};
   $('close').onclick=()=>pick(null);
   if(dev)import('./editor.js').then(module=>{
-    editor=module.start({points,scene,invalidate,filter,move:source.move});
+    editor=module.start({frame:cfg.frame,points,scene,invalidate,filter,move:source.move});
   }).catch(error=>status.textContent=error.message);
   $('north').onclick=()=>{const d=distance();view.position.copy(controls.target).add(new T.Vector3(0,d,.001));controls.update();};
   for(const [id,mult] of [['plus',.7],['minus',1.4]])$(id).onclick=()=>{

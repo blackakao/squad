@@ -1,7 +1,22 @@
 # TODO
 
+- [x] 2026-12-29 [자연지형 40개 설명형 표시명 등록](../assets/world3d/terrain.json)
+
+- [x] 2026-12-29 [소국 수원과 북방 사막](../exports/world3d/sources-review.md)
+- [ ] [추가 횡단 후보 4건·3개 위치](../exports/world3d/sources-crossings.json) 검토
+
+- [x] 2026-12-29 [하천 10개·호수 5개 및 전쟁폐허 수계 보정](../exports/world3d/water-review.md)
+
+- [x] 2026-12-29 [대양 확장·항로 재계산 및 검증](../exports/world3d/ocean-review.md)
+
+- [x] 2026-12-29 [남부·누레아·테오카틀 자연지형과 이동망 검증](../exports/world3d/nature-review.md)
+- [ ] [과거 좌표 후보](../exports/world3d/nature-candidates.json) 및 [보정 후 교량 72곳·도하 3곳](../exports/world3d/water-crossings.json) 검토 및 자연지형 공식 고유명 확정
+
+- [x] 2026-12-29 [쥬신·슈련 지형, 70개 거점과 이동망 검증](../exports/world3d/east-review.md)
+- [ ] 동래–탐라 및 슈련 항로 후보 4개 검토, 탐라 직통 차단 육로 4개 처리 결정
+
 - [x] 2026-12-29 [이동망 2.5차: 보정 후보·A* 연결·일괄 검토·항구 후보](world3d.md)
-- [ ] [보정 후보 128개와 항구 후보 82개](../exports/world3d/navigation-review.md) 검토, 관문 및 지하 출구 지정
+- [ ] [2.5차 당시 보정·항구 후보](../exports/world3d/navigation-review.md) 검토, 관문 및 지하 출구 지정
 
 - [x] [3D 지형·도로·항로·국경 편집과 경로 탐색](world3d.md)
 - [ ] [검토 좌표와 고립 거점](../exports/world3d/navigation.md) 조정, 항구 지정·도로 확정 후 이동 연동

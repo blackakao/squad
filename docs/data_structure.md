@@ -1,5 +1,17 @@
 # 데이터 구조
 
+자연지형 표시명: [terrain.json](../assets/world3d/terrain.json)의 features에서 nameStatus가 descriptive이면 기존 설정을 바탕으로 한 설명형 표시명이며 확정 고유명사가 아니다. 참조는 name이 아닌 id를 사용한다.
+
+[소국 수원·북방 사막](world3d.md): features의 supply는 공급 용도, hub는 연계 거점 ID, suppliedBy는 보급원 ID다. OASIS는 LAKE와 같은 area·level·depth 및 L 판정, GROUNDWATER는 point만 쓰는 지하 자원으로 지표 판정이 없다. crater는 분화구 테두리를 생성한다. northDesert.wallIndex는 borders의 북방 성벽을 가리킨다. 이동 격자 I(북방 사구)·J(북방 암석사막)는 각각 속도 0.82·0.75, 위험도 1·2로 기존 사막 D와 독립적이다. 절벽은 계속 통행 불가다.
+
+[수계 보정](world3d.md): riverScale의 halfWidth는 기준 반폭, classes는 class별 중류 배율 범위, profile은 발원부부터 하구까지의 폭 보간 계수다. RIVER의 width는 중류 반폭이며 class 범위에 맞춰 지정한다. 호수 area는 중심 X,Y와 두 반경이다. [횡단 검토 자료](../exports/world3d/water-crossings.json)의 point는 확장 후 월드 좌표다.
+
+[대양 확장](world3d.md): terrain.json의 sourceFrame(1000×528)은 지형 제작 좌표다. coasts·features·rivers·borders 등의 점에 해당 육지 offsets[land]를 더하면 frame(1700×898)의 좌상단 기준 월드 좌표가 된다. 국경은 borderLands 순서로 매핑한다. regions의 x/y와 settlements의 uv는 이미 이동한 좌표를 frame으로 나눈 값이며 3D X/Z는 월드 좌표에서 frame 절반을 뺀 값이다. 이동망 via·walls와 격자는 이동 후 월드 기준이다.
+
+[자연지형](world3d.md): [terrain.json](../assets/world3d/terrain.json)의 features는 id, 임시 name, land(육지 키), region(세력 ID), type, rule, landmark를 가진다. 위치는 point, area(중심·반경), clusters(타원 목록) 또는 path다. 좌표는 좌상단 기준 1000×528. path의 세 번째 값은 강의 절대 수위 또는 능선의 상대 높이다. width는 중심선에서 경계까지의 거리다. level·height·depth·radius는 해당 지형에만 둔다. 기존 rivers·lakes와 중복 등록하지 않는다.
+
+통행 여부·속도·위험은 rule로 [이동망 규칙](../data/world-navigation.json)을 참조한다. 추가 코드 Q 오염 호수, U 오염 늪지, Y 강터, Z 호수터, A 모래사장. 좌표별 실제 판정은 이동 격자와 편집 타일을 따른다. 신목은 독립 랜드마크이며 거점 ID를 발급하지 않는다.
+
 [2.5차 이동망 필드 및 검증](world3d.md) · [이동 격자·경로 데이터 및 API](world3d.md#데이터-및-재검증): world-grid.json과 world-navigation.json은 지역·유저 진행 데이터와 분리합니다.
 
 [월드맵 3D 파생 데이터](world3d.md): 기존 지역 ID 및 정규화 좌표를 기준으로 지표 높이·레이어·경사·배치 검토 상태를 생성합니다. 운영 좌표의 원본은 regions.json입니다.

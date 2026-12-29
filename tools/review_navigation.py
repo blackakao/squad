@@ -1,7 +1,7 @@
 ﻿"""Compare the original review roads, current graph and a non-persistent correction preview."""
 from copy import deepcopy
 from collections import Counter
-from navigation import ROOT, Graph, load, KINDS
+from navigation import WIDTH, HEIGHT, ROOT, Graph, load, KINDS
 from navigation_planner import Planner, components, ports, proposals, tile
 
 content=load(ROOT/"data/regions.json")
@@ -18,7 +18,7 @@ preview=deepcopy(content)
 for r in preview["rows"]:
     if r["id"] in fixes:
         x,y=fixes[r["id"]]["point"]
-        r.update(x=x/1000,y=y/528)
+        r.update(x=x/WIDTH,y=y/HEIGHT)
 sim=build(preview,deepcopy(data))
 Planner(sim).connect()
 sim=build(preview,sim.data)

@@ -1,6 +1,7 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
+import gzip
 import os
 import shutil
 import re
@@ -341,6 +342,16 @@ class BattleHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path == "/data/world-grid.json" and "gzip" in self.headers.get("Accept-Encoding", "").split(", "):
+            body = gzip.compress((DATA_DIR / "world-grid.json").read_bytes(), compresslevel=1)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.handle_simulation_request(path):
             return
         if path.rstrip("/") == "/api/entities" or path.startswith("/api/entities/"):

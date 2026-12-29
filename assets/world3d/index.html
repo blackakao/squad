@@ -13,6 +13,21 @@
   <div id="labels"></div>
   <header>
     <strong>3D 월드맵</strong>
+    <select id="focusArea" aria-label="지형 확대">
+      <option value="">전체 지형</option>
+      <option value="main">중앙 대륙</option>
+      <option value="holy">신성교단</option>
+      <option value="north">북방한계령 이북</option>
+      <option value="neutral">중립지대</option>
+      <option value="seal">봉인의 섬</option>
+      <option value="lilm">릴마리온</option>
+      <option value="shu">슈련</option>
+      <option value="south">남부대륙</option>
+      <option value="nurea">누레아 대륙</option>
+      <option value="kingdom">누레아 왕국</option>
+      <option value="teo">테오카틀 왕국</option>
+      <option value="tree">숲의 요정 신목</option>
+    </select>
     <select id="layer" aria-label="지도 레이어"><option>지상</option><option>지하</option></select>
     <select id="country" aria-label="국가별 필터"><option value="">모든 국가·세력</option></select>
     <input id="search" type="search" placeholder="거점명 · ID" aria-label="거점 검색">

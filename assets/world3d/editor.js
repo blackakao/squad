@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-export function start({points,scene,invalidate,filter,move}){
+export function start({frame:[width,depth],points,scene,invalidate,filter,move}){
   const hubs=new Map(points.filter(p=>!p.reserved).map(p=>[p.id,p]));
   const name=id=>hubs.get(id)?.title||id;
   const mode=document.createElement('select');
@@ -16,7 +16,7 @@ export function start({points,scene,invalidate,filter,move}){
   let height;
   const layers=new Set(['도로','성벽','항구']);
   const gridReady=fetch('/data/world-grid.json').then(r=>r.json()).then(grid=>{
-    height=grid.height.map(row=>Uint8Array.from(row.match(/../g),v=>parseInt(v,16)));
+    height=grid.height.map(row=>Uint8Array.fromHex ? Uint8Array.fromHex(row) : Uint8Array.from(row.match(/../g),v=>parseInt(v,16)));
   });
   let state,fields={},highlight=[],path=[];
   const message=document.createElement('div');
@@ -48,7 +48,7 @@ export function start({points,scene,invalidate,filter,move}){
     }
     if(!mode.selectedIndex||!state){invalidate();return;}
     const groups=new Map();
-    const heights=new Map([...hubs.values()].map(p=>[[p.x*1000,p.y*528].join(','),p.pos.y]));
+    const heights=new Map([...hubs.values()].map(p=>[[p.x*width,p.y*depth].join(','),p.pos.y]));
     function line(points,color){
       if(!groups.has(color))groups.set(color,[]);
       const values=groups.get(color);
@@ -58,8 +58,8 @@ export function start({points,scene,invalidate,filter,move}){
         for(let j=0;j<=n;j++){
           const x=a+(c-a)*j/n,y=b+(d-b)*j/n;
           const z=heights.get([x,y].join(','))??((height?.[Math.floor(y)]?.[Math.floor(x)]||0)/4);
-          values.push(x-500,z+1,y-264);
-          if(j&&j<n)values.push(x-500,z+1,y-264);
+          values.push(x-width/2,z+1,y-depth/2);
+          if(j&&j<n)values.push(x-width/2,z+1,y-depth/2);
         }
       }
     }
@@ -69,7 +69,7 @@ export function start({points,scene,invalidate,filter,move}){
     }
     function mark(id,color){
       const p=hubs.get(id);if(!p)return;
-      const x=p.x*1000,y=p.y*528;
+      const x=p.x*width,y=p.y*depth;
       line([[x-2,y],[x,y-2],[x+2,y],[x,y+2],[x-2,y]],color);
     }
     if(layers.has('고립'))state.isolated.forEach(id=>mark(id,0xff3344));
@@ -85,13 +85,13 @@ export function start({points,scene,invalidate,filter,move}){
       const color=highlight.includes(route.id)?0xffee00:state.info[route.id].reason?0xee4070:route.review?0xffba68:0x42ffcd;
       const group=state.groups[a.region]?.findIndex(part=>part.includes(a.id));
       const tint=layers.has('연결망')&&!highlight.includes(route.id)?new T.Color().setHSL((group*.31+[...Object.keys(state.groups)].indexOf(a.region)*.137)%1,.88,.63).getHex():color;
-      line([[a.x*1000,a.y*528],...route.via,[b.x*1000,b.y*528]],tint);
+      line([[a.x*width,a.y*depth],...route.via,[b.x*width,b.y*depth]],tint);
     }
     if(fields.coords){
       const draft=coords();
       const a=hubs.get(fields.a?.value),b=hubs.get(fields.b?.value);
-      if(a&&!b&&draft.length)line([[a.x*1000,a.y*528],draft[0]],0xffed57);
-      if(a&&b&&(draft.length||fields.placing.checked||fields.route.value))line([[a.x*1000,a.y*528],...draft,[b.x*1000,b.y*528]],0xffffff);
+      if(a&&!b&&draft.length)line([[a.x*width,a.y*depth],draft[0]],0xffed57);
+      if(a&&b&&(draft.length||fields.placing.checked||fields.route.value))line([[a.x*width,a.y*depth],...draft,[b.x*width,b.y*depth]],0xffffff);
       else line(draft,0xffffff);
       for(const [x,y] of draft)line([[x-1,y],[x+1,y],[x,y-1],[x,y+1]],0xffffff);
     }
@@ -187,9 +187,9 @@ export function start({points,scene,invalidate,filter,move}){
     box.append(toggles);
     if(m===1){
       field('거점','a',options);
-      fields.a.onchange=()=>{const p=hubs.get(fields.a.value);fields.coords.value=JSON.stringify([[p.x*1000,p.y*528]]);draw();};
+      fields.a.onchange=()=>{const p=hubs.get(fields.a.value);fields.coords.value=JSON.stringify([[p.x*width,p.y*depth]]);draw();};
       placement();fields.a.onchange();
-      button('좌표 저장',()=>{const [x,y]=coords()[0];return move({id:fields.a.value,x:x/1000,y:y/528});});
+      button('좌표 저장',()=>{const [x,y]=coords()[0];return move({id:fields.a.value,x:x/width,y:y/depth});});
       const fixes=multiple('좌표 보정 후보','fixes',Object.entries(state.candidates).map(([id,c])=>[id,name(id)+' · '+c.layer+' · '+c.distance+(c.enclosed?' · 고립 주의':'')]));
       const preview=document.createElement('div');
       box.append(preview);
