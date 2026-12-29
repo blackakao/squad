@@ -1,0 +1,167 @@
+[
+  {
+    "id": "orc-den",
+    "name": "오크 소굴",
+    "description": "오크 무리가 점거한 소굴을 단계적으로 공략하는 던전",
+    "waves": [
+      {
+        "id": "orc-1",
+        "description": "",
+        "packs": [
+          {
+            "id": "73466336-bc2e-4db3-8e3f-327569aaa97d",
+            "count": 2
+          }
+        ],
+        "order": 1,
+        "dungeonId": "orc-den"
+      },
+      {
+        "id": "orc-2",
+        "description": "",
+        "packs": [
+          {
+            "id": "73466336-bc2e-4db3-8e3f-327569aaa97d",
+            "count": 2
+          },
+          {
+            "id": "monster-002",
+            "count": 1
+          }
+        ],
+        "order": 2,
+        "dungeonId": "orc-den"
+      },
+      {
+        "id": "orc-3",
+        "description": "",
+        "packs": [
+          {
+            "id": "483d0c15-d438-4bb1-ab2c-714848d13816",
+            "count": 1
+          },
+          {
+            "id": "73466336-bc2e-4db3-8e3f-327569aaa97d",
+            "count": 1
+          }
+        ],
+        "order": 3,
+        "dungeonId": "orc-den"
+      },
+      {
+        "id": "orc-4",
+        "description": "",
+        "packs": [
+          {
+            "id": "monster-002",
+            "count": 2
+          },
+          {
+            "id": "73466336-bc2e-4db3-8e3f-327569aaa97d",
+            "count": 2
+          }
+        ],
+        "order": 4,
+        "dungeonId": "orc-den"
+      },
+      {
+        "id": "orc-5",
+        "description": "",
+        "packs": [
+          {
+            "id": "483d0c15-d438-4bb1-ab2c-714848d13816",
+            "count": 1
+          },
+          {
+            "id": "monster-002",
+            "count": 1
+          }
+        ],
+        "order": 5,
+        "dungeonId": "orc-den"
+      },
+      {
+        "id": "orc-6",
+        "description": "",
+        "packs": [
+          {
+            "id": "7a9bf21e-d4a6-4e5e-94ed-4ed4837e2819",
+            "count": 2
+          }
+        ],
+        "order": 6,
+        "dungeonId": "orc-den"
+      },
+      {
+        "id": "orc-7",
+        "description": "",
+        "packs": [
+          {
+            "id": "73466336-bc2e-4db3-8e3f-327569aaa97d",
+            "count": 2
+          },
+          {
+            "id": "monster-002",
+            "count": 1
+          }
+        ],
+        "order": 7,
+        "dungeonId": "orc-den"
+      },
+      {
+        "id": "orc-8",
+        "description": "",
+        "packs": [
+          {
+            "id": "483d0c15-d438-4bb1-ab2c-714848d13816",
+            "count": 1
+          },
+          {
+            "id": "7a9bf21e-d4a6-4e5e-94ed-4ed4837e2819",
+            "count": 1
+          }
+        ],
+        "order": 8,
+        "dungeonId": "orc-den"
+      },
+      {
+        "id": "orc-9",
+        "description": "",
+        "packs": [
+          {
+            "id": "7a9bf21e-d4a6-4e5e-94ed-4ed4837e2819",
+            "count": 2
+          },
+          {
+            "id": "monster-002",
+            "count": 2
+          }
+        ],
+        "order": 9,
+        "dungeonId": "orc-den"
+      },
+      {
+        "id": "orc-10",
+        "description": "",
+        "packs": [
+          {
+            "id": "4e118021-6497-46af-9990-4bcac281893e",
+            "count": 1
+          },
+          {
+            "id": "483d0c15-d438-4bb1-ab2c-714848d13816",
+            "count": 1
+          }
+        ],
+        "order": 10,
+        "dungeonId": "orc-den"
+      }
+    ],
+    "limit": 3,
+    "active": true,
+    "test": true,
+    "days": 1,
+    "created": 1798554550617,
+    "updated": 1798554550617
+  }
+]

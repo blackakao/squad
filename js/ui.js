@@ -717,6 +717,8 @@ function normalizeCombatJson(items, defaults, nameKey) {
     .map(item => {
       const role = normalizeRole(item.role);
       const normalizedItem = {
+        ...(nameKey==="label" ? {id:item.id,rank:item.rank,test:item.test,level:item.level,
+          customResources:item.customResources,attackSkillId:item.attackSkillId,attackType:item.attackType} : {}),
         [nameKey]: String(item[nameKey] ?? item.label ?? item.name ?? "").trim(),
         ...(item.entityGrade != null ? {entityGrade:Math.max(1,Math.min(10,Math.floor(Number(item.entityGrade) || 2)))} : {}),
         hp: Number(item.hp),

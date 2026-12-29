@@ -2839,3 +2839,14 @@ body:has(#equipmentPage:not(.hidden)) > :is(h2,.nav) { flex:none; }
 .wm-key { display:flex; gap:6px 12px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid #ffffff40; font-size:13px; }
 .wm-info button { background:#f9dfac; color:#192531; border:0; border-radius:5px; padding:6px 10px; }
 @media(max-width:850px) { .wm-layout { grid-template-columns:minmax(0,1fr); } #wm-view { min-height:240px; } }
+
+#dungeonPage input[type=number]{width:75px}
+#dungeonPage button{margin:3px}
+.dg-grid{display:grid;grid-template-columns:145px minmax(260px,1fr);gap:16px}
+.dg-grid aside,#dgCatalog,.dg-party{overflow:auto;max-height:45vh}
+.dg-grid aside button{display:block;width:94%}
+.dg-party,.dg-track{display:flex;flex-wrap:wrap;gap:8px}
+.dg-party label,.dg-track span{display:inline-flex;align-items:center;gap:5px;padding:6px;border:1px solid #8894a6;border-radius:5px}
+.dg-track .done{background:#216448;color:white}
+.dg-track .current{background:#92510b;color:white}
+@media(max-width:550px){.dg-grid{display:block}.dg-grid aside{max-height:120px}}

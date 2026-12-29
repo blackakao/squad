@@ -3,10 +3,10 @@ import heapq, json, math, uuid
 from collections import defaultdict, Counter
 from functools import lru_cache
 from pathlib import Path
+from navigation_catalog import KINDS, FEATURES, BASE, STYLE, defaults, effective, profile, manage, exclude, validate_values
 
 ROOT=Path(__file__).parent
 ASSETS=ROOT/"assets/world3d"
-KINDS=["일반도로","산길","국경 통로","해상항로","지하통로","국가 간선도로","소로","순례길","탐험로"]
 
 def load(path):
     return json.loads(path.read_text("utf8"))
@@ -44,6 +44,7 @@ def _terrain_layers(path,mtime):
 
 class Graph:
     def __init__(self,content,data):
+        defaults(data)
         self.data=data
         path=ROOT/"data/world-grid.json"
         self.district={r["id"]:r["name"] for r in content["rows"] if r["type"]=="district"}
@@ -69,17 +70,32 @@ class Graph:
         r=self.hubs[i]
         if p and p["uv"]==[r["x"],r["y"]] and p["status"]!="ok":return p["status"]
         key=self.cell(int(x),int(y))
+        if any(on_segment((x,y),a,b) for a,b in self.walls):return "성벽 위"
+        if key=="R":return "하천 내부"
         if key=="~" or self.continent(i)==" ":return "sea"
         t=self.data["rules"][key]
         return "" if t["open"] else t["name"]
 
     def evaluate(self,e):
+        e=effective(self.data,e)
+        fee=e["fee"]
+        if e.get("access")=="통행료 필요" and e["condition"].isdecimal() and len(e["condition"])<=9:
+            fee+=int(e["condition"])
         a,b=e["a"],e["b"]
         sea=e["kind"]=="해상항로"
         tunnel=e["kind"]=="지하통로"
         points=[self.xy[a],*e["via"],self.xy[b]]
         distance=sum(map(math.dist,points,points[1:]))
         reason="" if e["open"] else "통행 중지"
+        if not reason and not sea and self.hubs[a]["region"]!=self.hubs[b]["region"] and e["kind"]!="국경 통로":
+            reason="국경 통로 미지정"
+        if tunnel:
+            surface={i for i in (a,b) if self.hubs[i]["layer"]!="지하"}
+            if len(surface)==2:
+                bore=self.data.get("bores",{}).get(e["id"])
+                if not bore or set(bore)!=surface or e["via"] or distance>22 or not e["condition"]:
+                    reason="산악 터널 승인 대상 아님"
+            elif not surface<=set(self.data.get("entrances",[])):reason="지하 출입구 미지정"
         if not sea and not tunnel and not reason and valid_point(points[0]) and valid_point(points[-1]) and self.continent(a)!=self.continent(b):
             reason="다른 육지"
         if sea and not {a,b}<=set(self.data["ports"]):reason="항구 미지정"
@@ -90,6 +106,8 @@ class Graph:
         allowed=set(e["modes"]) if e.get("modes") else None
         time=0
         previous=None
+        crossings=[]
+        in_river=False
         passed=set()
         for index,(p,q) in enumerate(zip(points,points[1:])):
             if reason:break
@@ -122,7 +140,11 @@ class Graph:
                 previous=x,y
                 if not sea and not tunnel and self.land[y][x]!=self.continent(a):
                     reason="육지 이탈";break
+                if tunnel and (self.land[y][x]!=self.continent(a) or self.cell(x,y) in "~LQ"):
+                    reason="지하 수역 통과";break
                 key="O" if tunnel else self.cell(x,y)
+                if key=="R" and not in_river:crossings.append([x+.5,y+.5])
+                in_river=key=="R"
                 rule=self.data["rules"][key]
                 dock=sea and key!="~" and rule["open"] and (
                     (x,y) in [tuple(map(int,self.xy[i])) for i in (a,b)] or
@@ -140,10 +162,19 @@ class Graph:
                     modes=set(rule["modes"])
                     allowed=modes if allowed is None else allowed & modes
                 time+=math.dist(p,q)*fraction/rule["speed"]/e["speed"]
+        if not reason and e["kind"]=="국경 통로" and not passed:reason="관문 미경유"
         if sea and not reason and not any(self.cell(x,y)=="~" for p,q in zip(points,points[1:]) for (x,y),_ in cells(p,q)):
             reason="해상 구간 없음"
+        individual=e.get("id") in self.data.get("bores",{}) or sea and any("후보" in self.data.get("portKinds",{}).get(i,"") for i in (a,b))
+        if not reason and not e["review"] and individual and not e.get("engineeringApproved"):
+            reason="터널·부두 개별 검토 필요"
+        if not reason and not e["review"] and crossings!=e.get("crossings",[]):reason="도하 지점 재검토"
+        if e.get("access") in ("통행료 필요","평판 조건 필요") and not (e["condition"].isdecimal() and 0<len(e["condition"])<=9 and int(e["condition"])>0):reason="양의 정수 조건 필요"
+        if e.get("access")=="통행 불가":reason="통행 불가"
+        if e.get("access","자유 통행") not in ("자유 통행","통행 불가") and not e["condition"]:reason="조건 미지정"
+        if (sea and self.hubs[a]["region"]!=self.hubs[b]["region"] or e["kind"]=="국경 통로") and not e["condition"]:reason="외교 조건 미지정"
         if allowed==set():reason="허용 수단 없음"
-        return dict(distance=round(distance,4),seconds=round(time,4) if not reason else None,
+        return dict(fee=fee,risk=e["risk"],individual=individual,crossings=crossings,distance=round(distance,4),seconds=round(time,4) if not reason else None,
                     reason=reason,conditions=sorted(conditions),modes=None if allowed is None else sorted(allowed))
 
     def build(self):
@@ -157,65 +188,102 @@ class Graph:
             self.edges[e["a"]].append((e["b"],e))
             if e["both"]:self.edges[e["b"]].append((e["a"],e))
 
-    def generate(self):
-        links={frozenset((e["a"],e["b"])) for e in self.data["routes"]}
-        segments=[]
-        for e in self.data["routes"]:
-            if e["a"] in self.xy and e["b"] in self.xy:
-                line=[self.xy[e["a"]],*e["via"],self.xy[e["b"]]]
-                segments.extend(zip(line,line[1:]))
-        candidates=set()
-        good=[i for i in self.xy if i not in self.data.get("intentional",[]) and not self.issue(i) and self.hubs[i]["layer"]!="지하"]
-        for a in good:
-            for dist,b in heapq.nsmallest(8,((math.dist(self.xy[a],self.xy[b]),b) for b in good if b!=a)):
-                if 0<dist<=45:candidates.add((dist,*sorted((a,b))))
-        count=0
-        for dist,a,b in sorted(candidates):
-            if frozenset((a,b)) in links:continue
-            p,q=self.xy[a],self.xy[b]
-            e=dict(id=uuid.uuid4().hex,a=a,b=b,via=[],kind=KINDS[0],speed=1,risk=0,condition="",open=True,both=True,review=True)
-            if self.evaluate(e)["reason"]:continue
-            if any(p not in (c,d) and q not in (c,d) and crosses(p,q,c,d) for c,d in segments):continue
-            segments.append((p,q))
-            self.data["routes"].append(e)
-            count+=1
-        return count
-
     def search(self,cmd):
         start,end=cmd["a"],cmd["b"]
         check(start in self.xy and end in self.xy and start!=end,"서로 다른 거점을 선택하세요")
-        queue=[(0,start,0,[start],[])]
+        strategy=cmd.get("strategy","최단시간")
+        specified=cmd.get("ids",[]) if strategy=="지정 경로" else None
+        if specified is not None:check(specified,"구간을 순서대로 지정하세요")
+        queue=[(0,0,start,0,[start],[])]
         seen=set()
         blocked=Counter()
+        lookup={e["id"]:e for e in self.data["routes"]}
         while queue:
-            time,a,distance,path,ids=heapq.heappop(queue)
-            if a in seen:continue
-            seen.add(a)
-            if a==end:return dict(path=path,ids=ids,distance=round(distance,3),seconds=round(time,3))
+            cost,time,a,distance,path,ids=heapq.heappop(queue)
+            key=(a,len(ids) if specified else 0)
+            if key in seen:continue
+            seen.add(key)
+            if a==end and (not specified or len(ids)==len(specified)):
+                legs=[]
+                for src,dst,i in zip(path,path[1:],ids):
+                    e=lookup[i]
+                    t=self.info[i]
+                    via=e["via"] if e["a"]==src else e["via"][::-1]
+                    legs.append(dict(id=i,a=src,b=dst,kind=self.data["routeTypes"][e["kind"]]["name"],
+                        points=[self.xy[src],*via,self.xy[dst]],seconds=t["seconds"],distance=t["distance"],fee=t["fee"],risk=t["risk"]))
+                return dict(path=path,ids=ids,legs=legs,distance=distance,seconds=time,fee=sum(l["fee"] for l in legs))
             for b,e in self.edges[a]:
+                if specified and (len(ids)>=len(specified) or e["id"]!=specified[len(ids)]):continue
                 t=self.info[e["id"]]
                 reason=t["reason"]
-                if e["review"] and not cmd.get("review"):reason="검토 중"
-                elif not reason and set(t["conditions"])-set(cmd.get("conditions",[])):reason="통행 조건 미충족"
-                elif not reason and t["modes"] is not None and cmd.get("mode") not in t["modes"]:reason="이동수단 제한"
-                if reason:blocked[reason]+=1
-                elif b not in seen:heapq.heappush(queue,(time+t["seconds"],b,distance+t["distance"],path+[b],ids+[e["id"]]))
-        return dict(error="연결 경로 없음: "+(" / ".join(blocked) or "고립 또는 단방향"))
+                if not reason and e["review"] and not cmd.get("review"):reason="검토 중"
+                required=set(t.get("conditions",[]))
+                if e.get("access")=="통행료 필요":required.discard(effective(self.data,e)["condition"])
+                if not reason and required-set(cmd.get("conditions",[])):reason="통행 조건 미충족"
+                if not reason and t["modes"] is not None and cmd.get("mode") not in t["modes"]:reason="이동수단 제한"
+                if reason:
+                    blocked[reason]+=1
+                    continue
+                weight={"최단거리":t["distance"],"안전우선":t["risk"]}.get(strategy,t["seconds"])
+                heapq.heappush(queue,(cost+weight,time+t["seconds"],b,distance+t["distance"],path+[b],ids+[e["id"]]))
+        return dict(error="연결 경로 없음: "+(" / ".join(blocked) or "고립·단방향 또는 지정 순서 오류"))
+
+def player_rows(content,data,state):
+    """Project confirmed departures into the existing travel/settlement contract."""
+    rows=[r for r in content["rows"] if r["type"]!="route"]
+    hub=state["hub"]
+    departures=[e for e in data.get("routes",[]) if not e["review"] and e["open"]
+                and (e["a"]==hub or e["both"] and e["b"]==hub)]
+    if not departures:return rows
+    graph=Graph(content,data)
+    permits=set(state.get("permits",[]))
+    for e in departures:
+        if not {e["a"],e["b"]}<=graph.xy.keys():continue
+        info=graph.evaluate(e)
+        if info["reason"]:continue
+        destination=e["b"] if hub==e["a"] else e["a"]
+        mode="배" if e["kind"]=="해상항로" else "도보"
+        if info["modes"] is not None and mode not in info["modes"]:continue
+        required=set(info["conditions"])
+        access=e.get("access","자유 통행")
+        e=effective(data,e)
+        fee=info["fee"]
+        if access in ("통행료 필요","평판 조건 필요"):
+            value=e["condition"]
+            if not value.isdecimal() or len(value)>9:continue
+            required.discard(value)
+            if access=="평판 조건 필요" and state["rep"].get(graph.hubs[destination]["region"],0)<int(value):continue
+        if required-permits or state["gold"]<fee:continue
+        key="nav:"+e["id"]
+        rows.append(dict(type="transport",id=key+":mode",name=data["routeTypes"][e["kind"]]["name"]+" · "+mode,factor=1,cost=fee,conditions=""))
+        rows.append(dict(type="route",id=key,hub=hub,destination=destination,
+                         enabled=True,seconds=max(1,math.ceil(info["seconds"])),transports=[key+":mode"]))
+    return rows
 
 def execute(store,cmd):
     with store.lock:
         content=store.read("regions",{})
+        if cmd["op"]=="nature":
+            from navigation_catalog import save_nature
+            return save_nature(store,content,cmd)
         data=store.read("world-navigation",{})
         graph=Graph(content,data)
         op=cmd["op"]
         from navigation_planner import Planner, proposals, ports, components
+        if op=="preview":
+            from navigation_planner import preview
+            check(cmd["version"]==[content["version"],data["version"]],"변경됨: 지도를 다시 여세요")
+            graph.build()
+            return preview(graph,cmd["value"])
         if op=="search":
             graph.build()
             return graph.search(cmd)
         if op!="read":
             check(cmd["version"]==[content["version"],data["version"]],"변경됨: 지도를 다시 여세요")
             v=cmd.get("value")
-            if op=="apply":
+            if op in ("profile","hubTypes","routeTypes","allowPair"):
+                manage(graph,op,v)
+            elif op=="apply":
                 candidates=proposals(graph)
                 check(v and set(v)<=candidates.keys(),"후보를 다시 확인하세요")
                 for i in v:
@@ -228,21 +296,25 @@ def execute(store,cmd):
                 ids=set(v["ids"])
                 check(ids and ids<=graph.info.keys(),"경로 선택 필요")
                 if v["action"]=="delete":
+                    for e in data["routes"]:
+                        if e["id"] in ids:exclude(data,e)
                     data["routes"]=[e for e in data["routes"] if e["id"] not in ids]
                 elif v["action"]=="confirm":
                     for e in data["routes"]:
-                        if e["id"] in ids and not graph.info[e["id"]]["reason"]:e["review"]=False
+                        if e["id"] in ids and not graph.info[e["id"]]["reason"] and not graph.info[e["id"]]["individual"]:
+                            e.update(review=False,crossings=graph.info[e["id"]]["crossings"])
                 else:raise ValueError("일괄 명령 오류")
-            elif op in ("detour","shipping"):
+            elif op in ("detour","shipping","generate"):
                 graph.build()
-                Planner(graph).connect(op=="shipping")
+                planner=Planner(graph)
+                planner.connect(op=="shipping")
+                diagnostics=dict(planner.diagnostics)
             elif op=="gates":
                 check(all(valid_point(t) and any(on_segment(t,a,b) for a,b in graph.walls) for t in v),"관문은 성벽 선 위에 지정하세요")
                 data["gates"]=v
             elif op=="intentional":
                 check(set(v)<=graph.xy.keys(),"거점 오류")
                 data["intentional"]=v
-            elif op=="generate":graph.generate()
             elif op=="ports":
                 check(set(v)<=graph.xy.keys(),"없는 항구")
                 available=ports(graph)
@@ -266,14 +338,34 @@ def execute(store,cmd):
                     routes=data["routes"]
                     if v["id"]:
                         old=next(e for e in routes if e["id"]==v["id"])
+                        if op=="delete" or not v["open"]:exclude(data,old)
                         routes.remove(old)
                     if op=="route":
                         check(all(isinstance(v[k],bool) for k in ("both","review")) and
-                              {v["a"],v["b"]}<=graph.xy.keys() and v["kind"] in KINDS and v["a"]!=v["b"] and all(valid_point(p) for p in v["via"]),"경로 오류")
+                              {v["a"],v["b"]}<=graph.xy.keys() and v["kind"] in data["routeTypes"] and v["a"]!=v["b"] and all(valid_point(p) for p in v["via"]),"경로 오류")
                         check(isinstance(v.get("modes",[]),list) and all(isinstance(m,str) for m in v.get("modes",[])),"이동수단 오류")
                         if v["kind"]==KINDS[3]:check({v["a"],v["b"]}<=set(data["ports"]),"항구 지정 필요")
+                        check(isinstance(v.get("name",""),str) and len(v.get("name",""))<=100,"경로 명칭 오류")
+                        if not v["id"]:
+                            v.update(review=True,source="manual")
+                        check(not any({r["a"],r["b"]}=={v["a"],v["b"]} and r["kind"]==v["kind"] and (r["both"] or v["both"] or r["a"]==v["a"]) for r in routes),"중복 경로")
+                        if v["id"] and old.get("source"):v["source"]=old["source"]
+                        check(v.get("access","자유 통행") in ("자유 통행","조건부 통행","통행료 필요","특정 세력만 통행 가능","평판 조건 필요","탐험 조건 필요","통행 불가"),"통행 상태 오류")
+                        check(set(v.get("overrides",[]))<=set(BASE)|set(STYLE),"상속 항목 오류")
+                        validate_values(effective(data,v))
+                        if v["open"] or not v["id"] or v["via"]!=old["via"] or (v["a"],v["b"],v["kind"])!=(old["a"],old["b"],old["kind"]):
+                            probe=dict(v,review=True,open=True)
+                            if probe.get("access")=="통행 불가":probe["access"]="자유 통행"
+                            reason=graph.evaluate(probe)["reason"]
+                            check(not reason,reason)
+                        inspection=graph.evaluate(dict(v,review=True))
+                        if inspection["individual"]:v["engineeringApproved"]=not v["review"]
+                        if v["id"] and v["via"]==old["via"] and (v["a"],v["b"])==(old["a"],old["b"]):
+                            for key in ("supply","corridor"):
+                                if key in old:v[key]=old[key]
+                        v["crossings"]=inspection["crossings"]
                         t=graph.evaluate(v)
-                        check(v["review"] or not v["open"] or not t["reason"],t["reason"])
+                        check(v["review"] or not v["open"] or v.get("access")=="통행 불가" or not t["reason"],t["reason"])
                         v["id"]=v["id"] or uuid.uuid4().hex
                         routes.append(v)
             else:raise ValueError("명령 오류")
@@ -285,5 +377,5 @@ def execute(store,cmd):
         elif op!="read":
             store.save("world-navigation",data)
         groups,isolated=components(graph)
-        return dict(groups=groups,isolated=isolated,candidates=proposals(graph),portCandidates=ports(graph),data=data,info=graph.info,kinds=KINDS,version=[content["version"],data["version"]],
+        return dict(diagnostics=diagnostics if op in ("shipping","detour","generate") else {},groups=groups,isolated=isolated,candidates=proposals(graph),portCandidates=ports(graph),data=data,info=graph.info,kinds=list(data["routeTypes"]),features=FEATURES,profiles={i:profile(data,i) for i in graph.xy},version=[content["version"],data["version"]],
                     issues={i:graph.issue(i) for i in graph.xy if graph.issue(i)})

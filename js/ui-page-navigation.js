@@ -24,6 +24,8 @@ async function showPage(pageName) {
   layoutPageEl.classList.toggle("hidden", pageName !== "layout");
   logPageEl.classList.toggle("hidden", pageName !== "log");
 
+  document.getElementById("dungeonPage").classList.toggle("hidden",pageName !== "dungeon");
+  if (pageName === "dungeon") return Dungeon.open();
   if (custom) return Accounts.open(pageName);
   if (Accounts.player && ["stats","equipment"].includes(pageName)) {
     await Accounts.request("sync");

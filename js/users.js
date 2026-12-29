@@ -2,7 +2,7 @@ window.Accounts = (() => {
   const panel = document.querySelector('#usersPage section');
   const nav = document.querySelector('.nav');
   const title = document.querySelector('body > h2');
-  const pages = {worldmap:'월드맵', hub:'거점 활동', roster:'캐릭터 관리', equipment:'장비 착용', stats:'스탯 관리', bag:'인벤토리'};
+  const pages = {dungeon:'던전 테스트',worldmap:'월드맵', hub:'거점 활동', roster:'캐릭터 관리', equipment:'장비 착용', stats:'스탯 관리', bag:'인벤토리'};
   const h = value => escapeHtml(String(value ?? ''));
   const date = value => value ? new Date(value).toLocaleString('ko-KR') : '—';
   const lookup = (rows,id) => rows.find(r=>r.id===id)?.name || id;
@@ -202,6 +202,12 @@ window.Accounts = (() => {
       draw();
     } catch(error) { panel.textContent=error.message; }
   }
-  return {init,open,request,start,save,allowed:key=>!player||Boolean(ready && Object.hasOwn(pages,key)),
+  async function dungeon(args) {
+    const response=await post('play',{...args,op:'dungeon',userId:id,revision:data.revision});
+    if(response.userId!==id) throw Error('세션 변경');
+    data.revision[1]=response.version;
+    return response;
+  }
+  return {dungeon,init,open,request,start,save,allowed:key=>!player||Boolean(ready && Object.hasOwn(pages,key)),
     get player(){return player;},get data(){return data;}};
 })();

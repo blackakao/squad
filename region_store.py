@@ -17,6 +17,15 @@ FIELDS = {
     "goodsCategory": ("상위 카테고리", "description:설명:text"),
     "goods": ("토산물", "category:상위카테고리:goodsCategory description:설명:text"),
     "localGoods": ("거점 토산물", "hub:거점:hub goods:토산물:goods"),
+    "office": ("관공서", "hub:거점:hub bill:납세고지번호:text tax:세액(G):int benefits:길드복지:text passKey:이동권조건키:text passCost:이동권가격(G):int secretary:비서명:text salary:비서고용비(G):int"),
+    "commission": ("군사 의뢰", "hub:거점:hub seconds:소요시간(초):duration gold:보상(G):int xp:인당경험치:int"),
+    "delivery": ("군수물자 납품", "hub:거점:hub goods:납품물자:goods quantity:납품수량:int gold:보상(G):int"),
+    "training": ("훈련소", "hub:거점:hub seconds:소요시간(초):duration cost:인당훈련비(G):int xp:인당경험치:int instructor:교관명:text premium:인당교관비(G):int bonus:인당추가경험치:int"),
+    "bank": ("은행", "hub:거점:hub"),
+    "estate": ("길드영지", "hub:거점:hub price:분양가(G):int seconds:휴식시간(초):duration fatigue:피로도회복(%):percent"),
+    "physical": ("육체노동", "hub:거점:hub seconds:소요시간(초):duration step:추가작업당능력치:int wage:작업당품삯(G):int"),
+    "mental": ("정신노동", "hub:거점:hub seconds:소요시간(초):duration step:추가작업당능력치:int wage:작업당품삯(G):int"),
+    "factory": ("공장(공방)", "hub:거점:hub"),
     "innSite": ("숙소", "hub:거점:hub"),
     "shopSite": ("소모품점", "hub:거점:hub"),
     "clubSite": ("용병클럽", "hub:거점:hub"),
@@ -45,8 +54,58 @@ def normalized(value):
     return type(value) in (int, float) and 0 <= value <= 1
 
 
+def check_storage(rows, state):
+    index = {r["id"]: r for r in rows}
+    for key, vault in state.get("vaults", {}).items():
+        facility = index.get(key)
+        require(facility and facility["hub"] == vault["hub"] and
+                facility["type"] == ("estate" if vault.get("address") else "bank"),
+                "분양한 영지 또는 보관 중인 금고는 해제하거나 이전할 수 없습니다.")
+        require(all(index.get(k, {}).get("type") in ("goods", "supply") for k in vault["bag"]),
+                "금고에 보관된 물품입니다.")
+
+
+def transfer_storage(s, row, cmd, owned_items):
+    key = row["id"]
+    vaults = s.setdefault("vaults", {})
+    vault = vaults.get(key)
+    if cmd["op"] == "purchaseEstate":
+        require(row["type"] == "estate" and not vault, "이미 분양받은 영지입니다.")
+        require(s["gold"] >= row["price"], "재화 부족")
+        s["gold"] -= row["price"]
+        vaults[key] = dict(hub=s["hub"], address=uuid.uuid4().hex, gold=0, bag={}, items={})
+        return
+    require(row["type"] == "bank" or vault, "먼저 영지를 구입하세요.")
+    if not vault:
+        vault = dict(hub=s["hub"], gold=0, bag={}, items={})
+    amount = cmd["amount"]
+    require(type(amount) is int and amount > 0, "수량은 양의 정수로 입력하세요.")
+    asset = cmd["asset"]
+    require(asset in ("gold", "bag", "items"))
+    if asset == "gold":
+        carried, stored, item = s, vault, "gold"
+    else:
+        carried = s["bag"] if asset == "bag" else owned_items
+        require(carried is not None, "보유 장비를 확인하세요.")
+        stored, item = vault[asset], cmd["item"]
+    source, target = (carried, stored) if cmd["op"] == "deposit" else (stored, carried)
+    require(source.get(item, 0) >= amount, "금화 또는 물품 수량이 부족합니다.")
+    source[item] -= amount
+    if not source[item] and asset != "gold":
+        del source[item]
+    target[item] = target.get(item, 0) + amount
+    if vault.get("address") or vault["gold"] or vault["bag"] or vault["items"]:
+        vaults[key] = vault
+    else:
+        vaults.pop(key, None)
+
+
 def validate(rows, state, catalogs):
+    check_storage(rows, state)
     districts = {r["id"]: r["region"] for r in rows if r["type"] == "district"}
+    hubs = {r["id"]: r for r in rows if r["type"] == "hub"}
+    factories = {r["hub"] for r in rows if r["type"] == "factory"}
+    offices = {r["hub"] for r in rows if r["type"] == "office"}
     refs = {k: set() for k in SCHEMA}
     ids = set()
     placed = set()
@@ -55,7 +114,25 @@ def validate(rows, state, catalogs):
             pair = (row["hub"], "lodging", row["lodging"])
             require(pair not in placed, "이 거점에 이미 배치한 숙소입니다.")
             placed.add(pair)
-        if row["type"] in ("innSite", "shopSite", "clubSite", "marketSite", "auction"):
+        if row["type"] in ("office", "factory"):
+            hub = hubs.get(row["hub"], {})
+            kind = hub.get("kind", "")
+            capital = "수도" in kind or "중심도시" in kind or hub.get("name") == "한성"
+            require(capital or (row["type"] == "factory" and "대도시" in kind),
+                    "관공서는 수도급, 공장은 대도시급 이상에서 배치할 수 있습니다.")
+        if row["type"] in ("physical", "mental"):
+            require(row["hub"] in factories, "작업을 등록하려면 공장(공방)이 필요합니다.")
+            require(row["step"] > 0 and row["wage"] > 0, "작업 기준과 품삯은 1 이상이어야 합니다.")
+        if row["type"] == "estate":
+            require(row["price"] > 0 and row["fatigue"] > 0, "분양가와 회복량을 확인하세요.")
+        if row["type"] in ("commission", "delivery"):
+            require(row["hub"] in offices, "군사 의뢰와 납품 항목은 관공서가 필요합니다.")
+        if row["type"] == "delivery":
+            require(row["quantity"] > 0, "납품 수량은 1 이상이어야 합니다.")
+        if row["type"] == "training":
+            require(row["cost"] > 0 and row["xp"] > 0, "훈련비와 경험치는 1 이상이어야 합니다.")
+            require(not row["instructor"].strip() or row["bonus"] > 0, "교관 추가 경험치를 입력하세요.")
+        if row["type"] in ("bank", "estate", "office", "factory", "training", "innSite", "shopSite", "clubSite", "marketSite", "auction"):
             site = (row["hub"], row["type"])
             require(site not in placed, "이미 배치된 설비입니다.")
             placed.add(site)
@@ -124,6 +201,7 @@ def validate(rows, state, catalogs):
     occupied = {n for t in stationed for n in t["party"]}
     hired = {n for n, m in state["members"].items() if not m.get("teamOnly")}
     require((occupied | hired) <= refs["character"], "고용 또는 주둔 중인 캐릭터입니다.")
+    require(set(state.get("civic", {})) <= refs["region"], "국가 등록 기록이 있습니다.")
     require(set(state["rep"]) <= refs["region"], "평판 기록이 있습니다.")
     require(set(state["bag"]) <= refs["goods"] | refs["supply"], "보유 중인 상품입니다.")
     if state["hub"]:
@@ -145,7 +223,7 @@ def team_options(teams, characters):
     return options
 
 
-def apply_action(s, rows, cmd, now, teams=(), characters=()):
+def apply_action(s, rows, cmd, now, teams=(), characters=(), owned_items=None):
     op = cmd["op"]
     travel = s["travel"]
     if travel and now >= travel["end"]:
@@ -239,10 +317,18 @@ def apply_action(s, rows, cmd, now, teams=(), characters=()):
                     pay(-row["gold"])
                     if row.get("goods"):
                         give(row["goods"], row["quantity"])
-        elif kind == "inn":
+        elif kind in ("physical", "mental"):
+            pay(-row["gold"])
+            result = f'작업량 {row["units"]}'
+        elif kind in ("inn", "estate"):
             for name in job["party"]:
                 member = members[name]
                 member["fatigue"] = min(100, member["fatigue"] + row["fatigue"])
+        elif kind in ("training", "commission"):
+            for name in job["party"]:
+                members[name]["xp"] += row["xp"]
+            if kind == "commission":
+                pay(-row["gold"])
         elif kind == "patrol":
             pay(-row["gold"])
             for name in job["party"]:
@@ -263,8 +349,63 @@ def apply_action(s, rows, cmd, now, teams=(), characters=()):
         row = dict(index[row["lodging"]], type="inn", id=row["id"], hub=row["hub"])
     kind = row["type"]
     require(row.get("hub") == s["hub"] and row.get("enabled", True))
+    if op in ("deposit", "withdrawVault", "purchaseEstate"):
+        require(kind in ("bank", "estate"))
+        transfer_storage(s, row, cmd, owned_items)
+        return
     active = [j for j in jobs if not j["claimed"]]
-    if op == "travel" and kind == "route":
+    civic = s.get("civic", {}).get(region, {})
+    citizen = s.get("nation") == region
+    registered = citizen or civic.get("mercenary")
+    governed = any(r["type"] == "office" and index[r["hub"]]["region"] == region for r in rows)
+    if governed and op == "start" and kind in ("patrol", "hunt", "gather", "commission"):
+        require(registered, "수도 관공서에서 길드 또는 용병 등록을 먼저 하세요.")
+    if governed and op == "sell" and kind == "market":
+        require(civic.get("merchant"), "교역청에서 상인 활동을 등록하세요.")
+    if op == "civic" and kind == "office":
+        service = cmd["service"]
+        if service == "join":
+            require(not s.get("nation"), "이미 국가에 소속된 길드입니다.")
+            s["nation"] = region
+        elif service == "mercenary":
+            require(not registered, "이미 국내 활동 자격이 있습니다.")
+            civic["mercenary"] = True
+        elif service == "merchant":
+            require(not civic.get("merchant"), "이미 등록했습니다.")
+            civic["merchant"] = True
+        elif service == "tax":
+            bill = row["bill"].strip()
+            require(citizen and bill and bill not in civic.get("paid", []), "납부 가능한 고지가 없습니다.")
+            pay(row["tax"])
+            civic.setdefault("paid", []).append(bill)
+        elif service == "subsidy":
+            require(citizen and not civic.get("pending"), "소속 길드만 한 번 신청할 수 있습니다.")
+            civic["pending"] = True
+        elif service == "declare":
+            item = cmd.get("item")
+            require(owned_items and owned_items.get(item, 0) > 0, "보유 장비만 신고할 수 있습니다.")
+            require(item not in civic.get("declared", []), "이미 신고한 장비입니다.")
+            civic.setdefault("declared", []).append(item)
+        elif service == "pass":
+            key = row["passKey"].strip()
+            require(key and key not in s.get("permits", []), "구매 가능한 이동권이 없습니다.")
+            pay(row["passCost"])
+            s.setdefault("permits", []).append(key)
+        elif service == "secretary":
+            require(citizen and row["secretary"].strip() and not civic.get("secretary"), "비서를 고용할 수 없습니다.")
+            pay(row["salary"])
+            civic["secretary"] = row["secretary"]
+        else:
+            raise ValueError("관공서 업무를 확인하세요.")
+        s.setdefault("civic", {})[region] = civic
+    elif op == "deliver" and kind == "delivery":
+        require(registered, "길드 또는 용병 등록이 필요합니다.")
+        give(row["goods"], -row["quantity"])
+        pay(-row["gold"])
+    elif op == "travel" and kind == "route":
+        if governed and index[row["destination"]]["region"] != region:
+            require(civic.get("merchant") or not any(index[k]["type"] == "goods" for k in s["bag"]),
+                    "토산물 반출은 교역청 상인 등록이 필요합니다.")
         require(not active and cmd["via"] in row["transports"], "진행 중 활동을 먼저 정산하세요.")
         via = index[cmd["via"]]
         pay(via["cost"])
@@ -281,7 +422,7 @@ def apply_action(s, rows, cmd, now, teams=(), characters=()):
         require((name not in members or members[name].get("teamOnly")) and rep >= row["minimum"], "이미 고용했거나 평판이 부족합니다.")
         pay(row["cost"])
         members.setdefault(name, dict(hp=10000, mp=10000, fatigue=100, xp=0)).pop("teamOnly", None)
-    elif op == "start" and kind in ("hunt", "inn", "patrol", "gather"):
+    elif op == "start" and kind in ("hunt", "inn", "patrol", "gather", "training", "commission", "physical", "mental", "estate"):
         party = cmd["party"]
         if cmd.get("team"):
             require(current, "현재 거점의 주둔 팀을 선택하세요.")
@@ -293,7 +434,23 @@ def apply_action(s, rows, cmd, now, teams=(), characters=()):
                 and len(set(party)) == len(party) and set(party) <= eligible-busy, "배정 인원을 확인하세요.")
         if kind == "hunt":
             require(all(members[n]["hp"] for n in party), "HP가 0인 구성원은 사냥할 수 없습니다.")
-        pay(row.get("cost", 0))
+        if kind == "estate":
+            require(row["id"] in s.get("vaults", {}), "먼저 영지를 구입하세요.")
+        if kind in ("physical", "mental"):
+            stats = ("str", "vit", "agi") if kind == "physical" else ("int", "wis", "focus")
+            attributes = {c["name"]: c["attributes"] for c in characters if c["name"] in party}
+            require(set(party) <= attributes.keys(), "작업자의 능력치를 확인하세요.")
+            units = sum(1 + sum(attributes[n].get(k, 0) for k in stats) // row["step"] for n in party)
+            row = dict(row, units=units, gold=units * row["wage"])
+        if kind == "training":
+            advanced = cmd.get("advanced") is True
+            require(not advanced or row["instructor"].strip(), "교관이 없습니다.")
+            cost = row["cost"] + (row["premium"] if advanced else 0)
+            pay(cost * len(party))
+            row = dict(row, xp=row["xp"] + (row["bonus"] if advanced else 0),
+                       name=row["name"] + (" · 고급훈련" if advanced else " · 일반훈련"))
+        else:
+            pay(row.get("cost", 0))
         s["jobs"] = [dict(id=uuid.uuid4().hex, row=row, party=party, team=cmd.get("team"), start=now,
                           end=now+row.get("seconds", 0)*1000, claimed=False)] + active + [j for j in jobs if j["claimed"]][:9]
     else:

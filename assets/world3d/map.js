@@ -1,3 +1,5 @@
+import {screenMap} from './screen-map.js';
+import {natureLayer} from './nature.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -10,11 +12,47 @@ const read=async path=>{
   return res.json();
 };
 const descriptions={ok:'지형 위',sea:'바다 · 좌표 검토',steep:'급경사 · 좌표 검토',lake:'호수 · 좌표 검토'};
-const vector=new T.Vector3();
+const ink=screenMap(),vector=new T.Vector3();
+let nature,dev=false,heights;
+const flags={};
+const layerNames={terrain:'지형',forest:'식생',pins:'거점 마커',names:'거점 명칭',roads:'경로',nature:'자연지형 명칭',countries:'국가·세력 명칭',borders:'국경'};
+const presets=[Object.keys(layerNames),['pins','names'],['roads'],['pins','names','roads'],['terrain','forest','nature'],['terrain']];
+function syncLayers(){
+  for(const el of $('layerList').querySelectorAll('input')){
+    if(!dev&&['roads','borders'].includes(el.value))el.disabled=true;
+    flags[el.value]=el.checked&&!el.disabled;
+  }
+  editor?.show(flags.roads);invalidate();
+}
+function buildLayers(){
+  for(const [key,title] of Object.entries(layerNames)){
+    const el=document.createElement('input'),label=document.createElement('label');
+    el.type='checkbox';el.value=key;el.onchange=syncLayers;label.append(el,title);$('layerList').append(label);
+  }
+  $('viewMode').onchange=()=>{
+    for(const el of $('layerList').querySelectorAll('input'))el.checked=presets[$('viewMode').selectedIndex].includes(el.value);
+    syncLayers();
+  };
+  $('viewMode').onchange();
+  $('fullscreen').hidden=!document.fullscreenEnabled;
+  $('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  new ResizeObserver(()=>document.documentElement.style.setProperty('--top',Math.ceil(document.querySelector('header').getBoundingClientRect().bottom+9)+'px')).observe(document.querySelector('header'));
+}
+let viewportWidth,viewportHeight;
+function screen(x,y,z){
+  const h=z??((heights?.[Math.floor(y)]?.[Math.floor(x)]||0)/4+1);
+  vector.set(x-cfg.frame[0]/2,h,y-cfg.frame[1]/2).project(view);
+  return Math.abs(vector.z)>1?null:[(vector.x+1)*viewportWidth/2,(1-vector.y)*viewportHeight/2];
+}
+function focus([x,y]){
+  vector.subVectors(view.position,controls.target).setLength(Math.min(distance(),125));
+  controls.target.set(x-cfg.frame[0]/2,0,y-cfg.frame[1]/2);
+  view.position.copy(controls.target).add(vector);controls.update();invalidate();
+}
 const view=new T.PerspectiveCamera(42,1,0.5,12000);
 const ray=new T.Raycaster();
 const scene=new T.Scene();
-let renderer, controls, forest, pins, selected, focusRing, dirty=false;
+let terrain,renderer, controls, forest, pins, selected, focusRing, dirty=false;
 let visible=[], points=[], land=[], lakes=[], labels=[], landmarks=[], cfg;
 const underground=()=>$('layer').value==='지하';
 const origin=new T.Vector3();
@@ -63,58 +101,95 @@ function clampPan(){
   invalidate();
 }
 function resize(){
+  viewportWidth=innerWidth;viewportHeight=innerHeight;
   view.aspect=innerWidth/innerHeight;
   view.updateProjectionMatrix();
+  renderedView=null;
   renderer.setSize(innerWidth,innerHeight,false);
   invalidate();
 }
 function invalidate(){
   if(!dirty){dirty=true;requestAnimationFrame(draw);}
 }
+const frustum=new T.Frustum(),cameraMatrix=new T.Matrix4();
+let renderedView;
 function draw(){
   dirty=false;
+  const innerWidth=viewportWidth,innerHeight=viewportHeight;
   const d=distance(), below=underground();
-  forest.visible=!below && d<cfg.frame[0]*1.16;
+  forest.visible=flags.forest&&!below&&d<cfg.frame[0]*1.16;
   view.updateMatrixWorld();
   const scale=T.MathUtils.clamp(d/430,.24,1.85);
   const matrix=new T.Matrix4();
   const bounds=[];
   const top=document.querySelector('header').getBoundingClientRect().bottom;
-  const overview=!$('focusArea').value && d>480 && !$('country').value && !$('search').value && !$('issues').checked;
-  pins.visible=!$('relief').checked;
+  const zoom=d>600?0:d>240?1:d>90?2:3;
+  const overview=zoom===0;
+  const force=editor?.force()||$('search').value||$('hubFilter').value||$('issues').checked||below;
+  const natural=editor?.mode()===9;
+  terrain.visible=flags.terrain;
+  pins.visible=flags.pins&&!dev;
+  ink.begin();
+  if(editor){
+    frustum.setFromProjectionMatrix(cameraMatrix.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse));
+    editor.paint(zoom,frustum);
+  }
+  const claim=(x,y,w)=>{
+    if(y<top+8||y>innerHeight||x<0||x>innerWidth||bounds.some(([a,b,c])=>Math.abs(x-a)<w+c&&Math.abs(y-b)<22))return false;
+    bounds.push([x,y,w]);return true;
+  };
+  if(dev&&overview&&flags.pins)for(const p of visible){
+    if(!(force||p.capital||p.profile?.type==='수도'||p.endpoint||p===selected))continue;
+    vector.copy(p.pos).project(view);
+    bounds.push([(vector.x+1)*viewportWidth/2,(1-vector.y)*viewportHeight/2,17]);
+  }
+  const placements=new Map();
   for(const item of landmarks){
     const el=item.el;
-    el.hidden=true;
-    if(underground() || !pins.visible || overview!==item.region || selected || $('issues').checked || $('search').value)continue;
+    if(below||!flags.countries||!overview||!item.region||$('search').value)continue;
     vector.copy(item.pos).project(view);
     const x=(vector.x+1)*innerWidth/2,y=(1-vector.y)*innerHeight/2;
     const w=el.textContent.length*7;
-    if(Math.abs(vector.z)>1 || y<top+12 || y>innerHeight || x<0 || x>innerWidth ||
-       bounds.some(([a,b,c])=>Math.abs(x-a)<w+c && Math.abs(y-b)<23))continue;
-    el.style.left=x+'px';el.style.top=y+'px';el.hidden=false;
-    bounds.push([x,y,w]);
+    if(Math.abs(vector.z)>1)continue;
+    const dy=[0,-26,26,-49,49].find(offset=>claim(x,y+offset,w));
+    if(dy===undefined)continue;
+    placements.set(el,[x,y+dy]);
   }
   let count=0;
   visible.forEach((p,i)=>{
-    const size=scale*(p===selected ? 1.75 : p.capital ? 1.25 : overview ? .46 : .8);
-    matrix.makeScale(size,size,size).setPosition(p.pos);
-    pins.setMatrixAt(i,matrix);
+    const important=p.endpoint||p===selected;
+    const type=p.profile?.type;
+    const major=p.capital||type==='수도';
+    const show=important||force||zoom>=2||major||zoom===1&&['대도시','소도시','성','요새'].includes(type);
     const label=labels[i];
-    label.hidden=true;
-    if(!pins.visible || count>85 || (p!==selected && (overview || (!p.capital && d>375 && visible.length>40))))return;
-    vector.copy(p.pos);
-    vector.y+=size*4.7;
-    vector.project(view);
-    const x=(vector.x+1)*innerWidth/2,y=(1-vector.y)*innerHeight/2;
-    if(Math.abs(vector.z)>1 || y<top+22 || y>innerHeight || x<0 || x>innerWidth)return;
-    const w=10+p.title.length*6;
-    if(bounds.some(([a,b,c])=>Math.abs(x-a)<w+c && Math.abs(y-b)<25))return;
-    bounds.push([x,y,w]);
-    label.hidden=false;
-    label.style.left=x+'px';
-    label.style.top=y+'px';
-    count++;
+    if(!dev){
+      const size=scale*(p===selected?1.75:p.capital?1.25:overview?.46:.8);
+      pins.setMatrixAt(i,matrix.makeScale(size,size,size).setPosition(p.pos));
+    }
+    if(dev&&!show)return;
+    vector.copy(p.pos).project(view);
+    let x=(vector.x+1)*innerWidth/2,y=(1-vector.y)*innerHeight/2;
+    if(Math.abs(vector.z)>1||y<0||y>innerHeight||x<0||x>innerWidth)return;
+    const size=dev&&flags.pins?ink.pin(p,x,y,p===selected):8;
+    if(!flags.names||!important&&(count>90||overview&&!force||(!dev&&!major&&d>375&&visible.length>40)))return;
+    const w=10+label.textContent.length*6;
+    y-=size/2+4;
+    if(!claim(x,y-10,w)){
+      if(!important)return;
+      y+=size+31;
+    }
+    placements.set(label,[x,y]);count++;
   });
+  const key=[...view.matrixWorld.elements,...view.projectionMatrix.elements,innerWidth,innerHeight,forest.visible,flags.terrain].join(',');
+  ink.nature(nature,zoom,natural,flags.nature&&!below,claim,key);
+  // Batch DOM writes after canvas text measurement to avoid forcing style
+  // resolution for every marker on densely populated maps.
+  for(const el of [...landmarks.map(item=>item.el),...labels]){
+    const pos=placements.get(el);
+    if(!pos){if(!el.hidden)el.hidden=true;continue;}
+    el.style.left=pos[0]+'px';el.style.top=pos[1]+'px';el.hidden=false;
+  }
+  $('status').dataset.level=['전체','국가','지역','상세'][zoom];
   pins.instanceMatrix.needsUpdate=true;
   pins.boundingSphere=null;
   focusRing.visible=!!selected && pins.visible;
@@ -123,19 +198,23 @@ function draw(){
     focusRing.position.y+=scale*8;
     focusRing.scale.setScalar(scale);
   }
-  renderer.render(scene,view);
+  // Editing overlays and moving the test token do not invalidate the GLB.
+  if(!dev||renderedView!==key){
+    renderer.render(scene,view);renderedView=key;
+  }
 }
 
 let editor;
 function pick(point,center=true){
   if(point)editor?.pick(point);
-  if(point)$('relief').checked=false;
+  if(!point)editor?.reset();
   selected=point;
-  panel.hidden=!point;
+  panel.hidden=!point||!!editor&&!editor.detail();
+  if(!dev||point?.reserved){$('properties').hidden=!point;$('properties').open=true;}
   if(point){
     panel.querySelector('small').textContent=point.country+' / '+point.layer;
     panel.querySelector('h2').textContent=point.title;
-    panel.querySelector('p').textContent=[point.kind,point.description].filter(Boolean).join(' · ');
+    detail(point);
     panel.querySelector('output').textContent=point.id+' · '+(point.issue||descriptions[point.status])+' · Y '+point.pos.y.toFixed(2);
     if(center){
       vector.subVectors(view.position,controls.target).setLength(Math.min(distance(),145));
@@ -146,29 +225,43 @@ function pick(point,center=true){
   }
   filter();
 }
+function detail(point){
+  panel.querySelector('p').textContent=[point.category?.name,point.kind,point.description,point.features?.join(' · ')].filter(Boolean).join(' · ');
+}
+function refreshProfile(types){
+  const el=$('hubFilter'),old=el.value;
+  el.hidden=false;el.replaceChildren(new Option('모든 거점 종류',''));
+  for(const [id,t] of Object.entries(types))el.add(new Option(t.icon+' '+t.name,id));
+  el.value=old;
+  if(selected)detail(selected);
+}
 function filter(){
   const term=$('search').value.trim().toLowerCase();
-  visible=points.filter(p=>(p.layer==='지하')===underground() && (!p.reserved || $('reserved').checked)
+  visible=points.filter(p=>p.endpoint||(p.layer==='지하')===underground() && (!p.reserved || $('reserved').checked)
+    && (!$('hubFilter').value||p.profile?.type===$('hubFilter').value)
     && (!$('country').value || p.region===$('country').value)
     && (!$('issues').checked || p.status!=='ok'||p.issue)
     && (p.title+' '+p.id).toLowerCase().includes(term));
   if(!visible.includes(selected)){selected=null;panel.hidden=true;}
-  const rank=p=>p===selected?0:p.capital?1:2;
+  const rank=p=>p.endpoint?0:p===selected?1:p.capital||p.profile?.type==='수도'?2:p.profile?.type==='대도시'?3:['소도시','성','요새'].includes(p.profile?.type)?4:5;
   visible.sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title,'ko'));
   pins.count=visible.length;
-  $('places').replaceChildren(new Option('거점 선택 ('+visible.length+')',''));
-  $('labels').replaceChildren(...landmarks.map(item=>item.el));
+  const options=[new Option('거점 선택 ('+visible.length+')','')];
+
   labels=visible.map((p,i)=>{
-    pins.setColorAt(i,new T.Color(p===selected?0xff763b:p.reserved?0xd598ff:(p.status!=='ok'||p.issue)?0xff7e73:p.capital?0xffcf42:0xfffada));
-    $('places').add(new Option(p.title,p.id,false,p===selected));
+    pins.setColorAt(i,new T.Color(p.endpoint==='A'?0x34ffce:p.endpoint==='B'?0xff8844:p===selected?0xff763b:p.reserved?0xd598ff:(p.status!=='ok'||p.issue)?0xff7e73:p.capital?0xffcf42:0xfffada));
+    options.push(new Option(p.title,p.id,false,p===selected));
     const el=document.createElement('button');
     el.hidden=true;
-    el.textContent=p.title;
+    el.textContent=(p.endpoint?p.endpoint+' · ':'')+(p.category?.icon||'')+p.title;
+    if(p.endpoint)el.dataset.endpoint=p.endpoint;
     el.classList.toggle('active',p===selected);
     el.onclick=()=>pick(p);
-    $('labels').append(el);
+
     return el;
   });
+  $('places').replaceChildren(...options);
+  $('labels').replaceChildren(...landmarks.map(item=>item.el),...labels);
   if(pins.instanceColor)pins.instanceColor.needsUpdate=true;
   status.textContent=visible.length+'개 · 검토 '+visible.filter(p=>p.status!=='ok').length+'개'+(underground()?' · 지하 투시':'');
   pins.material.depthTest=!underground();
@@ -196,8 +289,10 @@ async function init(){
   cfg=settings;
   const canvas=document.querySelector('canvas');
   renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
+  canvas.addEventListener('webglcontextrestored',()=>{renderedView=null;invalidate();});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   renderer.setClearColor(0x125577);
+  terrain=gltf.scene;
   scene.add(gltf.scene,new T.HemisphereLight(0xfff9eb,0xc2cde8,1.68));
   const sun=new T.DirectionalLight(0xfff6d9,1.93);
   sun.position.set(-350,680,230);
@@ -210,22 +305,23 @@ async function init(){
     if(o.name==='Detail_Forest')forest=o;
   });
   if(!forest||!land.length)throw Error('지형 레이어 누락');
+  scene.attach(forest);
   const cache=new Map(coordinates.points.map(p=>[p.id,p]));
   const countries=new Map(source.rows.filter(r=>r.type==='region').map(r=>[r.id,r.name]));
   for(const [id,name] of countries)$('country').add(new Option(name,id));
-  const dev=!!window.frameElement?.worldData?.developer;
+  dev=!!window.frameElement?.worldData?.developer;
   $('dev').hidden=!dev;
+  $('properties').append(panel);
+  const db=await read('../../data/world-nature.json').catch(()=>null);
+  if(db)nature=natureLayer(db,screen,focus,invalidate);
+  else nature={draw(){},hit:()=>[],placing:()=>false,clear(){},panel:({box})=>box.append('자연지형 데이터를 읽을 수 없습니다.')};
   const rows=source.rows.filter(r=>r.type==='hub');
-  if(dev)rows.push(...source.reservations);
+  if(dev)rows.push(...(source.reservations||[]));
   points=rows.filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y)).map(r=>{
     const reserved=r.status==='reserved';
     return {...r,...project(r,cache.get(r.id)),reserved,country:countries.get(r.region),
       title:reserved?'예약 '+r.id:r.name,capital:!reserved&&(/수도|중심도시/.test(r.kind)||r.name==='한성')};
   });
-  function localPoint(x,y,land){
-    const [dx,dy]=cfg.offsets[land];
-    return project({x:(x+dx)/cfg.frame[0],y:(y+dy)/cfg.frame[1]}).pos;
-  }
   function landmark(title,pos,region=false){
     const el=document.createElement('span');
     el.className=region?'region':'feature';
@@ -240,17 +336,6 @@ async function init(){
     center.y+=7;
     landmark(name,center,true);
   }
-  for(const [name,[x,y]] of Object.entries({...cfg.summits,...cfg.lakes,'마법사 성역':cfg.sanctuary})){
-    const point=localPoint(x,y,"Main");
-    point.y+=4;
-    landmark(name,point);
-  }
-  for(const feature of cfg.features.filter(f=>f.landmark)){
-    const [x,y]=feature.point || feature.area || feature.path[Math.floor(feature.path.length/2)];
-    const point=localPoint(x,y,feature.land);
-    point.y+=(feature.height || 0)+3;
-    landmark(feature.name,point);
-  }
   const geometry=new T.OctahedronGeometry(1.6);
   geometry.scale(1,1.38,1).translate(0,2.3,0);
   pins=new T.InstancedMesh(geometry,new T.MeshBasicMaterial(),Math.max(1,points.length));
@@ -261,32 +346,83 @@ async function init(){
   focusRing.renderOrder=10;
   scene.add(focusRing);
   controls=new OrbitControls(view,canvas);
+  controls.mouseButtons={LEFT:null,MIDDLE:T.MOUSE.ROTATE,RIGHT:T.MOUSE.PAN};
   controls.minDistance=18;
   controls.maxPolarAngle=Math.PI*.46;
   controls.screenSpacePanning=false;
   controls.addEventListener('change',clampPan);
-  resize();reset();filter();
+  buildLayers();resize();reset();filter();
   addEventListener('resize',resize);
-  let down;
-  canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
-  canvas.addEventListener('click',e=>{
-    if(!pins.visible||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
-    ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},view);
+  let down,hoverRequest,hoverPoint;
+  const pointers=new Set();
+  const cursor=()=>canvas.style.cursor=editor?.placing()?'crosshair':'default';
+  function targets(x,y){
+    if(dev){
+      const hits=ink.hit(x,y,nature);
+      return [1,2,5,6].includes(editor?.mode())?hits.filter(item=>item.hub):hits;
+    }
+    if(!pins.visible)return [];
+    ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},view);
     const hit=ray.intersectObject(pins,false)[0];
+    return hit?[{hub:visible[hit.instanceId]}]:[];
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);pointers.add(e.pointerId);ink.clearHover();$('mapChoices').hidden=true;
+    down={x:e.clientX,y:e.clientY,button:e.button,drag:pointers.size>1};
+    if(e.button===1)e.preventDefault();
+  },true);
+  canvas.addEventListener('pointermove',e=>{
+    if(down&&e.buttons){
+      if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down.drag=true;
+      if(down.drag)canvas.style.cursor=down.button===2?'move':down.button===1?'all-scroll':'default';
+      return;
+    }
+    hoverPoint=[e.clientX,e.clientY];
+    if(!hoverRequest)hoverRequest=requestAnimationFrame(()=>{
+      hoverRequest=0;
+      if(!hoverPoint||pointers.size)return;
+      const [x,y]=hoverPoint;
+      const item=editor?.placing()?null:targets(x,y)[0];
+      ink.over(x,y,item);if(item)canvas.style.cursor='pointer';else cursor();
+    });
+  });
+  canvas.addEventListener('pointerleave',()=>{hoverPoint=null;ink.clearHover();cursor();});
+  canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);down=null;cursor();});
+  canvas.addEventListener('pointerup',e=>{
+    pointers.delete(e.pointerId);
+    const start=down;down=null;cursor();
+    if(!start||start.button!==0||e.button!==0||start.drag||Math.hypot(e.clientX-start.x,e.clientY-start.y)>5)return;
+    const x=e.clientX,y=e.clientY;
     if(editor?.placing()){
-      const target=ray.intersectObjects(land,false)[0]?.point || ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
+      ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},view);
+      const target=ray.intersectObjects(land,false)[0]?.point||ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
       if(target)editor.place([+(target.x+cfg.frame[0]/2).toFixed(3),+(target.z+cfg.frame[1]/2).toFixed(3)]);
-    }else if(hit)pick(visible[hit.instanceId],false);
+      cursor();return;
+    }
+    ink.select(targets(x,y),x,y,item=>item.hub?pick(item.hub,false):editor?.select(item));
+  });
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      down=null;ink.clearHover();$('mapChoices').hidden=true;$('layers').open=false;
+      pick(null);cursor();
+    }
   });
   for(const key of ['layer','country','reserved','issues'])$(key).onchange=()=>{filter();if(key==='layer')reset();};
   $('search').oninput=filter;
-  $('relief').onchange=()=>{pick(null);};
+  $('hubFilter').onchange=filter;
+
+  if(!dev){
+    for(const i of [2,3])$('viewMode').options[i].disabled=true;
+  }
   $('places').onchange=e=>pick(visible.find(p=>p.id===e.target.value));
   $('focusArea').onchange=frameTerrain;
   $('reset').onclick=()=>{pick(null);reset();};
   $('close').onclick=()=>pick(null);
   if(dev)import('./editor.js').then(module=>{
-    editor=module.start({frame:cfg.frame,points,scene,invalidate,filter,move:source.move});
+    editor=module.start({frame:cfg.frame,points,invalidate,filter,move:source.move,refreshProfile,nature,ink,project:screen,flags,setHeight:value=>{heights=value;},
+      clearSelection:()=>{selected=null;panel.hidden=true;filter();},
+      follow:pos=>{view.position.sub(controls.target).add(pos);controls.target.copy(pos);controls.update();}});
+    syncLayers();
   }).catch(error=>status.textContent=error.message);
   $('north').onclick=()=>{const d=distance();view.position.copy(controls.target).add(new T.Vector3(0,d,.001));controls.update();};
   for(const [id,mult] of [['plus',.7],['minus',1.4]])$(id).onclick=()=>{

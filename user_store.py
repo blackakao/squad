@@ -5,7 +5,7 @@ import uuid
 from collections import Counter
 from datetime import datetime, timezone
 
-from region_store import RegionStore, apply_action, require, SCHEMA
+from region_store import RegionStore, apply_action, require, SCHEMA, check_storage
 
 
 def stamp():
@@ -36,7 +36,8 @@ class UserStore:
         ids = {r["id"] for r in rows}
         for user in self.users():
             s = user["state"]
-            refs = {s["hub"], *s["bag"], *s["rep"]}
+            check_storage(rows, s)
+            refs = {*s.get("civic", {}), s["hub"], *s["bag"], *s["rep"]}
             if s["travel"]:
                 refs.add(s["travel"]["destination"])
             for job in s["jobs"]:
@@ -173,21 +174,38 @@ class UserStore:
         user = self.load(key)
         require(user["status"] == "active" and cmd.get("userId") == key, "테스트 세션을 확인하세요.")
         content = self.game.read("regions", {})
-        rows, s = content["rows"], user["state"]
+        network = self.game.read("world-navigation", None)
+        s = user["state"]
+        rows = content["rows"]
+        if network is not None:
+            from navigation import player_rows
+            rows = player_rows(content, network, s)
         now = time.time_ns() // 1000000
         op = cmd["op"]
         before = s["travel"]
         if op != "sync":
             require(cmd["revision"] == [content["version"], s["version"]], "변경 사항이 있습니다. 새로고침하세요.")
             require(user["guild"] or op == "guild")
+        if op == "dungeon":
+            import dungeon_store
+            return dungeon_store.play(self, user, cmd, now)
         if op == "guild":
             require(not user["guild"])
             self.guild(user, cmd["name"])
         elif op == "customize":
             self.customize(user, cmd["changes"])
         else:
-            require(op in ("sync","travel","buy","sell","start","hire","claim","resolve","cancel"))
-            apply_action(s, rows, cmd, now)
+            require(op in ("sync","travel","buy","sell","start","hire","claim","resolve","cancel","civic","deliver","purchaseEstate","deposit","withdrawVault"))
+            if op == "travel":
+                require(any(r["type"]=="route" and r["id"]==cmd["id"] for r in rows), "통행할 수 없는 경로입니다.")
+            if op == "deposit" and cmd.get("asset") == "items":
+                item = cmd["item"]
+                require(not any(item in group["equipment"].values() for own in user["owned"].values()
+                                for group in own["equipmentSets"]), "장비 세트에서 먼저 해제하세요.")
+            workers = (dict(name=name, attributes=own["attributes"]) for name, own in user["owned"].items())
+            apply_action(s, rows, cmd, now, characters=workers, owned_items=user["items"])
+            if network is not None and (op == "civic" or (before and not s["travel"])):
+                rows = player_rows(content, network, s)
         definitions = self.attach(user)
         characters = []
         for name, own in user["owned"].items():
@@ -197,7 +215,10 @@ class UserStore:
         if op != "sync" or before != s["travel"]:
             user["last"] = stamp()
             self.save(user)
-        items = [i for i in self.game.read("items", []) if i["id"] in user["items"]]
+        catalog = self.game.read("items", [])
+        stored = {i for v in s.get("vaults", {}).values() for i in v["items"]}
+        vault_names = {i["id"]: i["name"] for i in catalog if i["id"] in stored}
+        items = [i for i in catalog if i["id"] in user["items"]]
         return dict(rows=rows, state=s, teams=[], revision=[content["version"], s["version"]],
-                    now=now, schema=SCHEMA, characters=characters, items=items, counts=user["items"],
+                    now=now, schema=SCHEMA, characters=characters, items=items, vaultNames=vault_names, counts=user["items"],
                     name=user["name"], guild=user["guild"], id=key)

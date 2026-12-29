@@ -65,12 +65,19 @@ def run():
     cmd = dict(userId=first, revision=x["revision"])
     for op in ("selectHub", "deploy", "save", "adjust"):
         call(a, "/api/play", dict(cmd, op=op), 400)
+    deposit = dict(cmd, op="deposit", id="bank", asset="items", item=gear[0]["id"], amount=1)
+    stored = call(a, "/api/play", deposit)
+    assert not stored["counts"] and stored["vaultNames"][gear[0]["id"]]==gear[0]["name"]
+    restored = call(a, "/api/play", dict(deposit, op="withdrawVault", revision=stored["revision"]))
+    assert restored["counts"]==x["counts"]
+    cmd["revision"]=restored["revision"]
     change = dict(x["characters"][0], equipmentSets=[dict(name="I", equipment={"mainWeapon":gear[1]["id"]})])
     call(a, "/api/play", dict(cmd, op="customize", changes=[change]), 400)
     call(a, "/api/play", dict(cmd, op="customize", changes=y["characters"]), 400)
     change["equipmentSets"][0]["equipment"]["mainWeapon"] = gear[0]["id"]
     change["attributes"] = dict(str=10, vit=0, agi=0, focus=0, int=0, wis=0)
     saved = call(a, "/api/play", dict(cmd, op="customize", changes=[change]))
+    call(a, "/api/play", dict(deposit, revision=saved["revision"]), 400)
     buy = dict(cmd, op="buy", id="market", revision=saved["revision"])
     call(a, "/api/play", dict(buy, userId=second), 400)
     bought = call(a, "/api/play", buy)
@@ -83,7 +90,14 @@ def run():
     assert result["state"]["hub"] == "y" and result["state"]["bag"] == {"goods":1}
     assert result["characters"][0]["attributes"]["str"] == 10
     assert result["characters"][0]["equipment"]["mainWeapon"] == gear[0]["id"]
+    declare = dict(userId=first, revision=result["revision"], op="civic", id="office", service="declare")
+    call(a, "/api/play", dict(declare, item=gear[1]["id"]), 400)
+    call(a, "/api/play", dict(declare, item=gear[0]["id"]))
+    assert sync(a, first)["state"]["civic"]["r"]["declared"] == [gear[0]["id"]]
+    assert "civic" not in sync(b, second)["state"]
     assert sync(b, second)["characters"] == y["characters"]
+    import dungeon_alpha
+    dungeon_alpha.check(call, dev, a, b, sync(a, first), sync(b, second))
     call(b, "/api/leave", dict(secret="wrong"), 403)
     call(b, "/api/leave", dict(secret=secret))
     assert len(call(b, "/api/users", dict(op="list"))["users"]) == 2
@@ -105,7 +119,10 @@ with tempfile.TemporaryDirectory() as tmp:
     gear = [i for i in json.loads((data / "items.json").read_text(encoding="utf8")) if i["slot"] == "mainWeapon"]
     write("regions", dict(version=1, rows=[
         dict(type="region", id="r", name="R"), dict(type="hub", id="x", region="r", name="X"),
-        dict(type="hub", id="y", region="r", name="Y"), dict(type="goods", id="goods", name="G"),
+        dict(type="hub", id="y", region="r", name="Y", kind="수도급"), dict(type="goods", id="goods", name="G"),
+        dict(type="bank", id="bank", name="Bank", hub="x"),
+        dict(type="office", id="office", hub="y", name="Office", tax=0, bill="", benefits="",
+             secretary="", salary=0, passKey="", passCost=0),
         dict(type="market", id="market", hub="x", cost=1, goods="goods"),
         dict(type="transport", id="foot", cost=1, factor=1),
         dict(type="route", id="road", seconds=1, hub="x", destination="y", transports=["foot"], enabled=True)]))

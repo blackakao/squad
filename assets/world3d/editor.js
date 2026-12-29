@@ -1,24 +1,69 @@
+import {legend} from './legend.js';
+import {catalogPanel,hubPanel,routePanel} from './route-panel.js';
 import * as T from 'three';
 
-export function start({frame:[width,depth],points,scene,invalidate,filter,move}){
+export function start({frame:[width,depth],points,invalidate,filter,move,follow,clearSelection,refreshProfile,nature,ink,project,flags,setHeight}){
   const hubs=new Map(points.filter(p=>!p.reserved).map(p=>[p.id,p]));
   const name=id=>hubs.get(id)?.title||id;
   const mode=document.createElement('select');
   mode.setAttribute('aria-label','지도 편집 모드');
-  for(const label of ['일반 보기','거점 편집','지형 편집','도로 편집','항로 편집','국경 편집','이동 경로 테스트'])mode.add(new Option(label));
-  document.querySelector('header').append(mode);
-  const box=document.createElement('section');
-  box.id='routeBox';
-  box.hidden=true;
-  document.querySelector('main').append(box);
-  const layer=new T.Group();
-  scene.add(layer);
+  for(const label of ['일반 보기','거점 편집','지형 편집','도로 편집','항로 편집','국경 편집','이동 경로 테스트','거점 종류 관리','경로 종류 관리','자연지형 편집'])mode.add(new Option(label));
+  const $=id=>document.getElementById(id);
+  const tools=$('tools'),properties=$('properties'),detail=document.querySelector('aside');
+  tools.hidden=false;
+  const modes=[[0,'↖','일반 선택'],[1,'⌂','거점 편집'],[3,'⌁','경로 편집'],[9,'△','자연지형 편집'],[6,'▷','이동 테스트']];
+  for(const [i,icon,title] of modes){
+    const el=document.createElement('button');el.dataset.mode=i;el.setAttribute('aria-label',title);
+    const symbol=document.createElement('b');symbol.textContent=icon;el.append(symbol,title);
+    el.onclick=()=>{mode.selectedIndex=i;mode.onchange();};tools.append(el);
+  }
+  const more=document.createElement('details');more.innerHTML='<summary>모든 도구</summary>';more.append(mode);tools.append(more);
+  const force=document.createElement('input');force.type='checkbox';
+  const label=document.createElement('label');label.append(force,' 확대 제한 해제');label.title='확대 단계와 관계없이 표시';
+  force.onchange=invalidate;tools.append(label);
+  const reset=document.createElement('button');reset.textContent='선택 초기화';tools.append(reset);
+  const edit=document.createElement('button');edit.textContent='종류·기능 편집';
+  detail.append(edit);
+  const box=document.createElement('section');box.id='routeBox';properties.append(box,detail);
+  const keys=legend(()=>draw());
+  let lines=[];
+  const paths=new WeakMap();
   let height;
-  const layers=new Set(['도로','성벽','항구']);
+  const layers=new Set();
   const gridReady=fetch('/data/world-grid.json').then(r=>r.json()).then(grid=>{
     height=grid.height.map(row=>Uint8Array.fromHex ? Uint8Array.fromHex(row) : Uint8Array.from(row.match(/../g),v=>parseInt(v,16)));
+    setHeight(height);
   });
-  let state,fields={},highlight=[],path=[];
+  let state,fields={},highlight=[],pair=[],player,editing,shown=true,requestNumber=0;
+  const marker={position:new T.Vector3(),visible:false,active:false};
+  function paintMarker(){
+    ink.traveller(marker.visible?project(marker.position.x+width/2,marker.position.z+depth/2,marker.position.y):null);
+  }
+  function locate(point,track,leg){
+    marker.active=!!point;marker.visible=!!point&&shown;
+    if(point){
+      const [x,y]=point;
+      const h=(height[Math.floor(y)]?.[Math.floor(x)]||0)/4;
+      const tunnel=state.data.routes.find(e=>e.id===leg.id)?.kind==='지하통로';
+      marker.position.set(x-width/2,h+(tunnel?-3:0),y-depth/2);
+      if(track)follow(marker.position);
+    }
+    paintMarker();
+  }
+  function emphasize(ids){highlight=ids;draw();}
+  function setPair(ids){
+    pair=ids.filter((id,i)=>id&&ids.indexOf(id)===i);
+    for(const p of hubs.values())p.endpoint=p.id===pair[0]?'A':p.id===pair[1]?'B':'';
+    filter();
+  }
+  function choose(ids,test=false){
+    setPair(ids);
+    mode.selectedIndex=pair.length===2?(test?6:3):0;
+    if(!pair.length){editing=null;clearSelection();}
+    render();
+  }
+  reset.onclick=()=>choose([]);
+
   const message=document.createElement('div');
   message.role='status';
   function field(label,key,options,value){
@@ -41,27 +86,37 @@ export function start({frame:[width,depth],points,scene,invalidate,filter,move})
     box.append(el);
   }
   const list=k=>fields[k].value.split(',').map(s=>s.trim()).filter(Boolean);
-  const coords=()=>JSON.parse(fields.coords.value);
+  const coords=()=>{
+    const points=JSON.parse(fields.coords.value);
+    if(!Array.isArray(points)||!points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))throw Error('좌표 [x,y] 목록을 확인하세요.');
+    return points;
+  };
   function draw(){
-    for(const obj of [...layer.children]){
-      layer.remove(obj);obj.geometry.dispose();obj.material.dispose();
-    }
-    if(!mode.selectedIndex||!state){invalidate();return;}
-    const groups=new Map();
-    const heights=new Map([...hubs.values()].map(p=>[[p.x*width,p.y*depth].join(','),p.pos.y]));
-    function line(points,color){
-      if(!groups.has(color))groups.set(color,[]);
-      const values=groups.get(color);
-      for(let i=1;i<points.length;i++){
-        const [a,b]=points[i-1], [c,d]=points[i];
+    lines=[];
+    if(!state){invalidate();return;}
+
+    function line(points,color,style={},extra={}){
+      const cached=paths.get(extra.route);
+      const path=cached?.path||[];
+      if(!cached)for(let i=1;i<points.length;i++){
+        const [a,b]=points[i-1],[c,d]=points[i];
         const n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)));
-        for(let j=0;j<=n;j++){
+        for(let j=i===1?0:1;j<=n;j++){
           const x=a+(c-a)*j/n,y=b+(d-b)*j/n;
-          const z=heights.get([x,y].join(','))??((height?.[Math.floor(y)]?.[Math.floor(x)]||0)/4);
-          values.push(x-width/2,z+1,y-depth/2);
-          if(j&&j<n)values.push(x-width/2,z+1,y-depth/2);
+          const end=extra.route&&(i===1&&j===0?extra.route.a:i===points.length-1&&j===n?extra.route.b:null);
+          const z=end?hubs.get(end).pos.y:(height?.[Math.floor(y)]?.[Math.floor(x)]||0)/4;
+          path.push([x,y,z]);
         }
       }
+      let bounds=cached?.bounds;
+      if(extra.route&&!cached){
+        bounds=new T.Box3();
+        const point=new T.Vector3();
+        for(const [x,y,z] of path)bounds.expandByPoint(point.set(x-width/2,z,y-depth/2));
+        bounds.expandByScalar(2);
+        paths.set(extra.route,{path,bounds});
+      }
+      lines.push({points:path,bounds,style:{width:1.6,dashed:false,...style,color:typeof color==='number'?'#'+color.toString(16).padStart(6,'0'):color},minZoom:0,active:false,...extra});
     }
     if(mode.selectedIndex===2)for(const key of Object.keys(state.data.tiles)){
       const [x,y]=key.split(',').map(Number);
@@ -72,42 +127,49 @@ export function start({frame:[width,depth],points,scene,invalidate,filter,move})
       const x=p.x*width,y=p.y*depth;
       line([[x-2,y],[x,y-2],[x+2,y],[x,y+2],[x-2,y]],color);
     }
-    if(layers.has('고립'))state.isolated.forEach(id=>mark(id,0xff3344));
-    if(layers.has('검토 좌표'))Object.keys(state.issues).forEach(id=>mark(id,0xf38cff));
-    if(layers.has('항구'))state.data.ports.forEach(id=>mark(id,0x00ffff));
-    if(layers.has('성벽'))for(const [x,y] of state.data.gates||[])line([[x-1,y-1],[x+1,y+1],[x+1,y-1],[x-1,y+1]],0x00ffff);
-    if(layers.has('성벽'))for(const wall of state.data.walls)line(wall,0xce4943);
-    for(const route of state.data.routes){
-      if(layers.has('숨김:'+route.kind)&&!highlight.includes(route.id))continue;
+    if(flags.pins&&layers.has('고립'))state.isolated.forEach(id=>mark(id,0xff3344));
+    if(flags.pins&&layers.has('검토 좌표'))Object.keys(state.issues).forEach(id=>mark(id,0xf38cff));
+    if(shown&&layers.has('항구')&&flags.pins)state.data.ports.forEach(id=>mark(id,0x00ffff));
+    if(flags.borders)for(const [x,y] of state.data.gates||[])line([[x-1,y-1],[x+1,y+1],[x+1,y-1],[x-1,y+1]],0x00ffff);
+    if(flags.borders)for(const wall of state.data.walls)line(wall,0xce4943);
+    if(shown)for(const route of state.data.routes){
       const a=hubs.get(route.a),b=hubs.get(route.b);
       if(!a||!b)continue;
-      if(!highlight.includes(route.id)&&(!layers.has('도로')||!matches(route)))continue;
-      const color=highlight.includes(route.id)?0xffee00:state.info[route.id].reason?0xee4070:route.review?0xffba68:0x42ffcd;
+      const active=highlight.includes(route.id);
+      const t=state.info[route.id],status=t.reason?'차단':route.review?'검토':'확정';
+      if(!keys.allows(route,status)||(!active&&!matches(route)))continue;
+      const style={...state.data.routeTypes[route.kind]};
+      for(const k of route.overrides||[])style[k]=route[k];
+      const color=style.color;
       const group=state.groups[a.region]?.findIndex(part=>part.includes(a.id));
       const tint=layers.has('연결망')&&!highlight.includes(route.id)?new T.Color().setHSL((group*.31+[...Object.keys(state.groups)].indexOf(a.region)*.137)%1,.88,.63).getHex():color;
-      line([[a.x*width,a.y*depth],...route.via,[b.x*width,b.y*depth]],tint);
+      const minZoom=['국가 간선도로','고속도로'].includes(route.kind)||route.kind==='해상항로'&&a.region!==b.region?0:
+        ['지역도로','군사도로','해상항로','국경 통로'].includes(route.kind)?1:2;
+      const title=route.name||a.title+' – '+b.title;
+      const text=title+' · '+style.name+'\n'+a.title+(route.both?' ↔ ':' → ')+b.title+'\n'+t.distance.toFixed(2)+' 단위 · '+(route.source==='manual'?'수동':'자동')+' · '+status+' · '+route.id.slice(0,8);
+      line([[a.x*width,a.y*depth],...route.via,[b.x*width,b.y*depth]],tint,style,
+        {route,active,minZoom,blocked:!!t.reason,crossings:t.crossings||[],text});
     }
-    if(fields.coords){
-      const draft=coords();
+
+    if(fields.coords&&shown){
+      let draft;
+      try{draft=coords();}catch{draft=[];}
       const a=hubs.get(fields.a?.value),b=hubs.get(fields.b?.value);
       if(a&&!b&&draft.length)line([[a.x*width,a.y*depth],draft[0]],0xffed57);
-      if(a&&b&&(draft.length||fields.placing.checked||fields.route.value))line([[a.x*width,a.y*depth],...draft,[b.x*width,b.y*depth]],0xffffff);
+      if(a&&b&&fields.route.value&&JSON.stringify(draft)===JSON.stringify(state.data.routes.find(r=>r.id===fields.route.value)?.via))draft=[];
+      if(a&&b&&(draft.length||fields.placing.checked))line([[a.x*width,a.y*depth],...draft,[b.x*width,b.y*depth]],0xffffff);
       else line(draft,0xffffff);
       for(const [x,y] of draft)line([[x-1,y],[x+1,y],[x,y-1],[x,y+1]],0xffffff);
-    }
-    for(const [color,values] of groups){
-      const geo=new T.BufferGeometry();
-      geo.setAttribute('position',new T.Float32BufferAttribute(values,3));
-      const obj=new T.LineSegments(geo,new T.LineBasicMaterial({color,depthTest:false,depthWrite:false,transparent:true,opacity:.85}));
-      obj.renderOrder=color===0xffee00?9:5;
-      layer.add(obj);
     }
     invalidate();
   }
   function matches(e){
     const country=fields.country?.value,type=fields.type?.value,status=fields.status?.value;
-    return (!country||[e.a,e.b].every(i=>hubs.get(i)?.region===country))&&(!type||type===e.kind)
-      &&(!status||status===(state.info[e.id].reason?'차단':e.review?'검토':'확정'));
+    const source=fields.source?.value;
+    const region=document.getElementById('country').value;
+    return (!region||[e.a,e.b].some(i=>hubs.get(i)?.region===region))
+      &&(!source||source===(e.source==='manual'?'manual':'auto'))&&(!country||[e.a,e.b].some(i=>hubs.get(i)?.region===country))&&(!type||type===e.kind)
+      &&(status==="신규"?e.source==="manual"||e.source==="교통망 A*"||e.source==="교통망 보강":!status||status===(state.info[e.id].reason?'차단':e.review?'검토':'확정'));
   }
   function multiple(label,key,options){
     const el=field(label,key,options);
@@ -116,36 +178,58 @@ export function start({frame:[width,depth],points,scene,invalidate,filter,move})
   }
   const selected=el=>Array.from(el.selectedOptions,o=>o.value);
   async function request(op,value,extra={}){
+    const number=++requestNumber;
+    const form=fields;
     await gridReady;
     message.textContent='처리 중…';
     const res=await fetch('/api/world-navigation',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({op,value,version:state?.version,...extra})});
     const result=await res.json();
+    if((op==='preview'||op==='search')&&(number!==requestNumber||fields!==form||
+      fields.a.value!==(value||extra).a||fields.b.value!==(value||extra).b))return;
     if(!res.ok)throw Error(result.error);
+    if(op==='preview'){
+      if(value.kind!==fields.kind.value)return;
+      fields.coords.value=JSON.stringify(result.via);highlight=[];draw();
+      message.textContent='저장 전 후보 · '+result.info.distance+' 단위 · '+result.info.seconds+'초';return;
+    }
     if(op==='search'){
-      highlight=result.ids||[];
-      draw();
-      message.textContent=result.error||result.path.map(name).join(' → ')+' · '+result.distance+' 단위 · '+result.seconds+'초 · 통행 가능';
+      if(result.error)player.clear();else player.load(result);
+      message.textContent=result.error||'탐색 완료';
       return;
     }
     if(op==='apply')return window.frameElement.worldData.sync();
-    state=result;
-    for(const p of points)p.issue=result.issues[p.id];
+    state=result;keys.load(state.data);
+    for(const p of hubs.values()){
+      p.issue=result.issues[p.id];p.profile=result.profiles[p.id];
+      p.category=result.data.hubTypes[p.profile.type];
+      p.features=p.profile.features.map(k=>result.features[k]);
+    }
+    refreshProfile(result.data.hubTypes);
     filter();
     render();
-    if(op==='route'){
+    if(op==='route'&&fields.route){
       fields.route.value=state.data.routes.at(-1).id;
       fields.route.onchange();
       message.textContent='저장 완료 · '+message.textContent;
     }else if(op==='batch'){
-      const done=value.ids.filter(id=>value.action==='delete'?!state.info[id]:!state.info[id].reason).length;
-      message.textContent=done+'개 처리 · '+(value.ids.length-done)+'개 차단 제외';
-    }else if(op!=='read')message.textContent='저장 완료 · 경로 '+state.data.routes.length+'개';
+      const done=value.ids.filter(id=>value.action==='delete'?!state.info[id]:!state.info[id].reason&&!state.data.routes.find(e=>e.id===id)?.review).length;
+      message.textContent=done+'개 처리 · '+(value.ids.length-done)+'개 제외(차단·터널·부두 개별 검토)';
+    }else if(op!=='read')message.textContent='저장 완료 · 경로 '+state.data.routes.length+'개 '+Object.entries(state.diagnostics||{}).map(([k,v])=>k+' '+v).join(' · ');
   }
   function render(){
+    player?.clear();player=null;
     const m=mode.selectedIndex;
+    for(const el of tools.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(+el.dataset.mode===(m===4?3:m)));
+    if(m!==9)nature.clear();
+    properties.hidden=!m&&!editing;properties.open=true;
+    properties.querySelector('summary').textContent=m?mode.options[m].textContent:'거점 정보';
+    if(m||editing)$('legend').open=false;
+    detail.hidden=m!==0||!editing;
     box.hidden=!m;
-    fields={};highlight=[];path=[];
+    $('mapChoices').hidden=true;
+    document.querySelector('main>canvas').style.cursor='default';
+    fields={};highlight=[];
     box.replaceChildren();
     message.textContent='';
     if(!m||!state){draw();return;}
@@ -170,24 +254,23 @@ export function start({frame:[width,depth],points,scene,invalidate,filter,move})
       field('좌표 [x,y] 목록','coords',null,'[]').onchange=draw;
       button('마지막 점 취소',()=>{fields.coords.value=JSON.stringify(coords().slice(0,-1));draw();});
     }
-    box.append('검토 '+Object.keys(issues).length+'곳 · 주황 검토 / 민트 확정 / 분홍 차단');
+
     const toggles=document.createElement('details');
     toggles.innerHTML='<summary>표시 레이어 · 연결망</summary>';
-    for(const key of ['도로','성벽','항구','고립','검토 좌표','연결망']){
+    for(const key of ['항구','고립','검토 좌표','연결망']){
       const el=field(key,'show'+key,null,layers.has(key));
       toggles.append(el.parentElement);
       el.onchange=()=>{if(el.checked)layers.add(key);else layers.delete(key);draw();};
     }
-    for(const kind of kinds){
-      const key='숨김:'+kind;
-      const el=field(kind,key,null,!layers.has(key));
-      toggles.append(el.parentElement);
-      el.onchange=()=>{if(el.checked)layers.delete(key);else layers.add(key);draw();};
-    }
-    box.append(toggles);
-    if(m===1){
+    if(m!==9)box.append(toggles);
+    const ui={box,state,fields,field,button,multiple,request,name,pair,options,hubs,draw,choose,locate,emphasize,placement,coords,message,matches,setPair};
+    if(m===9)nature.panel(ui);
+    else if(m===7||m===8)catalogPanel(ui,m===7);
+    else if(m===1){
       field('거점','a',options);
-      fields.a.onchange=()=>{const p=hubs.get(fields.a.value);fields.coords.value=JSON.stringify([[p.x*width,p.y*depth]]);draw();};
+      if(editing)fields.a.value=editing;
+      const profile=hubPanel(ui);
+      fields.a.onchange=()=>{editing=fields.a.value;profile();const p=hubs.get(fields.a.value);fields.coords.value=JSON.stringify([[p.x*width,p.y*depth]]);draw();};
       placement();fields.a.onchange();
       button('좌표 저장',()=>{const [x,y]=coords()[0];return move({id:fields.a.value,x:x/width,y:y/depth});});
       const fixes=multiple('좌표 보정 후보','fixes',Object.entries(state.candidates).map(([id,c])=>[id,name(id)+' · '+c.layer+' · '+c.distance+(c.enclosed?' · 고립 주의':'')]));
@@ -235,79 +318,58 @@ export function start({frame:[width,depth],points,scene,invalidate,filter,move})
       button('성벽 저장',()=>{const lines=data.walls.slice();lines[wall.value||lines.length]=coords();return request('walls',lines);});
       button('삭제',()=>request('walls',data.walls.filter((_,i)=>String(i)!==wall.value)));
     }else{
-      const sea=m===4;
-      const routes=data.routes.filter(e=>(e.kind===kinds[3])===sea);
-      if(m!==6)field('경로','route',[]);
-      const choices=options.filter(([id])=>!sea||data.ports.includes(id));
-      field('출발','a',choices);
-      field('도착','b',choices).selectedIndex=1;
-      if(m===6){
-        const connected=new Set(data.routes.filter(e=>!info[e.id].reason).flatMap(e=>[e.a,e.b]));
-        const isolated=options.filter(([id])=>!connected.has(id));
-        field('고립 '+isolated.length+'곳','isolated',[['','검토 포함'],...isolated]).onchange=e=>{
-          if(e.target.value)fields.a.value=e.target.value;
-        };
-        field('검토 경로 포함','review',null,true);
-        field('이동수단','mode');field('충족 조건(쉼표)','conditions');
-        button('최단 시간 탐색',()=>request('search',null,{...endpoints(),review:fields.review.checked,mode:fields.mode.value,conditions:list('conditions')}));
-      }else{
-        field('유형','kind',kinds.filter(k=>(k===kinds[3])===sea).map(k=>[k,k]));
-        field('양방향','both',null,true);field('검토 중','review',null,true);
-        settings();field('허용 수단(쉼표)','modes');placement();
-        const countries=new Map([...hubs.values()].map(p=>[p.region,p.country]));
-        field('국내 연결망','country',[['','모든 국가'],...countries]);
-        field('도로 유형 필터','type',[['','모든 유형'],...kinds.map(k=>[k,k])]);
-        field('상태 필터','status',[['','전체'],...['검토','확정','차단'].map(k=>[k,k])]);
-        const batch=multiple('다중 선택','batch',[]);
-        const summary=document.createElement('div');box.append(summary);
-        function update(){
-          const visible=routes.filter(matches);
-          batch.replaceChildren();fields.route.replaceChildren(new Option('새 경로',''));
-          for(const e of visible){
-            const label=(info[e.id].reason?'차단 ':e.review?'검토 ':'확정 ')+name(e.a)+(e.both?' ↔ ':' → ')+name(e.b);
-            batch.add(new Option(label,e.id));fields.route.add(new Option(label,e.id));
-          }
-          const groups=state.groups[fields.country.value];
-          summary.textContent=visible.length+'개'+(groups?' · 연결망 '+groups.length+' · 최대 '+groups[0].length+'곳':'');
-          highlight=[];fields.coords.value='[]';draw();
-        }
-        for(const el of [fields.country,fields.type,fields.status])el.onchange=update;
-        update();
-        batch.onchange=()=>{highlight=selected(batch);draw();};
-        button('필터 전체 선택',()=>{for(const o of batch.options)o.selected=true;batch.onchange();});
-        button('유효 경로 확정',()=>request('batch',{ids:selected(batch),action:'confirm'}));
-        button('선택 삭제',()=>{const ids=selected(batch);if(ids.length&&confirm(ids.length+'개 경로 삭제?'))return request('batch',{ids,action:'delete'});});
-        button(sea?'확정 항구 자동 연결':'A* 분리망 연결',()=>request(sea?'shipping':'detour'));
-        fields.route.onchange=()=>{
-          const e=routes.find(r=>r.id===fields.route.value);
-          if(!e)return render();
-          fill(e);fields.modes.value=(e.modes||[]).join(",");fields.coords.value=JSON.stringify(e.via);
-          highlight=[e.id];draw();
-          const t=info[e.id];message.textContent=(t.distance??'-')+' 단위 · '+(t.reason||t.seconds+'초');
-        };
-        fields.a.onchange=fields.b.onchange=draw;
-        button('경로 저장',()=>request('route',{...endpoints(),...props(),modes:list('modes'),id:fields.route.value,kind:fields.kind.value,both:fields.both.checked,review:fields.review.checked,via:coords()}));
-        button('삭제',()=>fields.route.value&&request('delete',{id:fields.route.value}));
-        if(!sea)button('인접 도로 자동 생성',()=>request('generate'));
-        else if(choices.length<2)box.append(' 거점 편집에서 항구 2곳을 지정하세요.');
-      }
+      player=routePanel(ui,m===6,m===4);
     }
     box.append(message);
+    properties.scrollTop=0;
     draw();
   }
-  mode.onchange=()=>{if(!state)request('read').catch(e=>{box.hidden=false;box.textContent=e.message;});else render();};
+  const error=e=>{properties.hidden=false;box.hidden=false;message.textContent=e.message;box.append(message);};
+  mode.onchange=()=>{
+    more.open=false;
+    if(![3,4,6].includes(mode.selectedIndex))setPair([]);
+    if(mode.selectedIndex!==1){editing=null;clearSelection();}
+    if(state)render();
+  };
+  box.addEventListener('change',()=>{document.querySelector('main>canvas').style.cursor=fields.placing?.checked||nature.placing()?'crosshair':'default';});
+  edit.onclick=()=>{mode.selectedIndex=1;render();};
+  document.getElementById('country').addEventListener('change',()=>fields.country?.onchange?fields.country.onchange():draw());
+  request('read').catch(error);
   return {
-    placing:()=>fields.placing?.checked,
+    show:value=>{shown=value;marker.visible=value&&!!marker.active;draw();},
+    paint:(zoom,frustum)=>{
+      ink.roads(lines,project,zoom,force.checked,highlight.length>0,frustum);
+      paintMarker();
+    },
+    force:()=>force.checked,
+    mode:()=>mode.selectedIndex,
+    detail:()=>mode.selectedIndex===0,
+    reset:()=>choose([]),
+    select:item=>{
+      if(item.feature){nature.select(item.feature);properties.open=true;return;}
+      if(!item.route)return;
+      const e=item.route;
+      editing=null;clearSelection();setPair([e.a,e.b]);
+      mode.selectedIndex=e.kind==='해상항로'?4:3;render();
+      fields.route.value=e.id;fields.route.onchange();
+    },
+    placing:()=>fields.placing?.checked||nature.placing(),
     place:p=>{
-      try{fields.coords.value=JSON.stringify([1,2].includes(mode.selectedIndex)?[p]:[...coords(),p]);draw();}
-      catch{message.textContent='좌표 배열을 확인하세요';}
+      if(nature.placing()){nature.place(p);return;}
+      try{
+        fields.coords.value=JSON.stringify([1,2].includes(mode.selectedIndex)?[p]:[...coords(),p]);
+        if(fields.waypoints)fields.waypoints.value=JSON.stringify([...JSON.parse(fields.waypoints.value),p]);
+        draw();
+      }catch{message.textContent='좌표 배열을 확인하세요';}
     },
     pick:p=>{
-      if(!fields.a||p.reserved)return;
-      const key=fields.b&&path.length%2?'b':'a';
-      if([...fields[key].options].some(o=>o.value===p.id)){
-        fields[key].value=p.id;fields[key].onchange?.();path.push(p.id);
-      }
+      if(p.reserved){choose([]);return;}
+      editing=p.id;
+      if(!mode.selectedIndex){render();return;}
+      if(mode.selectedIndex===1&&fields.a){properties.open=true;fields.a.value=p.id;fields.a.onchange();return;}
+      if(![3,4,6].includes(mode.selectedIndex))return;
+      if(pair.length!==1){setPair([p.id]);render();}
+      else if(pair[0]!==p.id)choose([pair[0],p.id],mode.selectedIndex===6);
     }
   };
 }

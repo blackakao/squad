@@ -1,5 +1,21 @@
 # 데이터 구조
 
+## 자연지형 편집
+
+[world-nature.json](../data/world-nature.json)은 독립 version, types, rows를 저장합니다. 각 행은 고정 id, kind, region(제작 지형), ref, center, proxy(선·타원·다각형·격자 구간), sourceLabel(기존 설명명)과 편집 가능한 name(빈 값은 미지정), description, countries(지역 ID 배열), district, label, visible, minZoom(0~3), priority(0~100)를 가집니다. center와 label은 이동 격자 좌표입니다. 개발자 POST /api/world-navigation의 op=nature, version, value로 표시 메타데이터만 변경합니다. 충돌 시 새로고침합니다. python -m tools.index_world_nature는 새 ID만 추가합니다. 경로의 선택적 name이 없으면 양 끝점으로 표시하며 종류별 width는 1~8px 실수입니다.
+
+## 던전 알파
+
+- 개발자 POST /api/dungeon: list, save, delete. data/dungeons.json 배열. id, name, description, limit(1/3/5/10), days, active, test, created/updated(Unix ms), 선택 placement(거점 내부·거점 주변·월드맵), locationId. waves 배열 길이가 웨이브 수. id, dungeonId, order(1부터), description, packs[{id: 몬스터 ID, count}] 합계 최대 10. 빈 배치는 편집 전용.
+- monsters.json의 id는 이름·순서와 독립. rank(normal 기본/boss/final), test, level(선택 표시용). 보스 여부는 참조 등급으로 계산하며 3인 이상은 최대 4구간 및 최종 보스를 권장한다.
+- POST /api/play op=dungeon, action=list/enter/result/next. 세션 소유자 파일의 dungeonRuns에 시도별 id, userId, dungeonId, party(instanceId), 입장 당시 definition·monsters, current, cleared, results(양측 자원·생존·효과 요약), entered, clearedAt, nextAt 저장. 최신 시도만 응답하며 과거 기록은 유지한다.
+- ready → won → 수동 next → ready. 최종 승리 clear부터 서버 시각으로 days × 24시간. 패배·무승부 failed 후 테스트 재시작만 가능. 개발자 미리보기는 미저장. alpha-reset은 전투마다 엔진 기본값으로 재생성하며 지역 자원을 차감하지 않는다. 입장과 전투 시 활동 가능 여부 재확인, 웨이브 사이 장기 예약 없음.
+- 로컬 알파는 전투 결과 자체를 클라이언트에서 계산한다. 서버는 시도·순서·버전·인원·시간을 검사한다. 보상 없음. 운영 전 서버 전투 검증, 보상 원장 및 위치별 접근 검사 필요.
+
+[공방·은행·영지](regions.md): factory 하위 physical/mental은 seconds·step·wage, estate는 price·seconds·fatigue를 사용합니다. 진행 상태 vaults[시설 ID]는 hub·gold·bag·items와 영지 전용 address를 저장합니다. purchaseEstate, deposit, withdrawVault 명령은 현재 거점만 허용합니다.
+
+[거점 설비](regions.md): 지역 rows의 office(고지·복지·이동권·비서), commission(군사 의뢰), delivery(토산물 납품), training(일반·교관 훈련), factory(공장)는 hub ID를 참조합니다. 유저·개발자 진행 상태의 nation은 소속 국가 ID, civic[지역 ID]는 mercenary/merchant/paid/pending/secretary/declared, permits는 구입한 통행 조건키 목록입니다. 기존 진행 파일은 신규 업무 수행 시 필요한 필드만 생성합니다. civic·deliver 명령 및 start.advanced를 사용하며 훈련과 의뢰는 기존 jobs에 시작 시점 보상값을 저장합니다.
+
 자연지형 표시명: [terrain.json](../assets/world3d/terrain.json)의 features에서 nameStatus가 descriptive이면 기존 설정을 바탕으로 한 설명형 표시명이며 확정 고유명사가 아니다. 참조는 name이 아닌 id를 사용한다.
 
 [소국 수원·북방 사막](world3d.md): features의 supply는 공급 용도, hub는 연계 거점 ID, suppliedBy는 보급원 ID다. OASIS는 LAKE와 같은 area·level·depth 및 L 판정, GROUNDWATER는 point만 쓰는 지하 자원으로 지표 판정이 없다. crater는 분화구 테두리를 생성한다. northDesert.wallIndex는 borders의 북방 성벽을 가리킨다. 이동 격자 I(북방 사구)·J(북방 암석사막)는 각각 속도 0.82·0.75, 위험도 1·2로 기존 사막 D와 독립적이다. 절벽은 계속 통행 불가다.
@@ -12,7 +28,13 @@
 
 통행 여부·속도·위험은 rule로 [이동망 규칙](../data/world-navigation.json)을 참조한다. 추가 코드 Q 오염 호수, U 오염 늪지, Y 강터, Z 호수터, A 모래사장. 좌표별 실제 판정은 이동 격자와 편집 타일을 따른다. 신목은 독립 랜드마크이며 거점 ID를 발급하지 않는다.
 
-[2.5차 이동망 필드 및 검증](world3d.md) · [이동 격자·경로 데이터 및 API](world3d.md#데이터-및-재검증): world-grid.json과 world-navigation.json은 지역·유저 진행 데이터와 분리합니다.
+교통망 검토판: `portKinds`는 항구 역할, `entrances`는 지상 출입구 ID, `bores`는 터널 후보 ID별 입구 쌍입니다. 경로의 `access`와 `condition`은 통행 유형·조건, `crossings`는 도하 좌표, `supply`는 보급 경유점, `corridor`는 노선 설명, `engineeringApproved`는 개별 검토 표시입니다. `review: true`는 유저에게 노출하지 않습니다. 유저 상태의 선택적 `permits`는 서버 발급 허가명 배열(기본 빈 배열)입니다. 유저 이동 경로와 수단은 응답에서만 합성하며 기존 이동 정산 형식을 유지합니다.
+
+[2.5차 이동망 필드 및 검증](world3d.md)
+
+교통망 2차: 같은 이동망 문서의 routeTypes·hubTypes는 안정적인 키와 편집 가능한 표시명을 구분합니다. hubProfiles는 거점 ID별 type·add·remove를 저장하며 미등록은 미지정입니다. 기능은 지역 활동 키를 사용하고 결과는 (기본 ∪ 추가) − 제외입니다. 경로는 overrides에 있는 속성만 개별 적용하고 기존 경로의 비중립 값은 보존합니다. source=manual은 수동, 기존 출처와 미기재는 자동입니다. excludedPairs는 자동 복원을 막는 정렬된 ID 쌍입니다. preview와 search는 저장하지 않으며 search의 legs는 방향에 맞춘 좌표·시간·거리·통행료·위험도를 제공합니다.
+
+이전 단계 참고: [이동 격자·경로 데이터 및 API](world3d.md#데이터-및-재검증): world-grid.json과 world-navigation.json은 지역·유저 진행 데이터와 분리합니다.
 
 [월드맵 3D 파생 데이터](world3d.md): 기존 지역 ID 및 정규화 좌표를 기준으로 지표 높이·레이어·경사·배치 검토 상태를 생성합니다. 운영 좌표의 원본은 regions.json입니다.
 

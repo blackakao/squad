@@ -1,4 +1,4 @@
-﻿const WorldMap = (() => {
+const WorldMap = (() => {
   const h = value => escapeHtml(String(value ?? ''));
   const hidden = new Set();
   let scale = 1, underground = false, showReserved = true, selected, editing = false;
@@ -36,7 +36,7 @@
       <div id="wm-detail"></div><div id="rg-feedback" role="status"></div></aside></div>`;
     const el=id=>root.querySelector('#wm-'+id);
     el('three').onclick=()=>{
-      root.innerHTML='<div class="rg-line wm-tools"><button id="wm-flat">← 2D 월드맵</button><button id="wm-full">전체 화면</button></div>';
+      root.innerHTML='<div class="rg-line wm-tools"><button id="wm-flat">← 2D 월드맵</button></div>';
       const frame=document.createElement('iframe');
       frame.title='3D 월드맵';
       frame.worldData={sync:()=>send('sync',{}),move:args=>send('mapPosition',args),rows:rows.filter(r=>r.type==='hub'||r.type==='region'),
@@ -45,8 +45,6 @@
       frame.style.cssText='display:block;width:100%;height:max(460px,calc(100dvh - 240px));border:0;border-radius:10px';
       root.append(frame);
       el('flat').onclick=()=>render(root,model,path,send);
-      el('full').onclick=()=>frame.requestFullscreen();
-      el('full').hidden=!document.fullscreenEnabled;
     };
     const view=el('view'), plane=el('plane'), pins=el('pins'), results=el('results');
     let visible, drag, draft, active;

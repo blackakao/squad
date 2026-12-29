@@ -159,7 +159,7 @@ def get_api_file_path(path):
         return None
 
     file_stem = API_FILE_ALIASES.get(api_name, api_name)
-    if file_stem.lower() in ("world-navigation", "world-grid", "regions", "region-progress", "user-start"):
+    if file_stem.lower() in ("dungeons", "world-nature", "world-navigation", "world-grid", "regions", "region-progress", "user-start"):
         return None
     return DATA_DIR / f"{file_stem}.json"
 
@@ -221,7 +221,7 @@ class BattleHandler(SimpleHTTPRequestHandler):
         if target.is_relative_to(USERS.files.root.resolve()) or target.is_relative_to(ROOT / ".git"):
             self.send_json_error(403, "Private data")
             return False
-        if path in ("/api/users", "/api/play", "/api/leave", "/api/mode"):
+        if path in ("/api/dungeon", "/api/users", "/api/play", "/api/leave", "/api/mode"):
             try:
                 with REGIONS.lock:
                     session = USERS.sessions.get(token)
@@ -233,7 +233,10 @@ class BattleHandler(SimpleHTTPRequestHandler):
                         if self.command != "POST" or self.headers.get("Content-Type") != "application/json":
                             raise PermissionError()
                         cmd = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                        if path == "/api/users" and developer:
+                        if path == "/api/dungeon" and developer:
+                            import dungeon_store
+                            result = dungeon_store.manage(REGIONS, cmd)
+                        elif path == "/api/users" and developer:
                             result = USERS.manage(cmd)
                             if cmd["op"] == "test":
                                 token = secrets.token_urlsafe()
@@ -258,7 +261,7 @@ class BattleHandler(SimpleHTTPRequestHandler):
         if token:
             common = {"skills","categories","st-rules","base-stats","stat-rules","runes",
                       "synergies","icon-mappings","monsters","factions","entities/"}
-            public = path in ("/", "/index.html", "/data/regions.json") or any(
+            public = path in ("/", "/index.html", "/data/regions.json", "/data/world-nature.json") or any(
                 target.is_relative_to(ROOT / folder) and target.is_file() for folder in ("js","css","assets"))
             if self.command != "GET" or not (public or path in {"/api/"+k for k in common}):
                 self.send_json_error(403, "유저 모드에서 허용되지 않습니다.")
@@ -717,12 +720,19 @@ class BattleHandler(SimpleHTTPRequestHandler):
             elif api_file_path.stem.lower() in ("characters", "monsters", "items"):
                 with REGIONS.lock:
                     kind = api_file_path.stem.lower()
+                    if kind == "monsters":
+                        import dungeon_store
+                        dungeon_store.validate(REGIONS.read("dungeons", []), data)
                     if kind != "items":
                         REGIONS.execute({}, {kind[:-1]: data})
                     if kind in ("characters", "items"):
                         keys = {r["name" if kind == "characters" else "id"] for r in data}
                         for user in USERS.users():
-                            if not set(user["owned" if kind == "characters" else "items"]) <= keys:
+                            referenced = set(user["owned" if kind == "characters" else "items"])
+                            if kind == "items":
+                                for vault in user["state"].get("vaults", {}).values():
+                                    referenced.update(vault["items"])
+                            if not referenced <= keys:
                                 raise ValueError("유저가 소유한 캐릭터 또는 장비입니다.")
                     self.write_json(api_file_path, data)
             else:

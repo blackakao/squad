@@ -29,7 +29,7 @@ function renderMonsterTable() {
     <tr>
       <td><input type="checkbox" class="monster-check" value="${index}"></td>
       <td>${renderPortraitCell(monster.portrait, monster.label)}</td>
-      <td>${escapeHtml(monster.label)}</td>
+      <td>${escapeHtml(monster.label)}${monster.test?' [테스트]':''}${monster.rank==='final'?' · 최종 보스':monster.rank==='boss'?' · 보스':''}</td>
       <td>${monster.hp}</td>
       <td>${monster.mp}</td>
       <td>${monster.st}</td>
@@ -51,6 +51,10 @@ function renderMonsterTable() {
 function openMonsterModal(index = "") {
   const monster = monsterJson[index];
 
+  document.getElementById("monsterRank").value=monster?.rank||"normal";
+  document.getElementById("monsterLevel").value=monster?.level??"";
+  document.getElementById("monsterTest").checked=!!monster?.test;
+  Dungeon.references([monster?.id]).then(refs=>document.getElementById("monsterRefs").textContent=refs.join(", "));
   monsterModalTitleEl.innerText = monster ? "몬스터 수정" : "몬스터 추가";
   monsterEditIndexEl.value = monster ? index : "";
   monsterLabelEl.value = monster?.label ?? "";
@@ -86,6 +90,10 @@ async function saveMonsterFromForm(event) {
   const previousMonster = editIndex !== "" ? monsterJson[Number(editIndex)] : null;
   const monster = {
     ...previousMonster,
+    id:previousMonster?.id||crypto.randomUUID(),
+    rank:document.getElementById("monsterRank").value,
+    level:Number(document.getElementById("monsterLevel").value)||undefined,
+    test:document.getElementById("monsterTest").checked,
     label: monsterLabelEl.value.trim(),
     hp: Number(monsterHpEl.value),
     mp: Number(monsterMpEl.value),
@@ -143,6 +151,8 @@ async function deleteSelectedMonsters() {
     return;
   }
 
+  const refs=await Dungeon.references(checkedIndexes.map(i=>monsterJson[i].id));
+  if(refs.length) return alert("던전에서 먼저 제거하세요: "+refs.join(", "));
   checkedIndexes.forEach(index => monsterJson.splice(index, 1));
   try {
     await saveMonsterJson();

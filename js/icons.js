@@ -6,6 +6,7 @@ const RESOURCE_ICON_GROUPS = {transport:'교통수단', goods:'토산물', lodgi
 Object.assign(ICON_GROUPS, RESOURCE_ICON_GROUPS);
 let resourceIconRows = [];
 const HUB_ACTIVITY_LABELS = {
+  office:'관공서', training:'훈련소', factory:'공장(공방)', bank:'은행', estate:'길드영지', physical:'육체노동', mental:'정신노동', commission:'군사 의뢰', delivery:'군수물자 납품',
   gather:'채집', fish:'낚시', herb:'약초채집', mine:'채광', mana:'마력수집',
   hunt:'사냥', patrol:'치안활동', inn:'숙소', shop:'소모품점', auction:'경매장', club:'용병클럽', market:'토산물 상점'
 };

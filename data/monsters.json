@@ -1,5 +1,6 @@
 [
   {
+    "id": "monster-001",
     "label": "슬라임",
     "hp": 80,
     "mp": 100,
@@ -18,6 +19,7 @@
     "portrait": "assets/images/portraits/monster-001.png"
   },
   {
+    "id": "monster-002",
     "label": "오크",
     "hp": 5000,
     "mp": 100,
@@ -36,6 +38,7 @@
     "portrait": "assets/images/portraits/monster-002.png"
   },
   {
+    "id": "monster-003",
     "label": "드래곤",
     "hp": 200,
     "mp": 100,
@@ -56,6 +59,7 @@
     "portrait": "assets/images/portraits/monster-003.png"
   },
   {
+    "id": "monster-004",
     "label": "보스급 몬스터",
     "hp": 5000,
     "mp": 100,
@@ -74,6 +78,7 @@
     "portrait": ""
   },
   {
+    "id": "monster-005",
     "label": "마법형 보스",
     "hp": 1000,
     "mp": 500,
@@ -92,6 +97,7 @@
     "portrait": ""
   },
   {
+    "id": "monster-006",
     "label": "허수아비",
     "hp": 5000,
     "mp": 100,
@@ -108,5 +114,93 @@
     "role": "tank",
     "skillIds": [],
     "portrait": "assets/images/portraits/monster-006.png"
+  },
+  {
+    "id": "73466336-bc2e-4db3-8e3f-327569aaa97d",
+    "rank": "normal",
+    "test": true,
+    "label": "오크 전사",
+    "hp": 200,
+    "mp": 100,
+    "st": 100,
+    "atk": 12,
+    "magic": 10,
+    "speed": 1,
+    "attackSpeed": 1,
+    "castSpeed": 3,
+    "defense": 0,
+    "resistance": 0,
+    "attackRange": 1,
+    "role": "melee",
+    "entityGrade": 2,
+    "skillIds": [],
+    "customResources": [],
+    "portrait": "assets/images/portraits/monster-002.png"
+  },
+  {
+    "id": "7a9bf21e-d4a6-4e5e-94ed-4ed4837e2819",
+    "rank": "normal",
+    "test": true,
+    "label": "오크 광전사",
+    "hp": 500,
+    "mp": 100,
+    "st": 100,
+    "atk": 20,
+    "magic": 10,
+    "speed": 1,
+    "attackSpeed": 1,
+    "castSpeed": 3,
+    "defense": 0,
+    "resistance": 0,
+    "attackRange": 1,
+    "role": "melee",
+    "entityGrade": 2,
+    "skillIds": [],
+    "customResources": [],
+    "portrait": "assets/images/portraits/monster-002.png"
+  },
+  {
+    "id": "483d0c15-d438-4bb1-ab2c-714848d13816",
+    "rank": "boss",
+    "test": true,
+    "label": "오크 대장",
+    "hp": 2000,
+    "mp": 100,
+    "st": 100,
+    "atk": 20,
+    "magic": 10,
+    "speed": 1,
+    "attackSpeed": 1,
+    "castSpeed": 3,
+    "defense": 0,
+    "resistance": 0,
+    "attackRange": 1,
+    "role": "tank",
+    "entityGrade": 2,
+    "skillIds": [],
+    "customResources": [],
+    "portrait": "assets/images/portraits/monster-002.png"
+  },
+  {
+    "id": "4e118021-6497-46af-9990-4bcac281893e",
+    "rank": "final",
+    "test": true,
+    "label": "오크 족장",
+    "hp": 5000,
+    "mp": 100,
+    "st": 100,
+    "atk": 20,
+    "magic": 10,
+    "speed": 1,
+    "attackSpeed": 1,
+    "castSpeed": 3,
+    "defense": 0,
+    "resistance": 0,
+    "attackRange": 1,
+    "role": "tank",
+    "entityGrade": 2,
+    "skillIds": [],
+    "customResources": [],
+    "portrait": "assets/images/portraits/monster-002.png"
   }
 ]

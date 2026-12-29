@@ -1,5 +1,5 @@
 ﻿"""Non-persistent checks: python -m tools.check_navigation"""
-from navigation import ROOT, Graph, load
+from navigation import ROOT, Graph, load, player_rows
 from navigation_planner import Planner, proposals, components
 
 data=load(ROOT/"data/world-navigation.json")
@@ -8,11 +8,13 @@ g.build()
 assert len(g.info)==len(data["routes"])
 # Tamra's inland links remain visible for review, never traversable.
 blocked=[e for e in data["routes"] if g.info[e["id"]]["reason"]]
+assert all(g.info[e["id"]]["reason"]=="국경 통로 미지정" for e in blocked if e["open"])
+blocked=[e for e in blocked if not e["open"]]
 assert len(blocked)==4
 assert {e["a"] for e in blocked}=={"JUS-019","JUS-017","JUS-013","JUS-021"}
 assert all(e["b"]=="JUS-022" and e["review"] and
-           g.info[e["id"]]["reason"]=="다른 육지" for e in blocked)
-assert len(proposals(g))==109
+           g.info[e["id"]]["reason"]=="통행 중지" for e in blocked)
+assert not proposals(g)
 assert not data["rules"]["Q"]["open"] and data["rules"]["U"]["open"]
 assert data["rules"]["U"]["speed"]<data["rules"]["P"]["speed"]
 assert all(data["rules"][k]["open"] for k in ("Y","Z","A"))
@@ -23,7 +25,7 @@ for feature in config["features"]:
         dx,dy=config["offsets"][feature["land"]]
         assert g.cell(x+dx,y+dy)==feature["rule"]
 groups,isolated=components(g)
-assert len(isolated)==127
+assert not isolated and all(len(v)==1 for v in groups.values())
 assert all(not g.issue(i) for e in data["routes"] for i in (e["a"],e["b"]))
 islands={"SHU-D01":"ShuNorth","SHU-D02":"ShuWest","SHU-D03":"ShuSouth","SHU-D04":"ShuCentral"}
 east=[i for i,r in g.hubs.items() if r["district"].startswith(("JUS","SHU"))]
@@ -36,8 +38,24 @@ for i in east:
 assert [len(part) for part in groups["SHU"]]==[30]
 assert [len(part) for part in groups[g.hubs["JUS-022"]["region"]]]==[40]
 sea=[e for e in data["routes"] if e["kind"]=="해상항로"]
-assert len(sea)==4 and all(e["review"] and not g.evaluate(e)["reason"] for e in sea)
-assert all(g.evaluate(dict(e,kind="일반도로"))["reason"]=="다른 육지" for e in sea)
+assert len(sea)==20 and all(e["review"] and not g.evaluate(e)["reason"] for e in sea)
+assert all(g.evaluate(dict(e,kind="일반도로"))["reason"] in ("다른 육지","국경 통로 미지정","바다","육지 이탈","장애물 모서리") for e in sea)
+# User offers are generated from server state, never developer search overrides.
+content=load(ROOT/"data/regions.json")
+edge=next(e for e in data["routes"] if e["kind"]=="일반도로" and not g.info[e["id"]]["reason"])
+state=dict(hub=edge["a"],rep={},gold=4)
+def offers(**changes):
+    network=dict(data,routes=[dict(edge,**changes)])
+    return [r for r in player_rows(content,network,state) if r["type"]=="route"]
+assert not offers() and not offers(review=False,open=False)
+assert offers(review=False)[0]["destination"]==edge["b"]
+assert not offers(review=False,access="통행료 필요",condition="5")
+assert offers(review=False,access="통행료 필요",condition="4")
+assert not offers(review=False,access="평판 조건 필요",condition="1")
+assert not offers(review=False,access="특정 세력만 통행 가능",condition="허가")
+assert not offers(review=False,modes=["배"])
+assert all(not g.info[e["id"]]["reason"] for e in data["routes"] if e["id"] in data["bores"])
+assert sum(t["individual"] for t in g.info.values())==23
 # Exercise automatic shipping separately from the existing sea routes.
 data["routes"]=[e for e in data["routes"] if e not in sea]
 data["ports"]=["SHU-004","SHU-028"]
@@ -56,7 +74,7 @@ g.xy.update({a:(x+.5,y+.5),b:(x+1.5,y+1.5)})
 g.walls=[]
 for j in (y,y+1):
     for i in (x,x+1):data["tiles"][f"{i},{j}"]="P"
-e=dict(data["routes"][0],a=a,b=b,via=[],review=False,both=False,modes=["말"])
+e=dict(data["routes"][0],a=a,b=b,kind="일반도로",access="자유 통행",condition="",via=[],review=False,both=False,modes=["말"],crossings=[])
 data["routes"]=[e]
 g.build()
 assert g.search(dict(a=a,b=b,mode="말"))["path"]==[a,b]
@@ -68,7 +86,7 @@ assert g.evaluate(dict(e,via=[[x+1,y+1]]))["reason"]=="장애물 모서리"
 data["tiles"][f"{x+1},{y}"]="P"
 g.walls=[([x+1,y-2],[x+1,y+4])]
 data["rules"]["B"]["open"]=True
-e["kind"]="국경 통로"
+e.update(kind="국경 통로",condition="관문 허가")
 assert g.evaluate(e)["reason"]=="지정 관문 외 통과"
 data["gates"]=[[x+1,y+1]]
 assert not g.evaluate(e)["reason"]
