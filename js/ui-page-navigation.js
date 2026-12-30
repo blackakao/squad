@@ -1,7 +1,7 @@
 // Browser page navigation and form option initialization. Loaded after ui.js.
 async function showPage(pageName) {
   if (!Accounts.allowed(pageName)) return;
-  const custom = ["users","roster","bag"].includes(pageName);
+  const custom = ["users","bag"].includes(pageName);
   document.getElementById("usersPage").classList.toggle("hidden", !custom);
   RegionPage.open(pageName);
   document.getElementById("runePage")?.classList.toggle("hidden",pageName !== "rune");
@@ -26,8 +26,9 @@ async function showPage(pageName) {
   document.getElementById("dungeonPage").classList.toggle("hidden",pageName !== "dungeon");
   if (pageName === "dungeon") return Dungeon.open();
   if (custom) return Accounts.open(pageName);
-  if (Accounts.player && ["stats","equipment"].includes(pageName)) {
+  if (Accounts.player && ["character","stats","equipment"].includes(pageName)) {
     await Accounts.request("sync");
+    if (pageName === "character") return renderCharacterTable();
     return pageName === "stats" ? renderStatsPage() : renderEquipmentPage();
   }
   if (pageName === "synergy") {

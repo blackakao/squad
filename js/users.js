@@ -1,8 +1,22 @@
 window.Accounts = (() => {
+  // A browser shares cookies across tabs. Only the server can read the
+  // corresponding HttpOnly credential; this tab keeps just its selector.
+  const developerTab = sessionStorage.getItem('rpgDeveloperTab') || crypto.randomUUID().replaceAll('-', '');
+  sessionStorage.setItem('rpgDeveloperTab', developerTab);
+  const playTab = sessionStorage.getItem('rpgPlayTab');
+  const tab = playTab || developerTab;
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, options) => {
+    const url = new URL(input instanceof Request ? input.url : input, location.href);
+    if (url.origin !== location.origin || !/^\/(api|data)\//.test(url.pathname)) return nativeFetch(input,options);
+    const headers = new Headers(options?.headers ?? (input instanceof Request ? input.headers : undefined));
+    headers.set('X-RPG-Tab', tab);
+    return nativeFetch(input,{...options,headers});
+  };
   const panel = document.querySelector('#usersPage section');
   const nav = document.querySelector('.nav');
   const title = document.querySelector('body > h2');
-  const pages = {dungeon:'던전 테스트',worldmap:'월드맵', hub:'거점 활동', roster:'캐릭터 관리', equipment:'장비 착용', stats:'스탯 관리', bag:'인벤토리'};
+  const pages = {dungeon:'던전 테스트',worldmap:'월드맵', hub:'거점 활동', character:'캐릭터 관리', equipment:'장비 착용', stats:'스탯 관리', bag:'인벤토리'};
   const h = value => escapeHtml(String(value ?? ''));
   const date = value => value ? new Date(value).toLocaleString('ko-KR') : '—';
   const lookup = (rows,id) => rows.find(r=>r.id===id)?.name || id;
@@ -55,7 +69,10 @@ window.Accounts = (() => {
   }
 
   async function init() {
-    const mode=await (await fetch('/api/mode')).json();
+    const response=await fetch('/api/mode');
+    if (!response.ok) throw Error('모드를 확인하지 못했습니다.');
+    const mode=await response.json();
+    if (playTab && !mode.player) throw Error('유저 세션을 확인하지 못했습니다.');
     player=mode.player;
     id=mode.id;
     if (!player) {
@@ -71,6 +88,7 @@ window.Accounts = (() => {
     title.querySelector('button').onclick=async()=>{
       try {
         await post('leave',{secret:sessionStorage.getItem('returnKey')});
+        sessionStorage.removeItem('rpgPlayTab');
         sessionStorage.removeItem('returnKey');
         location.hash='users';
         location.reload();
@@ -144,6 +162,7 @@ window.Accounts = (() => {
         const fields=['create','edit'].includes(op)?Object.fromEntries(new FormData(form)):{};
         const result=await post('users',{op,id:u?.id,version:u?.state.version,...fields});
         if (op==='test') {
+          sessionStorage.setItem('rpgPlayTab',result.tab);
           sessionStorage.setItem('returnKey',result.secret);
           location.reload();
           return;
@@ -197,10 +216,12 @@ window.Accounts = (() => {
         directory=await post('users',{op:'list'});
         panel.innerHTML=`<div class="users-toolbar"><h4>유저 현황</h4>
           <input type="search" aria-label="유저 검색" placeholder="ID · 유저명(길드명) · 거점 검색">
-          <button>+ 신규 유저</button><button data-random>무작위 유저 생성</button></div>
+          <button>+ 신규 유저</button><button data-random>무작위 유저 생성</button>
+          <button data-arena>투기장 통합 랭킹</button></div>
           <table class="data-table users-table"><thead><tr>${headings.map(t=>'<th><button>'+t+'</button></th>').join('')}</tr></thead><tbody></tbody></table>
           <p class="user-empty" hidden>표시할 유저가 없습니다.</p>`;
         panel.querySelector('button').onclick=()=>edit();
+        panel.querySelector('[data-arena]').onclick=()=>openArena(panel);
         panel.querySelector('[data-random]').onclick=async e=>{
           const button=e.currentTarget;
           button.disabled=true;
@@ -218,15 +239,6 @@ window.Accounts = (() => {
         return;
       }
       await request('sync');
-      if (page==='roster') {
-        panel.innerHTML='<h4>길드 구성원</h4>'+ (characterJson.map(c=>{
-          const preview=getCharacterStatPreview(c), m=data.state.members[c.name];
-          return `<details><summary>${h(c.name)} · ${h(c.faction)} · 경험치 ${m.xp}</summary>
-            <p>HP ${m.hp/100}% · MP ${m.mp/100}% · 피로도 ${m.fatigue}%</p>
-            ${ABILITY_ROWS.map(([label,key])=>h(label)+' '+h(preview[key])).join(' · ')}</details>`;
-        }).join('')||'소속 캐릭터가 없습니다.');
-        return;
-      }
       const all=[...itemsJson.map(i=>[i.name,getSlotLabel(i.slot),data.counts[i.id]]),
         ...Object.entries(data.state.bag).map(([k,n])=>{
           const row=data.rows.find(r=>r.id===k);
@@ -255,6 +267,6 @@ window.Accounts = (() => {
     return player ? post('play',{...args,op:'arena',action,userId:id,revision:data.revision})
                   : post('users',{op:'arenaBoard'});
   }
-  return {arena,dungeon,init,open,request,start,save,allowed:key=>!player||Boolean(ready && Object.hasOwn(pages,key)),
+  return {arena,dungeon,init,open,request,start,save,allowed:key=>player ? ready && Object.hasOwn(pages,key) : key!=='hub',
     get player(){return player;},get data(){return data;}};
 })();

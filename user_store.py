@@ -1,4 +1,4 @@
-"""Local alpha: definitions stay in the catalog; only overrides live with the owner."""
+"""Local alpha: each recruit retains its class profile and its own loadout."""
 import random
 import re
 import time
@@ -75,13 +75,64 @@ class UserStore:
         user["name"] = user["guild"] = name
 
     def attach(self, user):
-        definitions = {c["name"]: c for c in self.game.read("characters", [])}
+        definitions = {}
+        catalog = skills = None
         for n in user["state"]["members"]:
-            require(n in definitions, "캐릭터 정의를 확인하세요: " + n)
-            if n not in user["owned"]:
-                user["owned"][n] = dict(instanceId=uuid.uuid4().hex, equipmentSets=[],
-                                         activeEquipmentSet=0, attributes=definitions[n]["attributes"])
+            own = user["owned"].get(n)
+            if not own or "profile" not in own:
+                if catalog is None:
+                    catalog = {c["name"]: c for c in self.game.read("characters", [])}
+                    skills = {s["id"]: s for s in self.game.read("skills", [])}
+                require(n in catalog, "캐릭터 정의를 확인하세요: " + n)
+                base = catalog[n]
+                zero = dict.fromkeys(("str", "vit", "agi", "focus", "int", "wis"), 0)
+                if own is None:
+                    own = user["owned"][n] = dict(instanceId=uuid.uuid4().hex, equipmentSets=[],
+                                                  activeEquipmentSet=0, attributes=zero)
+                elif own["attributes"] == base.get("attributes") and own["attributes"] != zero:
+                    # Old saves copied the developer allocation and had no investment flag.
+                    own["legacyAttributes"] = own["attributes"]
+                    own["attributes"] = zero
+                fields = ("name","role","faction","portrait","appearance","entityGrade","equipmentRules","battleRules")
+                own["profile"] = {k: base[k] for k in fields if k in base}
+                own["profile"]["skillIds"] = [k for k in base.get("skillIds", [])
+                                               if k in skills and skills[k].get("slot") != "optional"]
+                own["optionalSkillIds"] = []
+                own["skillSelections"] = {}
+            profile = own["profile"]
+            definitions[n] = dict(profile, skillIds=profile["skillIds"] + own["optionalSkillIds"],
+                                  skillSelections=own["skillSelections"])
         return definitions
+
+    def select_skills(self, user, cmd):
+        own = user["owned"][cmd["name"]]
+        require(own["instanceId"] == cmd["instanceId"])
+        skills = {s["id"]: s for s in self.game.read("skills", [])}
+        ids = cmd["optionalSkillIds"]
+        require(isinstance(ids, list) and len(set(ids)) == len(ids) <= 3, "선택 스킬은 최대 3개입니다.")
+        selected = set(own["profile"]["skillIds"]).union(ids)
+        for key in ids:
+            skill = skills[key]
+            require(skill.get("slot") == "optional" and not skill.get("internal")
+                    and skill.get("className") == cmd["name"], "해당 클래스의 선택 스킬이 아닙니다.")
+            require(not selected.intersection(skill.get("exclusiveSkillIds", [])), "함께 선택할 수 없는 스킬입니다.")
+        choices = cmd["skillSelections"]
+        require(isinstance(choices, dict))
+        for key, value in choices.items():
+            skill = skills[key]
+            require(key in selected or any((skills.get(k, {}).get("companion") or {}).get("choiceSkillId") == key
+                                           for k in selected))
+            if (skill.get("passiveTrigger") or {}).get("runeCount"):
+                valid = {r["id"] for r in self.game.read("runes", [])}
+                require(isinstance(value, list) and len(value) <= 10 and set(value) <= valid)
+            elif skill.get("robotCycle"):
+                require(value in [m["id"] for m in skill["robotCycle"]["modes"]])
+            elif skill.get("copyChoice"):
+                require(isinstance(value, str) and (not value or value in skills))
+            else:
+                require(any(o["id"] == value and (not o.get("requiredSkillId") or o["requiredSkillId"] in selected)
+                            for o in (skill.get("choice") or {}).get("options", [])), "선택 유형을 확인하세요.")
+        own.update(optionalSkillIds=ids, skillSelections=choices)
 
     def manage(self, cmd):
         content = self.game.read("regions", {})
@@ -219,13 +270,18 @@ class UserStore:
         before = s["travel"]
         if op != "sync":
             require(cmd["revision"] == [content["version"], s["version"]], "변경 사항이 있습니다. 새로고침하세요.")
+        legacy = any("profile" not in c for c in user["owned"].values())
+        if legacy:
+            self.attach(user)
         if op == "dungeon":
             import dungeon_store
             return dungeon_store.play(self, user, cmd, now)
         if op == "arena":
             import arena_store
             return arena_store.play(self, user, rows, cmd, now)
-        if op == "customize":
+        if op == "skills":
+            self.select_skills(user, cmd)
+        elif op == "customize":
             self.customize(user, cmd["changes"])
         else:
             require(op in ("sync","travel","buy","sell","start","hire","claim","resolve","cancel","civic","deliver","purchaseEstate","deposit","withdrawVault"))
@@ -236,7 +292,7 @@ class UserStore:
                 require(not any(item in group["equipment"].values() for own in user["owned"].values()
                                 for group in own["equipmentSets"]), "장비 세트에서 먼저 해제하세요.")
             workers = (dict(name=name, attributes=own["attributes"]) for name, own in user["owned"].items())
-            apply_action(s, rows, cmd, now, characters=workers, owned_items=user["items"])
+            apply_action(s, rows, cmd, now, characters=workers, owned_items=user["items"], basic_rest=content.get("basicRest"))
             if network is not None and (op != "sync" or (before and not s["travel"])):
                 rows = player_rows(content, network, s)
         definitions = self.attach(user)
@@ -244,15 +300,16 @@ class UserStore:
         for name, own in user["owned"].items():
             sets = own["equipmentSets"]
             gear = sets[own["activeEquipmentSet"]]["equipment"] if sets else {}
-            characters.append({**definitions[name], **own, "equipment": gear})
-        if op != "sync" or before != s["travel"]:
+            characters.append(dict(definitions[name], instanceId=own["instanceId"], attributes=own["attributes"],
+                                   equipmentSets=sets, activeEquipmentSet=own["activeEquipmentSet"], equipment=gear))
+        if legacy or op != "sync" or before != s["travel"]:
             user["last"] = stamp()
             self.save(user)
         catalog = self.game.read("items", [])
         stored = {i for v in s.get("vaults", {}).values() for i in v["items"]}
         vault_names = {i["id"]: i["name"] for i in catalog if i["id"] in stored}
         items = [i for i in catalog if i["id"] in user["items"]]
-        return dict(rows=rows, quests=available_quests(rows,s), routes=route_directory(content,network,s["hub"]) if network else [],
+        return dict(rows=rows, basicRest=content.get("basicRest", {}), quests=available_quests(rows,s), routes=route_directory(content,network,s["hub"]) if network else [],
                     state=s, revision=[content["version"], s["version"]],
                     now=now, schema=SCHEMA, characters=characters, items=items, vaultNames=vault_names, counts=user["items"],
                     name=user["name"], guild=user["guild"], id=key)

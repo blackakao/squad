@@ -1,3 +1,5 @@
+// Use the launcher's tab-scoped session for same-origin editor requests.
+const mapFetch=window.frameElement?.worldData?.request ?? window.fetch.bind(window);
 const labelOf=r=>r.name||r.sourceLabel||'미지정';
 const colors={하천:'#80dcff',호수:'#99e6ff',오아시스:'#95edff',숲:'#b0ef9e',늪지:'#afe3bc',사막:'#ffce76',바다:'#a5cde3',해협:'#a5cde3'};
 
@@ -119,7 +121,7 @@ export function natureLayer(db,project,focus,redraw){
       if(!current)throw Error('자연지형을 선택하세요.');
       const value={id:current.id,name:title.value.trim(),description:desc.value.trim(),countries:Array.from(countries.selectedOptions,o=>o.value),
         district:district.value.trim(),label:JSON.parse(position.value),visible:visible.checked,minZoom:+min.value,priority:+priority.value};
-      const res=await fetch('/api/world-navigation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'nature',version:db.version,value})});
+      const res=await mapFetch('/api/world-navigation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'nature',version:db.version,value})});
       const result=await res.json();if(!res.ok)throw Error(result.error);
       db.version=result.version;Object.assign(rows.find(r=>r.id===value.id),result.row);rows.sort((a,b)=>b.priority-a.priority);
       if(current?.id===value.id){load(current);message.textContent='지형 정보 저장 완료';}

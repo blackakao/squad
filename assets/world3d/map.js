@@ -58,6 +58,11 @@ const underground=()=>$('layer').value==='지하';
 const origin=new T.Vector3();
 const distance=()=>view.position.distanceTo(controls.target);
 function frameTerrain(){
+  if($('country').value){
+    $('country').value='';
+    filter();
+    editor?.show(flags.roads);
+  }
   const sacred=cfg.features.find(f=>f.type==='SACRED_TREE');
   const area={
     main:[416,165,855,345,'Main'],neutral:[64,247,160,120,'Neutral'],
@@ -77,6 +82,35 @@ function frameTerrain(){
   view.position.copy(controls.target).add(tree?new T.Vector3(d*.24,d*.34,d*.6):new T.Vector3(0,d*.9,d*.48));
   controls.update();
   invalidate();
+}
+function frameCountry(){
+  const region=$('country').value;
+  $('focusArea').value='';
+  if(!region)return reset();
+  const all=points.filter(p=>!p.reserved&&p.region===region);
+  const layer=all.filter(p=>(p.layer==='지하')===underground());
+  const members=layer.length?layer:all;
+  if(!members.length)return reset();
+  const capital=members.find(p=>p.profile?.type==='수도')||members.find(p=>p.capital);
+  const center=capital?.pos.clone()||members.reduce((sum,p)=>sum.add(p.pos),new T.Vector3()).divideScalar(members.length);
+  // Fit each point in the tilted camera's perspective, keeping the capital fixed.
+  const back=new T.Vector3(0,.9,.48).normalize();
+  const up=new T.Vector3(0,back.z,-back.y);
+  const halfW=innerWidth/2,halfH=innerHeight/2;
+  const left=$('tools').getBoundingClientRect().right;
+  const right=$('inspector').getBoundingClientRect().width;
+  const top=document.querySelector('header').getBoundingClientRect().bottom;
+  const focal=halfH/Math.tan(T.MathUtils.degToRad(view.fov/2));
+  let distance=55;
+  for(const p of members){
+    const delta=p.pos.clone().sub(center), y=delta.dot(up);
+    const w=Math.max(halfW*.55,halfW-(delta.x<0?left:right)-36);
+    const h=Math.max(halfH*.45,halfH-(y>0?top:42)-32);
+    distance=Math.max(distance,delta.dot(back)+focal*Math.max(Math.abs(delta.x)/w,Math.abs(y)/h));
+  }
+  controls.target.copy(center);
+  view.position.copy(center).addScaledVector(back,distance*1.06);
+  controls.update();invalidate();
 }
 function reset(){
   $('focusArea').value='';
@@ -125,7 +159,7 @@ function draw(){
   const top=document.querySelector('header').getBoundingClientRect().bottom;
   const zoom=d>600?0:d>240?1:d>90?2:3;
   const overview=zoom===0;
-  const force=editor?.force()||$('search').value||$('hubFilter').value||$('issues').checked||below;
+  const force=editor?.force()||$('country').value||$('search').value||$('hubFilter').value||$('issues').checked||below;
   const natural=editor?.mode()===9;
   terrain.visible=flags.terrain;
   pins.visible=flags.pins&&!dev;
@@ -215,6 +249,7 @@ function pick(point,center=true){
     panel.querySelector('small').textContent=point.country+' / '+point.layer;
     panel.querySelector('h2').textContent=point.title;
     detail(point);
+    window.frameElement?.worldData?.showActions?.($('hubActions'),point);
     panel.querySelector('output').textContent=point.id+' · '+(point.issue||descriptions[point.status])+' · Y '+point.pos.y.toFixed(2);
     if(center){
       vector.subVectors(view.position,controls.target).setLength(Math.min(distance(),145));
@@ -286,6 +321,56 @@ function project(row,cache){
   const state=!hit?'sea':lake?'lake':hit.face.normal.y<Math.cos(cfg.slopeLimit*Math.PI/180)?'steep':'ok';
   return {pos:new T.Vector3(x,(hit?.point.y||0)-(row.layer==='지하'?cfg.undergroundDepth:0),z),status:state};
 }
+function showJourney(journey){
+  const a=points.find(p=>p.id===journey.from), b=points.find(p=>p.id===journey.destination);
+  if(!a||!b)return;
+  const [w,h]=cfg.frame;
+  const endpoint=p=>[p.x*w,p.y*h,p.pos.y+1];
+  const route=[endpoint(a),...(journey.path||[]).map(([x,y])=>
+    [x,y,project({x:x/w,y:y/h,layer:a.layer}).pos.y+1]),endpoint(b)];
+  const lengths=[0];
+  for(let i=1;i<route.length;i++){
+    const [x,y]=route[i], [u,v]=route[i-1];
+    lengths.push(lengths[i-1]+Math.hypot(x-u,y-v));
+  }
+  const total=lengths.at(-1);
+  focus([(a.x+b.x)*w/2,(a.y+b.y)*h/2]);
+  view.position.sub(controls.target).setLength(Math.max(90,total*2/Math.min(view.aspect,1))).add(controls.target);
+  controls.update();invalidate();
+  // Project onto a separate layer so advancing the marker doesn't redraw the terrain.
+  const overlay=document.createElement('canvas');
+  overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  $('labels').after(overlay);
+  const ctx=overlay.getContext('2d');
+  function drawJourney(){
+    if(!overlay.isConnected)return;
+    if(overlay.width!==viewportWidth)overlay.width=viewportWidth;
+    if(overlay.height!==viewportHeight)overlay.height=viewportHeight;
+    ctx.clearRect(0,0,overlay.width,overlay.height);
+    const fraction=Math.min(1,Math.max(0,(Date.now()+journey.offset-journey.start)/Math.max(1,journey.end-journey.start)));
+    const d=total*fraction;
+    let i=1;
+    while(i<route.length-1&&lengths[i]<d)i++;
+    const t=(d-lengths[i-1])/(lengths[i]-lengths[i-1]||1);
+    const current=route[i-1].map((v,k)=>v+t*(route[i][k]-v));
+    ctx.beginPath();
+    let connected=false;
+    for(const point of route){
+      const xy=screen(...point);
+      if(xy)connected?ctx.lineTo(...xy):ctx.moveTo(...xy);
+      connected=!!xy;
+    }
+    ctx.strokeStyle='#173651';ctx.lineWidth=6;ctx.stroke();
+    ctx.strokeStyle='#ffda77';ctx.lineWidth=3;ctx.stroke();
+    const pos=screen(...current);
+    if(pos){
+      ctx.beginPath();ctx.arc(...pos,8,0,2*Math.PI);
+      ctx.fillStyle='#ef7925';ctx.fill();ctx.strokeStyle='white';ctx.stroke();
+    }
+    if(fraction<1)setTimeout(drawJourney,80);
+  }
+  requestAnimationFrame(drawJourney);
+}
 async function init(){
   const source=window.frameElement?.worldData || await read('../../data/regions.json');
   const [gltf,coordinates,settings]=await Promise.all([
@@ -324,7 +409,7 @@ async function init(){
   points=rows.filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y)).map(r=>{
     const reserved=r.status==='reserved';
     return {...r,...project(r,cache.get(r.id)),reserved,country:countries.get(r.region),
-      title:reserved?'예약 '+r.id:r.name,capital:!reserved&&(/수도|중심도시/.test(r.kind)||r.name==='한성')};
+      title:reserved?'예약 '+r.id:r.name,capital:!reserved&&(/수도|중심도시/.test(r.kind)||r.name==='한성' || (r.kind==='대도시' && /^(수도|쥬신 수도|공동수도|지하 수도|수도 및 대성당)$/.test(r.traits)))};
   });
   function landmark(title,pos,region=false){
     const el=document.createElement('span');
@@ -356,6 +441,7 @@ async function init(){
   controls.screenSpacePanning=false;
   controls.addEventListener('change',clampPan);
   buildLayers();resize();reset();filter();
+  if(source.journey)showJourney(source.journey);
   addEventListener('resize',resize);
   let down,hoverRequest,hoverPoint;
   const pointers=new Set();
@@ -411,7 +497,10 @@ async function init(){
       pick(null);cursor();
     }
   });
-  for(const key of ['layer','country','reserved','issues'])$(key).onchange=()=>{filter();if(key==='layer')reset();};
+  for(const key of ['layer','country','reserved','issues'])$(key).onchange=()=>{
+    filter();
+    if(key==='country'||key==='layer')frameCountry();
+  };
   $('search').oninput=filter;
   $('hubFilter').onchange=filter;
 
@@ -420,7 +509,7 @@ async function init(){
   }
   $('places').onchange=e=>pick(visible.find(p=>p.id===e.target.value));
   $('focusArea').onchange=frameTerrain;
-  $('reset').onclick=()=>{pick(null);reset();};
+  $('reset').onclick=()=>{$('country').value='';pick(null);reset();};
   $('close').onclick=()=>pick(null);
   if(dev)import('./editor.js').then(module=>{
     editor=module.start({frame:cfg.frame,points,invalidate,filter,move:source.move,refreshProfile,nature,ink,project:screen,flags,setHeight:value=>{heights=value;},

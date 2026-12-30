@@ -35,7 +35,7 @@ async function resolveArenaBattle(match) {
   }
 }
 
-async function openArena(root,model) {
+async function openArena(root,model={}) {
   const h=escapeHtml;
   const dialog=document.createElement('dialog');
   dialog.className='simulation-setting-dialog rg-roster';
@@ -49,7 +49,7 @@ async function openArena(root,model) {
   dialog.showModal();
   const status=dialog.querySelector('[role=status]');
   const controls=dialog.querySelector('.rg-line');
-  const members=Object.keys(model.state.members);
+  const members=Accounts.player ? Object.keys(model.state.members) : [];
   function draw(data) {
     const ranked=data.table.filter(r=>r.wins+r.losses+r.draws);
     const opponents=data.table.filter(r=>r.id!==model.id && r.eligible);

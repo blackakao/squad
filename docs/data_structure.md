@@ -1,5 +1,11 @@
 # 데이터 구조
 
+regions.json의 dungeonLink는 hub(거점 ID)와 dungeon(던전 ID) 쌍으로 배치를 저장하며 같은 쌍은 중복할 수 없습니다.
+
+거점 기본 활동: regions.json의 basicRest.street와 camp는 숙소 ID, tent는 가방 소모품 ID입니다. 휴식 시작 시 현재 거점의 inn 작업으로 기록합니다. state.travel.path는 출발 방향으로 정렬한 월드 격자 중간점 [x,y] 배열입니다. 중간점이 없는 이전 기록은 양 끝점을 연결해 표시합니다.
+
+유저 캐릭터의 `owned[이름]`은 `profile`, `optionalSkillIds`, `skillSelections`를 스탯·장비와 함께 소유 인스턴스에 저장합니다. [구버전 스탯 전환 및 보관](users.md#설정과-저장)
+
 지역 정의의 quest는 hub, objective(토벌·배달·연구), goal(목적), target(몬스터 label·토산물 ID·빈 문자열), amount(배달 수량), seconds, gold, xp, rep, previous(선행 ID 또는 빈 문자열)를 저장합니다. 진행은 jobs의 시작 시점 사본과 completedQuests(완료 ID 배열, 누락 시 빈 배열)를 사용합니다. 지역·플레이 응답 quests는 현재 수행 가능한 ID 목록입니다.
 
 국경 통로의 borderPass는 서버가 승인한 양끝 ID 쌍 ends 및 노선 위 통과점 point다. 성벽을 건널 때는 이 점이 gates에도 있어야 닫힌 벽을 해당 경로로만 통과할 수 있다. 승인된 산악 터널의 engineeringApproved는 유저의 permits와 별개다.

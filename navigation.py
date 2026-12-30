@@ -323,6 +323,7 @@ def player_rows(content,data,state):
         key="nav:"+e["id"]
         rows.append(dict(type="transport",id=key+":mode",name=data["routeTypes"][e["kind"]]["name"]+" · "+mode,factor=1,cost=fee,conditions=""))
         rows.append(dict(type="route",id=key,hub=hub,destination=destination,
+                         path=e["via"] if hub==e["a"] else e["via"][::-1],
                          enabled=True,seconds=max(1,math.ceil(info["seconds"])),transports=[key+":mode"]))
     return rows
 

@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 22,
   "rules": {
     "I": {
       "key": "I",
@@ -45870,6 +45870,21 @@
   "hubProfiles": {
     "MOON-054": {
       "type": "미지정",
+      "add": [],
+      "remove": []
+    },
+    "JUS-019": {
+      "type": "미지정",
+      "add": [],
+      "remove": []
+    },
+    "1d63cdd45f504285a9dbfedd9f02ea55": {
+      "type": "대도시",
+      "add": [],
+      "remove": []
+    },
+    "JUS-033": {
+      "type": "대도시",
       "add": [],
       "remove": []
     }

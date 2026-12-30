@@ -32,6 +32,7 @@ FIELDS = {
     "marketSite": ("토산물 상점", "hub:거점:hub"),
     "supply": ("소모품", "description:설명:text"),
     "lodging": ("숙소", "grade:등급:str cost:총비용(G):int seconds:소요시간(초):duration fatigue:피로도회복(%):percent notes:비고:text"),
+    "dungeonLink": ("던전 배치", "hub:거점:hub dungeon:던전:dungeon"),
     "lodgingLink": ("숙소 배치", "hub:거점:hub lodging:숙소:lodging"),
     "shop": ("소모품점", "hub:거점:hub supply:상품:supply cost:판매가:int enabled:구매가능:bool"),
     "auction": ("경매장", "hub:거점:hub"),
@@ -111,6 +112,13 @@ def available_quests(rows, state):
             and (r["objective"] != "배달" or state["bag"].get(r["target"], 0) >= r["amount"])]
 
 
+def is_capital(hub):
+    kind = hub.get("kind", "")
+    return ("수도" in kind or "중심도시" in kind or hub.get("name") == "한성"
+            or (kind == "대도시" and hub.get("traits") in
+                ("수도", "쥬신 수도", "공동수도", "지하 수도", "수도 및 대성당")))
+
+
 def validate(rows, state, catalogs):
     quests = {r["id"]: r for r in rows if r["type"] == "quest"}
     check_storage(rows, state)
@@ -122,6 +130,10 @@ def validate(rows, state, catalogs):
     ids = set()
     placed = set()
     for row in rows:
+        if row["type"] == "dungeonLink":
+            pair = (row["hub"], "dungeon", row["dungeon"])
+            require(pair not in placed, "이미 이 거점에 배치한 던전입니다.")
+            placed.add(pair)
         if row["type"] == "lodgingLink":
             pair = (row["hub"], "lodging", row["lodging"])
             require(pair not in placed, "이 거점에 이미 배치한 숙소입니다.")
@@ -129,7 +141,7 @@ def validate(rows, state, catalogs):
         if row["type"] in ("office", "factory"):
             hub = hubs.get(row["hub"], {})
             kind = hub.get("kind", "")
-            capital = "수도" in kind or "중심도시" in kind or hub.get("name") == "한성"
+            capital = is_capital(hub)
             require(capital or (row["type"] == "factory" and "대도시" in kind),
                     "관공서는 수도급, 공장은 대도시급 이상에서 배치할 수 있습니다.")
         if row["type"] in ("physical", "mental"):
@@ -172,6 +184,7 @@ def validate(rows, state, catalogs):
         require(isinstance(key, str) and key and key not in ids and row["name"].strip())
         ids.add(key)
         refs[row["type"]].add(key)
+    refs["dungeon"] = {d["id"] for d in catalogs.get("dungeon", [])}
     for kind, field in (("character", "name"), ("monster", "label")):
         names = [c[field] for c in catalogs[kind]]
         refs[kind] = {n for n in names if names.count(n) == 1}
@@ -231,7 +244,7 @@ def validate(rows, state, catalogs):
         require(state["hub"] in refs["hub"], "현재 거점입니다.")
 
 
-def apply_action(s, rows, cmd, now, characters=(), owned_items=None):
+def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=None):
     op = cmd["op"]
     travel = s["travel"]
     if travel and now >= travel["end"]:
@@ -329,7 +342,13 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None):
         return
 
     row = index[cmd["id"]]
-    if row["type"] == "lodgingLink":
+    basic_rest = basic_rest or {}
+    lodging = row.get("lodging", row["id"])
+    if row["type"] in ("lodging", "lodgingLink") and lodging in (basic_rest.get("street"), basic_rest.get("camp")):
+        if lodging == basic_rest["camp"]:
+            require(s["bag"].get(basic_rest["tent"], 0) > 0, "야영텐트를 가방에 넣어 주세요.")
+        row = dict(index[lodging], type="inn", cost=0, hub=s["hub"])
+    elif row["type"] == "lodgingLink":
         # Snapshot the current resource for the existing rest/claim workflow.
         row = dict(index[row["lodging"]], type="inn", id=row["id"], hub=row["hub"])
     kind = row["type"]
@@ -395,7 +414,7 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None):
         via = index[cmd["via"]]
         pay(via["cost"])
         s["travel"] = dict(start=now, end=now+round(row["seconds"]*via["factor"]*1000),
-                           destination=row["destination"], via=via["id"], route=row["id"])
+                           destination=row["destination"], via=via["id"], route=row["id"], path=row.get("path", []))
     elif op == "buy" and kind in ("market", "shop"):
         pay(row["cost"])
         give(row.get("goods") or row["supply"], 1)
@@ -476,6 +495,7 @@ class RegionStore:
                     row.pop("mp", None)
                     row.setdefault("notes", "")
             catalogs = {k: self.read(k+"s", []) for k in ("character", "monster")}
+            catalogs["dungeon"] = self.read("dungeons", [])
             if replacement:
                 catalogs.update(replacement)
                 if content["rows"] or s["members"]:
@@ -523,6 +543,13 @@ class RegionStore:
                     if key and kind == "hub" and "traits" in old:
                         record.setdefault("traits", old["traits"])
                     rows.append(record)
+                basic = content.get("basicRest")
+                if basic:
+                    index = {r["id"]: r for r in rows}
+                    require(all(k in index for k in basic.values()), "기본 휴식 자원은 삭제할 수 없습니다.")
+                    street, camp = index[basic["street"]], index[basic["camp"]]
+                    require(street["cost"] == camp["cost"] == 0 and 0 < street["fatigue"] < camp["fatigue"],
+                            "기본 휴식은 무료이며 야영 회복량이 노숙보다 커야 합니다.")
                 validate(rows, s, catalogs)
                 if check_users:
                     check_users(rows)
@@ -533,7 +560,7 @@ class RegionStore:
                 action_rows = rows
                 if network and cmd["op"] == "travel" and cmd["id"].startswith("nav:"):
                     action_rows = player_rows(content, network, s)
-                apply_action(s, action_rows, cmd, now, catalogs["character"])
+                apply_action(s, action_rows, cmd, now, catalogs["character"], basic_rest=content.get("basicRest"))
                 if cmd["op"] != "sync" or before != s["travel"]:
                     s["version"] += 1
                     self.save("region-progress", s)
@@ -541,5 +568,7 @@ class RegionStore:
             departures = []
             if network and s["hub"]:
                 departures = [r for r in player_rows(content, network, s) if r["id"].startswith("nav:")]
-            return dict(rows=rows, quests=available_quests(rows,s), routes=routes, departures=departures, reservations=reservations,
+            dungeons = [dict(id=d["id"], name=d["name"], active=d["active"], limit=d["limit"])
+                        for d in catalogs["dungeon"]]
+            return dict(rows=rows, dungeons=dungeons, basicRest=content.get("basicRest", {}), quests=available_quests(rows,s), routes=routes, departures=departures, reservations=reservations,
                         state=s, revision=[content["version"], s["version"]], now=now, schema=SCHEMA)

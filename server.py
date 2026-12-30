@@ -206,7 +206,18 @@ class BattleHandler(SimpleHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         cookie = SimpleCookie(self.headers.get("Cookie", ""))
         mode_key = f"rpg_test_{self.server.server_port}"
+        # The selector only chooses an HttpOnly cookie. It is not a user ID or
+        # an authorization grant. Headerless local clients keep their own slot.
+        tab = self.headers.get("X-RPG-Tab")
+        if tab is not None:
+            if not re.fullmatch("(?:play-)?[a-f0-9]{32}", tab):
+                self.send_json_error(403, "잘못된 탭 식별자입니다.")
+                return False
+            mode_key += "_" + tab
         token = cookie[mode_key].value if mode_key in cookie else None
+        if tab and tab.startswith("play-") and not token:
+            # A closed, expired or copied test tab must never fall back to developer.
+            token = "expired"
         def set_mode(value):
             self.mode_cookie = f"{mode_key}={value}; HttpOnly; SameSite=Strict; Path=/"
         developer = token == LOCAL_DEVELOPER
@@ -243,12 +254,20 @@ class BattleHandler(SimpleHTTPRequestHandler):
                                 secret = secrets.token_urlsafe()
                                 USERS.sessions[token] = (result["id"], secret)
                                 result = dict(secret=secret)
+                                if tab:
+                                    # A duplicated developer tab may have copied sessionStorage.
+                                    # Fork only the tab entering play, never its developer cookie.
+                                    result["tab"] = "play-" + secrets.token_hex(16)
+                                    mode_key = f"rpg_test_{self.server.server_port}_{result['tab']}"
                                 set_mode(token)
                         elif path == "/api/play" and session:
                             result = USERS.play(session[0], cmd)
                         elif path == "/api/leave" and token and (not session or session[1] == cmd.get("secret")):
                             USERS.sessions.pop(token, None)
-                            set_mode(LOCAL_DEVELOPER)
+                            if tab:
+                                self.mode_cookie = f"{mode_key}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
+                            else:
+                                set_mode(LOCAL_DEVELOPER)
                             result = {}
                         else:
                             raise PermissionError()

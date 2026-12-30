@@ -79,17 +79,34 @@ const RegionPage = (() => {
     const hubs = local.filter(r=>(r.district||'')===(districtId||''));
     const base = hubs.find(r=>r.id===hubId) || hubs[0];
     hubId = base?.id;
-    const picker = (type,rows,current) => `<div class="rg-picker"><label>${model.schema[type][0]}
-      <select data-picker="${type}" ${rows.length?'':'disabled'}>${choices(rows,current?.id)||'<option>등록된 항목 없음</option>'}</select></label>
-      ${button('new',type,'등록')}${current?.id?actions(current):''}</div>`;
-    root.innerHTML = `<h2>지역 관리</h2><div class="rg-line rg-panel">
-      ${picker('landmass',lands,land)}${picker('region',regions,region)}
-      ${region?picker('district',districts,district)+picker('hub',hubs,base):''}</div>
+    const filters = [
+      ['landmass',lands,land], ['region',regions,region],
+      ['district',districts,district], ['hub',hubs,base]
+    ];
+    const editable = region ? filters : filters.slice(0,2);
+    root.innerHTML = `<h2>지역 관리</h2>
+      <div class="rg-panel rg-filters" role="group" aria-label="지역 필터">
+        ${filters.map(([type,rows,current])=>`<label class="rg-picker">${h(model.schema[type][0])}
+          <select data-picker="${type}" ${rows.length?'':'disabled'}>${choices(rows,current?.id)||'<option>등록된 항목 없음</option>'}</select>
+        </label>`).join('')}
+      </div>
+      <details class="rg-edit-tools">
+        <summary>지역 편집</summary>
+        <div class="rg-line"><label>편집 대상 <select id="rg-edit-target">
+          ${editable.map(([type,,current])=>option(type,model.schema[type][0]+' · '+(current?.name||'없음'),type===editable.at(-1)[0])).join('')}
+        </select></label><span id="rg-edit-actions"></span></div>
+      </details>
       <p>${h(region?.classification||'')} · 지역 거점 ${local.length}개 / 권역 거점 ${hubs.length}개</p>
       ${[land,region,district].filter(r=>r?.description).map(r=>'<p><b>'+h(r.name)+'</b> '+h(r.description)+'</p>').join('')}
       ${base?'<p>'+h([base.name,base.layer,base.kind,base.description,base.x==null?'좌표 미지정':base.x+', '+base.y].filter(Boolean).join(' · '))+'</p>':''}
       ${base?hubTraitsMarkup(base):''}
       <div id="rg-editor"></div><div id="rg-feedback" role="status"></div>${base?configuration(base):'<p>등록된 거점이 없습니다.</p>'}`;
+    const target=root.querySelector('#rg-edit-target');
+    target.onchange=()=>{
+      const [type,,current]=editable[target.selectedIndex];
+      root.querySelector('#rg-edit-actions').innerHTML=button('new',type,'등록')+(current?.id?actions(current):'');
+    };
+    target.onchange();
     root.querySelectorAll('[data-picker]').forEach(select=>select.onchange=()=>{
       if (select.dataset.picker==='landmass') landId=select.value;
       else if (select.dataset.picker==='region') regionId=select.value;
@@ -109,8 +126,9 @@ const RegionPage = (() => {
     return {...get(link.lodging),type:'inn',lodging:link.lodging,id:link.id,hub:link.hub};
   }
   function lodgingCard(local, site, legacy) {
-    const links = local.filter(r=>r.type==='lodgingLink');
-    const available = list('lodging').filter(r=>!links.some(link=>link.lodging===r.id));
+    const placeable = id=>![model.basicRest?.street,model.basicRest?.camp].includes(id);
+    const links = local.filter(r=>r.type==='lodgingLink'&&placeable(r.lodging));
+    const available = list('lodging').filter(r=>placeable(r.id)&&!links.some(link=>link.lodging===r.id));
     const picker = available.length
       ? '<div class="rg-line"><select id="rg-lodging" aria-label="배치할 숙소">'+
         available.map(r=>option(r.id,r.name+' · '+r.grade+' · '+r.cost+' G')).join('')+
@@ -202,13 +220,27 @@ const RegionPage = (() => {
       return '<div class="rg-line rg-route"><strong>'+h(get(r.destination)?.name||r.destination)+'</strong>'+routeLabel(r,r.name)+'<span>'+status+'</span></div>';
     }).join('');
   }
+  function dungeonCard(local) {
+    const links=local.filter(r=>r.type==='dungeonLink');
+    const catalog=new Map((model.dungeons||[]).map(d=>[d.id,d]));
+    const available=[...catalog.values()].filter(d=>!links.some(r=>r.dungeon===d.id));
+    const label=d=>d.name+' · '+d.limit+'인'+(d.active?'':' · 비활성');
+    const picker=available.length
+      ? '<div class="rg-line"><select id="rg-dungeon" aria-label="배치할 던전">'+
+        available.map(d=>option(d.id,label(d))).join('')+'</select>'+button('placeDungeon','','배치')+'</div>'
+      : '<p>'+(catalog.size?'모든 던전을 배치했습니다.':'던전 관리에서 던전을 먼저 등록하세요.')+'</p>';
+    return '<article class="rg-panel"><b>던전</b>'+picker+links.map(link=>{
+      const d=catalog.get(link.dungeon);
+      return '<p class="rg-line">'+h(d?label(d):link.dungeon)+button('detach',link.id,'배치 해제')+'</p>';
+    }).join('')+'</article>';
+  }
   function configuration(base) {
     const local = model.rows.filter(r=>r.hub===base.id);
     const goods = list('goods');
     const cards = sites.map(type=>{
       const site = local.find(r=>r.type===type);
       if (['office','training','factory','bank','estate','arena'].includes(type)) {
-        const capital=/수도|중심도시/.test(base.kind||'')||base.name==='한성';
+        const capital=/수도|중심도시/.test(base.kind||'')||base.name==='한성' || (base.kind==='대도시' && /^(수도|쥬신 수도|공동수도|지하 수도|수도 및 대성당)$/.test(base.traits));
         const simple=['factory','bank','arena'].includes(type);
         const allowed=['training','bank','estate','arena'].includes(type)||capital||(type==='factory'&&base.kind?.includes('대도시'));
         const label=model.schema[type][0];
@@ -224,7 +256,7 @@ const RegionPage = (() => {
       const rows = type==='auction'?[]:local.filter(r=>r.type===offer);
       if (type==='innSite') return lodgingCard(local,site,rows);
       if (type==='clubSite') return clubCard(site,rows);
-      const add = {market:'거래 상품 등록'}[offer];
+      const add = {market:'거래 상품 등록',shop:'판매 상품 등록'}[offer];
       return `<article class="rg-panel"><div class="rg-line"><b>${h(model.schema[type][0])}</b>
         ${site?button('detach',site.id,'배치 해제'):button('place',type,'배치')}</div>
         ${site && add ? button('new',offer,add):''}
@@ -232,7 +264,7 @@ const RegionPage = (() => {
         ${rows.map(r=>'<p>'+h(r.name)+' · '+details(r)+actions(r)+'</p>').join('')}</article>`;
     }).join('');
     return `<h3>${h(base.name)} · 거점 설비</h3><p>${h(base.description)}</p>
-      <div class="rg-sites">${cards}</div>
+      <div class="rg-sites">${cards}${dungeonCard(local)}</div>
       <h3>거점 퀘스트 ${button('new','quest','퀘스트 등록')}</h3>
       ${local.filter(r=>r.type==='quest').map(r=>questCard(r,actions(r))).join('')||'<p>등록된 퀘스트가 없습니다.</p>'}
       <h3>이동 경로 ${button('new','route','경로 등록')}</h3>
@@ -299,7 +331,7 @@ const RegionPage = (() => {
         const selected=row.id?v:(t==='landmass'?landId:districtId);
         return `<select name="${key}"><option value="">미지정</option>${choices(parents,selected)}</select>`;
       }
-      if (key==='kind'&&type==='hub') return '<input name="kind" list="rg-city-kind" value="'+h(v||'')+'"><datalist id="rg-city-kind"><option>수도급</option><option>대도시급</option><option>일반 거점</option></datalist>';
+      if (key==='kind'&&type==='hub') return '<input name="kind" list="rg-city-kind" value="'+h(v||'')+'"><datalist id="rg-city-kind"><option>대도시</option><option>소도시</option><option>성</option><option>소규모 거점</option><option>야영지</option><option>탐험지역</option></datalist>';
       if (t==='layer') return '<select name="layer">'+['지상','지하','탐험'].map(l=>option(l,l,v===l)).join('')+'</select>';
       if (t==='coordinate') return `<input name="${key}" type="number" min="0" max="1" step="any" value="${h(v??'')}">`;
       if (key==='traits') return `<textarea name="traits" rows="4" cols="42" placeholder="이 거점만의 지형, 문화, 주요 산업 등">${h(v??'')}</textarea>`;
@@ -508,7 +540,7 @@ const RegionPage = (() => {
         return `<article>${activityLabel('training')} · ${h(r.name)}<p>${r.seconds}초 · HP/MP 소모 없음</p>
           <p>일반 · 인당 ${r.cost} G · XP +${r.xp} ${button('pickParty',r.id,'일반훈련')}</p>
           ${r.instructor.trim()?'<p>교관 '+h(r.instructor)+' · 인당 '+(r.cost+r.premium)+' G · XP +'+(r.xp+r.bonus)+' '+button('advanced',r.id,'고급훈련')+'</p>':''}</article>`;
-      case 'arena': controls=button('arena',r.id,Accounts.player?'매칭 · 랭킹':'통합 랭킹'); break;
+      case 'arena': controls=button('arena',r.id,'매칭 · 랭킹'); break;
       case 'auction': controls = '경매 거래 미구현'; break;
       case 'club': {
         const c = characterJson.find(c => c.name===r.character);
@@ -529,7 +561,7 @@ const RegionPage = (() => {
   }
   function partyMenu(id,advanced=false) {
     const s=model.state, source=get(id);
-    const row=source.type==='lodgingLink'?resolvedInn(source):source;
+    const row=source.type==='lodgingLink'?resolvedInn(source):source.type==='lodging'?{...source,type:'inn'}:source;
     const required=row.required || 1;
     const dialog=document.createElement('dialog');
     dialog.className='simulation-setting-dialog rg-roster';
@@ -582,11 +614,6 @@ const RegionPage = (() => {
     const region=get(base.region);
     return [get(region.landmass)?.name,region.name,get(base.district)?.name,base.name].filter(Boolean).join(' / ');
   }
-  function hubPicker(s) {
-    return `<label>거점 선택 <select id="rg-hub" ${s.travel?'disabled':''}>${list('hub').map(base=>
-      option(base.id,hubPath(base),s.hub===base.id)
-    ).join('')}</select></label>`;
-  }
   function memberMeters(m,job) {
     const timed=job && !combatJob(job.row);
     const timer=timed ? `data-work-start="${job.start}" data-work-end="${job.end}"` : '';
@@ -629,43 +656,51 @@ const RegionPage = (() => {
     }
     const score = s.rep[base.region] || 0;
     const tier = list('tier').filter(r => r.region===base.region && r.threshold<=score).sort((a,b)=>b.threshold-a.threshold)[0];
-    const offers = model.rows.filter(r=>r.hub===base.id).map(r=>r.type==='lodgingLink'?resolvedInn(r):r);
+    const basic=model.basicRest||{};
+    const rest=[basic.street,basic.camp].map(get).filter(Boolean);
+    const offers = model.rows.filter(r=>r.hub===base.id && !(r.type==='lodgingLink'&&rest.some(t=>t.id===r.lodging))).map(r=>r.type==='lodgingLink'?resolvedInn(r):r);
     const local = offers.filter(r=>!r.type.endsWith('Site') || !offers.some(o=>o.type+'Site'===r.type));
     const section = (title,types) => `<section><h3>${title}</h3>${local.filter(r=>types.includes(r.type)).map(facility).join('') || '없음'}</section>`;
-    root.innerHTML = `<div class="rg-line"><h2>${h(get(base.region).name)} / ${h(base.name)}</h2>
-      ${hubPicker(s)}
+    root.innerHTML = `<div class="rg-line"><h2>${h(get(base.region).name)} / ${h(base.name)}</h2><span class="rg-kind">${h(base.kind||"종류 미지정")}</span>
       <strong>${s.gold} G</strong> 평판 ${score} · ${h(tier?.name || '단계 없음')}
       ${s.travel ? '이동 중 → '+h(get(s.travel.destination).name)+' · '+time(s.travel.end)+' <b data-end="'+s.travel.end+'"></b>' : '체류 중'}
       ${button('sync','','새로고침')}</div>
-      ${hubTraitsMarkup(base)}
-      <p>${h(base.description)} · 가방: ${Object.entries(s.bag).map(([id,n])=>resourceIcon(get(id))+h(get(id).name)+' × '+n).join(' / ') || '비어 있음'}</p>
+      <div class="rg-line rg-hub-info">${hubTraitsMarkup(base)}
+        <p><strong>토산물</strong> · ${local.filter(r=>r.type==='localGoods').map(r=>resourceIcon(get(r.goods))+h(get(r.goods).name)).join(' · ') || '없음'}</p></div>
+      <p>${base.description?h(base.description)+' · ':''}가방: ${Object.entries(s.bag).map(([id,n])=>resourceIcon(get(id))+h(get(id).name)+' × '+n).join(' / ') || '비어 있음'}</p>
       ${s.travel ? '' : `${commandPanel(s)}
-      <details class="rg-panel"><summary>거점 이동 · 경로 보기</summary>${local.concat(model.departures||[]).filter(r=>r.type==='route' && r.enabled).flatMap(r=>
+      <div class="rg-grid"><section><h3>기본 활동</h3>
+      ${rest.map(r=>`<article>${resourceIcon(r)}<strong>${h(r.name)}</strong>
+        <p>${r.seconds}초 · 피로도 +${r.fatigue}% · 무료</p>
+        ${r.id===basic.camp&&!s.bag[basic.tent]?'<small>야영텐트 필요 · 가방에 없음</small>':button('pickParty',r.id,'휴식 인원 선택')}</article>`).join('')}
+      <article><details><summary><strong>거점 이동</strong> · 경로 보기</summary>${local.concat(model.departures||[]).filter(r=>r.type==='route' && r.enabled).flatMap(r=>
         r.transports.map(key=>{
           const via=get(key)||model.departures?.find(t=>t.id===key);
           const road=model.routes?.find(t=>t.id===r.id && t.hub===r.hub);
           return `<div class="rg-line rg-route"><strong>${h(get(r.destination).name)}</strong>${routeLabel(road,via.name)}
             <button data-op="travel" data-id="${h(r.id)}" data-via="${h(key)}">이동 · ${via.cost} G · ${Math.ceil(r.seconds*via.factor)}초</button></div>`;
-        })).join('') || '현재 출발 가능한 경로 없음'}${networkList(base.id)}</details>
-      <p>토산물: ${local.filter(r=>r.type==='localGoods').map(r=>resourceIcon(get(r.goods))+h(get(r.goods).name)).join(' · ') || '없음'}</p>
-      <div class="rg-grid">${section('휴식·훈련·일자리',['innSite','inn','training','factory','estate'])}
+        })).join('') || '현재 출발 가능한 경로 없음'}${networkList(base.id)}</details></article></section>
       ${outdoors(local)}
       ${model.quests?.length?`<section><h3>퀘스트</h3><button data-op="quests">${activityLabel('quest')} · ${model.quests.length}건 ›</button></section>`:''}
-      ${section('길드 마스터 전용 · 인원 배정 없음',['office','bank','auction','arena','shopSite','shop','marketSite','market','clubSite','club'])}</div>`}
+      ${section('길드 마스터 전용',['innSite','inn','training','factory','estate','office','bank','auction','arena','shopSite','shop','marketSite','market','clubSite','club'])}</div>`}
       <h3>진행 및 최근 정산</h3><div class="rg-scroll">${s.jobs.filter(j=>j.row.hub===base.id).map(j =>
         `<article>${h(model.schema[j.row.type][0])} / ${h(j.row.name)} · ${h(j.party.join(', '))} · ${time(j.end)}
         ${j.claimed ? (j.row.type==='gather' && j.result!=='수집 실패'?'':h(j.result)+' · ')+(combatJob(j.row) && j.result!=='승리'||j.result==='수집 실패'?'보상 없음':'정산 완료 '+rewardText(j.row)) :
           combatJob(j.row) ? button('fight',j.id,'전투 재시도')+button('cancel',j.id,'중단') :
           '<span data-end="'+j.end+'"></span>'+button('claim',j.id,'수령')}</article>`).join('') || '활동 없음'}</div>`;
-    if (window.Accounts?.player) root.querySelector('#rg-hub').closest('label').remove();
-    else root.querySelector('#rg-hub').onchange=e=>{
-      const id=e.target.value;
-      e.target.value=s.hub;
-      run(async()=>{ await request('selectHub',{id}); },true);
-    };
     tick();
   }
   function tick() {
+    if (page==='worldmap' && model?.state.travel) {
+      const travel=model.state.travel, left=travel.end-now();
+      const label=root.querySelector('[data-journey]');
+      if(label){
+        label.textContent=Math.max(0,Math.ceil(left/1000))+'초 남음';
+        root.querySelector('progress').value=1-Math.max(0,left)/Math.max(1,travel.end-travel.start);
+        if(left<=0&&!pending)run(async()=>{await request('sync');if(page==='worldmap'&&!model.state.travel)page='hub';},true);
+      }
+      return;
+    }
     if (page!=='hub' || !model) return;
     const timestamp=now();
     root.querySelectorAll('[data-work-end]').forEach(el=>{
@@ -687,11 +722,15 @@ const RegionPage = (() => {
     });
   }
   function render() {
+    if (page==='hub' && model.state.travel) {
+      page='worldmap';
+      root.scrollIntoView({block:'start'});
+    }
     if (page==='worldmap') WorldMap.render(root,model,hubPath,async (op,args)=>{
       if (pending) return;
       await run(async()=>{
-        await request(op,args);
-        if (!['mapPosition','sync'].includes(op) && page==='worldmap') {
+        await request(op==='openHub'?'sync':op,args);
+        if (op==='openHub' && page==='worldmap' && !model.state.travel) {
           page='hub';
         }
       },true);
@@ -775,6 +814,10 @@ const RegionPage = (() => {
     if (op==='edit') return editor(get(id).type,get(id));
     if (op==='preset') return editor('transport',{name:id});
     if (op==='place') return run(()=>request('save',{row:{type:id,name:model.schema[id][0],hub:hubId}}));
+    if (op==='placeDungeon') {
+      const dungeon=root.querySelector('#rg-dungeon').value;
+      return run(()=>request('save',{row:{type:'dungeonLink',name:'던전 배치',hub:hubId,dungeon}}));
+    }
     if (op==='placeInn') {
       const lodging=root.querySelector('#rg-lodging').value;
       return run(()=>request('save',{row:{type:'lodgingLink',name:'숙소 배치',hub:hubId,lodging}}));

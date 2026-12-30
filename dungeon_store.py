@@ -39,6 +39,9 @@ def manage(game, cmd):
         rows.append(d)
     else:
         require(old and cmd["op"] == "delete")
+        require(not any(r["type"] == "dungeonLink" and r["dungeon"] == old["id"]
+                        for r in game.read("regions", {}).get("rows", [])),
+                "지역 관리에서 거점의 던전 배치를 먼저 해제하세요.")
     validate(rows, game.read("monsters", []))
     game.save("dungeons", rows)
     return rows

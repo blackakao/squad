@@ -13,8 +13,11 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 
-def client():
-    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+def client(jar=None, tab=None):
+    browser = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar if jar is not None else CookieJar()))
+    if tab:
+        browser.addheaders = [("X-RPG-Tab", tab)]
+    return browser
 
 
 def call(browser, path, body=None, error=None, method=None):
@@ -65,6 +68,42 @@ def run():
         return call(browser, "/api/play", dict(op="sync", userId=key))
 
     x, y = sync(a, first), sync(b, second)
+    # Two developer pages, two independent play sessions, one browser cookie jar.
+    jar = CookieJar()
+    admin = client(jar, "a"*32)
+    other = client(jar, "b"*32)
+    for page in (admin, other):
+        assert not call(page, "/api/mode")["player"]
+    one = call(other, "/api/users", dict(op="test", id=first))
+    two = call(other, "/api/users", dict(op="test", id=second))
+    tab_a, tab_b = client(jar, one["tab"]), client(jar, two["tab"])
+    assert call(tab_a, "/api/mode")["id"] == first
+    assert call(tab_b, "/api/mode")["id"] == second
+    assert call(admin, "/api/region", dict(op="sync"))["rows"] == x["rows"]
+    call(tab_a, "/api/region", dict(op="sync"), 403)
+    call(tab_b, "/api/users", dict(op="list"), 403)
+    call(tab_a, "/api/play", dict(op="sync", userId=second), 400)
+    call(tab_a, "/api/leave", dict(secret=one["secret"]))
+    call(tab_a, "/api/region", dict(op="sync"), 403)
+    assert not call(other, "/api/mode")["player"]
+    assert sync(tab_b, second)["id"] == second
+    call(tab_b, "/api/leave", dict(secret=two["secret"]))
+    owned = x["characters"][0]
+    assert not any(owned["attributes"].values()) and not owned["equipment"] and not owned["skillSelections"]
+    options = [s["id"] for s in skills if s.get("className")==owned["name"] and s.get("slot")=="optional"]
+    assert not set(options).intersection(owned["skillIds"])
+    altered = dict(heroes[0], role="tank", skillIds=[], skillSelections={"test":"x"}, attributes={"str":50})
+    write("characters", [altered, *heroes[1:]])
+    assert sync(a, first)["characters"][0] == owned
+    (data / "characters.json").write_bytes(original[data / "characters.json"])
+    select = dict(op="skills", userId=first, revision=x["revision"], name=owned["name"],
+                  instanceId=owned["instanceId"], skillSelections={}, optionalSkillIds=options[:1])
+    call(a, "/api/play", dict(select, optionalSkillIds=options[:4]), 400)
+    call(a, "/api/play", dict(select, optionalSkillIds=["foreign"]), 400)
+    call(a, "/api/play", dict(select, instanceId=y["characters"][0]["instanceId"]), 400)
+    call(a, "/api/play", select)
+    x = sync(a, first)
+    assert options[0] in x["characters"][0]["skillIds"]
     assert x["rows"] == y["rows"] and x["characters"][0]["name"] != y["characters"][0]["name"]
     assert set(x["counts"]).isdisjoint(y["counts"]) and len(x["items"]) == 1
     for path in ("/api/characters", "/api/items", "/data/users/"+second+".json", "/data/characters.json"):
@@ -94,12 +133,14 @@ def run():
     bought = call(a, "/api/play", buy)
     call(a, "/api/play", buy, 400)
     moved = call(a, "/api/play", dict(cmd, op="travel", id="road", via="foot", revision=bought["revision"]))
+    assert moved["state"]["travel"]["path"] == [[12,34]]
     assert moved["state"]["travel"]["destination"] == "y"
     assert sync(b, second)["state"] == y["state"]
     time.sleep(1.1)
     result = sync(a, first)
     assert result["state"]["hub"] == "y" and result["state"]["bag"] == {"goods":1}
     assert result["characters"][0]["attributes"]["str"] == 10
+    assert options[0] in result["characters"][0]["skillIds"]
     assert result["characters"][0]["equipment"]["mainWeapon"] == gear[0]["id"]
     declare = dict(userId=first, revision=result["revision"], op="civic", id="office", service="declare")
     call(a, "/api/play", dict(declare, item=gear[1]["id"]), 400)
@@ -107,6 +148,21 @@ def run():
     assert sync(a, first)["state"]["civic"]["r"]["declared"] == [gear[0]["id"]]
     assert "civic" not in sync(b, second)["state"]
     assert sync(b, second)["characters"] == y["characters"]
+    def rest_command(op, key, status=None, **args):
+        current = sync(a, first)
+        return call(a, "/api/play", dict(userId=first, revision=current["revision"], op=op, id=key, **args), status)
+    party = [result["characters"][0]["name"]]
+    rest_command("start", "camp", 400, party=party)
+    for key, amount in (("street",20), ("camp",40)):
+        if key == "camp":
+            rest_command("buy", "store")
+        started = rest_command("start", key, party=party)
+        job = started["state"]["jobs"][0]
+        assert job["row"]["hub"] == "y" and job["row"]["fatigue"] == amount
+        time.sleep(1.1)
+        settled = rest_command("claim", job["id"])
+        rest_command("claim", job["id"], 400)
+    assert settled["state"]["bag"]["tent"] == 1
     import dungeon_alpha
     dungeon_alpha.check(call, dev, a, b, sync(a, first), sync(b, second))
     call(b, "/api/leave", dict(secret="wrong"), 403)
@@ -118,6 +174,8 @@ def run():
     state = random_user["state"]
     assert state["hub"] in ("x", "y") and 100 <= state["gold"] <= 10000
     assert 1 <= len(random_user["owned"]) <= 5 and state["members"].keys() == random_user["owned"].keys()
+    assert all(not any(c["attributes"].values()) and not c["optionalSkillIds"] and not c["skillSelections"]
+               for c in random_user["owned"].values())
     random_user.update(guild="legacy", guildId="old-id")
     write("users/" + random_user["id"], random_user)
     edited = call(dev, "/api/users", dict(op="edit", id=random_user["id"], version=state["version"],
@@ -143,11 +201,16 @@ with tempfile.TemporaryDirectory() as tmp:
         shutil.copy(src, tmp)
     data = Path(tmp) / "data"
     data.mkdir()
-    for name in ("characters", "items", "categories", "monsters"):
+    for name in ("characters", "items", "categories", "monsters", "skills"):
         shutil.copy(root / "data" / (name + ".json"), data)
+    skills = json.loads((data / "skills.json").read_text(encoding="utf8"))
     heroes = json.loads((data / "characters.json").read_text(encoding="utf8"))
     gear = [i for i in json.loads((data / "items.json").read_text(encoding="utf8")) if i["slot"] == "mainWeapon"]
-    write("regions", dict(version=1, rows=[
+    write("regions", dict(version=1, basicRest=dict(street="street", camp="camp", tent="tent"), rows=[
+        dict(type="lodging", id="street", name="노숙", seconds=1, fatigue=20, cost=0),
+        dict(type="lodging", id="camp", name="야영", seconds=1, fatigue=40, cost=0),
+        dict(type="supply", id="tent", name="야영텐트"),
+        dict(type="shop", id="store", hub="y", supply="tent", cost=0),
         dict(type="region", id="r", name="R"), dict(type="hub", id="x", region="r", name="X"),
         dict(type="hub", id="y", region="r", name="Y", kind="수도급"), dict(type="goods", id="goods", name="G"),
         dict(type="bank", id="bank", name="Bank", hub="x"),
@@ -155,7 +218,7 @@ with tempfile.TemporaryDirectory() as tmp:
              secretary="", salary=0, passKey="", passCost=0),
         dict(type="market", id="market", hub="x", cost=1, goods="goods"),
         dict(type="transport", id="foot", cost=1, factor=1),
-        dict(type="route", id="road", seconds=1, hub="x", destination="y", transports=["foot"], enabled=True)]))
+        dict(type="route", id="road", path=[[12,34]], seconds=1, hub="x", destination="y", transports=["foot"], enabled=True)]))
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]

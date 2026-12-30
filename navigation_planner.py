@@ -3,6 +3,7 @@ from collections import defaultdict
 from math import dist, hypot
 from heapq import heappop, heappush
 from uuid import uuid4
+from region_store import is_capital
 from navigation import WIDTH, HEIGHT, cells, crosses, valid_point
 
 def tile(p):
@@ -216,7 +217,7 @@ class Planner:
                 if root(a)==root(b) or frozenset([a,b]) in existing:continue
                 if not sea and (g.hubs[a]["region"]!=g.hubs[b]["region"] or g.continent(a)!=g.continent(b)):continue
                 length=dist(g.xy[a],g.xy[b])
-                priority=any("수도" in g.hubs[i]["kind"] or i in g.data["ports"] for i in (a,b))
+                priority=any(is_capital(g.hubs[i]) or i in g.data["ports"] for i in (a,b))
                 if not sea and length>=90:self.diagnostics["탐색 범위 초과"]+=1
                 if sea or length<90:pairs.append((length*(.6 if priority else 1),a,b))
         added=[]
@@ -241,7 +242,7 @@ class Planner:
                 via,mountain=result
                 kind=("해상항로" if sea else "산길" if mountain or r["region"]=="MOUNT" else
                       "탐험로" if r["layer"]=="탐험" else "순례길" if r["region"]=="HOLY" else
-                      "국가 간선도로" if "수도" in r["kind"]+s["kind"] else "소로")
+                      "국가 간선도로" if is_capital(r) or is_capital(s) else "소로")
             e=dict(id=uuid4().hex,a=a,b=b,kind=kind,via=via,review=True,open=True,
                    condition="외교 허가" if r["region"]!=s["region"] else "",both=True,modes=[],risk=0,speed=1,source="A*" if not tunnel else "지하 후보")
             info=g.evaluate(e)

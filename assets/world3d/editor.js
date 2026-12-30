@@ -1,3 +1,5 @@
+// Use the launcher's tab-scoped session for same-origin editor requests.
+const mapFetch=window.frameElement?.worldData?.request ?? window.fetch.bind(window);
 import {legend} from './legend.js';
 import {catalogPanel,hubPanel,routePanel} from './route-panel.js';
 import * as T from 'three';
@@ -30,7 +32,12 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
   const paths=new WeakMap();
   let height;
   const layers=new Set();
-  const gridReady=fetch('/data/world-grid.json').then(r=>r.json()).then(grid=>{
+  const gridReady=mapFetch('/data/world-grid.json',{cache:'no-store'}).then(async r=>{
+    if(r.status===403)throw Error('지도 편집 권한이 없습니다. 개발자 모드로 복귀한 뒤 월드맵을 다시 열어 주세요.');
+    if(!r.ok)throw Error('지도 높이 데이터 요청 실패 (HTTP '+r.status+')');
+    const grid=await r.json();
+    if(!Array.isArray(grid.height)||grid.height.length!==depth)
+      throw Error('지도 높이 데이터와 지형 크기가 일치하지 않습니다.');
     height=grid.height.map(row=>Uint8Array.fromHex ? Uint8Array.fromHex(row) : Uint8Array.from(row.match(/../g),v=>parseInt(v,16)));
     setHeight(height);
   });
@@ -183,7 +190,7 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
     const form=fields;
     await gridReady;
     message.textContent='처리 중…';
-    const res=await fetch('/api/world-navigation',{method:'POST',headers:{'Content-Type':'application/json'},
+    const res=await mapFetch('/api/world-navigation',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({op,value,version:state?.version,...extra})});
     const result=await res.json();
     if((op==='preview'||op==='search')&&(number!==requestNumber||fields!==form||

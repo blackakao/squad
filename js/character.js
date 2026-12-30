@@ -1,4 +1,5 @@
 async function loadCharacterJson() {
+  if (globalThis.Accounts?.player) return Accounts.request("sync");
   const defaults = createDefaultCharacterJson();
   const rawJson = await loadJsonFile("characters", defaults);
   characterJson = normalizeCombatJson(rawJson, defaults, "name");
@@ -111,15 +112,26 @@ function changeCharacterRoleFilter(role) {
 function openCharacterModal(index = "") {
   if (characterDeletePending) return;
   const character = characterJson[index];
+  const player = globalThis.Accounts?.player;
+  if (player && !character) return;
 
   characterModalTitleEl.innerText = character ? "캐릭터 상세" : "캐릭터 추가";
   characterEditIndexEl.value = character ? index : "";
-  document.getElementById('characterDeleteButton').classList.toggle('hidden', !character);
+  document.getElementById('characterDeleteButton').classList.toggle('hidden', !character || player);
+  if (player) {
+    characterRoleEl.replaceChildren(new Option(getRoleLabel(character.role), character.role));
+    characterNameEl.readOnly = true;
+    characterRoleEl.disabled = characterFactionEl.disabled = true;
+    document.getElementById('characterCardPortrait').disabled = true;
+    const m = Accounts.data.state.members[character.name];
+    characterModalTitleEl.innerText = `캐릭터 상세 · 경험치 ${m.xp} · HP ${m.hp/100}% · MP ${m.mp/100}% · 피로도 ${m.fatigue}%`;
+  }
   characterNameEl.value = character?.name ?? "";
   resetPortraitDraft("character", character?.portrait ?? "");
   resetPortraitAppearance(character?.appearance);
   characterRoleEl.value = character?.role ?? "melee";
-  renderCharacterFactionOptions();
+  if (player) characterFactionEl.replaceChildren(new Option(character.faction,character.faction));
+  else renderCharacterFactionOptions();
   characterFactionEl.value = character?.faction ?? getDefaultFactionName();
   characterChoiceSelections = structuredClone(character?.skillSelections ?? {});
   renderCharacterSkillPicker(character?.skillIds ?? []);
@@ -187,6 +199,17 @@ async function saveCharacterFromForm(event) {
   const previousCharacters = [...characterJson];
   let saved = false;
   try {
+  if (globalThis.Accounts?.player) {
+    const {name} = previousCharacter;
+    const {instanceId} = Accounts.data.characters.find(c=>c.name===name);
+    const optionalSkillIds = getCharacterSelectedSkillIds().filter(id=>getSkillById(id)?.slot === 'optional');
+    await Accounts.request('skills',{name,instanceId,optionalSkillIds,skillSelections:characterChoiceSelections});
+    saved = true;
+    renderCharacterTable();
+    characterSavePending = false;
+    closeCharacterModal();
+    return;
+  }
   const character = applyCharacterStatAbilities({
     ...structuredClone(previousCharacter ?? {}),
     name: characterNameEl.value.trim(),
@@ -226,7 +249,7 @@ async function saveCharacterFromForm(event) {
   } catch (error) {
     if (!saved) characterJson = previousCharacters;
     logError("character", "캐릭터 저장 처리 중 실패했습니다.", error);
-    alert("캐릭터 데이터를 저장하지 못했습니다.");
+    alert(globalThis.Accounts?.player ? error.message : "캐릭터 데이터를 저장하지 못했습니다.");
   } finally {
     characterSavePending = false;
   }
@@ -394,6 +417,7 @@ function refreshCharacterSkillPicker(selectAll = false) {
 }
 
 async function deleteCharacterFromModal() {
+  if (globalThis.Accounts?.player) return;
   if (characterDeletePending || characterEditIndexEl.value === '') return;
   const index = Number(characterEditIndexEl.value);
   const character = characterJson[index];
