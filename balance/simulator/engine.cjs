@@ -20,7 +20,7 @@ function seededRandom(seed) {
 
 function loadData(root = ROOT) {
   const data = {};
-  for (const name of ['characters', 'categories', 'items', 'skills', 'factions', 'teams']) {
+  for (const name of ['characters', 'categories', 'items', 'skills', 'factions']) {
     data[name] = JSON.parse(fs.readFileSync(path.join(root, 'data', name + '.json'), 'utf8'));
     if (!Array.isArray(data[name])) throw new Error(`${name}: expected an array`);
   }
@@ -99,7 +99,6 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
     getSkillById = skillId => simulationSkillIndex.get(skillId);
     installSimulationSkillCache(skillsJson);
     characterJson = normalizeCombatJson(inputData.characters, [], 'name');
-    teamsJson = normalizeTeamJson(inputData.teams);
     synergiesJson = validateSynergies(inputData.synergies || []);
     globalThis.getSimulationSynergies = () => structuredClone(activeBattleSynergies);
     globalThis.roster = characterJson.map((c,id) => ({id,name:c.name,role:c.role}));
@@ -144,10 +143,8 @@ function createEngine(data = loadData(), {width = 400, height = 300} = {}) {
       nextSummonId = 1;
       nextEffectCasterId = 1;
       actionTargetCooldowns = new WeakMap();
-      selectedBattleTeamIds.clear();
       selectedBattleCharacterIds = new Set(teamA);
-      selectedEnemyTeamIndex = '';
-      battleMode = 'team';
+      battleMode = 'simulation';
       enemySquad = createSquadFromCharacterIds(teamB,'enemy');
       return prepareBattleSession({openScreen:false});
     };

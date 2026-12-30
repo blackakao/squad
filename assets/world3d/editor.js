@@ -137,7 +137,8 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
       if(!a||!b)continue;
       const active=highlight.includes(route.id);
       const t=state.info[route.id],status=t.reason?'차단':route.review?'검토':'확정';
-      if(!keys.allows(route,status)||(!active&&!matches(route)))continue;
+      if(mode.selectedIndex===6 && (t.reason||route.review||(highlight.length&&!active)))continue;
+      if(!active&&(!keys.allows(route,status)||!matches(route)))continue;
       const style={...state.data.routeTypes[route.kind]};
       for(const k of route.overrides||[])style[k]=route[k];
       const color=style.color;
@@ -187,6 +188,7 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
     const result=await res.json();
     if((op==='preview'||op==='search')&&(number!==requestNumber||fields!==form||
       fields.a.value!==(value||extra).a||fields.b.value!==(value||extra).b))return;
+    if(op==='search'&&(fields.strategy.value!==extra.strategy||fields.mode.value.trim()!==extra.mode))return;
     if(!res.ok)throw Error(result.error);
     if(op==='preview'){
       if(value.kind!==fields.kind.value)return;

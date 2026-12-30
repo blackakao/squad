@@ -1,11 +1,12 @@
 """Local alpha: definitions stay in the catalog; only overrides live with the owner."""
+import random
 import re
 import time
 import uuid
 from collections import Counter
 from datetime import datetime, timezone
 
-from region_store import RegionStore, apply_action, require, SCHEMA, check_storage
+from region_store import RegionStore, apply_action, require, SCHEMA, check_storage, available_quests
 
 
 def stamp():
@@ -27,6 +28,9 @@ class UserStore:
         require(re.fullmatch("[a-f0-9]{32}", key))
         user = self.files.read(key, None)
         require(user and user["id"] == key)
+        # Legacy accounts may have a separate guild name or no guild yet.
+        user["guild"] = user["name"]
+        user["guildId"] = user.get("guildId") or key
         return user
 
     def users(self):
@@ -41,6 +45,8 @@ class UserStore:
             if s["travel"]:
                 refs.add(s["travel"]["destination"])
             for job in s["jobs"]:
+                if not job["claimed"] and job["row"]["type"] == "quest":
+                    refs.add(job["row"]["id"])
                 if not job["claimed"] and job["row"].get("goods"):
                     refs.add(job["row"]["goods"])
             require(refs <= ids, "유저 진행 데이터에서 참조 중입니다.")
@@ -50,19 +56,23 @@ class UserStore:
         user["state"]["version"] += 1
         self.files.save(user["id"], user)
 
+    def random_guild_name(self):
+        used = {u["name"] for u in self.users()}
+        prefixes = "푸른 붉은 하얀 검은 깊은 밝은 맑은 높은 고운 짙은 작은 여린".split()
+        symbols = "달빛 별빛 노을 새벽 황혼 안개 은하 번개 바람 여명 서리 불꽃 파도 햇살".split()
+        # Two syllables per part, for a six-syllable guild name.
+        endings = "방패 날개 등불 칼날 창끝 맹세 전설 요새 성채 무리 기병 군단 호위 연맹".split()
+        available = [a+b+c for a in prefixes for b in symbols for c in endings if a+b+c not in used]
+        require(available, "사용 가능한 무작위 길드명이 없습니다.")
+        return random.choice(available)
+
     def guild(self, user, name):
         name = label(name)
         config = self.game.read("user-start", {})
-        if not config["allowDuplicateGuildNames"]:
+        if name != user.get("name") and not config.get("allowDuplicateGuildNames", False):
             require(not any(u["id"] != user["id"] and u["guild"].casefold() == name.casefold()
                             for u in self.users()), "이미 사용 중인 길드명입니다.")
-        if not user["guild"]:
-            user["guildId"] = uuid.uuid4().hex
-            for n in config["characters"]:
-                require(n not in user["state"]["members"])
-                user["state"]["members"][n] = dict(hp=10000, mp=10000, fatigue=100, xp=0)
-            self.attach(user)
-        user["guild"] = name
+        user["name"] = user["guild"] = name
 
     def attach(self, user):
         definitions = {c["name"]: c for c in self.game.read("characters", [])}
@@ -77,6 +87,9 @@ class UserStore:
         content = self.game.read("regions", {})
         rows = content["rows"]
         op = cmd["op"]
+        if op == "arenaBoard":
+            import arena_store
+            return arena_store.board(self)
         if op == "list":
             users = self.users()
             now = time.time_ns() // 1000000
@@ -84,30 +97,51 @@ class UserStore:
                 apply_action(user["state"], rows, {"op":"sync"}, now)
             return dict(users=users, rows=rows,
                         items={i["id"]: i["name"] for i in self.game.read("items", [])})
-        if op == "create":
-            cfg = self.game.read("user-start", {})
-            require(any(r["type"] == "hub" and r["id"] == cmd["hub"] for r in rows))
-            require(type(cfg["gold"]) is int and cfg["gold"] >= 0)
-            resources = [r for r in rows if r["type"] in ("goods", "supply")]
-            for bag, catalog in [(cfg["items"], self.game.read("items", [])), (cfg["bag"], resources)]:
-                require(isinstance(bag, dict))
-                require(all(type(v) is int and v > 0 and any(r["id"] == k for r in catalog)
-                            for k, v in bag.items()))
-            user = dict(id=uuid.uuid4().hex, created=stamp(), last=None, guild="", guildId=None,
-                        owned={}, items=cfg["items"], state=dict(version=0, hub=cmd["hub"],
-                        gold=cfg["gold"], bag=cfg["bag"], members={}, rep={}, jobs=[],
-                        travel=None, deployments=[], teamMembers={}))
+        if op in ("create", "random"):
+            key = uuid.uuid4().hex
+            hubs = [r["id"] for r in rows if r["type"] == "hub"]
+            require(hubs, "먼저 거점을 등록하세요.")
+            members = {}
+            gold = 0
+            if op == "random":
+                names = list(dict.fromkeys(c["name"] for c in self.game.read("characters", [])))
+                require(names, "먼저 캐릭터를 등록하세요.")
+                for name in random.sample(names, random.randint(1, min(5, len(names)))):
+                    members[name] = dict(hp=10000, mp=10000, fatigue=100, xp=0)
+                gold = random.randint(100, 10000)
+                cmd = dict(name=self.random_guild_name(), status="active", hub=random.choice(hubs))
+            require(cmd["hub"] in hubs, "초기 거점을 확인하세요.")
+            user = dict(id=key, created=stamp(), last=None, guildId=key,
+                        owned={}, items={}, state=dict(version=0, hub=cmd["hub"],
+                        gold=gold, bag={}, members=members, rep={}, jobs=[],
+                        travel=None))
+            self.attach(user)
             require(not (self.files.root / (user["id"]+".json")).exists())
         else:
             user = self.load(cmd["id"])
             if op == "test":
                 require(user["status"] == "active")
                 return user
-            require(op == "edit" and cmd["version"] == user["state"]["version"], "목록을 새로고침하세요.")
+            require(op in ("edit", "delete") and cmd["version"] == user["state"]["version"], "목록을 새로고침하세요.")
+            if op == "delete":
+                import arena_store
+                key = user["id"]
+                files, league = arena_store.storage(self)
+                pending = league["pending"]
+                for challenger, match in list(pending.items()):
+                    if key in (challenger, match["rival"]):
+                        del pending[challenger]
+                league["scores"].pop(key, None)
+                if files.root.exists():
+                    files.save("league", league)
+                (self.files.root / (key + ".json")).unlink()
+                for token, session in list(self.sessions.items()):
+                    if session[0] == key:
+                        del self.sessions[token]
+                return dict(id=key)
         require(cmd["status"] in ("active", "disabled"))
-        user.update(name=label(cmd["name"]), status=cmd["status"])
-        if cmd["guild"] or user["guild"]:
-            self.guild(user, cmd["guild"])
+        user["status"] = cmd["status"]
+        self.guild(user, cmd["name"])
         self.save(user)
         return user
 
@@ -178,21 +212,20 @@ class UserStore:
         s = user["state"]
         rows = content["rows"]
         if network is not None:
-            from navigation import player_rows
+            from navigation import player_rows, route_directory
             rows = player_rows(content, network, s)
         now = time.time_ns() // 1000000
         op = cmd["op"]
         before = s["travel"]
         if op != "sync":
             require(cmd["revision"] == [content["version"], s["version"]], "변경 사항이 있습니다. 새로고침하세요.")
-            require(user["guild"] or op == "guild")
         if op == "dungeon":
             import dungeon_store
             return dungeon_store.play(self, user, cmd, now)
-        if op == "guild":
-            require(not user["guild"])
-            self.guild(user, cmd["name"])
-        elif op == "customize":
+        if op == "arena":
+            import arena_store
+            return arena_store.play(self, user, rows, cmd, now)
+        if op == "customize":
             self.customize(user, cmd["changes"])
         else:
             require(op in ("sync","travel","buy","sell","start","hire","claim","resolve","cancel","civic","deliver","purchaseEstate","deposit","withdrawVault"))
@@ -204,7 +237,7 @@ class UserStore:
                                 for group in own["equipmentSets"]), "장비 세트에서 먼저 해제하세요.")
             workers = (dict(name=name, attributes=own["attributes"]) for name, own in user["owned"].items())
             apply_action(s, rows, cmd, now, characters=workers, owned_items=user["items"])
-            if network is not None and (op == "civic" or (before and not s["travel"])):
+            if network is not None and (op != "sync" or (before and not s["travel"])):
                 rows = player_rows(content, network, s)
         definitions = self.attach(user)
         characters = []
@@ -219,6 +252,7 @@ class UserStore:
         stored = {i for v in s.get("vaults", {}).values() for i in v["items"]}
         vault_names = {i["id"]: i["name"] for i in catalog if i["id"] in stored}
         items = [i for i in catalog if i["id"] in user["items"]]
-        return dict(rows=rows, state=s, teams=[], revision=[content["version"], s["version"]],
+        return dict(rows=rows, quests=available_quests(rows,s), routes=route_directory(content,network,s["hub"]) if network else [],
+                    state=s, revision=[content["version"], s["version"]],
                     now=now, schema=SCHEMA, characters=characters, items=items, vaultNames=vault_names, counts=user["items"],
                     name=user["name"], guild=user["guild"], id=key)

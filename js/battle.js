@@ -271,6 +271,7 @@ function createSummonedBattleUnit(source, config,skill=null) {
     }
     const unit = {
       id: `summon_${nextSummonId++}`, side: source.side, isSummon: true,
+      dungeonBossWave:source.dungeonBossWave,
       summoner: owner, owner, ownerId: owner?.id ?? null, ownerEventId: owner ? snapshotEventUnit(owner).id : null,
       summonType: config.summonType === "persistent" ? "persistent" : "temporary",
       entityId: config.entityId, summonTemplateName: config.name, role: config.role, ai: config.ai,
@@ -370,7 +371,7 @@ function updateResources(stTicks = 1) {
     const maxSt = Math.max(0, Number(unit.maxSt ?? DEFAULT_RESOURCE_VALUE));
     unit.maxMp = maxMp;
     unit.maxSt = maxSt;
-    applyNaturalMpRegeneration(unit,elapsedSeconds);
+    applyNaturalMpRegeneration(unit,unit.dungeonBossWave == null ? elapsedSeconds : stTicks / 60);
     if (!unit.alive || !stTicks) return;
 
     // ST follows simulated time, including fast-forward and immediate battles.
@@ -569,7 +570,9 @@ function activateWaitingUnit(unit, type) {
   unit.isReserve = false;
   unit.entryTicks = 0;
   unit.reviveTicks = 0;
-  unit.hp = type === "revive" ? Math.max(1, unit.maxHp * rules.reviveHpPercent / 100) : preserveState ? Math.max(1, unit.hp) : unit.maxHp;
+  if (type !== "entry" || unit.dungeonMemberId == null) {
+    unit.hp = type === "revive" ? Math.max(1, unit.maxHp * rules.reviveHpPercent / 100) : preserveState ? Math.max(1, unit.hp) : unit.maxHp;
+  }
   if (type === "revive") {
     unit.mp = unit.maxMp * rules.reviveMpPercent / 100;
     unit.st = unit.maxSt * rules.reviveStPercent / 100;
@@ -828,7 +831,7 @@ function prepareBattleSession({ openScreen = true, hunt = null } = {}) {
   projectiles = [];
   if (hunt) {
     playerSquad = createSquadFromCharacterIds(hunt.ids);
-    enemySquad = [];
+    enemySquad = hunt.opponents ? createSquadFromCharacterIds(hunt.opponents, "enemy") : [];
     for (const index of hunt.enemies) enemySquad.push(createEnemy(index));
   } else rebuildPlayerSquadFromSelection();
   if (!hunt && battleMode === 'duel') {
@@ -838,11 +841,6 @@ function prepareBattleSession({ openScreen = true, hunt = null } = {}) {
       return false;
     }
   }
-  if (!hunt && battleMode === "team" && selectedEnemyTeamIndex !== "") {
-    const enemyTeam = teamsJson[Number(selectedEnemyTeamIndex)];
-    enemySquad = createSquadFromCharacterIds(getTeamCharacterIds(enemyTeam), "enemy", enemyTeam?.activeMemberCount, enemyTeam?.skillSelections);
-  }
-
   if (playerSquad.length < 1) {
     alert("최소 1명 필요");
     return false;
@@ -853,7 +851,6 @@ function prepareBattleSession({ openScreen = true, hunt = null } = {}) {
     return false;
   }
 
-  snapshotActiveBattleSideRules();
   if (typeof snapshotBattleSynergies === "function") snapshotBattleSynergies();
 
   const missingEntity = [...playerSquad, ...enemySquad].flatMap(unit => getEquippedSkills(unit))
@@ -919,6 +916,7 @@ function abortBattle() {
   updateBattleButton();
   renderBattleEventLogs();
   log("전투 중단");
+  battleResultSink?.onAbort?.();
 }
 
 function toggleBattle() {
@@ -2670,12 +2668,8 @@ function resetGame() {
   resetBattlePlayback();
   playerSquad = [];
   enemySquad = [];
-  activeBattleSideBaseRules = { player: normalizeTeamBattleRules(), enemy: normalizeTeamBattleRules() };
-  activeBattleSideRules = { player: normalizeTeamBattleRules(), enemy: normalizeTeamBattleRules() };
   clearBattleEventLogs();
-  selectedBattleTeamIds.clear();
   selectedBattleCharacterIds.clear();
-  selectedEnemyTeamIndex = "";
   duelRoleFilters.player = duelRoleFilters.enemy = '';
   duelCharacterIds = {player:[],enemy:[]};
   duelMonsterIds = {player:[],enemy:[]};
@@ -2687,7 +2681,6 @@ function resetGame() {
   lastBattleDurationMs = 0;
 
   initCharacters();
-  renderBattleTeamButtons();
   renderBattleEnemyControls();
   renderBattleSelectionSummary();
   updateBattleButton();

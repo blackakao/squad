@@ -8,14 +8,12 @@ const battleBtnEl = document.getElementById("battleBtn");
 const abortBattleBtnEl = document.getElementById("abortBattleBtn");
 const quickBattleResultBtnEl = document.getElementById("quickBattleResultBtn");
 const enemyButtonsEl = document.getElementById("enemyButtons");
-const battleTeamButtonsEl = document.getElementById("battleTeamButtons");
 const battleSelectionSummaryEl = document.getElementById("battleSelectionSummary");
 const enemyControlTitleEl = document.getElementById("enemyControlTitle");
 const enemyStatusTitleEl = document.getElementById("enemyStatusTitle");
 const battlePageEl = document.getElementById("root");
 const monsterPageEl = document.getElementById("monsterPage");
 const characterPageEl = document.getElementById("characterPage");
-const teamPageEl = document.getElementById("teamPage");
 const statsPageEl = document.getElementById("statsPage");
 const recordPageEl = document.getElementById("recordPage");
 const equipmentPageEl = document.getElementById("equipmentPage");
@@ -151,12 +149,6 @@ const armorCategoryModalTitleEl = document.getElementById("armorCategoryModalTit
 const armorCategoryFormEl = document.getElementById("armorCategoryForm");
 const armorCategoryEditIndexEl = document.getElementById("armorCategoryEditIndex");
 const armorCategoryNameEl = document.getElementById("armorCategoryName");
-const teamNameEl = document.getElementById("teamName");
-const teamListEl = document.getElementById("teamList");
-const teamSelectedNameEl = document.getElementById("teamSelectedName");
-const teamMemberSummaryEl = document.getElementById("teamMemberSummary");
-const teamMemberListEl = document.getElementById("teamMemberList");
-const teamCharacterListEl = document.getElementById("teamCharacterList");
 const battleScreenModalEl = document.getElementById("battleScreenModal");
 const battleStatusTabBtnEl = document.getElementById("battleStatusTabBtn");
 const battleLogTabBtnEl = document.getElementById("battleLogTabBtn");
@@ -263,7 +255,6 @@ const API_URLS = {
   monsters: "/api/monsters",
   characters: "/api/characters",
   factions: "/api/factions",
-  teams: "/api/teams",
   records: "/api/records",
   items: "/api/items",
   categories: "/api/categories",
@@ -310,7 +301,6 @@ let scale = 1;
 let monsterJson = [];
 let characterJson = [];
 let factionsJson = [];
-let teamsJson = [];
 let battleRecordsJson = [];
 let itemsJson = [];
 let skillsJson = [];
@@ -327,11 +317,7 @@ let selectedEquipmentCharacterIndex = "";
 let selectedItemSlotFilter = "all";
 let selectedEquipmentItemSlotFilter = "all";
 let selectedCharacterRoleFilter = "all";
-let selectedTeamIndex = "";
-let selectedTeamMemberIds = [];
-let selectedBattleTeamIds = new Set();
 let selectedBattleCharacterIds = new Set();
-let selectedEnemyTeamIndex = "";
 let selectedPreBattleSkillChoices = {};
 let battleMode = "duel";
 let duelCharacterIds = {player: [], enemy: []};

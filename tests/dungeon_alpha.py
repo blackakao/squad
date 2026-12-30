@@ -27,13 +27,17 @@ def check(call, dev, a, b, x, y):
     first = play(a, x, "enter", party=[p])
     other = play(b, y, "enter", party=[q])
     assert first["id"] != other["id"]
+    assert first["entryVitals"][p] == dict(hp=10000, mp=10000, st=10000)
     step = dict(attempt=first["id"], wave=1)
-    result = dict(allies=[dict(name="hero")], enemies=[dict(name="one"), dict(name="two")], result="승리")
+    result = dict(events=[dict(type="death", tick=10)], allies=[dict(name="hero", instanceId=p, hp=15.5, mp=0, st=2)], enemies=[dict(name="one"), dict(name="two")], result="승리")
+    result["allies"][0]["contribution"] = dict(direct=dict(skillUsage={"attack": 2}), summon={}, total={}, groups=[])
     play(b, y, "result", 400, **step, **result)
     play(a, x, "next", 400, **step)
     assert play(a, x, "result", **step, **result)["status"] == "won"
     play(a, x, "result", 400, **step, **result)
-    assert play(a, x, "next", **step)["current"] == 2
+    second = play(a, x, "next", **step)
+    assert second["current"] == 2 and second["results"][0]["allies"] == result["allies"]
+    assert play(a, x, "list")["results"][0]["events"] == result["events"]
     step["wave"] = 2
     result["enemies"].pop()
     end = play(a, x, "result", **step, **result)

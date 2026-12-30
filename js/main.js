@@ -4,7 +4,7 @@ window.addEventListener("resize", resizeCanvas);
 async function initApp() {
   try {
     await Accounts.init();
-    if (Accounts.player && !Accounts.data?.guild) return;
+    if (Accounts.player && !Accounts.data) return;
     loadLayoutSettings();
     log("앱 초기화를 시작합니다.", "main");
     await Promise.all([
@@ -28,13 +28,11 @@ async function initApp() {
       return showPage("hub");
     }
     await loadCharacterJson();
-    await loadTeamJson();
     await loadSynergyJson();
 
     initRoleOptions();
     refreshMonsterUI();
     refreshCharacterUI();
-    renderBattleTeamButtons();
     renderBattleSelectionSummary();
     renderBattleRecords();
     renderItemPage();

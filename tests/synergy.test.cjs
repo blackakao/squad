@@ -11,7 +11,7 @@ function fixture() {
   context.window=context;
   for(const name of SOURCES) vm.runInContext(fs.readFileSync(path.join(ROOT,'js',name+'.js'),'utf8'),context);
   context.data=data;
-  vm.runInContext(`categoriesJson=normalizeCategoryJson(data.categories);itemsJson=normalizeItemJson(data.items);factionsJson=normalizeFactionJson(data.factions);skillsJson=normalizeSkillJson(data.skills);entitiesJson=data.entities;characterJson=normalizeCombatJson(data.characters,[],'name');teamsJson=[];
+  vm.runInContext(`categoriesJson=normalizeCategoryJson(data.categories);itemsJson=normalizeItemJson(data.items);factionsJson=normalizeFactionJson(data.factions);skillsJson=normalizeSkillJson(data.skills);entitiesJson=data.entities;characterJson=normalizeCombatJson(data.characters,[],'name');
     updateBattleButton=()=>{};clearBattleEventLogs=()=>{};addBattleEventLog=()=>{};
     globalThis.members=characterJson.slice(0,3);members[1].faction=members[0].faction;
     globalThis.def=(id,stat,value,target='team')=>({id,name:id,condition:{type:'faction',value:members[0].faction},stacking:'highest',thresholds:[{count:2,effects:[{type:'stat',stat,value,target}]}]});`,context);

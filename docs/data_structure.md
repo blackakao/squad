@@ -1,5 +1,13 @@
 # 데이터 구조
 
+지역 정의의 quest는 hub, objective(토벌·배달·연구), goal(목적), target(몬스터 label·토산물 ID·빈 문자열), amount(배달 수량), seconds, gold, xp, rep, previous(선행 ID 또는 빈 문자열)를 저장합니다. 진행은 jobs의 시작 시점 사본과 completedQuests(완료 ID 배열, 누락 시 빈 배열)를 사용합니다. 지역·플레이 응답 quests는 현재 수행 가능한 ID 목록입니다.
+
+국경 통로의 borderPass는 서버가 승인한 양끝 ID 쌍 ends 및 노선 위 통과점 point다. 성벽을 건널 때는 이 점이 gates에도 있어야 닫힌 벽을 해당 경로로만 통과할 수 있다. 승인된 산악 터널의 engineeringApproved는 유저의 permits와 별개다.
+
+투기장 설비는 지역 정의의 arena(id·name·hub)로 거점당 하나입니다. data/users/arena/league.json에 계정 ID별 scores(평점과 승패무), pending(5분 유효한 일회성 매칭), history(최근 20건)를 함께 저장합니다. 지역 응답 routes는 방향별 조회 목록, 개발자 departures는 현재 거점 출발용 임시 경로·수단으로 원본 rows에 저장하지 않습니다.
+
+거점(hub)의 선택 필드 `traits`는 여러 줄 특징 문자열입니다. 기존 `description` 및 3D 거점 종류의 기능 목록과 독립적입니다. 저장 시 생략하면 기존 값을 보존하고 빈 문자열은 특징을 지웁니다.
+
 ## 자연지형 편집
 
 [world-nature.json](../data/world-nature.json)은 독립 version, types, rows를 저장합니다. 각 행은 고정 id, kind, region(제작 지형), ref, center, proxy(선·타원·다각형·격자 구간), sourceLabel(기존 설명명)과 편집 가능한 name(빈 값은 미지정), description, countries(지역 ID 배열), district, label, visible, minZoom(0~3), priority(0~100)를 가집니다. center와 label은 이동 격자 좌표입니다. 개발자 POST /api/world-navigation의 op=nature, version, value로 표시 메타데이터만 변경합니다. 충돌 시 새로고침합니다. python -m tools.index_world_nature는 새 ID만 추가합니다. 경로의 선택적 name이 없으면 양 끝점으로 표시하며 종류별 width는 1~8px 실수입니다.
@@ -9,7 +17,7 @@
 - 개발자 POST /api/dungeon: list, save, delete. data/dungeons.json 배열. id, name, description, limit(1/3/5/10), days, active, test, created/updated(Unix ms), 선택 placement(거점 내부·거점 주변·월드맵), locationId. waves 배열 길이가 웨이브 수. id, dungeonId, order(1부터), description, packs[{id: 몬스터 ID, count}] 합계 최대 10. 빈 배치는 편집 전용.
 - monsters.json의 id는 이름·순서와 독립. rank(normal 기본/boss/final), test, level(선택 표시용). 보스 여부는 참조 등급으로 계산하며 3인 이상은 최대 4구간 및 최종 보스를 권장한다.
 - POST /api/play op=dungeon, action=list/enter/result/next. 세션 소유자 파일의 dungeonRuns에 시도별 id, userId, dungeonId, party(instanceId), 입장 당시 definition·monsters, current, cleared, results(양측 자원·생존·효과 요약), entered, clearedAt, nextAt 저장. 최신 시도만 응답하며 과거 기록은 유지한다.
-- ready → won → 수동 next → ready. 최종 승리 clear부터 서버 시각으로 days × 24시간. 패배·무승부 failed 후 테스트 재시작만 가능. 개발자 미리보기는 미저장. alpha-reset은 전투마다 엔진 기본값으로 재생성하며 지역 자원을 차감하지 않는다. 입장과 전투 시 활동 가능 여부 재확인, 웨이브 사이 장기 예약 없음.
+- ready → won → 수동 next → ready. 최종 승리 clear부터 서버 시각으로 days × 24시간. 패배·무승부 failed 후 테스트 재시작만 가능. 개발자 미리보기는 미저장. 신규 시도는 recovery=carry. entryVitals는 instanceId별 입장 HP/MP/ST 비율(10000=100%, 테스트·누락 자원은 최대)이며 지역 자원은 차감하지 않는다. 다음 웨이브는 직전 results.allies의 instanceId(구버전은 이름)로 소수점 포함 실제 hp/mp/st와 exhausted를 복원한다. 일반 효과는 초기화하고 직업 복귀 대기(revivalTicks)와 생명 주기 변신(lifeCycle)은 유지한다. 신규 results.allies와 results.enemies의 각 멤버는 전투 기록과 같은 contribution(직접·소환·합계·소환수별 행동 통계)을 저장한다. 이 필드가 없는 이전 기록은 요약만 제공한다. results.events에는 기존 전투 기록 형식으로 웨이브별 최근 1000건까지 저장한다. 기존 로그가 없으면 표시하지 않는다. 입장과 전투 시 활동 가능 여부 재확인, 웨이브 사이 장기 예약 없음.
 - 로컬 알파는 전투 결과 자체를 클라이언트에서 계산한다. 서버는 시도·순서·버전·인원·시간을 검사한다. 보상 없음. 운영 전 서버 전투 검증, 보상 원장 및 위치별 접근 검사 필요.
 
 [공방·은행·영지](regions.md): factory 하위 physical/mental은 seconds·step·wage, estate는 price·seconds·fatigue를 사용합니다. 진행 상태 vaults[시설 ID]는 hub·gold·bag·items와 영지 전용 address를 저장합니다. purchaseEstate, deposit, withdrawVault 명령은 현재 거점만 허용합니다.
@@ -38,13 +46,13 @@
 
 [월드맵 3D 파생 데이터](world3d.md): 기존 지역 ID 및 정규화 좌표를 기준으로 지표 높이·레이어·경사·배치 검토 상태를 생성합니다. 운영 좌표의 원본은 regions.json입니다.
 
-[유저 저장 계약](users.md): `data/users/<id>.json`은 계정·길드·소유 캐릭터 및 장비·거점 진행의 단일 저장 단위입니다. `data/user-start.json`은 신규 지급용이며 기존 테스트 진행과 별개입니다.
+[유저 저장 계약](users.md): `data/users/<id>.json`은 계정·길드·소유 캐릭터 및 장비·거점 진행의 단일 저장 단위입니다. `data/user-start.json`은 이름 중복 허용 여부만 적용합니다. 유저명과 길드명은 동일합니다.
 
 거점 구성원의 선택 필드 st는 마지막 사냥 종료 시 ST 잔량(0~10000, 만분율)입니다. 이전 진행 데이터에는 필드가 없을 수 있으며 표시 기본값은 100%입니다.
 
 지역 정의: landmass ← region(국가·세력 또는 비국가 지역, classification) ← district ← hub. hub.region은 평판 호환용으로 유지하며 district.region과 일치해야 합니다. hub.layer는 지상·지하·탐험, kind는 원문 구분, x/y는 둘 다 null 또는 왼쪽 위를 원점으로 한 0~1 좌표입니다. 기존 행은 신규 필드를 생략할 수 있습니다. 최상위 reservations는 rows와 분리된 개발자 전용 예약 위치(id·district·region·kind·layer·status=reserved·x·y)이며 활동 참조 대상이 아닙니다.
 
-거점 진행: deployments는 주둔 팀별 name·hub·party·example 배열, teamMembers[팀명][캐릭터명]은 팀별 HP·MP·피로도·경험치입니다. 배정 해제 후에도 수치는 유지합니다. jobs.team은 명령 팀명이며 팀 없는 활동은 기존 members를 사용합니다. [팀 주둔](regions.md)
+거점 진행: members는 고용 용병, jobs는 참여자별 활동을 보관합니다. 저장 팀과 주둔 정보는 사용하지 않습니다.
 
 야외 활동 정의: gather.method는 fish/herb/mine/mana, hunt.goods와 quantity는 승리 시 지급할 자원 ID와 수량, patrol.xp는 인당 경험치입니다. 기존 필드 없는 정의는 이전 보상 그대로 처리합니다.
 
@@ -530,18 +538,6 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 - `override_rule`
 
 ## 기타 데이터 구조
-
-### Team
-
-파일: `data/teams.json`
-
-- `skillSelections`: `{ [characterId]: { [choiceSkillId]: optionId } }`. 팀편성 선택 스킬의 팀별 선택값이며, 값이 없거나 유효하지 않으면 스킬의 기본 선택지를 사용한다.
-
-- `name`
-- `memberIds`: `characters.json` 배열 인덱스 참조
-- `activeMemberCount`: 처음 전투에 투입되는 활성 인원 수
-- `battleRules`: 피해, 회복, 자원 비용, 쿨다운 배율
-- `synergyRules`: 진영 또는 역할 기반 조건부 배율
 
 ### Item
 

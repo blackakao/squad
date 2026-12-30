@@ -91,10 +91,9 @@ try {
   runesJson=(data.runes ?? []).map(normalizeRune).filter(isRuneDefinitionValid);
   synergiesJson=validateSynergies(data.synergies || []);
   characterJson=normalizeCombatJson(data.characters,[],'name');
-  teamsJson=normalizeTeamJson(data.teams);
   nextSummonId=1;nextEffectCasterId=1;actionTargetCooldowns=new WeakMap();
-  selectedBattleTeamIds.clear();selectedBattleCharacterIds=new Set(config.teamA);
-  selectedEnemyTeamIndex='';battleMode='team';gameSpeed=1;
+  selectedBattleCharacterIds=new Set(config.teamA);
+  battleMode='simulation';gameSpeed=1;
   enemySquad=createSquadFromCharacterIds(config.teamB,'enemy');
   let winner=null;
   battleResultSink=result=>{winner=result;};

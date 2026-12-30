@@ -1,8 +1,10 @@
 # 아키텍처
 
+거점 이동은 navigation.py의 route_directory로 방향별 목록을, player_rows로 출발 가능한 실제 이동 행을 구성합니다. 투기장은 js/arena.js → js/users.js → user_store.py → arena_store.py로 매칭·정산하며 기존 전투 세션에 양쪽 용병을 전달합니다.
+
 3D 지도는 [map.js](../assets/world3d/map.js)의 투영을 [screen-map.js](../assets/world3d/screen-map.js)의 화면 좌표 그리기·공간 인덱스, [nature.js](../assets/world3d/nature.js)의 선택 영역과 공유합니다. [legend.js](../assets/world3d/legend.js)는 경로 종류 설정을 읽습니다. 지형 명칭 변경은 기존 이동망 잠금 안에서 [별도 문서](data_structure.md#자연지형-편집)만 저장합니다.
 
-던전: js/dungeon.js → 기존 prepareBattleSession(hunt)·runBattleTick·battleResultSink·renderMemberTable. server.py의 개발자 API와 user_store.py의 유저 명령이 지역 잠금 안에서 dungeon_store.py를 호출한다. [저장 계약](data_structure.md#던전-알파)
+던전: js/dungeon.js → prepareBattleSession(hunt.initialize로 자원 복원) → 즉시 runBattleTick 또는 기존 전투창 gameLoop → battleResultSink → renderMemberTable·renderRecordEvents. 관전 중단 시 결과를 제출하지 않는다. server.py의 개발자 API와 user_store.py의 유저 명령이 지역 잠금 안에서 dungeon_store.py를 호출한다. [저장 계약](data_structure.md#던전-알파)
 
 [3D 월드맵](world3d.md): js/worldmap.js에서 읽기 전용 거점 목록을 assets/world3d/index.html에 전달합니다. Blender 생성기와 Three.js 렌더러는 GLB와 좌표 JSON을 통해 연결되며 지역 저장 API를 변경하지 않습니다. 자연지형 계산은 [world_nature.py](../tools/world_nature.py)를 Blender와 격자 생성기가 공유하며, [render_nature.py](../tools/render_nature.py)가 같은 GLB를 2D에 투영합니다.
 
@@ -95,7 +97,7 @@
 | --- | --- | --- |
 | 초기화·화면 진입 | `js/main.js: initApp`, `js/ui.js: showPage` | `index.html`의 script 순서·DOM ID, `js/api.js` |
 | 캐릭터 관리·전투 유닛 생성 | `js/character.js: loadCharacterJson, saveCharacterFromForm, createCharacter` | `js/ui.js: applyCharacterStatAbilities`, `js/team.js`, 캐릭터 배열 인덱스·[데이터 구조](data_structure.md) |
-| 팀 편성·전투 참가·1:1 | `js/team.js: renderTeamEditor, createSquadFromCharacterIds, createDuelSquad` | `js/character.js`, `js/battle.js`, `js/synergy.js`, [팀 UI](TEAM_UI.md) |
+| 전투 참가·양측 선택 | `js/team.js: createSquadFromCharacterIds, createDuelSquad` | `js/character.js`, `js/battle.js`, `js/synergy.js`, [팀 UI](TEAM_UI.md) |
 | 스탯 규칙 | `js/stats.js` 모달 → 공용 JSON API | `js/main.js`와 전투 테스트 엔진이 캐릭터 정규화 전 `js/ui.js`의 공통 규칙을 설정합니다. |
 | 아이템·장비·스탯 | `js/equipment.js: normalizeItemJson, getCharacterEquipmentBonus, equipItemToSlot` | `js/ui.js: applyCharacterStatAbilities`, `js/stats.js`, `js/category.js`, `js/skill.js` |
 | 스킬 정의·정규화·선택 | `js/skill.js: normalizeSkillJson, normalizeSkillAction, resolveSelectedSkillIds` | `js/skill-effects.js`, `js/skill-passives.js`, `js/skill-channel.js`, [스킬 엔진](SKILL_ENGINE.md) |
@@ -133,15 +135,11 @@
 
 ## 캐릭터 1:1 전투
 
-[team.js](../js/team.js)는 duel 모드의 양측 단일 선택·별도 선택 스킬을 관리하며 기존 createSquadFromCharacterIds로 각각 한 명을 생성한다. [battle.js](../js/battle.js)는 시작 시 양측을 다시 구성하고 미선택을 차단한다. 팀 모드의 선택/배율은 적용하지 않으며 전투 루프·저장된 캐릭터·팀 스키마는 유지한다. 검증은 [duel.test.cjs](../tests/duel.test.cjs)에 있다.
+[team.js](../js/team.js)는 duel 모드의 양측 1~10명 선택·별도 선택 스킬을 관리하며 기존 createSquadFromCharacterIds로 각각 한 명을 생성한다. [battle.js](../js/battle.js)는 시작 시 양측을 다시 구성하고 미선택을 차단한다. 저장 팀에 의존하지 않으며 전투 루프·저장된 캐릭터·팀 스키마는 유지한다. 검증은 [duel.test.cjs](../tests/duel.test.cjs)에 있다.
 
 ## 스킬·시너지 그림 편집
 
 [record-images.js](../js/record-images.js)는 개별 그림 미리보기·보관함·업로드 UI를 공유한다. 스킬/시너지 편집기는 선택 경로만 각 레코드의 icon에 저장하고 [api.js](../js/api.js)의 업로드 함수를 재사용한다. [server.py](../server.py)는 허용된 skills/synergies 이미지 보관함의 읽기 전용 목록을 제공하며 공통 단어 아이콘 매핑과 분리한다. [상세](RECORD_IMAGES.md).
-
-## 팀 편성 UI
-
-[team.js](../js/team.js)는 편성 초안과 클릭/native drag의 공통 추가 검사를 담당하고 viewport 가용 높이를 CSS 변수로 전달합니다. [synergy-ui.js](../js/synergy-ui.js)는 공용 평가기의 활성 결과를 표시합니다. 개인 CP는 기존 공통 계산기를 호출하며 팀 집계 공식은 추가하지 않습니다. 기존 팀 정규화·저장·전투 함수의 계약을 유지합니다. [상세](TEAM_UI.md).
 
 ## 종합전투력
 
@@ -202,7 +200,7 @@
 - `js/battle-events.js`: 상세 개체 이벤트와 독립된 전투 전체 소유자 기여도 누적을 담당합니다. 기록과 headless가 공통 집계를 사용합니다. [집계 구조](BATTLE_CONTRIBUTIONS.md).
 - `js/character.js`: 캐릭터 데이터 로드/저장, CRUD, 전투 유닛 생성, 선택 UI를 담당합니다. 관리 표는 원본 인덱스를 보존한 복사 목록만 정렬하고, 수정 창의 개별 삭제는 기존 팀 참조 정리 함수를 재사용합니다. [관리 UI](CHARACTER_UI.md).
 - `js/monster.js`: 몬스터 데이터 로드/저장, CRUD, 적 전투 유닛 생성을 담당합니다.
-- `js/team.js`: 팀 편성, 전투 참가 팀 선택, 팀 전투 규칙과 시너지 계산을 담당합니다.
+- `js/team.js`: 캐릭터·몬스터 선택, 무작위 구성, 스킬 배율과 공용 시너지 연동을 담당합니다.
 - `js/equipment.js`: 아이템 데이터, 장비 착용, 장비 세트, 장비 능력치 합산을 담당합니다. 인벤토리 선택·검색·아이콘 드래그 미리보기·슬롯 강조는 UI 상태로만 유지하며 기존 판정/저장 함수를 호출합니다. `equipmentItemTableBody` ID는 호환을 유지하지만 현재는 표 본문이 아닌 그리드 컨테이너입니다. [장비 UI](EQUIPMENT_UI.md)를 참고하세요.
 - `js/category.js`: 무기/방어구 카테고리 관리와 카테고리 기반 무기 전투 속성을 담당합니다. 무기 DPS 편집 탭은 기존 스킬 선택 목록을 재사용하고 Item·Category API에 능력치/주기를 저장하며 DPS를 즉시 계산합니다.
 - `js/stats.js`: 캐릭터 기본 스탯 배분과 파생 능력치 계산을 담당합니다.

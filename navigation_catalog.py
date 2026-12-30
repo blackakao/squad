@@ -4,7 +4,7 @@ from uuid import uuid4
 from region_store import SCHEMA
 
 KINDS=["일반도로","산길","국경 통로","해상항로","지하통로","국가 간선도로","소로","순례길","탐험로","지역도로","군사도로","고속도로","비밀통로","기타 특수 경로"]
-FEATURES={k:SCHEMA[k][0] for k in ("inn","shop","market","gather","hunt","patrol","club","auction","localGoods")}
+FEATURES={k:SCHEMA[k][0] for k in ("inn","shop","market","gather","hunt","patrol","club","auction","arena","localGoods")}
 FEATURES.update({k:SCHEMA[k][0] for k in ("office","commission","delivery","training","bank","estate","physical","mental","factory") if k in SCHEMA})
 FEATURES["repair"]="정비"
 BASE=dict(speed=1,risk=0,fee=0,modes=[],condition="")

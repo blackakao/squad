@@ -7,7 +7,7 @@ window.Accounts = (() => {
   const date = value => value ? new Date(value).toLocaleString('ko-KR') : '—';
   const lookup = (rows,id) => rows.find(r=>r.id===id)?.name || id;
   const quantities = (bag, name) => Object.entries(bag).map(([id,n])=>h(name(id))+' × '+n).join(', ') || '없음';
-  let player=false, data, id, directory, sort=5, direction=-1;
+  let player=false, data, id, directory, sort=4, direction=-1;
 
   async function post(path, body) {
     const response=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -20,7 +20,7 @@ window.Accounts = (() => {
     data=next;
     const s=data.state;
     document.getElementById('guildSummary').textContent =
-      [data.guild || '길드 미등록', lookup(data.rows,s.hub), s.gold+' G',
+      [lookup(data.rows,s.hub), s.gold+' G',
        s.travel ? '이동 중 → '+lookup(data.rows,s.travel.destination) : '체류 중'].join(' · ');
     if (ready) {
       itemsJson=normalizeItemJson(data.items);
@@ -87,16 +87,6 @@ window.Accounts = (() => {
       return;
     }
     document.getElementById('testIdentity').textContent='테스트 · '+data.name+' ('+id+')';
-    if (!data.guild) {
-      panel.parentElement.classList.remove('hidden');
-      panel.innerHTML='<form><h4>길드 생성</h4><input required maxlength="60" placeholder="길드명"><button>생성</button></form>';
-      panel.querySelector('form').onsubmit=async e=>{
-        e.preventDefault();
-        try { await request('guild',{name:panel.querySelector('input').value}); location.reload(); }
-        catch(error) { alert(error.message); }
-      };
-      return;
-    }
     for (const [key,text] of Object.entries(pages)) {
       const button=document.createElement('button');
       button.textContent=text;
@@ -105,58 +95,99 @@ window.Accounts = (() => {
     }
   }
 
+  function memberCard(name, character) {
+    const gear=character.equipmentSets[character.activeEquipmentSet]?.equipment || {};
+    const worn=[...new Set(Object.values(gear).filter(Boolean))].map(k=>directory.items[k]||k);
+    const portrait=characterJson.find(c=>c.name===name)?.portrait;
+    return `<div class="user-member"><span class="team-portrait">${portrait?renderPortraitCell(portrait,name):h(name.slice(0,1))}</span>
+      <div><strong>${h(name)}</strong><small>${h(worn.join(', ')||'착용 없음')}</small></div></div>`;
+  }
+
   function details(u) {
     const {rows,items}=directory, s=u.state;
-    const names=Object.entries(u.owned).map(([name,c])=>{
-      const equipment=c.equipmentSets[c.activeEquipmentSet]?.equipment || {};
-      return h(name)+' · '+h([...new Set(Object.values(equipment).filter(Boolean))].map(k=>items[k]).join(', ')||'착용 없음');
-    });
-    panel.querySelector('aside').innerHTML=`<h5>${h(u.name)} · ${h(u.guild||'길드 없음')} · ${h(u.id)}</h5>
-      <p>${h(lookup(rows,s.hub))} · ${s.travel?'이동 중 → '+h(lookup(rows,s.travel.destination))+' '+date(s.travel.end):'체류 중'} · ${s.gold} G</p>
-      구성원 / 착용: ${names.join(' / ')||'없음'}<br>장비: ${quantities(u.items,k=>items[k]||k)}
-      <br>가방: ${quantities(s.bag,k=>lookup(rows,k))}<br>평판: ${quantities(s.rep,k=>lookup(rows,k))}`;
+    const members=Object.entries(u.owned);
+    return `<div class="user-summary">${h(lookup(rows,s.hub))} · ${s.travel?'이동 중 → '+h(lookup(rows,s.travel.destination))+' '+date(s.travel.end):'체류 중'} · ${s.gold.toLocaleString()} G</div>
+      <strong>구성원 · ${members.length}명</strong>
+      <div class="user-members">${members.map(([n,c])=>memberCard(n,c)).join('')||'구성원이 없습니다.'}</div>
+      <div class="user-assets">장비: ${quantities(u.items,k=>items[k]||k)}
+      <br>가방: ${quantities(s.bag,k=>lookup(rows,k))}<br>평판: ${quantities(s.rep,k=>lookup(rows,k))}
+      <br>생성일: ${date(u.created)} · 최근 활동: ${date(u.last)}</div>`;
   }
 
   function edit(u) {
-    const aside=panel.querySelector('aside');
-    aside.innerHTML=`<form class="data-toolbar">
-      <span>${u?h(u.id):'ID 자동 생성'}</span>
-      <input required maxlength="60" name="name" placeholder="유저명" value="${h(u?.name)}">
-      <input maxlength="60" name="guild" placeholder="길드명 (선택)" value="${h(u?.guild)}">
-      ${u?'':`<select required name="hub"><option value="">초기 거점</option>${directory.rows.filter(r=>r.type==='hub').map(r=>`<option value="${h(r.id)}">${h(lookup(directory.rows,r.region))} / ${h(r.name)}</option>`).join('')}</select>`}
-      <select name="status"><option value="active">활성</option><option value="disabled" ${u?.status==='disabled'?'selected':''}>정지</option></select>
-      <button>저장</button></form>`;
-    aside.querySelector('form').onsubmit=async e=>{
-      e.preventDefault();
-      const button=e.target.querySelector('button');
-      button.disabled=true;
+    const dialog=document.createElement('dialog');
+    dialog.className='user-dialog';
+    dialog.setAttribute('aria-labelledby','userDialogTitle');
+    dialog.innerHTML=`<form>
+      <header><h4 id="userDialogTitle">${u?'유저 상세 및 수정':'신규 유저'}</h4>
+        <button type="button" data-close aria-label="닫기">×</button></header>
+      <small>${u?'ID · '+h(u.id):'ID 자동 생성 · 0 G · 용병 및 보유품 없음'}</small>
+      <div class="user-fields">
+        <label>유저명(길드명)<input required maxlength="60" name="name" value="${h(u?.name)}"></label>
+        ${u?'':`<label>초기 거점<select required name="hub"><option value="">선택</option>${directory.rows.filter(r=>r.type==='hub').map(r=>`<option value="${h(r.id)}">${h(lookup(directory.rows,r.region))} / ${h(r.name)}</option>`).join('')}</select></label>`}
+        <label>상태<select name="status"><option value="active">활성</option><option value="disabled" ${u?.status==='disabled'?'selected':''}>정지</option></select></label>
+      </div>
+      ${u?details(u):''}
+      <footer>${u?`<button type="button" data-delete>삭제</button><button type="button" data-test ${u.status==='active'?'':'disabled'}>테스트</button>`:''}
+        <button type="button" data-close>취소</button><button type="submit" class="btn btn-primary">저장</button></footer>
+    </form>`;
+    panel.append(dialog);
+    dialog.onclose=()=>dialog.remove();
+    dialog.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dialog.close());
+    const form=dialog.querySelector('form');
+    async function submit(op) {
+      if (form.inert) return;
+      if (op==='delete' && !confirm('“'+u.name+'” 유저와 모든 보유품·진행 기록을 삭제할까요? 복구할 수 없습니다.')) return;
+      form.inert=true;
+      dialog.oncancel=e=>e.preventDefault();
       try {
-        await post('users',{op:u?'edit':'create',id:u?.id,version:u?.state.version,...Object.fromEntries(new FormData(e.target))});
+        const fields=['create','edit'].includes(op)?Object.fromEntries(new FormData(form)):{};
+        const result=await post('users',{op,id:u?.id,version:u?.state.version,...fields});
+        if (op==='test') {
+          sessionStorage.setItem('returnKey',result.secret);
+          location.reload();
+          return;
+        }
+        dialog.close();
         await open('users');
-      } catch(error) { alert(error.message); button.disabled=false; }
-    };
+      } catch(error) { alert(error.message); }
+      finally { form.inert=false; dialog.oncancel=null; }
+    }
+    form.onsubmit=e=>{ e.preventDefault(); submit(u?'edit':'create'); };
+    if (u) {
+      form.querySelector('[data-delete]').onclick=()=>submit('delete');
+      form.querySelector('[data-test]').onclick=()=>submit('test');
+    }
+    dialog.showModal();
+  }
+
+  const headings=['ID','유저명(길드명)','거점','인원','재화','생성일','최근 활동','상태'];
+  function cellText(value,k) {
+    if (k===0) return value.slice(0,8);
+    if (k===4) return value.toLocaleString()+' G';
+    if (k!==5 && k!==6) return value;
+    if (!value) return '—';
+    const d=new Date(value), pad=n=>String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
   function list() {
     const query=panel.querySelector('input[type=search]').value.toLowerCase();
-    const rows=directory.users.map(u=>[u,[u.id,u.name,u.guild,lookup(directory.rows,u.state.hub),
+    const rows=directory.users.map(u=>[u,[u.id,u.name,lookup(directory.rows,u.state.hub),
       Object.keys(u.owned).length,u.state.gold,u.created,u.last||'',u.status==='active'?'활성':'정지']])
       .filter(([,cells])=>cells.join(' ').toLowerCase().includes(query))
       .sort(([,a],[,b])=>direction*String(a[sort]).localeCompare(String(b[sort]),'ko',{numeric:true}));
-    panel.querySelector('tbody').innerHTML=rows.map(([u,cells],i)=>`<tr>${cells.map((v,k)=>`<td>${h(k===6||k===7?date(v):v)}</td>`).join('')}
-      <td><button data-i="${i}">상세</button> <button data-i="${i}">수정</button> <button data-i="${i}" ${u.status==='active'?'':'disabled'}>테스트</button></td></tr>`).join('');
-    panel.querySelector('tbody').onclick=async e=>{
-      const b=e.target.closest('button');
-      if (!b) return;
-      const u=rows[b.dataset.i][0];
-      if (b.textContent==='상세') return details(u);
-      if (b.textContent==='수정') return edit(u);
-      try {
-        const result=await post('users',{op:'test',id:u.id});
-        sessionStorage.setItem('returnKey',result.secret);
-        location.reload();
-      } catch(error) { alert(error.message); }
+    const tbody=panel.querySelector('tbody');
+    tbody.innerHTML=rows.map(([u,cells],i)=>`<tr tabindex="0" data-index="${i}" aria-label="${h(u.name)} 상세 및 수정">
+      ${cells.map((v,k)=>`<td data-label="${headings[k]}" title="${h(k===5||k===6?date(v):v)}">${h(cellText(v,k))}</td>`).join('')}</tr>`).join('');
+    tbody.onclick=e=>{
+      const row=e.target.closest('tr[data-index]');
+      if (row) edit(rows[row.dataset.index][0]);
     };
+    tbody.onkeydown=e=>{
+      if (e.key==='Enter'||e.key===' ') { e.preventDefault(); e.target.click(); }
+    };
+    panel.querySelector('.user-empty').hidden=!!rows.length;
   }
 
   async function open(page) {
@@ -164,9 +195,21 @@ window.Accounts = (() => {
     try {
       if (page==='users') {
         directory=await post('users',{op:'list'});
-        panel.innerHTML=`<div class="data-toolbar"><h4>유저 현황</h4><input type="search" placeholder="ID · 유저 · 길드 · 거점 검색"><button>+ 신규 유저</button></div>
-          <aside></aside><table class="data-table"><thead><tr>${['ID','유저명','길드','거점','인원','재화','생성일','최근 활동','상태'].map(t=>'<th><button>'+t+'</button></th>').join('')}<th>관리</th></tr></thead><tbody></tbody></table>`;
+        panel.innerHTML=`<div class="users-toolbar"><h4>유저 현황</h4>
+          <input type="search" aria-label="유저 검색" placeholder="ID · 유저명(길드명) · 거점 검색">
+          <button>+ 신규 유저</button><button data-random>무작위 유저 생성</button></div>
+          <table class="data-table users-table"><thead><tr>${headings.map(t=>'<th><button>'+t+'</button></th>').join('')}</tr></thead><tbody></tbody></table>
+          <p class="user-empty" hidden>표시할 유저가 없습니다.</p>`;
         panel.querySelector('button').onclick=()=>edit();
+        panel.querySelector('[data-random]').onclick=async e=>{
+          const button=e.currentTarget;
+          button.disabled=true;
+          try {
+            const user=await post('users',{op:'random'});
+            await open('users');
+            if (panel.querySelector('.users-table')) edit(user);
+          } catch(error) { alert(error.message); button.disabled=false; }
+        };
         panel.querySelector('input').oninput=list;
         panel.querySelectorAll('th button').forEach((b,i)=>b.onclick=()=>{
           direction=sort===i?-direction:1; sort=i; list();
@@ -208,6 +251,10 @@ window.Accounts = (() => {
     data.revision[1]=response.version;
     return response;
   }
-  return {dungeon,init,open,request,start,save,allowed:key=>!player||Boolean(ready && Object.hasOwn(pages,key)),
+  function arena(action,args={}) {
+    return player ? post('play',{...args,op:'arena',action,userId:id,revision:data.revision})
+                  : post('users',{op:'arenaBoard'});
+  }
+  return {arena,dungeon,init,open,request,start,save,allowed:key=>!player||Boolean(ready && Object.hasOwn(pages,key)),
     get player(){return player;},get data(){return data;}};
 })();

@@ -2542,6 +2542,28 @@ function unit(e, side = 'player', x = 100) {
   (side === 'player' ? e.playerSquad : e.enemySquad).push(u);
   return u;
 }
+test('dungeon carries sorted vitals, preserves casualties and gates boss ultimates',()=>{
+  const e=engine(),a=unit(e),b=unit(e),enemy=unit(e,'enemy');
+  e.document={querySelector:()=>({addEventListener(){}})};
+  const source=fs.readFileSync(path.join(__dirname,'../js/dungeon.js'),'utf8');
+  vm.runInContext(source.replace('return {open,references};','return {init(value){run=value;initializeParty(playerSquad);}};'),e);
+  const run={current:1,party:['a','b'],definition:{waves:[{packs:[{id:'m'}]}]},monsters:[{id:'m'}],
+    results:[{allies:[{instanceId:'b',hp:0,mp:25,st:0},{instanceId:'a',hp:42.5,mp:0,st:9}]}]};
+  e.window.Dungeon.init(run);
+  assert.deepEqual([a.hp,a.mp,a.st,b.alive,b.isWaiting,b.hp],[42.5,0,9,false,false,0]);
+  const ult={id:'ult',slot:'ultimate',actions:[]};
+  assert.equal(e.canActivateSkill(a,ult),false);
+  assert.equal(e.canActivateSkill(enemy,ult),false);
+  run.monsters[0].rank='boss';
+  e.window.Dungeon.init(run);
+  assert.equal(e.canActivateSkill(a,ult),true);
+  vm.runInContext('combatEventTick=1',e);
+  assert.equal(e.canActivateSkill(a,ult),false);
+  e.reviveBattleUnitWithSkill(a,b,{reviveHpPercent:50},{id:'revive'});
+  assert.equal(b.alive,true);
+  assert.equal(b.hp,50);
+});
+
 test('zero cooldown blessings skip active recipients and return after expiry',()=>{
  const e=engine(),caster=unit(e),ally=unit(e,'player',105);
  const action=e.createDefaultAction('add_buff');action.effect.id='blessing';action.duration=30;

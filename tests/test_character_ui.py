@@ -36,7 +36,6 @@ class CharacterUI(unittest.TestCase):
         cls.module.IMAGE_SETTINGS_PATH = cls.data / 'image-generator-settings.json'
         cls.module.server_log = lambda *args: None
         cls.original_characters = (cls.data / 'characters.json').read_bytes()
-        cls.original_teams = (cls.data / 'teams.json').read_bytes()
         class Handler(cls.module.BattleHandler):
             fail_characters = False
             def log_message(self, *args):
@@ -65,10 +64,9 @@ class CharacterUI(unittest.TestCase):
     def setUp(self):
         self.handler.fail_characters = False
         (self.data / 'characters.json').write_bytes(self.original_characters)
-        (self.data / 'teams.json').write_bytes(self.original_teams)
         self.driver.set_window_size(1440, 1000)
         self.driver.get(self.url)
-        self.wait.until(lambda d: d.execute_script("return typeof characterJson !== 'undefined' && characterJson.length>0 && typeof teamsJson !== 'undefined' && teamsJson.length>0"))
+        self.wait.until(lambda d: d.execute_script("return typeof characterJson !== 'undefined' && characterJson.length>0"))
         self.driver.find_element(By.CSS_SELECTOR, 'button[onclick="showPage(\'character\')"]').click()
         self.wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR, '#characterTableBody tr[data-character-index]')) > 0)
 
@@ -127,25 +125,21 @@ class CharacterUI(unittest.TestCase):
         fixture['name'] = 'UI 삭제 검증 전용'
         index = len(characters)
         characters.append(fixture)
-        teams = json.loads(self.original_teams)
-        teams.append({'name':'UI 삭제 검증 팀', 'memberIds':[0,index]})
         (self.data / 'characters.json').write_text(json.dumps(characters, ensure_ascii=False), encoding='utf-8')
-        (self.data / 'teams.json').write_text(json.dumps(teams, ensure_ascii=False), encoding='utf-8')
-        self.driver.execute_async_script("const done=arguments[0];Promise.all([loadCharacterJson(),loadTeamJson()]).then(()=>{renderCharacterTable();done();})")
+        self.driver.execute_async_script("const done=arguments[0];loadCharacterJson().then(()=>{renderCharacterTable();done();})")
         self.sort('hp')
         self.driver.find_element(By.CSS_SELECTOR, f'#characterTableBody tr[data-character-index="{index}"] button').click()
         if os.environ.get('CHARACTER_UI_SCREENSHOTS'):
             self.driver.save_screenshot(str(ROOT/'.tmp-character-modal.png'))
         return index
 
-    def test_fixture_delete_confirm_and_team_references_persist(self):
+    def test_fixture_delete_confirm_and_persist(self):
         index = self.prepare_test_character()
         self.driver.find_element(By.ID, 'characterDeleteButton').click()
         self.wait.until(EC.alert_is_present())
         self.driver.switch_to.alert.accept()
         self.wait.until(lambda d: not d.find_element(By.ID, 'characterModal').is_displayed())
         self.assertEqual(len(json.loads((self.data / 'characters.json').read_bytes())), index)
-        self.assertEqual(json.loads((self.data / 'teams.json').read_bytes())[-1]['memberIds'], [0])
         self.driver.refresh()
         self.wait.until(lambda d: d.execute_script("return typeof characterJson !== 'undefined' && characterJson.length>0"))
         self.assertEqual(self.driver.execute_script("return characterJson.some(c=>c.name==='UI 삭제 검증 전용')"), False)

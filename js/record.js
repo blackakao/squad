@@ -76,7 +76,7 @@ function sortMembersByDps(members) {
   return [...members].sort((a, b) => (Number(b.dps) || 0) - (Number(a.dps) || 0));
 }
 
-function renderMemberTable(members) {
+function renderMemberTable(members, renderResources = null) {
   const sortedMembers = sortMembersByDps(members);
 
   return `
@@ -91,9 +91,11 @@ function renderMemberTable(members) {
       <tbody>
         ${sortedMembers.map(member => `
           <tr>
-            <td><div class="record-member-identity">${renderRecordPortrait(member)}${member.contribution ? `<button type="button" class="record-contribution-toggle" aria-haspopup="dialog" onclick="toggleRecordContribution(this)">▶ ${escapeHtml(member.name)}</button>` : `<span>${escapeHtml(member.name)}</span>`}</div></td>
+            <td>${member.contribution
+              ? `<button type="button" class="record-member-identity record-contribution-toggle" aria-haspopup="dialog" onclick="toggleRecordContribution(this)">${renderRecordPortrait(member)}<span>▶ ${escapeHtml(member.name)}</span></button>`
+              : `<div class="record-member-identity">${renderRecordPortrait(member)}<span>${escapeHtml(member.name)}</span></div>`}</td>
             <td>${member.role ? renderCategoryIcon('role', normalizeRole(member.role), getRoleLabel(member.role)) : '-'}</td>
-            <td>${renderRecordHpBar(member)}</td>
+            <td>${renderRecordHpBar(member)}${renderResources ? renderResources(member) : ''}</td>
           </tr>
           ${member.contribution ? `<tr class="record-contribution-row" hidden><td colspan="3">${renderMemberContribution(member)}</td></tr>` : ''}
         `).join("")}
@@ -188,7 +190,7 @@ function toggleRecordContribution(button) {
     });
     document.body.appendChild(modal);
   }
-  modal.querySelector('h4').textContent = `${button.textContent.replace(/^[▶▼]\s*/, '')} · 전투 세부 기록`;
+  modal.querySelector('h4').textContent = `${button.lastElementChild.textContent.replace(/^[▶▼]\s*/, '')} · 전투 세부 기록`;
   modal.querySelector('.record-contribution-content').replaceChildren(row.querySelector('.record-contribution').cloneNode(true));
   modal.showModal();
 }

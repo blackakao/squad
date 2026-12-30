@@ -159,7 +159,7 @@ def get_api_file_path(path):
         return None
 
     file_stem = API_FILE_ALIASES.get(api_name, api_name)
-    if file_stem.lower() in ("dungeons", "world-nature", "world-navigation", "world-grid", "regions", "region-progress", "user-start"):
+    if file_stem.lower() in ("teams", "dungeons", "world-nature", "world-navigation", "world-grid", "regions", "region-progress", "user-start"):
         return None
     return DATA_DIR / f"{file_stem}.json"
 

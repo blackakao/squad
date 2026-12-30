@@ -65,7 +65,6 @@ async function persistSynergies(next) {
     await saveJsonFile('synergies', next);
     synergiesJson = next;
     renderSynergyPage();
-    renderTeamSynergyPreview();
     synergySaving = false;
     closeSynergyModal();
   } catch(e) {
@@ -101,27 +100,4 @@ async function saveSynergyForm(event) {
 async function deleteSynergy() {
   if (synergySaving || !synergyEditingId || !confirm('이 시너지를 삭제하시겠습니까?')) return;
   await persistSynergies(synergiesJson.filter(s => s.id !== synergyEditingId));
-}
-
-function renderTeamSynergyPreview() {
-  const el = synergyEl('teamSynergyPreview');
-  if (!el) return;
-  if (!getSelectedTeam()) { el.innerHTML = '<p>팀을 선택해주세요.</p>'; return; }
-  const result = evaluateSynergies([...new Set(selectedTeamMemberIds)].map(id => characterJson[id]));
-  const active = result.states.filter(s=>s.active.length);
-  const allTeam = active.every(s => s.active.every(t => t.effects.every(e => e.target !== 'matching')));
-  const cards = active.map(({definition, count, active: tiers}) => {
-    const effects = tiers.map(t => {
-      const prefix = tiers.length > 1 ? `${t.count}명: ` : '';
-      return `<div>${prefix}${escapeHtml(synergyEffectsText(t.effects, !allTeam))}</div>`;
-    }).join('');
-    return `<li class="team-synergy-card">
-      <header>${renderRecordImageName(definition)}
-        <span title="현재 인원 / 적용 단계 필요 인원">${count}/${tiers[tiers.length - 1].count}명</span>
-      </header>
-      ${effects}
-    </li>`;
-  }).join('');
-  el.innerHTML = `<h5>활성 시너지 <b>${active.length}개</b>${active.length && allTeam ? '<small>전체 아군 캐릭터에 적용</small>' : ''}</h5>
-    ${cards ? `<ul>${cards}</ul>` : '<p class="empty-text">활성 시너지가 없습니다.</p>'}`;
 }

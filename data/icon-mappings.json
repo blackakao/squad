@@ -1014,5 +1014,141 @@
     "icon": "assets/images/icons/거점활동_치안활동.png",
     "removeBackground": false,
     "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "factory",
+    "label": "",
+    "icon": "assets/images/icons/거점설비_공장_공방.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "office",
+    "label": "",
+    "icon": "assets/images/icons/거점설비_관공서.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "estate",
+    "label": "",
+    "icon": "assets/images/icons/거점설비_길드영지.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "shop",
+    "label": "",
+    "icon": "assets/images/icons/거점설비_소모품점.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "inn",
+    "label": "",
+    "icon": "assets/images/icons/거점설비_숙소.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "bank",
+    "label": "",
+    "icon": "assets/images/icons/거점설비_은행.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "arena",
+    "label": "",
+    "icon": "assets/images/icons/거점설비_투기장.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "training",
+    "label": "",
+    "icon": "assets/images/icons/거점설비_훈련소.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "commission",
+    "label": "",
+    "icon": "assets/images/icons/하위활동_군사_의뢰.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "delivery",
+    "label": "",
+    "icon": "assets/images/icons/하위활동_군수물자_납품.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "fish",
+    "label": "",
+    "icon": "assets/images/icons/하위활동_낚시.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "mana",
+    "label": "",
+    "icon": "assets/images/icons/하위활동_마력수집.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "herb",
+    "label": "",
+    "icon": "assets/images/icons/하위활동_약초채집.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "physical",
+    "label": "",
+    "icon": "assets/images/icons/하위활동_육체노동.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "mental",
+    "label": "",
+    "icon": "assets/images/icons/하위활동_정신노동.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "mine",
+    "label": "",
+    "icon": "assets/images/icons/하위활동_채광.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "quest",
+    "label": "",
+    "icon": "assets/images/icons/하위활동_퀘스트_수행.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
   }
 ]

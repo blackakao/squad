@@ -164,10 +164,55 @@ h2 {
   color: var(--bs-emphasis-color);
 }
 
-#usersPage .data-table :is(th,td) { padding: 4px 7px; white-space: nowrap; }
-#usersPage .data-table button { padding: 2px 6px; font-size: 13px; }
-#usersPage aside:not(:empty), #usersPage details { padding: 10px 0; }
-#usersPage tbody td:first-child { font-variant-numeric: tabular-nums; }
+#usersPage { padding-inline:var(--page-padding-x); box-sizing:border-box; }
+#usersPage details { padding:10px 0; }
+.users-toolbar, .user-dialog header, .user-dialog footer {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.users-toolbar { margin-bottom:12px; }
+.users-toolbar h4, .user-dialog h4 { margin:0 auto 0 0; }
+.users-toolbar input[type=search] { flex:0 1 320px; min-width:0; max-width:100%; }
+#usersPage .users-table { width:100%; min-width:0; margin:0; table-layout:fixed; font-size:14px; }
+#usersPage .users-table :is(th,td) {
+  width:auto; padding:8px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#usersPage .users-table th:first-child { width:11%; }
+#usersPage .users-table th:nth-child(2) { width:18%; }
+#usersPage .users-table th:nth-child(4) { width:7%; }
+#usersPage .users-table th:nth-child(5) { width:11%; }
+#usersPage .users-table th:is(:nth-child(6),:nth-child(7)) { width:17%; }
+#usersPage .users-table th:last-child { width:8%; }
+#usersPage .users-table button { padding:2px 5px; font-size:13px; }
+.users-table tbody tr { cursor:pointer; font-variant-numeric:tabular-nums; }
+.users-table tbody tr:focus-visible { outline:2px solid var(--bs-primary); outline-offset:-2px; }
+.users-table tbody td:first-child { font-family:monospace; color:var(--bs-secondary-color); }
+.users-table tbody td:nth-child(2) { font-weight:600; }
+.user-empty { margin:24px auto; text-align:center; color:var(--bs-secondary-color); }
+.user-dialog {
+  width:min(660px,94vw); max-height:90vh; overflow:auto; overflow-wrap:anywhere;
+  padding:20px; border:1px solid var(--bs-border-color); border-radius:12px;
+  background:var(--bs-body-bg); color:var(--bs-body-color); box-shadow:var(--bs-box-shadow);
+}
+.user-dialog::backdrop { background:rgba(18,30,47,.42); }
+.user-dialog form { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+.user-dialog small, .user-assets { display:block; color:var(--bs-secondary-color); font-size:13px; }
+.user-fields, .user-members { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+.user-fields label { display:grid; min-width:0; gap:5px; font-size:14px; }
+.user-fields :is(input,select) { min-width:0; width:100%; }
+.user-member { display:flex; gap:10px; align-items:center; border:1px solid var(--bs-border-color); padding:10px; border-radius:8px; }
+.user-member .portrait-thumb { width:44px; height:44px; object-fit:cover; }
+.user-summary { background:var(--bs-tertiary-bg); padding:10px; border-radius:6px; }
+.user-dialog footer { border-top:1px solid var(--bs-border-color); padding-top:14px; justify-content:flex-end; }
+.user-dialog [data-delete] { margin-right:auto; }
+@media (max-width:960px) {
+  .users-toolbar input[type=search] { order:1; flex-basis:100%; }
+  #usersPage .users-table, .users-table tbody, .users-table thead { display:block; }
+  .users-table thead tr { display:flex; flex-wrap:wrap; }
+  #usersPage .users-table thead tr th { width:auto; padding:3px; }
+  .users-table tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-bottom:2px solid var(--bs-border-color); }
+  #usersPage .users-table tbody td { text-align:left; font-size:13px; }
+  .users-table tbody td::before { content:attr(data-label); display:block; font:12px var(--bs-body-font-family); color:var(--bs-secondary-color); }
+}
 body > h2:has(#testIdentity) { display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:17px; }
 #testIdentity { font-size:13px; overflow-wrap:anywhere; }
 #guildSummary { flex:auto; }
@@ -185,6 +230,10 @@ body > h2:has(#testIdentity) { display:flex; align-items:center; gap:12px; flex-
 }
 #regionPage { padding: 12px; box-sizing: border-box; overflow: auto; }
 #regionPage .rg-line { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#regionPage .rg-route { padding:5px 0; border-bottom:1px solid #8493aa30; }
+#regionPage .rg-route strong { min-width:9em; }
+#regionPage .rg-road { display:inline-flex; align-items:center; gap:6px; min-width:13em; }
+#regionPage .rg-distance { min-width:10em; font-variant-numeric:tabular-nums; color:#52637a; }
 #regionPage form { padding:12px; border:1px solid #8493aa66; }
 #regionPage form label { display:grid; gap:4px; }
 #regionPage .rg-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px; }
@@ -1817,7 +1866,7 @@ div.character-skill-fixed { cursor: default; }
 .record-member-identity { display: flex; align-items: center; gap: 6px; text-align: left; overflow-wrap: anywhere; }
 .record-member-portrait { display: inline-flex; flex: 0 0 28px; align-items: center; justify-content: center; }
 .record-member-portrait .portrait-thumb { width: 28px; height: 28px; object-fit: cover; }
-.record-member-identity .record-contribution-toggle { text-align: left; overflow-wrap: anywhere; min-width: 0; }
+.record-member-identity.record-contribution-toggle { max-width: 100%; text-align: left; white-space: normal; }
 .record-hp-bar { position: relative; width: 100%; box-sizing: border-box; overflow: hidden; border-radius: 4px; background: #e2e8f0; min-height: 28px; border: 1px solid #64748b; }
 .record-hp-empty { background: #f3e4e4; border-color: #b08080; }
 .record-hp-fill { position: absolute; inset: 0 auto 0 0; background: #86d8ac; }
@@ -2842,6 +2891,14 @@ body:has(#equipmentPage:not(.hidden)) > :is(h2,.nav) { flex:none; }
 
 #dungeonPage input[type=number]{width:75px}
 #dungeonPage button{margin:3px}
+.dg-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.dg-results h5{font-size:15px;margin:0 0 6px}
+.dg-results .dg-vitals{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;margin-top:4px;font-size:11px}
+.dg-vitals span{white-space:nowrap}
+.dg-log-heading{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0 8px}
+.dg-log-heading h4{margin:0}
+#dungeonPage .dg-log-heading select{width:auto}
+@media(max-width:850px){.dg-results{grid-template-columns:minmax(0,1fr)}}
 .dg-grid{display:grid;grid-template-columns:145px minmax(260px,1fr);gap:16px}
 .dg-grid aside,#dgCatalog,.dg-party{overflow:auto;max-height:45vh}
 .dg-grid aside button{display:block;width:94%}

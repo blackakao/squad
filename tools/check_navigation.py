@@ -38,7 +38,12 @@ for i in east:
 assert [len(part) for part in groups["SHU"]]==[30]
 assert [len(part) for part in groups[g.hubs["JUS-022"]["region"]]]==[40]
 sea=[e for e in data["routes"] if e["kind"]=="해상항로"]
-assert len(sea)==20 and all(e["review"] and not g.evaluate(e)["reason"] for e in sea)
+assert len(sea)==20 and all(not g.evaluate(e)["reason"] for e in sea)
+for e in data["routes"]:
+    info=g.info[e["id"]]
+    if not e["review"]:
+        assert not info["reason"] and e["crossings"]==info["crossings"]
+        assert not info["individual"] or e.get("engineeringApproved")
 assert all(g.evaluate(dict(e,kind="일반도로"))["reason"] in ("다른 육지","국경 통로 미지정","바다","육지 이탈","장애물 모서리") for e in sea)
 # User offers are generated from server state, never developer search overrides.
 content=load(ROOT/"data/regions.json")
@@ -47,7 +52,7 @@ state=dict(hub=edge["a"],rep={},gold=4)
 def offers(**changes):
     network=dict(data,routes=[dict(edge,**changes)])
     return [r for r in player_rows(content,network,state) if r["type"]=="route"]
-assert not offers() and not offers(review=False,open=False)
+assert not offers(review=True) and not offers(review=False,open=False)
 assert offers(review=False)[0]["destination"]==edge["b"]
 assert not offers(review=False,access="통행료 필요",condition="5")
 assert offers(review=False,access="통행료 필요",condition="4")
@@ -55,7 +60,28 @@ assert not offers(review=False,access="평판 조건 필요",condition="1")
 assert not offers(review=False,access="특정 세력만 통행 가능",condition="허가")
 assert not offers(review=False,modes=["배"])
 assert all(not g.info[e["id"]]["reason"] for e in data["routes"] if e["id"] in data["bores"])
-assert sum(t["individual"] for t in g.info.values())==23
+
+approved_ports={"NAV-017","TEO-051","UNION-003"}
+assert all("후보" not in data["portKinds"][i] for i in approved_ports)
+opened=[e for e in sea if e["b"] in approved_ports]
+assert {e["b"] for e in opened}==approved_ports
+for route in opened:
+    assert route["engineeringApproved"] and not route["review"]
+    for hub in (route["a"],route["b"]):
+        for allowed in (True,False):
+            user=dict(hub=hub,rep={},gold=0,permits=[route["condition"]] if allowed else [])
+            assert any(r["id"]=="nav:"+route["id"] for r in player_rows(content,data,user))==allowed
+for route in data["routes"]:
+    if route.get("borderPass") and route["open"] and not route["review"]:
+        assert not g.evaluate(route)["reason"]
+        assert g.evaluate(dict(route,borderPass=None))["reason"]
+        if route["borderPass"]["point"] in data.get("gates",[]):
+            saved=data["gates"]
+            data["gates"]=[]
+            assert g.evaluate(route)["reason"]=="지정 관문 외 통과"
+            data["gates"]=saved
+    if route["id"] in data["bores"] and not route["review"]:
+        assert g.evaluate(dict(route,engineeringApproved=False))["reason"]=="터널·부두 개별 검토 필요"
 # Exercise automatic shipping separately from the existing sea routes.
 data["routes"]=[e for e in data["routes"] if e not in sea]
 data["ports"]=["SHU-004","SHU-028"]

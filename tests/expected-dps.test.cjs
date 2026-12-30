@@ -18,7 +18,6 @@ function fixture() {
 }
 test('direct damage uses cast plus cooldown and neutral team rules',()=>{
   const run=fixture();
-  run(`activeBattleSideRules.player.damagePercent=900; activeBattleSideRules.player.cooldownPercent=900`);
   assert.equal(run(`estimateSkillDps(c,skill).dps`),40);
   assert.equal(run(`estimateSkillDps(c,{...skill,castTime:0,cooldown:0}).seconds`),1/60);
 });

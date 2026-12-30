@@ -398,10 +398,7 @@ async function deleteCharacterFromModal() {
   const index = Number(characterEditIndexEl.value);
   const character = characterJson[index];
   if (!character || !window.confirm(`"${character.name}" 캐릭터를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`)) return;
-  const deletedIndexes = [index];
   const previousCharacters = [...characterJson];
-  const previousTeams = teamsJson;
-  const previousTeamSelection = selectedTeamMemberIds;
   let characterSaved = false;
   characterDeletePending = true;
   characterFormEl.querySelectorAll('.character-modal-actions button').forEach(button => { button.disabled = true; });
@@ -409,37 +406,24 @@ async function deleteCharacterFromModal() {
   characterJson.splice(index, 1);
   playerSquad = [];
   enemySquad = [];
-  selectedEnemyTeamIndex = "";
   duelCharacterIds = {player:[],enemy:[]};
   duelSkillChoices = {player:{},enemy:{}};
   selectedBattleCharacterIds.clear();
-  selectedBattleTeamIds.clear();
-  if (typeof syncTeamsAfterCharacterDeletion === "function") {
-    syncTeamsAfterCharacterDeletion(deletedIndexes);
-  }
   try {
     await saveCharacterJson();
     characterSaved = true;
-    if (typeof saveTeamJson === "function") {
-      await saveTeamJson();
-    }
   } catch (error) {
     if (!characterSaved) {
       characterJson = previousCharacters;
-      teamsJson = previousTeams;
-      selectedTeamMemberIds = previousTeamSelection;
     }
     logError("character", "캐릭터 삭제 처리 중 실패했습니다.", error);
-    alert(characterSaved ? "캐릭터는 삭제됐지만 팀 편성 저장에 실패했습니다. 팀 편성을 확인하고 다시 저장해주세요." : "캐릭터 데이터를 저장하지 못했습니다. 다시 시도해주세요.");
+    alert("캐릭터 데이터를 저장하지 못했습니다. 다시 시도해주세요.");
   } finally {
     characterDeletePending = false;
     characterFormEl.querySelectorAll('.character-modal-actions button').forEach(button => { button.disabled = false; });
     if (characterSaved) {
       refreshCharacterUI();
-      if (typeof renderBattleTeamButtons === 'function') {
-        renderBattleTeamButtons();
-        renderBattleEnemyControls();
-      }
+      renderBattleEnemyControls();
       closeCharacterModal();
     }
   }

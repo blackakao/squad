@@ -14,7 +14,7 @@ class ItemUI(unittest.TestCase):
 
     def setUp(self):
         self.handler.fail_characters = False
-        for name in ['items', 'characters', 'teams', 'skills']:
+        for name in ['items', 'characters', 'skills']:
             (self.data / f'{name}.json').write_bytes((ROOT / 'data' / f'{name}.json').read_bytes())
         self.driver.set_window_size(1440, 1000)
         self.driver.get(self.url)

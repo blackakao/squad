@@ -16,8 +16,8 @@ class RecordContribution(unittest.TestCase):
 const done=arguments[0];
 (async()=>{
   await showPage('record');
-  selectedBattleTeamIds.clear();selectedBattleCharacterIds=new Set([0,1,2]);
-  battleMode='team';selectedEnemyTeamIndex='';enemySquad=createSquadFromCharacterIds([3,4,5],'enemy');
+  selectedBattleCharacterIds=new Set([0,1,2]);
+  battleMode='simulation';enemySquad=createSquadFromCharacterIds([3,4,5],'enemy');
   prepareBattleSession({openScreen:false});
   const [a,b]=playerSquad, target=enemySquad[0];a.name=b.name='동일 이름 소환사';
   for(const unit of [...playerSquad,...enemySquad]) {clearBattleEffects(unit);unit.skillIds=[];unit.weaponAttackStates=[];}

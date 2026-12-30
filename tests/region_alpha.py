@@ -69,28 +69,8 @@ out, back = [add("route", n, hub=u, destination=v, seconds=2, transports=[via], 
              for n,u,v in (("XY",x,y), ("YX",y,x))]
 call("delete", True, id=goods)
 call("enter", id=x)
-empty = [t["name"] for t in initial["teams"] if not t["party"]]
-if len(empty) >= 2:
-    first, second = empty[:2]
-    for team in (first, second):
-        call("deploy", hub=x, team=team, party=[hero])
-    first_job = call("start", id=hunt, team=first, party=[hero])["state"]["jobs"][0]["id"]
-    call("start", True, id=hunt, team=first, party=[hero])
-    call("withdraw", True, team=first)
-    second_job = call("start", id=hunt, team=second, party=[hero])["state"]["jobs"][0]["id"]
-    call("resolve", True, id=second_job, result="승리", vitals={hero:dict(hp=6000, mp=7000, st=10001)})
-    call("resolve", id=second_job, result="승리", vitals={hero:dict(hp=6000, mp=7000, st=3500)})
-    call("cancel", id=first_job)
-    roster = call("sync")["state"]["teamMembers"]
-    assert roster[first][hero] == dict(hp=10000, mp=10000, fatigue=100, xp=0)
-    assert roster[second][hero] == dict(hp=6000, mp=7000, st=3500, fatigue=100, xp=5)
-    for team in (first, second):
-        call("withdraw", team=team)
-    call("selectHub", id=y)
-    moved = call("deploy", hub=y, team=second, party=[hero])["state"]
-    assert moved["teamMembers"][second][hero]["xp"] == 5
-    call("withdraw", team=second)
-    call("selectHub", id=x)
+assert "teams" not in initial and "deployments" not in initial["state"]
+call("deploy", True, hub=x, team="old", party=[hero])
 call("hire", id=club)
 call("hire", True, id=club)
 call("buy", True, id=shop)
@@ -107,14 +87,13 @@ for action in (patrol, gather, inn, link):
         assert state["jobs"][0]["row"]["notes"] == "TEST"
         assert state["members"][hero]["fatigue"] == 100
     call("claim", True, id=job)
-prior_loot = int(len(empty) >= 2)
-assert state["rep"][a] == 2 and state["bag"][goods] == 2 + prior_loot
+assert state["rep"][a] == 2 and state["bag"][goods] == 2
 assert state["members"][hero]["xp"] == 1
 for result, xp, quantity in (("패배",1,2), ("승리",6,3)):
     job = call("start", id=hunt, party=[hero])["state"]["jobs"][0]["id"]
     args = dict(id=job, result=result, vitals={hero:dict(hp=10000, mp=9000)})
     state = call("resolve", **args)["state"]
-    assert state["members"][hero]["xp"] == xp and state["bag"][goods] == quantity + prior_loot
+    assert state["members"][hero]["xp"] == xp and state["bag"][goods] == quantity
     call("resolve", True, **args)
 call("delete", id=link)
 call("delete", True, id=lodging)
@@ -122,25 +101,13 @@ call("delete", id=other)
 call("delete", id=lodging)
 call("buy", id=shop)
 call("buy", id=buy)
-if empty and len(characters) > 1:
-    partner = characters[1]["name"]
-    call("deploy", hub=x, team=empty[0], party=[hero, partner])
-    rest = call("start", id=inn, team=empty[0], party=[hero])["state"]["jobs"][0]
-    field = call("start", id=gather, team=empty[0], party=[partner])["state"]["jobs"][0]
-    assert rest["party"] == [hero] and field["party"] == [partner]
-    call("travel", True, id=out, via=via)
-    time.sleep(1.1)
-    for job in (rest, field):
-        call("claim", id=job["id"])
+
 call("travel", id=out, via=via)
 call("travel", True, id=out, via=via)
 call("buy", True, id=buy)
 time.sleep(1.1)
 arrival = call("sync")["state"]
 assert arrival["hub"] == y
-if empty and len(characters) > 1:
-    assert arrival["deployments"][0]["hub"] == y
-    assert arrival["deployments"][0]["party"] == [hero, partner]
 assert call("sell", id=sell)["state"]["gold"] == 11
 call("travel", id=back, via=via)
 print("region API OK")

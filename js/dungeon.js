@@ -8,6 +8,7 @@ window.Dungeon = (() => {
   const boss=(w,ms=monsterJson)=>w.packs.some(p=>rank(ms.find(m=>m.id===p.id))!=='일반');
   const label=d=>h(d.name)+(d.test?' [테스트]':'');
   const button=(text,action,i='',disabled=false)=>`<button data-act="${action}" data-i="${i}" ${disabled?'disabled':''}>${text}</button>`;
+  let skip=true;
   let rows=[], runs=[], free=[], now, d, index, run, pending=false;
   async function admin(op='list',definition) {
     const res=await fetch('/api/dungeon',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,definition})});
@@ -120,7 +121,7 @@ window.Dungeon = (() => {
     const waiting=run?.nextAt>now;
     root.innerHTML=`<h3>${label(def)} ${button('목록','refresh')}</h3><p>${h(def.description)}</p>
       ${def.waves.length}웨이브 · 최대 ${def.limit}명 · 초기화 ${def.days}일 · ${status(run)}
-      <p>알파: 매 전투 기본 자원으로 초기화 · 효과 미승계 · 보상 없음 · 패배 시 새 시도로 재시작${Accounts.player?'':' · 개발자 테스트는 기록 및 대기 없음'}</p>
+      <p>입장 시 ${!Accounts.player||def.test?"HP/MP/ST 100%":"길드원 현재 자원"} · 고정 멤버로 자원과 전투불능 상태 유지 · 궁극기는 보스전에서만 사용 · 일반 효과 미승계 · 보상 없음 · 패배 시 새 시도로 재시작${Accounts.player?'':' · 개발자 테스트는 기록 및 대기 없음'}</p>
       ${run?progress():''}
       ${active||waiting?'':`<h4>참가자 선택 (1~${d.limit}명)</h4><div class="dg-party">${roster().map((c,i)=>`<label><input type="checkbox" value="${i}" ${Accounts.player&&!free.includes(c.instanceId)?'disabled':''}>${renderBattleCharacterButtonContent(c)}</label>`).join('')}</div>
       <p>이동 중, 활동 중, 팀 전용 또는 HP 0인 길드원은 참가할 수 없습니다.</p>${button(run?.status==='failed'?'테스트 재시작':'입장','enter')}`}`;
@@ -132,39 +133,109 @@ window.Dungeon = (() => {
       <h4>${run.current} / ${ws.length} 웨이브 · ${h(w.description)}</h4>
       ${w.packs.map(p=>monsterLabel(ms.find(m=>m.id===p.id))+' × '+p.count).join(' · ')}
       <p>참가자 · ${run.party.map(id=>h(roster().find(c=>c.instanceId===id)?.name)).join(', ')}</p>
+      ${['ready','won'].includes(run.status)?'<label><input type="checkbox" data-skip '+(skip?'checked':'')+'> 전투 스킵</label>':''}
       ${run.status==='ready'?button('전투 시작','fight'):run.status==='won'?button('다음 웨이브','next'):''}
-      ${result?`<h4>${result.wave}웨이브 · ${h(result.result)}</h4>${renderMemberTable(result.allies)}${renderMemberTable(result.enemies)}`:''}`;
+      ${result?`<div class="dg-log-heading">
+        <h4>${['failed','clear'].includes(run.status)?'최종 ':''}전투 로그</h4>
+        <select data-log aria-label="전투 로그 웨이브">${run.results.map((r,i)=>`<option value="${i}" ${r===result?'selected':''}>${r.wave}웨이브 · ${h(r.result)}</option>`).join('')}</select>
+      </div><div data-wave-result>${waveResult(result)}</div>`:''}`;
   }
-  // Same synchronous hunt path as RegionPage; alpha-reset intentionally uses resetUnitForBattle.
-  function fight(){
+
+  function memberVitals(m){
+    const state=m.lifeCycle?'형태 전환 중':m.revivalTicks?'복귀 대기':m.hp<=0?'전투불능':'';
+    return `<div class="dg-vitals">${state?`<strong>${state}</strong>`:''}
+      <span>HP ${Math.ceil(m.hp)}/${h(m.maxHp)}</span>
+      <span>MP ${Math.floor(m.mp)}/${h(m.maxMp)}</span>
+      <span>ST ${Math.floor(m.st)}/${h(m.maxSt)}</span></div>`;
+  }
+
+  function waveResult(result){
+    const hasDetail=[...result.allies,...result.enemies].some(m=>m.contribution);
+    return `<small>${hasDetail?'초상화나 이름을 클릭하면 이 웨이브의 사용 스킬과 기여도를 볼 수 있습니다.':'이전 기록 · 캐릭터별 세부 기록 없음'}</small>
+      <div class="dg-results">
+        <div><h5>아군</h5>${renderMemberTable(result.allies,memberVitals)}</div>
+        <div><h5>적군</h5>${renderMemberTable(result.enemies,memberVitals)}</div>
+      </div>
+      ${renderRecordEvents(normalizeRecordEvents(result.events))}`;
+  }
+  root.addEventListener('change',e=>{
+    if(e.target.matches('[data-skip]'))skip=e.target.checked;
+    if(e.target.matches('[data-log]')){
+      root.querySelector('[data-wave-result]').innerHTML=waveResult(run.results[e.target.value]);
+    }
+  });
+
+  function initializeParty(units){
+    const last=run.results.at(-1)?.allies;
+    const isBoss=boss(run.definition.waves[run.current-1],run.monsters);
+    for(const u of [...units,...enemySquad])u.dungeonBossWave=isBoss;
+    units.forEach((u,i)=>{
+      const id=run.party[i];
+      u.dungeonMemberId=id;
+      u.revivesRemaining=0;
+      // Record rows are DPS-sorted. Only legacy rows lack instance IDs.
+      const prior=last?.find(m=>m.instanceId===id || (m.instanceId==null && m.name===u.name));
+      const entry=run.entryVitals?.[id];
+      if(prior?.lifeCycle){
+        tryEnterLethalTransformation(u);
+        const form=getLifeCycleForm(u);
+        if(form)Object.assign(form,prior.lifeCycle);
+      }
+      for(const [key,max] of [['hp',u.maxHp],['mp',u.maxMp],['st',u.maxSt]]){
+        u[key]=Math.min(max,Math.max(0,prior?.[key] ?? Math.ceil(max*(entry?.[key]??10000)/10000)));
+      }
+      u.exhausted=prior?.exhausted ?? (u.st<=0);
+      if(u.hp<=0 && !getLifeCycleForm(u)){
+        u.alive=false;u.isWaiting=false;u.entryTicks=0;
+        u.battleDeathX=u.x;u.battleDeathY=u.y;
+      }
+    });
+    for(const u of units){
+      const prior=last?.find(m=>m.instanceId===u.dungeonMemberId);
+      if(!u.alive && prior?.revivalTicks && queueRepeatingRevival(u))u.reviveTicks=prior.revivalTicks;
+    }
+  }
+
+  async function fight(){
     if(isBattleRunning||isImmediateBattleResolving||battleResultSink)throw Error('다른 전투 진행 중');
     const ids=run.party.map(id=>characterJson.findIndex(c=>c.name===roster().find(x=>x.instanceId===id)?.name));
     const enemies=run.definition.waves[run.current-1].packs.flatMap(p=>Array(p.count).fill(run.monsters.findIndex(m=>m.id===p.id)));
     if(ids.includes(-1)||enemies.includes(-1))throw Error('전투 참조 오류');
     const previous=[playerSquad,enemySquad,monsterJson];
-    let output;
+    const watch=!skip;
+    let complete,fail;
+    const finished=new Promise((resolve,reject)=>{complete=resolve;fail=reject;});
     try {
       playerSquad=[];enemySquad=[];
       monsterJson=normalizeCombatJson(structuredClone(run.monsters),[],'label');
       if(!canvas.width||!canvas.height){canvas.width=400;canvas.height=300;scale=1;}
       battleResultSink=result=>{
+        try{complete(capture(result));}catch(error){fail(error);}
+      };
+      battleResultSink.onAbort=()=>complete(null);
+      function capture(result){
         function snapshot(units){
           return createRecordMembers(units,combatEventTick/60).map(m=>{
-            const u=units.find(x=>x.name===m.name);
-            delete m.contribution;
-            return {...m,bp:u.bp??0,alive:u.alive,resources:structuredClone(u.customResources||{}),
+            const u=units.find(x=>snapshotEventUnit(x).id===m.eventId);
+            const form=getLifeCycleForm(u);
+            return {...m,instanceId:u.dungeonMemberId,hp:u.temporaryRevival?0:u.hp,mp:u.mp,st:u.st,exhausted:u.exhausted,
+              lifeCycle:form?{remainingTicks:form.remainingTicks,soulRegenTicks:form.soulRegenTicks}:null,
+              revivalTicks:u.revivalState?u.reviveTicks:0,bp:u.bp??0,alive:u.alive,resources:structuredClone(u.customResources||{}),
               effects:(u.activeEffects||[]).map(({id,name,remaining})=>({id,name,remaining}))};
           });
         }
-        output={result,allies:snapshot(getOriginalBattleSquad('player')),enemies:snapshot(getOriginalBattleSquad('enemy'))};
-      };
-      if(!prepareBattleSession({openScreen:false,hunt:{ids,enemies,initialize(){}}}))throw Error('전투 준비 실패');
-      for(let i=0;i<36000&&isBattleRunning;i++)runBattleTick(1);
-      if(!output)throw Error('전투 시간 초과');
-      return output;
+        return {result,events:normalizeRecordEvents(getBattleEvents()),allies:snapshot(getOriginalBattleSquad('player')),enemies:snapshot(getOriginalBattleSquad('enemy'))};
+      }
+      if(!prepareBattleSession({openScreen:watch,hunt:{ids,enemies,initialize:initializeParty}}))throw Error('전투 준비 실패');
+      if(!watch){
+        for(let i=0;i<36000&&isBattleRunning;i++)runBattleTick(1);
+        if(isBattleRunning)throw Error('전투 시간 초과');
+      }
+      return await finished;
     } finally {
       battleResultSink=null;
       abortBattle();
+      if(watch)closeBattleScreenModal();
       battleStartedAt=lastResourceUpdateAt=null;
       battleStartedAtText='';
       projectiles=[];
@@ -182,7 +253,7 @@ window.Dungeon = (() => {
     if(['enter','fight','next'].includes(action)){
       const args={};
       if(action==='enter'){
-        args.party=Array.from(root.querySelectorAll('input:checked'),el=>roster()[+el.value].instanceId);
+        args.party=Array.from(root.querySelectorAll('.dg-party input:checked'),el=>roster()[+el.value].instanceId);
         if(!args.party.length||args.party.length>d.limit||d.waves.some(w=>!w.packs.length))throw Error('참가 인원과 빈 웨이브를 확인하세요.');
       }
       if(action==='fight'){
@@ -191,7 +262,9 @@ window.Dungeon = (() => {
           await request('list');
           if(!run.party.every(id=>free.includes(id)))throw Error('활동 상태를 확인하세요.');
         }
-        Object.assign(args,fight());
+        const result=await fight();
+        if(!result)return;
+        Object.assign(args,result);
       }
       if(Accounts.player){
         await request(action==='fight'?'result':action,args);

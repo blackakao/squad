@@ -30,6 +30,8 @@ export function itinerary(result) {
 
 export function playback({box,field,button,name,locate,emphasize}){
   const bar=document.createElement('progress'),summary=document.createElement('p'),readout=document.createElement('output');
+  summary.className='routeCard';
+  summary.hidden=true;
   bar.max=1;
   box.append(summary,bar,readout);
   const speed=field('이동 배속','rate',[1,2,5,10].map(v=>[v,v+'×']));
@@ -40,7 +42,7 @@ export function playback({box,field,button,name,locate,emphasize}){
     const pos=sample(seconds);
     const leg=result.legs[pos.index];
     if(pos.done){status='도착';cancelAnimationFrame(frame);}
-    if(index!==pos.index){index=pos.index;emphasize([leg.id]);}
+    if(index!==pos.index){index=pos.index;emphasize(result.ids);}
     locate(pos.point,follow.checked,leg);
     bar.value=pos.done?1:seconds/result.seconds;
     readout.textContent=status+' · '+(bar.value*100).toFixed(1)+'%\n'+(index+1)+' / '+result.legs.length+'  '+name(leg.a)+' → '+name(leg.b)+' · '+leg.kind+
@@ -67,7 +69,7 @@ export function playback({box,field,button,name,locate,emphasize}){
   }
   function clear(){
     cancelAnimationFrame(frame);sample=null;seconds=0;index=-1;status='대기';
-    bar.value=0;summary.textContent=readout.textContent='';locate(null);
+    bar.value=0;summary.hidden=true;summary.textContent=readout.textContent='';locate(null);
     emphasize([]);
   }
   button('이동 시작',()=>run(false));
@@ -77,8 +79,15 @@ export function playback({box,field,button,name,locate,emphasize}){
   button('초기화',clear);
   return {clear,load(value){
     clear();result=value;sample=itinerary(value);
-    summary.textContent=result.path.map(name).join(' → ')+'\n'+result.legs.map(l=>l.kind).join(' › ')+
-      '\n총 '+result.distance.toFixed(2)+' 단위 · '+result.seconds.toFixed(1)+'초 · '+result.fee+' G';
+    summary.hidden=false;
+    summary.textContent=[
+      '필요 통행증·조건: '+(result.permits.join(', ')||'없음'),
+      '총 통행료: '+result.fee.toLocaleString('ko-KR')+' G',
+      ...result.reputation.map(r=>'필요 평판: '+r.name+' '+r.minimum+' 이상'),
+      ...(result.modes.length?['구간별 허용 수단: '+result.modes.join(' / ')]:[]),
+      result.legs.length+'구간 · '+result.distance.toFixed(2)+' 단위 · '+result.seconds.toFixed(1)+'초',
+      result.path.map(name).join(' → ')
+    ].join('\n');
     show();
   }};
 }

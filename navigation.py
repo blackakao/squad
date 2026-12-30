@@ -42,15 +42,25 @@ def _terrain_layers(path,mtime):
     grid=load(path)
     return tuple(bytes.fromhex(row) for row in grid["slope"]),tuple(grid["terrain"]),tuple(grid["land"])
 
+def hub_coordinates(hubs):
+    return {i:(round(r["x"]*WIDTH,9),round(r["y"]*HEIGHT,9)) for i,r in hubs.items()
+            if all(isinstance(r.get(k),(int,float)) for k in ("x","y"))}
+
+
+def path_distance(points):
+    return sum(map(math.dist,points,points[1:]))
+
+
 class Graph:
     def __init__(self,content,data):
         defaults(data)
         self.data=data
         path=ROOT/"data/world-grid.json"
+        self.region_names={r["id"]:r["name"] for r in content["rows"] if r["type"]=="region"}
         self.district={r["id"]:r["name"] for r in content["rows"] if r["type"]=="district"}
         self.slope,self.grid,self.land=_terrain_layers(path,path.stat().st_mtime_ns)
         self.hubs={r["id"]:r for r in content["rows"] if r["type"]=="hub"}
-        self.xy={i:(round(r["x"]*WIDTH,9),round(r["y"]*HEIGHT,9)) for i,r in self.hubs.items() if all(isinstance(r.get(k),(int,float)) for k in ("x","y"))}
+        self.xy=hub_coordinates(self.hubs)
         self.cache={p["id"]:p for p in load(ASSETS/"settlements.json")["points"]}
         self.walls=[(a,b) for line in data["walls"] for a,b in zip(line,line[1:])]
         self.edges=defaultdict(list)
@@ -85,7 +95,14 @@ class Graph:
         sea=e["kind"]=="해상항로"
         tunnel=e["kind"]=="지하통로"
         points=[self.xy[a],*e["via"],self.xy[b]]
-        distance=sum(map(math.dist,points,points[1:]))
+        # A public crossing is approved for one endpoint pair and one location.
+        # National boundaries need not coincide with a physical wall.
+        passage=e.get("borderPass")
+        public=(e["kind"]=="국경 통로" and isinstance(passage,dict)
+                and passage.get("ends")==[a,b] and self.hubs[a]["region"]!=self.hubs[b]["region"]
+                and valid_point(passage.get("point",[]))
+                and any(on_segment(passage["point"],p,q) for p,q in zip(points,points[1:])))
+        distance=path_distance(points)
         reason="" if e["open"] else "통행 중지"
         if not reason and not sea and self.hubs[a]["region"]!=self.hubs[b]["region"] and e["kind"]!="국경 통로":
             reason="국경 통로 미지정"
@@ -93,7 +110,8 @@ class Graph:
             surface={i for i in (a,b) if self.hubs[i]["layer"]!="지하"}
             if len(surface)==2:
                 bore=self.data.get("bores",{}).get(e["id"])
-                if not bore or set(bore)!=surface or e["via"] or distance>22 or not e["condition"]:
+                # Engineering approval is checked below, separately from player permits.
+                if not bore or set(bore)!=surface or e["via"] or distance>22:
                     reason="산악 터널 승인 대상 아님"
             elif not surface<=set(self.data.get("entrances",[])):reason="지하 출입구 미지정"
         if not sea and not tunnel and not reason and valid_point(points[0]) and valid_point(points[-1]) and self.continent(a)!=self.continent(b):
@@ -118,7 +136,11 @@ class Graph:
                         reason="지정 관문 외 통과";break
                 if reason:break
                 wall=self.data["rules"]["B"]
-                if e["kind"]!="국경 통로" or not wall["open"]:
+                # Closed walls admit only the expressly approved gate on this route.
+                designated=public and passage["point"] in self.data.get("gates",[]) and all(
+                    on_segment(passage["point"],c,d) and on_segment(passage["point"],p,q)
+                    for c,d in hits)
+                if e["kind"]!="국경 통로" or not (wall["open"] or designated):
                     reason="국경 성벽";break
                 if wall["condition"]:conditions.add(wall["condition"])
                 if wall["modes"]:
@@ -162,7 +184,7 @@ class Graph:
                     modes=set(rule["modes"])
                     allowed=modes if allowed is None else allowed & modes
                 time+=math.dist(p,q)*fraction/rule["speed"]/e["speed"]
-        if not reason and e["kind"]=="국경 통로" and not passed:reason="관문 미경유"
+        if not reason and e["kind"]=="국경 통로" and not (passed or public):reason="관문 미경유"
         if sea and not reason and not any(self.cell(x,y)=="~" for p,q in zip(points,points[1:]) for (x,y),_ in cells(p,q)):
             reason="해상 구간 없음"
         individual=e.get("id") in self.data.get("bores",{}) or sea and any("후보" in self.data.get("portKinds",{}).get(i,"") for i in (a,b))
@@ -172,7 +194,7 @@ class Graph:
         if e.get("access") in ("통행료 필요","평판 조건 필요") and not (e["condition"].isdecimal() and 0<len(e["condition"])<=9 and int(e["condition"])>0):reason="양의 정수 조건 필요"
         if e.get("access")=="통행 불가":reason="통행 불가"
         if e.get("access","자유 통행") not in ("자유 통행","통행 불가") and not e["condition"]:reason="조건 미지정"
-        if (sea and self.hubs[a]["region"]!=self.hubs[b]["region"] or e["kind"]=="국경 통로") and not e["condition"]:reason="외교 조건 미지정"
+        if (sea and self.hubs[a]["region"]!=self.hubs[b]["region"] or (e["kind"]=="국경 통로" and not public)) and not e["condition"]:reason="외교 조건 미지정"
         if allowed==set():reason="허용 수단 없음"
         return dict(fee=fee,risk=e["risk"],individual=individual,crossings=crossings,distance=round(distance,4),seconds=round(time,4) if not reason else None,
                     reason=reason,conditions=sorted(conditions),modes=None if allowed is None else sorted(allowed))
@@ -190,6 +212,8 @@ class Graph:
 
     def search(self,cmd):
         start,end=cmd["a"],cmd["b"]
+        # Developer itinerary only. Account travel still checks player_rows.
+        plan=cmd.get("plan") is True
         check(start in self.xy and end in self.xy and start!=end,"서로 다른 거점을 선택하세요")
         strategy=cmd.get("strategy","최단시간")
         specified=cmd.get("ids",[]) if strategy=="지정 경로" else None
@@ -205,28 +229,70 @@ class Graph:
             seen.add(key)
             if a==end and (not specified or len(ids)==len(specified)):
                 legs=[]
+                permits=set()
+                reputation={}
+                modes=set()
                 for src,dst,i in zip(path,path[1:],ids):
                     e=lookup[i]
                     t=self.info[i]
+                    needed=set(t["conditions"])
+                    if e.get("access") in ("통행료 필요","평판 조건 필요"):
+                        value=effective(self.data,e)["condition"]
+                        needed.discard(value)
+                        if e["access"]=="평판 조건 필요":
+                            region=self.hubs[dst]["region"]
+                            reputation[region]=max(reputation.get(region,0),int(value))
+                    permits.update(needed)
+                    if t["modes"]:
+                        modes.add(" 또는 ".join(t["modes"]))
                     via=e["via"] if e["a"]==src else e["via"][::-1]
                     legs.append(dict(id=i,a=src,b=dst,kind=self.data["routeTypes"][e["kind"]]["name"],
                         points=[self.xy[src],*via,self.xy[dst]],seconds=t["seconds"],distance=t["distance"],fee=t["fee"],risk=t["risk"]))
-                return dict(path=path,ids=ids,legs=legs,distance=distance,seconds=time,fee=sum(l["fee"] for l in legs))
+                return dict(path=path,ids=ids,legs=legs,distance=distance,seconds=time,fee=sum(l["fee"] for l in legs),
+                            permits=sorted(permits),reputation=[dict(region=k,name=self.region_names.get(k,k),minimum=v) for k,v in reputation.items()],
+                            modes=sorted(modes))
             for b,e in self.edges[a]:
                 if specified and (len(ids)>=len(specified) or e["id"]!=specified[len(ids)]):continue
                 t=self.info[e["id"]]
                 reason=t["reason"]
-                if not reason and e["review"] and not cmd.get("review"):reason="검토 중"
+                if not reason and e["review"] and (plan or not cmd.get("review")):reason="검토 중"
                 required=set(t.get("conditions",[]))
                 if e.get("access")=="통행료 필요":required.discard(effective(self.data,e)["condition"])
-                if not reason and required-set(cmd.get("conditions",[])):reason="통행 조건 미충족"
-                if not reason and t["modes"] is not None and cmd.get("mode") not in t["modes"]:reason="이동수단 제한"
+                if not reason and not plan and required-set(cmd.get("conditions",[])):reason="통행 조건 미충족"
+                if not reason and t["modes"] is not None and (not plan or cmd.get("mode")) and cmd.get("mode") not in t["modes"]:reason="이동수단 제한"
                 if reason:
                     blocked[reason]+=1
                     continue
                 weight={"최단거리":t["distance"],"안전우선":t["risk"]}.get(strategy,t["seconds"])
                 heapq.heappush(queue,(cost+weight,time+t["seconds"],b,distance+t["distance"],path+[b],ids+[e["id"]]))
+        if plan:
+            if specified:return dict(error="지정한 구간의 연결 순서와 통행 가능 여부를 확인하세요.")
+            if cmd.get("mode") and "이동수단 제한" in blocked:
+                return dict(error="선택한 이동수단으로 연결되는 개통 경로가 없습니다.")
+            return dict(error="두 거점을 연결하는 개통 경로가 없습니다. 단절·통행 중지·방향을 확인하세요.")
         return dict(error="연결 경로 없음: "+(" / ".join(blocked) or "고립·단방향 또는 지정 순서 오류"))
+
+def route_directory(content, data, hub=None):
+    """List registered directions, including routes that cannot be travelled yet."""
+    defaults(data)
+    xy = hub_coordinates({r["id"]:r for r in content["rows"] if r["type"]=="hub"})
+    result = []
+    for e in data["routes"]:
+        if hub is not None and hub not in (e["a"], e["b"]):
+            continue
+        style = data["routeTypes"][e["kind"]]
+        distance = None
+        if e["a"] in xy and e["b"] in xy:
+            distance = round(path_distance([xy[e["a"]], *e["via"], xy[e["b"]]]), 4)
+        for a,b in [(e["a"],e["b"])] + ([(e["b"],e["a"])] if e["both"] else []):
+            if hub is not None and hub != a:
+                continue
+            status = "통행 중지" if not e["open"] else "검토 중" if e["review"] else "확정"
+            result.append(dict(id="nav:"+e["id"], hub=a, destination=b,
+                               name=style["name"], status=status, distance=distance,
+                               color=style["color"], width=style["width"], dashed=style["dashed"]))
+    return result
+
 
 def player_rows(content,data,state):
     """Project confirmed departures into the existing travel/settlement contract."""
@@ -350,6 +416,11 @@ def execute(store,cmd):
                             v.update(review=True,source="manual")
                         check(not any({r["a"],r["b"]}=={v["a"],v["b"]} and r["kind"]==v["kind"] and (r["both"] or v["both"] or r["a"]==v["a"]) for r in routes),"중복 경로")
                         if v["id"] and old.get("source"):v["source"]=old["source"]
+                        # Approval metadata is server-owned, not a client-supplied permit.
+                        for field in ("borderPass","engineeringApproved"):
+                            v.pop(field,None)
+                            if v["id"] and field in old and (v["a"],v["b"],v["kind"])==(old["a"],old["b"],old["kind"]):
+                                v[field]=old[field]
                         check(v.get("access","자유 통행") in ("자유 통행","조건부 통행","통행료 필요","특정 세력만 통행 가능","평판 조건 필요","탐험 조건 필요","통행 불가"),"통행 상태 오류")
                         check(set(v.get("overrides",[]))<=set(BASE)|set(STYLE),"상속 항목 오류")
                         validate_values(effective(data,v))

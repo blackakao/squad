@@ -68,7 +68,11 @@ export function catalogPanel(ui,hub){
   }
 }
 
-export function hubPanel({state,field,button,request,fields,multiple,box}){
+export function hubPanel({state,field,button,request,fields,multiple,box,hubs}){
+  const traits=document.createElement('p');
+  traits.style.whiteSpace='pre-wrap';
+  traits.style.overflowWrap='anywhere';
+  box.append(traits);
   const types=state.data.hubTypes;
   const type=field('거점 종류','hubType',[]);
   const summary=document.createElement('p');box.append(summary);
@@ -83,6 +87,7 @@ export function hubPanel({state,field,button,request,fields,multiple,box}){
   button('거점 종류·기능 저장',()=>request('profile',{id:fields.a.value,type:type.value,add:values(add),remove:values(remove)}));
   return ()=>{
     const p=state.profiles[fields.a.value];
+    traits.textContent='특징 · '+(hubs.get(fields.a.value)?.traits?.trim()||'미등록');
     type.replaceChildren();
     for(const [key,t] of Object.entries(types))if(t.active||p.type===key)type.add(new Option(t.name,key));
     type.value=p.type;select(add,p.add);select(remove,p.remove);update();
@@ -107,8 +112,10 @@ export function routePanel(ui,test,sea){
       };
     }
     const strategy=field('탐색 방식','strategy',options(['최단시간','최단거리','안전우선','지정 경로']));
-    const review=field('검토 경로 포함','review',null,true);
-    const mode=field('이동수단','mode'),conditions=field('충족 조건(쉼표)','conditions');
+    const mode=field('이동수단','mode');
+    mode.placeholder='자동 · 선택 입력';
+    const available=e=>!e.review&&!info[e.id].reason&&
+      (!mode.value.trim()||!info[e.id].modes||info[e.id].modes.includes(mode.value.trim()));
     const custom=document.createElement('details');
     custom.innerHTML='<summary>지정 경로 · 구간 순서</summary>';box.append(custom);
     const next=field('다음 구간','next',[]),order=[];
@@ -117,7 +124,7 @@ export function routePanel(ui,test,sea){
     function update(){
       const current=order.at(-1)?.to||a.value;
       next.replaceChildren();
-      for(const e of data.routes)if(e.a===current||e.both&&e.b===current)next.add(new Option(key(e),e.id));
+      for(const e of data.routes)if(available(e)&&(e.a===current||e.both&&e.b===current))next.add(new Option(key(e),e.id));
       trail.textContent=[a.value,...order.map(s=>s.to)].map(name).join(' → ');
       emphasize(order.map(s=>s.id));
     }
@@ -129,11 +136,14 @@ export function routePanel(ui,test,sea){
     });custom.append(box.lastChild);
     button('구간 취소',()=>{order.pop();player.clear();update();});custom.append(box.lastChild);
     strategy.onchange=()=>{player.clear();custom.open=strategy.value==='지정 경로';};
-    button('경로 탐색',()=>request('search',null,{...endpoints(),strategy:strategy.value,review:review.checked,
-      ids:order.map(s=>s.id),mode:mode.value,conditions:conditions.value.split(',').map(s=>s.trim()).filter(Boolean)}));
+    button('경로 탐색',()=>{
+      player.clear();
+      return request('search',null,{...endpoints(),strategy:strategy.value,plan:true,
+        ids:order.map(s=>s.id),mode:mode.value.trim()});
+    });
     const player=playback({box,field,button,name,locate,emphasize});
     a.onchange=b.onchange=()=>{player.clear();order.length=0;update();ui.setPair([a.value,b.value]);};
-    review.onchange=conditions.onchange=mode.onchange=()=>player.clear();
+    mode.oninput=()=>{player.clear();order.length=0;update();};
     update();return player;
   }
   const direct=field('두 거점 직결만','direct',null,pair.length===2);

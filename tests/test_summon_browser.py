@@ -61,8 +61,8 @@ const done=arguments[0];loadEntityJson().then(()=>done(entitiesJson.some(e=>e.su
             self.assertIs(saved, True)
             result = driver.execute_script("""
 closeSkillModal();
-selectedBattleTeamIds.clear();selectedBattleCharacterIds=new Set([0,1,2]);
-battleMode='team';selectedEnemyTeamIndex='';enemySquad=createSquadFromCharacterIds([3,4,5],'enemy');
+selectedBattleCharacterIds=new Set([0,1,2]);
+battleMode='simulation';enemySquad=createSquadFromCharacterIds([3,4,5],'enemy');
 prepareBattleSession({openScreen:true});
 const owner=playerSquad[0], entity=entitiesJson.find(e=>e.summonType==='persistent');
 const temporary={...structuredClone(entity),entityId:'browser_temporary',summonType:'temporary'};

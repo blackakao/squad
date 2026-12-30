@@ -359,6 +359,7 @@ function getUltimateUseLimit(unit,skill) {
 }
 
 function canActivateSkill(unit,skill) {
+  if (unit?.dungeonBossWave === false && isUltimateSkill(skill)) return false;
   if (isUltimateSkill(skill) && (unit?.tabooRules?.has("seal") || unit?.tabooRules?.has("feast") && (unit.skillUseCounts?.[skill.id] || 0)>0 && combatEventTick-(unit.tabooUltimateTicks?.[skill.id] ?? -Infinity)<BASE_ATTACK_COOLDOWN*classTuning("forbidden_rule_feast").seconds)) return false;
   if (isNewSoulReaper(unit) && getLifeCycleForm(unit) && unit.hp>=unit.maxHp && !isUltimateSkill(skill) && skill?.soulRole!=="ascend") return false;
   if (skill?.soulRole === "share" && unit.activeEffects?.some(effect=>effect.id==="soul_share_self_defense")) return false;

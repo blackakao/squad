@@ -2,7 +2,6 @@ const LAYOUT_STORAGE_KEY = "squad-auto-battle-layout-settings";
 const LAYOUT_PAGES = [
   { key: "common", label: "공통" },
   { key: "battle", label: "전투" },
-  { key: "team", label: "팀 편성" },
   { key: "stats", label: "스탯 관리" },
   { key: "equipment", label: "장비 착용" },
   { key: "item", label: "아이템 관리" },
@@ -41,11 +40,6 @@ const LAYOUT_SETTING_DEFS = [
   { page: "battle", key: "battleFieldWidth", group: "전투 모달 내부", label: "전장 패널 너비", cssVar: "--battle-field-width", value: 60, unit: "%", units: ["px", "%"] },
   { page: "battle", key: "battleScreenGap", group: "전투 모달 내부", label: "패널 간격", cssVar: "--battle-screen-gap", value: 8, unit: "px", units: ["px", "%"] },
 
-  { page: "team", key: "teamLeftWidth", group: "팀 편성 그리드", label: "왼쪽 목록 너비", cssVar: "--team-left-width", value: 280, unit: "px", units: ["px", "%"] },
-  { page: "team", key: "teamRightWidth", group: "팀 편성 그리드", label: "오른쪽 목록 너비", cssVar: "--team-right-width", value: 320, unit: "px", units: ["px", "%"] },
-  { page: "team", key: "teamMinHeight", group: "팀 편성 그리드", label: "최소 높이", cssVar: "--team-min-height", value: 520, unit: "px", units: ["px", "vh"] },
-  { page: "team", key: "memberTableFontSize", group: "멤버 표", label: "글자 크기", cssVar: "--member-table-font-size", value: 12, unit: "px", units: ["px"] },
-  { page: "team", key: "memberTableCellPadding", group: "멤버 표", label: "셀 여백", cssVar: "--member-table-cell-padding", value: 4, unit: "px", units: ["px", "%"] },
 
   { page: "stats", key: "statLeftWidth", group: "스탯 그리드", label: "왼쪽 목록 너비", cssVar: "--stat-left-width", value: 240, unit: "px", units: ["px", "%"] },
   { page: "stats", key: "statRightWidth", group: "스탯 그리드", label: "오른쪽 미리보기 너비", cssVar: "--stat-right-width", value: 340, unit: "px", units: ["px", "%"] },
@@ -132,17 +126,6 @@ const LAYOUT_FRAME_DEFS = {
           { id: "battleModalFieldFrame", label: "전장 패널", keys: ["battleFieldWidth", "battleScreenGap"] }
         ]
       }
-    ]
-  },
-  team: {
-    id: "teamPageFrame",
-    label: "팀 편성",
-    keys: ["teamMinHeight"],
-    children: [
-      { id: "teamLeftFrame", label: "팀 목록", keys: ["teamLeftWidth"] },
-      { id: "teamCenterFrame", label: "팀 편집", keys: [] },
-      { id: "teamRightFrame", label: "캐릭터 목록", keys: ["teamRightWidth"] },
-      { id: "teamMemberTableFrame", label: "멤버 표", keys: ["memberTableFontSize", "memberTableCellPadding"] }
     ]
   },
   stats: {

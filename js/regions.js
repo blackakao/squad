@@ -1,3 +1,7 @@
+function hubTraitsMarkup(hub) {
+  return `<p style="white-space:pre-wrap;overflow-wrap:anywhere"><strong>특징</strong> · ${escapeHtml(hub.traits?.trim() || '미등록')}</p>`;
+}
+
 const RegionPage = (() => {
   const root = document.getElementById('regionPage');
   const h = escapeHtml;
@@ -52,7 +56,7 @@ const RegionPage = (() => {
     if (visible) run(() => request('sync'));
   }
   let landId, regionId, districtId, hubId, resource = 'transport';
-  const sites = ['innSite','shopSite','auction','clubSite','marketSite','office','training','factory','bank','estate'];
+  const sites = ['innSite','shopSite','auction','arena','clubSite','marketSite','office','training','factory','bank','estate'];
   const transportNames = ['도보','말','마차','비행정','공간이동'];
   const actions = r => button('edit',r.id,'수정')+button('delete',r.id,'삭제');
   const choices = (rows, selected) => rows.map(r=>option(r.id,r.name,r.id===selected)).join('');
@@ -84,6 +88,7 @@ const RegionPage = (() => {
       <p>${h(region?.classification||'')} · 지역 거점 ${local.length}개 / 권역 거점 ${hubs.length}개</p>
       ${[land,region,district].filter(r=>r?.description).map(r=>'<p><b>'+h(r.name)+'</b> '+h(r.description)+'</p>').join('')}
       ${base?'<p>'+h([base.name,base.layer,base.kind,base.description,base.x==null?'좌표 미지정':base.x+', '+base.y].filter(Boolean).join(' · '))+'</p>':''}
+      ${base?hubTraitsMarkup(base):''}
       <div id="rg-editor"></div><div id="rg-feedback" role="status"></div>${base?configuration(base):'<p>등록된 거점이 없습니다.</p>'}`;
     root.querySelectorAll('[data-picker]').forEach(select=>select.onchange=()=>{
       if (select.dataset.picker==='landmass') landId=select.value;
@@ -116,10 +121,10 @@ const RegionPage = (() => {
       ${legacy.map(r=>'<p>'+h(r.name)+' · '+details(r)+actions(r)+'</p>').join('')}
       ${site?'<p>기존 숙소 설비 '+button('detach',site.id,'기존 설비 해제')+'</p>':''}</article>`;
   }
-  function mercPortrait(name,team='') {
+  function mercPortrait(name) {
     const c = characterJson.find(c=>c.name===name);
     const face = c?.portrait ? renderPortraitCell(c.portrait,name) : h(name.slice(0,1));
-    return `<span class="team-portrait">${face}</span><span>${h(team?team+'-'+name:name)}</span>`;
+    return `<span class="team-portrait">${face}</span><span>${h(name)}</span>`;
   }
   function clubCard(site, rows) {
     return `<article class="rg-panel"><div class="rg-line"><b>용병클럽</b>
@@ -180,17 +185,34 @@ const RegionPage = (() => {
     draw();
     dialog.showModal();
   }
+  function routeLabel(route, label) {
+    const color=/^#[0-9a-f]{6}$/i.test(route?.color)?route.color:'#8493aa';
+    const width=Number(route?.width)||2;
+    const distance=Number.isFinite(route?.distance)?route.distance.toFixed(2)+' 단위':'—';
+    return `<span class="rg-road"><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"
+      stroke-linecap="round" stroke-dasharray="${route?.dashed?'6 5':'none'}">
+      <path d="M3 7H37" stroke="#102735b0" stroke-width="${width+1.8}"/>
+      <path d="M3 7H37" stroke="${color}" stroke-width="${width}"/></svg>${h(label)}</span>
+      <span class="rg-distance">거리 ${distance}</span>`;
+  }
+  function networkList(id,admin=false) {
+    const available=new Set((model.departures||model.rows).filter(r=>r.type==='route' && r.hub===id).map(r=>r.id));
+    return (model.routes||[]).filter(r=>r.hub===id && (admin||!available.has(r.id))).map(r=>{
+      const status=!admin && r.status==='확정'?'조건 미충족 또는 통행 불가':r.status;
+      return '<div class="rg-line rg-route"><strong>'+h(get(r.destination)?.name||r.destination)+'</strong>'+routeLabel(r,r.name)+'<span>'+status+'</span></div>';
+    }).join('');
+  }
   function configuration(base) {
     const local = model.rows.filter(r=>r.hub===base.id);
     const goods = list('goods');
     const cards = sites.map(type=>{
       const site = local.find(r=>r.type===type);
-      if (['office','training','factory','bank','estate'].includes(type)) {
+      if (['office','training','factory','bank','estate','arena'].includes(type)) {
         const capital=/수도|중심도시/.test(base.kind||'')||base.name==='한성';
-        const simple=['factory','bank'].includes(type);
-        const allowed=['training','bank','estate'].includes(type)||capital||(type==='factory'&&base.kind?.includes('대도시'));
+        const simple=['factory','bank','arena'].includes(type);
+        const allowed=['training','bank','estate','arena'].includes(type)||capital||(type==='factory'&&base.kind?.includes('대도시'));
         const label=model.schema[type][0];
-        const description={office:'행정청 · 군사본부 · 교역청 · 길드연합',training:'안전 훈련 · 교관 고급훈련',factory:'대도시급 이상 · 육체노동 / 정신노동',bank:'거점별 금화·물품 보관',estate:'길드 전용 주소 · 숙소 · 금고'}[type];
+        const description={arena:'전체 유저 자동 매칭 · 1:1 결투 · 통합 랭킹',office:'행정청 · 군사본부 · 교역청 · 길드연합',training:'안전 훈련 · 교관 고급훈련',factory:'대도시급 이상 · 육체노동 / 정신노동',bank:'거점별 금화·물품 보관',estate:'길드 전용 주소 · 숙소 · 금고'}[type];
         const action=site?(simple?'':button('edit',site.id,'설정'))+button('detach',site.id,'배치 해제'):
           !allowed?(type==='office'?'수도급 전용':'대도시급 이상'):button(simple?'place':'new',type,'배치');
         const children=site?({office:['commission','delivery'],factory:['physical','mental']}[type]||[]).map(k=>
@@ -211,8 +233,11 @@ const RegionPage = (() => {
     }).join('');
     return `<h3>${h(base.name)} · 거점 설비</h3><p>${h(base.description)}</p>
       <div class="rg-sites">${cards}</div>
+      <h3>거점 퀘스트 ${button('new','quest','퀘스트 등록')}</h3>
+      ${local.filter(r=>r.type==='quest').map(r=>questCard(r,actions(r))).join('')||'<p>등록된 퀘스트가 없습니다.</p>'}
       <h3>이동 경로 ${button('new','route','경로 등록')}</h3>
-      ${local.filter(r=>r.type==='route').map(r=>'<div class="rg-line">'+h(r.name)+' → '+h(get(r.destination).name)+actions(r)+'</div>').join('')}
+      ${local.filter(r=>r.type==='route').map(r=>'<div class="rg-line rg-route"><strong>'+h(get(r.destination).name)+'</strong>'+routeLabel(r,r.name)+actions(r)+'</div>').join('')}
+      ${networkList(base.id,true)}
       <h3>거점 토산물</h3><div class="rg-panel"><div class="rg-line">
       ${goods.length?'<select aria-label="등록된 토산물" id="rg-goods">'+choices(goods)+'</select>'+button('assign','','추가')+' 같은 토산물을 여러 번 추가할 수 있습니다.':'자원 관리에서 토산물을 먼저 등록하세요.'}
       </div><div class="rg-line">${local.filter(r=>r.type==='localGoods').map(r=>
@@ -261,6 +286,14 @@ const RegionPage = (() => {
     const input = (key,t) => {
       const v = row[key] ?? (key==='name'&&['training','office','estate'].includes(type)?model.schema[type][0]:
         (type==='office'&&t==='int'||type==='training'&&['premium','bonus'].includes(key))?0:key==='category'?categoryId:undefined);
+      if (type==='quest') {
+        if (key==='objective') return '<select name="objective">'+['토벌','배달','연구'].map(n=>option(n,n,n===v)).join('')+'</select>';
+        if (key==='goal') return '<textarea required name="goal" rows="2">'+h(v??'')+'</textarea>';
+        if (key==='previous') return '<select name="previous"><option value="">없음 · 단독 또는 첫 단계</option>'+
+          list('quest').filter(q=>q.id!==row.id).map(q=>option(q.id,get(q.hub).name+' / '+q.name,q.id===v)).join('')+'</select>';
+        if (key==='target') return '<select name="target" required></select>';
+        if (t==='int') return `<input required type="number" min="0" name="${key}" value="${h(v??(key==='seconds'?60:key==='amount'?1:0))}">`;
+      }
       if (t==='landmass'||t==='district') {
         const parents=list(t).filter(r=>t==='landmass'||r.region===regionId);
         const selected=row.id?v:(t==='landmass'?landId:districtId);
@@ -269,6 +302,7 @@ const RegionPage = (() => {
       if (key==='kind'&&type==='hub') return '<input name="kind" list="rg-city-kind" value="'+h(v||'')+'"><datalist id="rg-city-kind"><option>수도급</option><option>대도시급</option><option>일반 거점</option></datalist>';
       if (t==='layer') return '<select name="layer">'+['지상','지하','탐험'].map(l=>option(l,l,v===l)).join('')+'</select>';
       if (t==='coordinate') return `<input name="${key}" type="number" min="0" max="1" step="any" value="${h(v??'')}">`;
+      if (key==='traits') return `<textarea name="traits" rows="4" cols="42" placeholder="이 거점만의 지형, 문화, 주요 산업 등">${h(v??'')}</textarea>`;
       if (key==='description') return `<textarea name="description" rows="3" cols="42">${h(v??'')}</textarea>`;
       if (t==='transport[]') return `<select multiple required name="${key}">${list('transport').map(r=>option(r.id,r.name,v?.includes(r.id))).join('')}</select>`;
       if (key==='destination') return `<select required name="destination">${list('hub').filter(r=>r.id!==hubId).map(r=>option(r.id,hubPath(r),r.id===v)).join('')}</select>`;
@@ -286,6 +320,27 @@ const RegionPage = (() => {
     root.querySelector('#rg-editor').innerHTML = `<form class="rg-line"><b>${model.schema[type][0]}</b>${cols.map(([k,label,t]) =>
       '<label>'+(type==='training'&&k==='cost'?label:k==='factor'?'속도 (배)':k==='cost'?'비용 (G)':label)+input(k,t)+'</label>').join('')}
       <button>저장</button><button type="button" data-op="close">취소</button></form>`;
+    if (type==='quest') {
+      const form=root.querySelector('#rg-editor form');
+      const {objective,target,amount,seconds}=form.elements;
+      const toggle=(field,on)=>{
+        field.disabled=!on;
+        field.closest('label').hidden=!on;
+      };
+      objective.onchange=()=>{
+        const delivery=objective.value==='배달', hunt=objective.value==='토벌';
+        toggle(target,delivery||hunt);
+        toggle(amount,delivery);
+        toggle(seconds,!hunt);
+        amount.min=seconds.min=1;
+        if (!amount.valueAsNumber) amount.value=1;
+        if (!seconds.valueAsNumber) seconds.value=60;
+        target.innerHTML='<option value="">'+(delivery?'배달할 토산물 선택':'토벌할 몬스터 선택')+'</option>'+
+          (delivery?choices(list('goods'),row.target):hunt?monsterJson.map(m=>option(m.label,m.label,m.label===row.target)).join(''):'');
+      };
+      objective.onchange();
+      form.scrollIntoView({block:'nearest'});
+    }
     if(['physical','mental'].includes(type))root.querySelector('#rg-editor').insertAdjacentHTML('afterbegin','<p>'+
       (type==='physical'?'군수공장·대장간·허드렛일 등 · 힘 + 체력 + 민첩':'연구소·도서관·관공서 허드렛일 등 · 지능 + 지혜 + 집중')+
       ' / 인당 기본 1작업에 능력치 합이 설정 기준을 채울 때마다 1작업 추가</p>');
@@ -304,6 +359,7 @@ const RegionPage = (() => {
       }
       for (const [key,,t] of cols) {
         const value=data.get(key);
+        if (type==='quest' && value===null) {record[key]=t==='int'?0:'';continue;}
         if ((t==='landmass'||t==='district')&&!value) continue;
         if (t==='coordinate') { record[key]=value===''?null:Number(value); continue; }
         if (t==='transport[]') { record[key]=data.getAll(key); continue; }
@@ -340,6 +396,25 @@ const RegionPage = (() => {
     if (r.gold) parts.push(r.gold+' G');
     return (showIcon && r.goods?resourceIcon(get(r.goods)):'')+h(parts.join(' · '));
   }
+  const combatJob=r=>r.type==='hunt'||(r.type==='quest'&&r.objective==='토벌');
+  function questCard(q,controls) {
+    const objective=q.objective==='토벌'?'자동전투 승리 · '+q.target:
+      (q.objective==='배달'?get(q.target).name+' × '+q.amount+' 시작 시 소모 · ':'')+q.seconds+'초';
+    const link=r=>get(r.hub).name+' / '+r.name;
+    const next=list('quest').filter(r=>r.previous===q.id).map(link);
+    const chain=[q.previous?'선행: '+link(get(q.previous)):'',next.length?'후속: '+next.join(', '):''].filter(Boolean).join(' · ');
+    return `<article class="rg-panel"><div class="rg-line"><strong>[${h(q.objective)}] ${h(q.name)}</strong>${controls}</div>
+      <p>${h(q.goal)} · ${h(objective)}</p><div>보상 · ${rewardText(q)}</div><small>${h(chain||'단독 퀘스트')}</small></article>`;
+  }
+  function questMenu() {
+    const dialog=document.createElement('dialog');
+    dialog.className='simulation-setting-dialog rg-roster';
+    dialog.innerHTML='<header><strong>수행 가능한 퀘스트</strong>'+button('dismiss','','닫기')+'</header>'+
+      model.quests.map(id=>questCard(get(id),button('pickParty',id,'참여자 선택'))).join('');
+    dialog.onclose=()=>dialog.remove();
+    root.append(dialog);
+    dialog.showModal();
+  }
   function outdoors(local) {
     const gathers=local.filter(r=>r.type==='gather');
     const activities=local.filter(r=>r.type==='hunt'||r.type==='patrol');
@@ -373,7 +448,7 @@ const RegionPage = (() => {
     const equipment=(model.items||[]).filter(item=>model.counts[item.id]>0);
     const unreported=equipment.filter(item=>!c.declared?.includes(item.id));
     const tasks=model.rows.filter(t=>t.hub===r.hub&&['commission','delivery'].includes(t.type)).map(t=>
-      '<p>'+h(t.name)+' · '+details(t)+(registered?(t.type==='commission'?button('pickParty',t.id,'인원 배정'):button('deliver',t.id,'납품')):' · 등록 필요')+'</p>').join('');
+      '<p>'+activityLabel(t.type)+(t.name===HUB_ACTIVITY_LABELS[t.type]?'':' · '+h(t.name))+' · '+details(t)+(registered?(t.type==='commission'?button('pickParty',t.id,'인원 배정'):button('deliver',t.id,'납품')):' · 등록 필요')+'</p>').join('');
     return `<article>${activityLabel('office')} · ${h(get(region).name)}
       <details><summary>행정청</summary>
         <p>${s.nation?'소속: '+h(get(s.nation)?.name):'국가에 소속되면 납세 의무와 복지 혜택이 생깁니다. '+service('join','길드 등록')}</p>
@@ -433,10 +508,11 @@ const RegionPage = (() => {
         return `<article>${activityLabel('training')} · ${h(r.name)}<p>${r.seconds}초 · HP/MP 소모 없음</p>
           <p>일반 · 인당 ${r.cost} G · XP +${r.xp} ${button('pickParty',r.id,'일반훈련')}</p>
           ${r.instructor.trim()?'<p>교관 '+h(r.instructor)+' · 인당 '+(r.cost+r.premium)+' G · XP +'+(r.xp+r.bonus)+' '+button('advanced',r.id,'고급훈련')+'</p>':''}</article>`;
+      case 'arena': controls=button('arena',r.id,Accounts.player?'매칭 · 랭킹':'통합 랭킹'); break;
       case 'auction': controls = '경매 거래 미구현'; break;
       case 'club': {
         const c = characterJson.find(c => c.name===r.character);
-        controls = Object.hasOwn(s.members,r.character) && !s.members[r.character].teamOnly ? '고용됨' : button('hire',r.id,'고용');
+        controls = Object.hasOwn(s.members,r.character) ? '고용됨' : button('hire',r.id,'고용');
         const stats = c ? h(`${getRoleLabel(c.role)} · ${c.faction || ''} · HP ${c.hp} MP ${c.mp} 공격 ${c.atk} 마법 ${c.magic} 방어 ${c.defense}`) : '';
         return `<article class="rg-line"><div class="rg-merc">${mercPortrait(r.character)}</div>
           <div>${activityLabel('club')}${r.name===r.character?'':' / '+h(r.name)}
@@ -451,7 +527,6 @@ const RegionPage = (() => {
     }
     return `<article>${r.type==='inn' && resourceIcon(r) ? resourceIcon(r)+'<strong>숙소</strong>' : activityLabel(r.type)}${r.name===model.schema[r.type][0]?'':' / '+h(r.name)}<p>${details(r)}</p>${info}<div>${controls}</div></article>`;
   }
-  let commandTeam = null;
   function partyMenu(id,advanced=false) {
     const s=model.state, source=get(id);
     const row=source.type==='lodgingLink'?resolvedInn(source):source;
@@ -463,20 +538,16 @@ const RegionPage = (() => {
     const training=row.type==='training',price=training?row.cost+(advanced?row.premium:0):0;
     dialog.setAttribute('aria-label',row.name+' 참여자 선택');
     dialog.innerHTML=`<header><strong>${h(row.name)} · 참여자 선택</strong><button data-op="dismiss">닫기</button></header>
-      <p>${training?(advanced?'고급훈련 · '+h(row.instructor):'일반훈련')+' · '+row.seconds+'초 · 인당 '+price+' G · XP +'+(row.xp+(advanced?row.bonus:0)):work||['inn','estate'].includes(row.type)?details(row):rewardText(row)}</p>
-      <div class="rg-line"><label>소속 <select></select></label>
+      ${row.type==='quest'?questCard(row,''):'<p>'+ (training?(advanced?'고급훈련 · '+h(row.instructor):'일반훈련')+' · '+row.seconds+'초 · 인당 '+price+' G · XP +'+(row.xp+(advanced?row.bonus:0)):work||['inn','estate'].includes(row.type)?details(row):rewardText(row))+'</p>'}
+      <div class="rg-line">
       <button type="button" class="rg-all">대기 인원 선택</button><button type="button" class="rg-none">선택 해제</button></div>
       <div class="rg-party-grid"></div><p role="status"></p>
-      ${button('start',id,row.type==='hunt'?'자동전투 시작':row.type==='inn'?'숙박 시작':'활동 시작')}`;
-    const select=dialog.querySelector('select');
-    const teams=s.deployments.filter(t=>t.hub===s.hub);
-    const free=Object.keys(s.members).filter(n=>!s.members[n].teamOnly);
-    select.innerHTML=teams.map(t=>option(t.name,t.name,t.name===commandTeam)).join('')+
-      (free.length?option('','개별 용병',!commandTeam):'');
+      ${button('start',id,combatJob(row)?'자동전투 시작':row.type==='inn'?'숙박 시작':'활동 시작')}`;
+    const free=Object.keys(s.members);
     const grid=dialog.querySelector('.rg-party-grid');
     const update=()=>{
       const count=grid.querySelectorAll('input:checked').length;
-      dialog.querySelector('[role=status]').textContent=!grid.children.length?(window.Accounts?.player?'먼저 길드 구성원을 고용하세요.':'먼저 팀을 배정하거나 용병을 고용하세요.'):
+      dialog.querySelector('[role=status]').textContent=!grid.children.length?'먼저 용병을 고용하세요.':
         `선택 ${count}명 · 최소 ${required}명 / 최대 10명`;
       if(work){
         const units=[...grid.querySelectorAll('input:checked')].reduce((sum,input)=>sum+workUnits(row,input.value),0);
@@ -485,19 +556,14 @@ const RegionPage = (() => {
       if(training)dialog.querySelector('[role=status]').textContent+=' · 총 '+(count*price)+' G'+(count*price>s.gold?' · 재화 부족':'');
       dialog.querySelector('[data-op=start]').disabled=count<required || count>10 || count*price>s.gold;
     };
-    select.onchange=()=>{
-      const team=teams.find(t=>t.name===select.value);
-      const members=team?s.teamMembers[team.name]:s.members;
-      grid.innerHTML=(team?.party||free).map(name=>{
-        const job=s.jobs.find(j=>!j.claimed && (j.team||'')===select.value && j.party.includes(name));
-        const m=members[name];
-        const reason=job?job.row.name+' · '+(job.end<=now() && job.row.type!=='hunt'?'수령 대기':'활동 중'):
-          row.type==='hunt'&&!m.hp?'HP 부족':'';
+    grid.innerHTML=free.map(name=>{
+        const job=s.jobs.find(j=>!j.claimed && j.party.includes(name));
+        const m=s.members[name];
+        const reason=job?job.row.name+' · '+(job.end<=now() && !combatJob(job.row)?'수령 대기':'활동 중'):
+          combatJob(row)&&!m.hp?'HP 부족':'';
         return `<label class="rg-unit"><input type="checkbox" value="${h(name)}" ${reason?'disabled':''}>
           ${mercPortrait(name)}<small>${reason?h(reason):work?'작업량 '+workUnits(row,name)+' · '+workUnits(row,name)*row.wage+' G':'피로도 '+m.fatigue+'% · HP '+m.hp/100+'%'}</small></label>`;
       }).join('');
-      update();
-    };
     grid.onchange=update;
     dialog.querySelector('.rg-all').onclick=()=>{
       grid.querySelectorAll('input:enabled').forEach((input,i)=>input.checked=i<10);
@@ -507,7 +573,7 @@ const RegionPage = (() => {
       grid.querySelectorAll('input').forEach(input=>input.checked=false);
       update();
     };
-    select.onchange();
+    update();
     dialog.onclose=()=>dialog.remove();
     root.append(dialog);
     dialog.showModal();
@@ -518,11 +584,11 @@ const RegionPage = (() => {
   }
   function hubPicker(s) {
     return `<label>거점 선택 <select id="rg-hub" ${s.travel?'disabled':''}>${list('hub').map(base=>
-      option(base.id,hubPath(base)+' · '+s.deployments.filter(t=>t.hub===base.id).length+'팀',s.hub===base.id)
+      option(base.id,hubPath(base),s.hub===base.id)
     ).join('')}</select></label>`;
   }
   function memberMeters(m,job) {
-    const timed=job && job.row.type!=='hunt';
+    const timed=job && !combatJob(job.row);
     const timer=timed ? `data-work-start="${job.start}" data-work-end="${job.end}"` : '';
     const resources=['hp','mp','st'].map(key=>{
       const percent=(m[key]??10000)/100;
@@ -535,52 +601,17 @@ const RegionPage = (() => {
         <span>${job && !timed?'전투 중':''}</span></div>${resources}</div>`;
   }
   function commandPanel(s) {
-    const here=s.deployments.filter(t=>t.hub===s.hub);
-    const free=Object.keys(s.members).filter(n=>!s.members[n].teamOnly);
-    const current=here.find(t=>t.name===commandTeam) || (commandTeam===''&&free.length?null:here[0]);
-    commandTeam=current?.name||'';
-    const available=model.teams.filter(t=>!s.deployments.some(d=>d.name===t.name));
-    const orders=here.map(t=>{
-      const jobs=s.jobs.filter(j=>!j.claimed&&j.team===t.name&&j.row.hub===s.hub);
-      const summary=jobs.map(j=>j.row.name+' '+j.party.length+'명').join(', ')||'대기';
-      return `<button data-op="command" data-id="${h(t.name)}" aria-pressed="${current===t}">
-        ${h(t.name)}${t.example?' (예시)':''} · ${t.party.length}명 · ${h(summary)}</button>`;
-    }).join('');
-    const people=(current?.party||free).map(name=>{
-      const m=current?s.teamMembers[current.name][name]:s.members[name];
-      const job=s.jobs.find(j=>!j.claimed && (j.team||'')===commandTeam && j.party.includes(name));
+    const free=Object.keys(s.members);
+    const people=free.map(name=>{
+      const m=s.members[name];
+      const job=s.jobs.find(j=>!j.claimed && j.party.includes(name));
       return `<div class="rg-unit">${mercPortrait(name)}
         <small>피로도 ${m.fatigue}% · XP ${m.xp}</small>
         ${memberMeters(m,job)}</div>`;
     }).join('');
-    if (window.Accounts?.player) return `<div class="rg-panel"><strong>길드 구성원 · ${free.length}명</strong>
+    return `<div class="rg-panel"><strong>길드 구성원 · ${free.length}명</strong>
       <div id="rg-party" class="rg-line">${people || '소속 캐릭터가 없습니다. 용병클럽에서 고용 가능한 인원을 확인하세요.'}</div>
       <div id="rg-feedback" role="status"></div></div>`;
-    return `<div class="rg-panel"><div class="rg-line"><strong>주둔 팀 ${here.length}</strong>
-      ${available.length?'<select id="rg-deploy" aria-label="배정할 팀">'+available.map(t=>option(t.name,t.name+(t.party.length?' · '+t.party.length+'명':' · 예시 편성'))).join('')+'</select>'+button('deployMenu','','팀 배정'):''}
-      ${current?button('withdraw',current.name,'선택 팀 배정 해제'):''}</div>
-      <div class="rg-line">${orders}${free.length?button('command','','개별 용병'):''}</div>
-      ${people?'<p>'+h(current?.name||'개별 용병')+' · 숙소와 야외 활동에서 참여자를 개별 선택하세요.</p>':
-        '<p>팀을 배정하세요. 빈 팀은 기존 팀 편성을 바꾸지 않고 예시 구성원을 선택할 수 있습니다.</p>'}
-      <div id="rg-party" class="rg-line">${people}</div><div id="rg-feedback" role="status"></div></div>`;
-  }
-  function deploymentDialog() {
-    const s=model.state;
-    const team=model.teams.find(t=>t.name===root.querySelector('#rg-deploy').value);
-    const example=!team.party.length;
-    const names=example?characterJson.map(c=>c.name):team.party;
-    const dialog=document.createElement('dialog');
-    dialog.className='simulation-setting-dialog rg-roster';
-    dialog.setAttribute('aria-label','팀 배정');
-    dialog.innerHTML=`<header><strong>${h(get(s.hub).name)} · ${h(team.name)} 배정</strong>
-      <button data-op="dismiss">닫기</button></header>
-      <p>${example?'빈 팀입니다. 예시 구성원 1~10명을 선택하세요. 팀 편성 원본은 바뀌지 않습니다.':'현재 팀 편성 전체를 배정합니다.'}</p>
-      <div class="rg-merc-grid">${names.map(n=>`<label class="rg-merc"><input type="checkbox" value="${h(n)}"
-        ${!example?'checked disabled':''}>${mercPortrait(n,team.name)}</label>`).join('')}</div>
-      <p role="status"></p><button data-op="deploy" data-id="${h(team.name)}">배정 확정</button>`;
-    dialog.onclose=()=>dialog.remove();
-    root.append(dialog);
-    dialog.showModal();
   }
   function hub() {
     const s = model.state, base = get(s.hub);
@@ -606,27 +637,31 @@ const RegionPage = (() => {
       <strong>${s.gold} G</strong> 평판 ${score} · ${h(tier?.name || '단계 없음')}
       ${s.travel ? '이동 중 → '+h(get(s.travel.destination).name)+' · '+time(s.travel.end)+' <b data-end="'+s.travel.end+'"></b>' : '체류 중'}
       ${button('sync','','새로고침')}</div>
+      ${hubTraitsMarkup(base)}
       <p>${h(base.description)} · 가방: ${Object.entries(s.bag).map(([id,n])=>resourceIcon(get(id))+h(get(id).name)+' × '+n).join(' / ') || '비어 있음'}</p>
       ${s.travel ? '' : `${commandPanel(s)}
-      <section class="rg-panel"><h3>거점 이동</h3>${local.filter(r=>r.type==='route' && r.enabled).flatMap(r=>
+      <details class="rg-panel"><summary>거점 이동 · 경로 보기</summary>${local.concat(model.departures||[]).filter(r=>r.type==='route' && r.enabled).flatMap(r=>
         r.transports.map(key=>{
-          const via=get(key);
-          return `<button data-op="travel" data-id="${h(r.id)}" data-via="${h(key)}">${h(get(r.destination).name)} · ${h(via.name)} · ${via.cost} G · ${Math.ceil(r.seconds*via.factor)}초</button>`;
-        })).join('') || '이용 가능한 경로 없음'}</section>
+          const via=get(key)||model.departures?.find(t=>t.id===key);
+          const road=model.routes?.find(t=>t.id===r.id && t.hub===r.hub);
+          return `<div class="rg-line rg-route"><strong>${h(get(r.destination).name)}</strong>${routeLabel(road,via.name)}
+            <button data-op="travel" data-id="${h(r.id)}" data-via="${h(key)}">이동 · ${via.cost} G · ${Math.ceil(r.seconds*via.factor)}초</button></div>`;
+        })).join('') || '현재 출발 가능한 경로 없음'}${networkList(base.id)}</details>
       <p>토산물: ${local.filter(r=>r.type==='localGoods').map(r=>resourceIcon(get(r.goods))+h(get(r.goods).name)).join(' · ') || '없음'}</p>
       <div class="rg-grid">${section('휴식·훈련·일자리',['innSite','inn','training','factory','estate'])}
       ${outdoors(local)}
-      ${section('팀장 전용 · 인원 배정 없음',['office','bank','auction','shopSite','shop','marketSite','market','clubSite','club'])}</div>`}
+      ${model.quests?.length?`<section><h3>퀘스트</h3><button data-op="quests">${activityLabel('quest')} · ${model.quests.length}건 ›</button></section>`:''}
+      ${section('길드 마스터 전용 · 인원 배정 없음',['office','bank','auction','arena','shopSite','shop','marketSite','market','clubSite','club'])}</div>`}
       <h3>진행 및 최근 정산</h3><div class="rg-scroll">${s.jobs.filter(j=>j.row.hub===base.id).map(j =>
-        `<article>${h(model.schema[j.row.type][0])} / ${h(j.row.name)} · ${h(j.party.map(n=>j.team?j.team+'-'+n:n).join(', '))} · ${time(j.end)}
-        ${j.claimed ? (j.row.type==='gather' && j.result!=='수집 실패'?'':h(j.result)+' · ')+(j.row.type==='hunt' && j.result!=='승리'||j.result==='수집 실패'?'보상 없음':'정산 완료 '+rewardText(j.row)) :
-          j.row.type==='hunt' ? button('fight',j.id,'전투 재시도')+button('cancel',j.id,'중단') :
+        `<article>${h(model.schema[j.row.type][0])} / ${h(j.row.name)} · ${h(j.party.join(', '))} · ${time(j.end)}
+        ${j.claimed ? (j.row.type==='gather' && j.result!=='수집 실패'?'':h(j.result)+' · ')+(combatJob(j.row) && j.result!=='승리'||j.result==='수집 실패'?'보상 없음':'정산 완료 '+rewardText(j.row)) :
+          combatJob(j.row) ? button('fight',j.id,'전투 재시도')+button('cancel',j.id,'중단') :
           '<span data-end="'+j.end+'"></span>'+button('claim',j.id,'수령')}</article>`).join('') || '활동 없음'}</div>`;
     if (window.Accounts?.player) root.querySelector('#rg-hub').closest('label').remove();
     else root.querySelector('#rg-hub').onchange=e=>{
       const id=e.target.value;
       e.target.value=s.hub;
-      run(async()=>{ await request('selectHub',{id}); commandTeam=null; },true);
+      run(async()=>{ await request('selectHub',{id}); },true);
     };
     tick();
   }
@@ -657,7 +692,6 @@ const RegionPage = (() => {
       await run(async()=>{
         await request(op,args);
         if (!['mapPosition','sync'].includes(op) && page==='worldmap') {
-          commandTeam=null;
           page='hub';
         }
       },true);
@@ -681,7 +715,7 @@ const RegionPage = (() => {
       const initialize = squad => {
         units = squad.slice();
         units.forEach((unit,i)=>{
-          const roster = job.team ? model.state.teamMembers[job.team] : model.state.members;
+          const roster = model.state.members;
           const m = roster[job.party[i]];
           unit.hp = Math.ceil(unit.maxHp*m.hp/10000);
           unit.mp = Math.ceil(unit.maxMp*m.mp/10000);
@@ -713,22 +747,8 @@ const RegionPage = (() => {
   root.onclick = e => {
     const {op,id} = e.target.closest('[data-op]')?.dataset || {};
     if (!op || pending) return;
-    if (op==='command') { commandTeam=id; return hub(); }
-    if (op==='deployMenu') return deploymentDialog();
-    if (op==='deploy') {
-      const dialog=e.target.closest('dialog');
-      const party=Array.from(dialog.querySelectorAll('input:checked'),el=>el.value);
-      if (!party.length || party.length>10) {
-        dialog.querySelector('[role=status]').textContent='구성원을 1~10명 선택하세요.';
-        return;
-      }
-      dialog.close();
-      return run(async()=>{
-        await request('deploy',{team:id,hub:model.state.hub,party});
-        commandTeam=id;
-      },true);
-    }
-    if (op==='withdraw') return run(()=>request('withdraw',{team:id}),true);
+    if (op==='arena') return openArena(root,model);
+    if (op==='quests') return questMenu();
     if (op==='gatherMenu') return gatherMenu();
     if (op==='dismiss') return e.target.closest('dialog').close();
     if (op==='purchaseEstate'&&!confirm(get(id).price+' G로 이 거점에 길드영지를 구입하시겠습니까?'))return;
@@ -771,14 +791,12 @@ const RegionPage = (() => {
       const dialog=e.target.closest('dialog');
       if(dialog.dataset.advanced==='true')args.advanced=true;
       args.party=Array.from(dialog.querySelectorAll('input:checked'),input=>input.value);
-      args.team=dialog.querySelector('select').value || null;
       if (!args.party.length) return;
-      commandTeam=args.team || '';
     }
     run(async () => {
       if (op==='fight') return fight(model.state.jobs.find(j=>j.id===id));
       await request(op,args);
-      if (op==='start' && get(id).type==='hunt') {
+      if (op==='start' && combatJob(get(id))) {
         render();
         await fight(model.state.jobs[0]);
       }

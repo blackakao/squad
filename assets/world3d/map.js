@@ -226,7 +226,11 @@ function pick(point,center=true){
   filter();
 }
 function detail(point){
-  panel.querySelector('p').textContent=[point.category?.name,point.kind,point.description,point.features?.join(' · ')].filter(Boolean).join(' · ');
+  const info=panel.querySelector('p');
+  info.style.whiteSpace='pre-wrap';
+  info.style.overflowWrap='anywhere';
+  info.textContent=[point.category?.name,point.kind,point.description,point.features?.join(' · ')].filter(Boolean).join(' · ');
+  if(!point.reserved)info.textContent+='\n특징 · '+(point.traits?.trim()||'미등록');
 }
 function refreshProfile(types){
   const el=$('hubFilter'),old=el.value;

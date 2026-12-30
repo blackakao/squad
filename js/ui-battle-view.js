@@ -369,5 +369,9 @@ function openBattleScreenModal() {
 }
 
 function closeBattleScreenModal() {
+  if (isBattleRunning && battleResultSink?.onAbort) {
+    if (isImmediateBattleResolving) return;
+    abortBattle();
+  }
   battleScreenModalEl.classList.add("hidden");
 }

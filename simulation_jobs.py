@@ -144,7 +144,7 @@ class SimulationJobs:
 
     def _snapshot(self):
         data = {name: read_json(self.data_dir / (name + ".json")) for name in
-                ("characters", "categories", "items", "skills", "factions", "teams")}
+                ("characters", "categories", "items", "skills", "factions")}
         st_rules = self.data_dir / "st-rules.json"
         data["stRules"] = read_json(st_rules) if st_rules.exists() else []
         base_stats = self.data_dir / "base-stats.json"

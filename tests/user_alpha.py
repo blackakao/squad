@@ -43,9 +43,20 @@ def run():
         name = str(index)
         write("user-start", dict(allowDuplicateGuildNames=False, characters=[heroes[index]["name"]],
                                  items={gear[index]["id"]: 1}, bag={}, gold=10))
-        user = call(dev, "/api/users", dict(op="create", name=name, guild=name, status="active", hub="x"))
+        user = call(dev, "/api/users", dict(op="create", name=name, status="active", hub="x"))
+        assert user["guild"] == name and user["guildId"] == user["id"]
+        assert not user["owned"] and not user["items"] and not user["state"]["members"]
+        assert not user["state"]["gold"] and not user["state"]["bag"]
+        # Seed distinct inventories only in the isolated fixture for ownership tests.
+        hero = heroes[index]
+        user["items"] = {gear[index]["id"]: 1}
+        user["state"]["gold"] = 10
+        user["state"]["members"][hero["name"]] = dict(hp=10000, mp=10000, fatigue=100, xp=0)
+        user["owned"][hero["name"]] = dict(instanceId=user["id"], equipmentSets=[],
+                                           activeEquipmentSet=0, attributes=hero["attributes"])
+        write("users/" + user["id"], user)
         created.append(user)
-        call(dev, "/api/users", dict(op="create", name=name, guild=name, status="active", hub="x"), 400)
+        call(dev, "/api/users", dict(op="create", name=name, status="active", hub="x"), 400)
         secret = call(browser, "/api/users", dict(op="test", id=user["id"]))["secret"]
     first, second = [u["id"] for u in created]
     assert first != second
@@ -101,6 +112,25 @@ def run():
     call(b, "/api/leave", dict(secret="wrong"), 403)
     call(b, "/api/leave", dict(secret=secret))
     assert len(call(b, "/api/users", dict(op="list"))["users"]) == 2
+    random_user = call(dev, "/api/users", dict(op="random"))
+    assert random_user["name"] == random_user["guild"] and random_user["id"] not in (first, second)
+    assert len(random_user["name"]) == 6 and all("가" <= c <= "힣" for c in random_user["name"])
+    state = random_user["state"]
+    assert state["hub"] in ("x", "y") and 100 <= state["gold"] <= 10000
+    assert 1 <= len(random_user["owned"]) <= 5 and state["members"].keys() == random_user["owned"].keys()
+    random_user.update(guild="legacy", guildId="old-id")
+    write("users/" + random_user["id"], random_user)
+    edited = call(dev, "/api/users", dict(op="edit", id=random_user["id"], version=state["version"],
+                                         name="renamed", status="active"))
+    assert edited["name"] == edited["guild"] == "renamed" and edited["guildId"] == "old-id"
+    assert edited["owned"] == random_user["owned"]
+    call(b, "/api/users", dict(op="test", id=random_user["id"]))
+    assert len(sync(b, random_user["id"])["characters"]) == len(state["members"])
+    delete = dict(op="delete", id=edited["id"], version=edited["state"]["version"])
+    call(dev, "/api/users", dict(delete, version=0), 400)
+    call(dev, "/api/users", delete)
+    assert not call(b, "/api/mode")["id"]
+    assert {u["id"] for u in call(dev, "/api/users", dict(op="list"))["users"]} == {first, second}
     assert call(dev, "/api/region", dict(op="sync"))["state"]["hub"] is None
     assert call(dev, "/api/characters") == heroes
     assert all(p.read_bytes() == original[p] for p in original if p.name != "user-start.json")

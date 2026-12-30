@@ -84,9 +84,10 @@ const WorldMap = (() => {
         view.scrollTo(r.x*plane.offsetWidth-view.clientWidth/2,r.y*plane.offsetHeight-view.clientHeight/2);
       }
       const local=rows.filter(t=>t.hub===r.id && t.enabled!==false);
-      const services=[...new Set(local.filter(t=>t.type!=='route').map(t=>model.schema[t.type][0]))];
+      const services=[...new Set(local.filter(t=>t.type!=='route' && (t.type!=='quest'||model.quests?.includes(t.id))).map(t=>model.schema[t.type][0]))];
       detail.innerHTML=`<h3>${h(name(r))}</h3><p>${h(path({...r,name:''}))}</p>
         <p>${category(r)} · ${h(r.layer)}<br>${h(r.description)}</p>
+        ${reserved(r)?'':hubTraitsMarkup(r)}
         ${dev?'<p id="wm-pos">'+r.x+' / '+r.y+'</p><div id="wm-save"></div>':''}
         ${reserved(r)?'원본 확인 대기 · 입장 불가':'<p>'+h(services.join(' · ')||'등록된 활동 없음')+'</p>'}`;
       if (reserved(r)) return;

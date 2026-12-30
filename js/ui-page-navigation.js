@@ -12,7 +12,6 @@ async function showPage(pageName) {
   battlePageEl.classList.toggle("hidden", pageName !== "battle");
   monsterPageEl.classList.toggle("hidden", pageName !== "monster");
   characterPageEl.classList.toggle("hidden", pageName !== "character");
-  teamPageEl.classList.toggle("hidden", pageName !== "team");
   factionPageEl.classList.toggle("hidden", pageName !== "faction");
   statsPageEl.classList.toggle("hidden", pageName !== "stats");
   recordPageEl.classList.toggle("hidden", pageName !== "record");
@@ -49,14 +48,8 @@ async function showPage(pageName) {
     await loadSkillJson();
     await loadCharacterJson();
     playerSquad = [];
-    selectedBattleTeamIds.clear();
     selectedBattleCharacterIds.clear();
     refreshCharacterUI();
-  } else if (pageName === "team") {
-    await loadSynergyJson();
-    await loadCharacterJson();
-    await loadTeamJson();
-    renderTeamPage();
   } else if (pageName === "faction") {
     await loadFactionJson();
     await loadCharacterJson();
@@ -98,8 +91,6 @@ async function showPage(pageName) {
 
   if (pageName === "battle") {
     await loadSynergyJson();
-    await loadTeamJson();
-    renderBattleTeamButtons();
     renderBattleEnemyControls();
     resizeCanvas();
   }

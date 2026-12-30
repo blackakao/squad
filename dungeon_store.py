@@ -77,7 +77,10 @@ def play(store, user, cmd, now):
             validate([d], monsters)
             a = dict(id=uuid.uuid4().hex, userId=user["id"], dungeonId=key, party=party,
                      definition=d, monsters=monsters, entered=now, clearedAt=None, nextAt=0,
-                     current=1, cleared=[], results=[], status="ready", recovery="alpha-reset")
+                     current=1, cleared=[], results=[], status="ready", recovery="carry",
+                     entryVitals={pid: {key: 10000 if d.get("test") else
+                                        user["state"]["members"][free[pid]].get(key, 10000)
+                                        for key in ("hp", "mp", "st")} for pid in party})
             history.append(a)
             latest[key] = a
         else:
@@ -93,9 +96,17 @@ def play(store, user, cmd, now):
                 for side, count in (("allies", len(a["party"])), ("enemies", sum(p["count"] for p in packs))):
                     members = cmd[side]
                     require(isinstance(members, list) and len(members) == count)
-                    require(all(isinstance(m.get("name"), str) and "contribution" not in m for m in members))
+                    for member in members:
+                        require(isinstance(member, dict) and isinstance(member.get("name"), str))
+                        detail = member.get("contribution")
+                        if detail is not None:
+                            require(isinstance(detail, dict) and isinstance(detail.get("groups"), list)
+                                    and all(isinstance(detail.get(k), dict) for k in ("direct", "summon", "total"))
+                                    and all(isinstance(group, dict) for group in detail["groups"]))
+                events = cmd.get("events", [])
+                require(isinstance(events, list) and len(events) <= 1000)
                 a["results"].append(dict(wave=a["current"], at=now, result=outcome,
-                                         allies=cmd["allies"], enemies=cmd["enemies"]))
+                                         allies=cmd["allies"], enemies=cmd["enemies"], events=events))
                 a["status"] = "failed"
                 if outcome == "승리":
                     a["cleared"].append(a["current"])

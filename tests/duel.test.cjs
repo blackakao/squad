@@ -42,20 +42,19 @@ function fixture() {
   const run=code=>vm.runInContext(code,context);
   run(`monsterJson=normalizeCombatJson(data.monsters,[],'label');categoriesJson=normalizeCategoryJson(data.categories);itemsJson=normalizeItemJson(data.items);factionsJson=normalizeFactionJson(data.factions);skillsJson=normalizeSkillJson(data.skills);entitiesJson=data.entities;characterJson=normalizeCombatJson(data.characters,[],'name');
     updateBattleButton=()=>{};clearBattleEventLogs=()=>{};addBattleEventLog=()=>{};
-    teamsJson=[{name:'stale',memberIds:[0,1],activeMemberCount:2,battleRules:{damagePercent:300},synergyRules:[]}];
-    selectedBattleTeamIds.add(0);selectedBattleCharacterIds.add(1);battleMode='duel';`);
+battleMode='duel';`);
   return run;
 }
 
-test('duel enforces both selections and ignores previous team participants/rules',()=>{
+test('duel enforces both selections and starts with neutral modifiers',()=>{
   const run=fixture();
   assert.equal(run(`prepareBattleSession({openScreen:false})`),false);
   run(`duelCharacterIds={player:[0],enemy:[1]}`);
   assert.equal(run(`prepareBattleSession({openScreen:false})`),true);
   assert.equal(run(`playerSquad.length`),1);
   assert.equal(run(`enemySquad.filter(unit=>!unit.isSummon).length`),1);
-  assert.equal(run(`activeBattleSideRules.player.damagePercent`),100);
-  assert.equal(run(`activeBattleSideRules.enemy.damagePercent`),100);
+  assert.equal(run(`getUnitTeamBattleRules(playerSquad[0]).damagePercent`),100);
+  assert.equal(run(`getUnitTeamBattleRules(enemySquad[0]).damagePercent`),100);
   assert.equal(run(`playerSquad[0].startsInReserve || enemySquad[0].startsInReserve`),false);
 });
 
@@ -72,13 +71,6 @@ test('mirror duel uses independent units and rebuilds both sides on repeat',()=>
   assert.equal(run(`prepareBattleSession({openScreen:false})`),false);
 });
 
-test('normal mode still selects stored team members and team rules',()=>{
-  const run=fixture();
-  run(`battleMode='team';selectedBattleCharacterIds.clear();rebuildPlayerSquadFromSelection();snapshotActiveBattleSideRules()`);
-  assert.equal(run(`playerSquad.length`),2);
-  assert.equal(run(`activeBattleSideRules.player.damagePercent`),300);
-});
-
 test('mixed formation admits monsters on both sides and rejects more than ten',()=>{
  const run=fixture();
  run(`duelCharacterIds={player:[0,2],enemy:[0]};duelMonsterIds={player:[0,0],enemy:[0,0,0]}`);
@@ -88,4 +80,16 @@ test('mixed formation admits monsters on both sides and rejects more than ten',(
  assert.equal(run(`playerSquad.every(u=>u.side==='player') && enemySquad.every(u=>u.side==='enemy')`),true);
  run(`duelMonsterIds.player=Array(9).fill(0)`);
  assert.equal(run(`prepareBattleSession({openScreen:false})`),false);
+});
+
+test('random formations build both sides without saved teams',()=>{
+  const run=fixture();
+  run(`renderBattleEnemyControls=()=>{};updateStatusUI=()=>{};`);
+  for (const count of [3,5,10]) {
+    run(`randomizeBattleCharacters(${count})`);
+    for (const side of ['player','enemy']) {
+      assert.equal(run(`new Set(duelCharacterIds['${side}']).size`),count);
+      assert.equal(run(`${side}Squad.length`),count);
+    }
+  }
 });

@@ -10,7 +10,7 @@ FIELDS = {
     "landmass": ("대륙권", "description:배치·지형:text"),
     "region": ("국가·세력/지역", "landmass:대륙권:landmass classification:분류:text description:설명:text"),
     "district": ("권역", "region:지역:region description:설명:text"),
-    "hub": ("거점", "region:지역:region district:권역:district layer:층:layer kind:구분:text x:X:coordinate y:Y:coordinate description:설명:text"),
+    "hub": ("거점", "region:지역:region district:권역:district layer:층:layer kind:구분:text traits:특징:text x:X:coordinate y:Y:coordinate description:설명:text"),
     "tier": ("평판 단계", "region:지역:region threshold:최소평판:int benefits:혜택계획:text"),
     "transport": ("교통수단", "factor:시간배율:factor cost:비용:int conditions:조건계획:text"),
     "route": ("이동 경로", "hub:출발:hub destination:도착:hub seconds:기본초:duration transports:교통수단:transport[] enabled:이용가능:bool"),
@@ -35,6 +35,8 @@ FIELDS = {
     "lodgingLink": ("숙소 배치", "hub:거점:hub lodging:숙소:lodging"),
     "shop": ("소모품점", "hub:거점:hub supply:상품:supply cost:판매가:int enabled:구매가능:bool"),
     "auction": ("경매장", "hub:거점:hub"),
+    "arena": ("투기장", "hub:거점:hub"),
+    "quest": ("퀘스트", "hub:거점:hub objective:종류:str goal:목적:str target:대상:text amount:배달수량:int seconds:소요초:int gold:보상금:int xp:인당경험치:int rep:지역평판:int previous:선행퀘스트:text"),
     "club": ("용병클럽", "hub:거점:hub character:캐릭터:character growth:성장정보:text cost:비용:int minimum:필요평판:int"),
     "market": ("토산물 상점", "hub:거점:hub goods:상품:goods cost:상점판매가:int bid:상점매입가:int"),
     "gather": ("채집", "hub:거점:hub method:채집유형:str goods:자원:goods seconds:초:duration quantity:수량:duration chance:성공률%:percent required:최소인원:duration"),
@@ -100,7 +102,17 @@ def transfer_storage(s, row, cmd, owned_items):
         vaults.pop(key, None)
 
 
+def available_quests(rows, state):
+    done = set(state.get("completedQuests", []))
+    running = {j["row"]["id"] for j in state["jobs"] if not j["claimed"] and j["row"]["type"] == "quest"}
+    blocked = done | running
+    return [r["id"] for r in rows if r["type"] == "quest" and r["hub"] == state["hub"]
+            and r["id"] not in blocked and (not r["previous"] or r["previous"] in done)
+            and (r["objective"] != "배달" or state["bag"].get(r["target"], 0) >= r["amount"])]
+
+
 def validate(rows, state, catalogs):
+    quests = {r["id"]: r for r in rows if r["type"] == "quest"}
     check_storage(rows, state)
     districts = {r["id"]: r["region"] for r in rows if r["type"] == "district"}
     hubs = {r["id"]: r for r in rows if r["type"] == "hub"}
@@ -132,7 +144,7 @@ def validate(rows, state, catalogs):
         if row["type"] == "training":
             require(row["cost"] > 0 and row["xp"] > 0, "훈련비와 경험치는 1 이상이어야 합니다.")
             require(not row["instructor"].strip() or row["bonus"] > 0, "교관 추가 경험치를 입력하세요.")
-        if row["type"] in ("bank", "estate", "office", "factory", "training", "innSite", "shopSite", "clubSite", "marketSite", "auction"):
+        if row["type"] in ("arena", "bank", "estate", "office", "factory", "training", "innSite", "shopSite", "clubSite", "marketSite", "auction"):
             site = (row["hub"], row["type"])
             require(site not in placed, "이미 배치된 설비입니다.")
             placed.add(site)
@@ -140,7 +152,7 @@ def validate(rows, state, catalogs):
         if row["type"] == "region":
             allowed -= {"landmass", "classification"} - row.keys()
         if row["type"] == "hub":
-            allowed -= {"district", "layer", "kind", "x", "y"} - row.keys()
+            allowed -= {"district", "layer", "kind", "traits", "x", "y"} - row.keys()
             if "district" in row:
                 require(districts.get(row["district"]) == row["region"], "권역과 지역이 일치하지 않습니다.")
             require((row.get("x") is None) == (row.get("y") is None), "좌표는 X와 Y를 함께 입력하세요.")
@@ -185,6 +197,21 @@ def validate(rows, state, catalogs):
                 values = v if kind.endswith("[]") else [v]
                 require(isinstance(values, list) and values and all(x in refs[kind.removesuffix("[]")] for x in values),
                         row["name"] + ": " + label + " 참조 중 또는 이름 중복")
+        if row["type"] == "quest":
+            objective = row["objective"]
+            require(objective in ("토벌", "배달", "연구"), "퀘스트 종류를 확인하세요.")
+            require(row["gold"] or row["xp"] or row["rep"], "보상을 하나 이상 입력하세요.")
+            require(row["seconds"] == 0 if objective == "토벌" else 1 <= row["seconds"] <= 31536000,
+                    "배달·연구는 1초 이상, 토벌은 자동전투로 진행합니다.")
+            require(row["amount"] > 0 if objective == "배달" else row["amount"] == 0, "배달 수량을 확인하세요.")
+            targets = {"토벌": refs["monster"], "배달": refs["goods"], "연구": {""}}
+            require(row["target"] in targets[objective], "퀘스트 대상을 확인하세요.")
+            seen = {row["id"]}
+            previous = row["previous"]
+            while previous:
+                require(previous in quests and previous not in seen, "선행 퀘스트가 없거나 순환합니다.")
+                seen.add(previous)
+                previous = quests[previous]["previous"]
         if row["type"] == "route":
             require(row["hub"] != row["destination"])
         if row["type"] in ("inn", "club", "market", "shop"):
@@ -196,11 +223,7 @@ def validate(rows, state, catalogs):
             require(len(row["monsters"]) <= 10)
         if row["type"] == "gather":
             require(row["required"] <= 10)
-    stationed = state.get("deployments", [])
-    require(all(t["hub"] in refs["hub"] for t in stationed), "주둔 팀을 먼저 해제하세요.")
-    occupied = {n for t in stationed for n in t["party"]}
-    hired = {n for n, m in state["members"].items() if not m.get("teamOnly")}
-    require((occupied | hired) <= refs["character"], "고용 또는 주둔 중인 캐릭터입니다.")
+    require(set(state["members"]) <= refs["character"], "고용 중인 캐릭터입니다.")
     require(set(state.get("civic", {})) <= refs["region"], "국가 등록 기록이 있습니다.")
     require(set(state["rep"]) <= refs["region"], "평판 기록이 있습니다.")
     require(set(state["bag"]) <= refs["goods"] | refs["supply"], "보유 중인 상품입니다.")
@@ -208,29 +231,10 @@ def validate(rows, state, catalogs):
         require(state["hub"] in refs["hub"], "현재 거점입니다.")
 
 
-def team_options(teams, characters):
-    names = [c["name"] for c in characters]
-    options = []
-    for team in teams:
-        party = []
-        for raw in team.get("memberIds", []):
-            if not str(raw).isdigit() or int(raw) >= len(names):
-                continue
-            name = names[int(raw)]
-            if name not in party:
-                party.append(name)
-        options.append(dict(name=team["name"], party=party[:10]))
-    return options
-
-
-def apply_action(s, rows, cmd, now, teams=(), characters=(), owned_items=None):
+def apply_action(s, rows, cmd, now, characters=(), owned_items=None):
     op = cmd["op"]
     travel = s["travel"]
     if travel and now >= travel["end"]:
-        # Actual travel moves every team at departure; selectHub only changes the view.
-        for team in s.get("deployments", []):
-            if team["hub"] == s["hub"]:
-                team["hub"] = travel["destination"]
         s.update(hub=travel["destination"], travel=None)
     if op == "sync":
         return
@@ -242,30 +246,8 @@ def apply_action(s, rows, cmd, now, teams=(), characters=(), owned_items=None):
         require((op == "selectHub" or not s["hub"]) and index[cmd["id"]]["type"] == "hub")
         s["hub"] = cmd["id"]
         return
-    deployments = s.setdefault("deployments", [])
-    busy = {n for j in jobs if not j["claimed"] and (j.get("team") or None) == (cmd.get("team") or None) for n in j["party"]}
-    if op == "deploy":
-        require(s["hub"] and cmd["hub"] == s["hub"])
-        matches = [t for t in teams if t["name"] == cmd["team"]]
-        require(len(matches) == 1, "팀 이름 중복 또는 편성 변경을 확인하세요.")
-        team = matches[0]
-        require(not any(t["name"] == team["name"] for t in deployments), "이미 배정된 팀입니다.")
-        party = cmd["party"]
-        require(isinstance(party, list) and 1 <= len(party) <= 10 and len(set(party)) == len(party),
-                "구성원을 1~10명 선택하세요.")
-        require(not team["party"] or party == team["party"], "팀 편성이 변경되었습니다. 새로고침하세요.")
-        names = [c["name"] for c in characters]
-        require(all(names.count(n) == 1 for n in party), "캐릭터 이름을 확인하세요.")
-        roster = s["teamMembers"].setdefault(team["name"], {})
-        for name in party:
-            roster.setdefault(name, dict(hp=10000, mp=10000, fatigue=100, xp=0))
-        deployments.append(dict(name=team["name"], hub=s["hub"], party=party, example=not team["party"]))
-        return
-    current = next((t for t in deployments if t["hub"] == s["hub"] and t["name"] == cmd.get("team")), None)
-    if op == "withdraw":
-        require(current and not busy.intersection(current["party"]), "팀 활동을 모두 정산한 후 해제하세요.")
-        deployments.remove(current)
-        return
+    require(not cmd.get("team") and op not in ("deploy", "withdraw"), "팀 배정은 지원하지 않습니다.")
+    busy = {n for j in jobs if not j["claimed"] for n in j["party"]}
     region = index[s["hub"]]["region"]
     rep = s["rep"].get(region, 0)
     if op == "adjust":
@@ -289,15 +271,14 @@ def apply_action(s, rows, cmd, now, teams=(), characters=(), owned_items=None):
     if op in ("claim", "resolve", "cancel"):
         job = next((j for j in jobs if j["id"] == cmd["id"]), None)
         require(job and not job["claimed"] and now >= job["end"], "미완료 또는 이미 처리된 활동")
-        if job.get("team"):
-            members = s["teamMembers"][job["team"]]
         row = job["row"]
         region = index[row["hub"]]["region"]
         rep = s["rep"].get(region, 0)
         kind = row["type"]
-        require((kind == "hunt") == (op != "claim"))
+        combat = kind == "hunt" or (kind == "quest" and row["objective"] == "토벌")
+        require(combat == (op != "claim"))
         result = "완료"
-        if kind == "hunt":
+        if combat:
             result = "중단" if op == "cancel" else cmd["result"]
             require(result in ("승리", "패배", "무승부", "중단"))
             if op == "resolve":
@@ -329,7 +310,7 @@ def apply_action(s, rows, cmd, now, teams=(), characters=(), owned_items=None):
                 members[name]["xp"] += row["xp"]
             if kind == "commission":
                 pay(-row["gold"])
-        elif kind == "patrol":
+        elif kind in ("patrol", "quest"):
             pay(-row["gold"])
             for name in job["party"]:
                 members[name]["xp"] += row.get("xp", 0)
@@ -340,7 +321,11 @@ def apply_action(s, rows, cmd, now, teams=(), characters=(), owned_items=None):
                 result = f'+{row["quantity"]}'
             else:
                 result = "수집 실패"
-        job.update(claimed=True, result=result, end=now if kind == "hunt" else job["end"])
+        if kind == "quest" and result in ("완료", "승리"):
+            s.setdefault("completedQuests", []).append(row["id"])
+            if combat:
+                s["rep"][region] = rep + row["rep"]
+        job.update(claimed=True, result=result, end=now if combat else job["end"])
         return
 
     row = index[cmd["id"]]
@@ -419,20 +404,21 @@ def apply_action(s, rows, cmd, now, teams=(), characters=(), owned_items=None):
         pay(-row["bid"])
     elif op == "hire" and kind == "club":
         name = row["character"]
-        require((name not in members or members[name].get("teamOnly")) and rep >= row["minimum"], "이미 고용했거나 평판이 부족합니다.")
+        require(name not in members and rep >= row["minimum"], "이미 고용했거나 평판이 부족합니다.")
         pay(row["cost"])
-        members.setdefault(name, dict(hp=10000, mp=10000, fatigue=100, xp=0)).pop("teamOnly", None)
-    elif op == "start" and kind in ("hunt", "inn", "patrol", "gather", "training", "commission", "physical", "mental", "estate"):
+        members[name] = dict(hp=10000, mp=10000, fatigue=100, xp=0)
+    elif op == "start" and kind in ("quest", "hunt", "inn", "patrol", "gather", "training", "commission", "physical", "mental", "estate"):
         party = cmd["party"]
-        if cmd.get("team"):
-            require(current, "현재 거점의 주둔 팀을 선택하세요.")
-            members = s["teamMembers"][current["name"]]
-            eligible = set(current["party"])
-        else:
-            eligible = {n for n,m in members.items() if not m.get("teamOnly")}
+        eligible = set(members)
         require(isinstance(party, list) and row.get("required", 1) <= len(party) <= 10
                 and len(set(party)) == len(party) and set(party) <= eligible-busy, "배정 인원을 확인하세요.")
-        if kind == "hunt":
+        if kind == "quest":
+            require(row["id"] in available_quests(rows, s), "현재 수행할 수 없는 퀘스트입니다.")
+            if row["objective"] == "배달":
+                give(row["target"], -row["amount"])
+            elif row["objective"] == "토벌":
+                row = dict(row, monsters=[row["target"]])
+        if kind == "hunt" or (kind == "quest" and row["objective"] == "토벌"):
             require(all(members[n]["hp"] for n in party), "HP가 0인 구성원은 사냥할 수 없습니다.")
         if kind == "estate":
             require(row["id"] in s.get("vaults", {}), "먼저 영지를 구입하세요.")
@@ -451,7 +437,7 @@ def apply_action(s, rows, cmd, now, teams=(), characters=(), owned_items=None):
                        name=row["name"] + (" · 고급훈련" if advanced else " · 일반훈련"))
         else:
             pay(row.get("cost", 0))
-        s["jobs"] = [dict(id=uuid.uuid4().hex, row=row, party=party, team=cmd.get("team"), start=now,
+        s["jobs"] = [dict(id=uuid.uuid4().hex, row=row, party=party, start=now,
                           end=now+row.get("seconds", 0)*1000, claimed=False)] + active + [j for j in jobs if j["claimed"]][:9]
     else:
         raise ValueError("허용되지 않는 활동입니다.")
@@ -476,6 +462,11 @@ class RegionStore:
         with self.lock:
             content = self.read("regions", {"version": 0, "rows": []})
             s = self.read("region-progress", dict(version=0, hub=None, gold=0, bag={}, members={}, rep={}, jobs=[], travel=None))
+            # Retire only developer deployments, never hired mercenaries or their jobs.
+            s.pop("deployments", None)
+            s.pop("teamMembers", None)
+            s["members"] = {n:m for n,m in s["members"].items() if not m.get("teamOnly")}
+            s["jobs"] = [j for j in s["jobs"] if not j.get("team")]
             for member in s["members"].values():
                 member.setdefault("fatigue", 100)
             # Older definitions and in-progress stays used HP/MP percentages.
@@ -491,21 +482,13 @@ class RegionStore:
                     validate(content["rows"], s, catalogs)
                 return
             now = time.time_ns() // 1000000
-            s.setdefault("deployments", [])
-            if "teamMembers" not in s:
-                # Preserve deployed characters from the earlier shared roster.
-                s["teamMembers"] = {}
-                for team in s["deployments"]:
-                    roster = s["teamMembers"][team["name"]] = {}
-                    for name in team["party"]:
-                        roster[name] = dict(s["members"][name])
-                        roster[name].pop("teamOnly", None)
-                s["members"] = {n:m for n,m in s["members"].items() if not m.get("teamOnly")}
-            teams = team_options(self.read("teams", []), catalogs["character"])
             rows = content["rows"]
             if cmd["op"] != "sync":
                 require(cmd["revision"] == [content["version"], s["version"]], "데이터가 변경되었습니다. 새로고침하세요.")
             reservations = content.get("reservations", [])
+            network = self.read("world-navigation", None)
+            if network:
+                from navigation import player_rows, route_directory
             if cmd["op"] == "mapPosition":
                 point = next((r for r in rows + reservations if r["id"] == cmd["id"]
                               and (r.get("type") == "hub" or r.get("status") == "reserved")), None)
@@ -536,7 +519,10 @@ class RegionStore:
                         require(not any(r["type"] == kind and r["name"].strip().casefold() == name for r in rows),
                                 "이미 등록된 카테고리입니다.")
                     require(not key or kind == old["type"])
-                    rows.append(dict(cmd["row"], id=key or uuid.uuid4().hex))
+                    record = dict(cmd["row"], id=key or uuid.uuid4().hex)
+                    if key and kind == "hub" and "traits" in old:
+                        record.setdefault("traits", old["traits"])
+                    rows.append(record)
                 validate(rows, s, catalogs)
                 if check_users:
                     check_users(rows)
@@ -544,8 +530,16 @@ class RegionStore:
                 self.save("regions", content)
             else:
                 before = s["travel"]
-                apply_action(s, rows, cmd, now, teams, catalogs["character"])
+                action_rows = rows
+                if network and cmd["op"] == "travel" and cmd["id"].startswith("nav:"):
+                    action_rows = player_rows(content, network, s)
+                apply_action(s, action_rows, cmd, now, catalogs["character"])
                 if cmd["op"] != "sync" or before != s["travel"]:
                     s["version"] += 1
                     self.save("region-progress", s)
-            return dict(rows=rows, reservations=reservations, state=s, teams=teams, revision=[content["version"], s["version"]], now=now, schema=SCHEMA)
+            routes = route_directory(content, network) if network else []
+            departures = []
+            if network and s["hub"]:
+                departures = [r for r in player_rows(content, network, s) if r["id"].startswith("nav:")]
+            return dict(rows=rows, quests=available_quests(rows,s), routes=routes, departures=departures, reservations=reservations,
+                        state=s, revision=[content["version"], s["version"]], now=now, schema=SCHEMA)
