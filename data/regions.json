@@ -1,5 +1,5 @@
 {
-  "version": 72,
+  "version": 73,
   "rows": [
     {
       "type": "gather",
@@ -12706,6 +12706,177 @@
       "type": "supply",
       "name": "야영텐트",
       "description": "야영에 필요한 재사용 텐트"
+    },
+    {
+      "type": "goodsCategory",
+      "id": "jushin_basic",
+      "name": "쥬신 던전 · 기초",
+      "description": "던전 획득 소재"
+    },
+    {
+      "type": "goodsCategory",
+      "id": "jushin_intermediate",
+      "name": "쥬신 던전 · 중급",
+      "description": "던전 획득 소재"
+    },
+    {
+      "type": "goodsCategory",
+      "id": "jushin_advanced",
+      "name": "쥬신 던전 · 고급",
+      "description": "던전 획득 소재"
+    },
+    {
+      "type": "goodsCategory",
+      "id": "jushin_supreme",
+      "name": "쥬신 던전 · 최상급",
+      "description": "던전 획득 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_hanseong_iron_scrap",
+      "category": "jushin_basic",
+      "name": "철 조각",
+      "description": "한성 뒷골목 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_hanseong_old_leather",
+      "category": "jushin_basic",
+      "name": "낡은 가죽",
+      "description": "한성 뒷골목 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_hanseong_rough_cloth",
+      "category": "jushin_basic",
+      "name": "거친 옷감",
+      "description": "한성 뒷골목 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_bamboo_bamboo_piece",
+      "category": "jushin_basic",
+      "name": "단단한 죽편",
+      "description": "경복궁 뒤 대나무 숲 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_bamboo_goblin_ember",
+      "category": "jushin_basic",
+      "name": "작은 도깨비불씨",
+      "description": "경복궁 뒤 대나무 숲 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_bamboo_spirit_dust",
+      "category": "jushin_basic",
+      "name": "대숲 정령가루",
+      "description": "경복궁 뒤 대나무 숲 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_bandit_processed_wood",
+      "category": "jushin_basic",
+      "name": "가공 목재",
+      "description": "대관령 산적소굴 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_bandit_tough_leather",
+      "category": "jushin_basic",
+      "name": "질긴 가죽",
+      "description": "대관령 산적소굴 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_bandit_supply_iron",
+      "category": "jushin_basic",
+      "name": "보급용 철괴",
+      "description": "대관령 산적소굴 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_taebaek_echo_soulstone",
+      "category": "jushin_intermediate",
+      "name": "잔향 혼석",
+      "description": "태백산 동굴 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_taebaek_seal_fragment",
+      "category": "jushin_intermediate",
+      "name": "봉인석 파편",
+      "description": "태백산 동굴 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_taebaek_spirit_herb",
+      "category": "jushin_advanced",
+      "name": "태백 영초",
+      "description": "태백산 동굴 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_royal_tomb_tomb_iron",
+      "category": "jushin_intermediate",
+      "name": "고분철",
+      "description": "고구려태왕릉 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_royal_tomb_guardian_jade",
+      "category": "jushin_intermediate",
+      "name": "수호 혼옥",
+      "description": "고구려태왕릉 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_royal_tomb_royal_pattern",
+      "category": "jushin_advanced",
+      "name": "태왕 문양 파편",
+      "description": "고구려태왕릉 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_cheonghaejin_sea_soul_iron",
+      "category": "jushin_advanced",
+      "name": "해혼철",
+      "description": "청해진 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_cheonghaejin_blue_soulstone",
+      "category": "jushin_advanced",
+      "name": "푸른 해혼석",
+      "description": "청해진 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_cheonghaejin_sea_guardian_jade",
+      "category": "jushin_advanced",
+      "name": "청해 수호옥",
+      "description": "청해진 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_sky_altar_reverse_scale",
+      "category": "jushin_supreme",
+      "name": "천린의 역린",
+      "description": "하늘제단 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_sky_altar_condensed_energy",
+      "category": "jushin_supreme",
+      "name": "응축 천기",
+      "description": "하늘제단 공략 소재"
+    },
+    {
+      "type": "goods",
+      "id": "resource_jushin_sky_altar_celestial_core",
+      "category": "jushin_supreme",
+      "name": "천상의 결정핵",
+      "description": "하늘제단 공략 소재"
     }
   ],
   "reservations": [],

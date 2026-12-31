@@ -16,7 +16,7 @@ window.Accounts = (() => {
   const panel = document.querySelector('#usersPage section');
   const nav = document.querySelector('.nav');
   const title = document.querySelector('body > h2');
-  const pages = {dungeon:'던전 테스트',worldmap:'월드맵', hub:'거점 활동', character:'캐릭터 관리', equipment:'장비 착용', stats:'스탯 관리', bag:'인벤토리'};
+  const pages = {hub:'거점 활동', character:'캐릭터 관리', equipment:'장비 착용', stats:'스탯 관리', bag:'인벤토리', worldmap:'월드맵'};
   const h = value => escapeHtml(String(value ?? ''));
   const date = value => value ? new Date(value).toLocaleString('ko-KR') : '—';
   const lookup = (rows,id) => rows.find(r=>r.id===id)?.name || id;
@@ -44,6 +44,7 @@ window.Accounts = (() => {
 
   async function request(op,args={}) {
     const next=await post('play',{...args,op,userId:id,revision:data?.revision});
+    if (op==='previewStop') return next;
     if (next.id!==id) throw Error('테스트 세션이 변경되었습니다.');
     if (!data || next.revision[1]>=data.revision[1]) apply(next);
     return data;
@@ -113,20 +114,53 @@ window.Accounts = (() => {
     }
   }
 
-  function memberCard(name, character) {
-    const gear=character.equipmentSets[character.activeEquipmentSet]?.equipment || {};
+  function memberIcon(name, portrait) {
+    return `<span class="team-portrait">${portrait?renderPortraitCell(portrait,name):h(name.slice(0,1))}</span>`;
+  }
+
+  function memberCard(name, character, busy) {
+    const gear=character?.equipmentSets[character.activeEquipmentSet]?.equipment || {};
     const worn=[...new Set(Object.values(gear).filter(Boolean))].map(k=>directory.items[k]||k);
-    const portrait=characterJson.find(c=>c.name===name)?.portrait;
-    return `<div class="user-member"><span class="team-portrait">${portrait?renderPortraitCell(portrait,name):h(name.slice(0,1))}</span>
-      <div><strong>${h(name)}</strong><small>${h(worn.join(', ')||'착용 없음')}</small></div></div>`;
+    const portrait=character?.profile?.portrait || characterJson.find(c=>c.name===name)?.portrait;
+    return `<div class="user-member">${memberIcon(name,portrait)}
+      <div><strong>${h(name)}</strong><small>${character?h(worn.join(', ')||'착용 없음'):'추가 예정'}</small></div>
+      <button type="button" data-remove="${h(name)}" ${busy?'disabled title="활동 정산 또는 던전 종료 후 제외 가능"':''}>${busy?'참여 중':'제외'}</button></div>`;
+  }
+
+  function chooseMembers(roster, refresh) {
+    const picker=document.createElement('dialog');
+    picker.className='user-dialog user-picker';
+    picker.setAttribute('aria-label','구성원 추가');
+    const choices=characterJson.filter(c=>!roster.has(c.name)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    picker.innerHTML=`<form method="dialog">
+      <header><h4>구성원 추가</h4><button value="cancel" aria-label="닫기">×</button></header>
+      <div class="user-members">${choices.map(c=>`<label class="user-member">
+        <input type="checkbox" value="${h(c.name)}">${memberIcon(c.name,c.portrait)}<strong>${h(c.name)}</strong></label>`).join('')||'추가할 클래스가 없습니다.'}</div>
+      <footer><button value="cancel">취소</button><button value="add" disabled>선택 추가</button></footer>
+    </form>`;
+    const add=picker.querySelector('[value="add"]');
+    const checked=()=>picker.querySelectorAll('input:checked');
+    picker.onchange=()=>{
+      const count=checked().length;
+      add.disabled=!count;
+      add.textContent=`${count}명 추가`;
+    };
+    picker.onclose=()=>{
+      if (picker.returnValue==='add') {
+        checked().forEach(input=>roster.add(input.value));
+        refresh();
+      }
+      picker.remove();
+    };
+    panel.append(picker);
+    picker.showModal();
   }
 
   function details(u) {
     const {rows,items}=directory, s=u.state;
-    const members=Object.entries(u.owned);
     return `<div class="user-summary">${h(lookup(rows,s.hub))} · ${s.travel?'이동 중 → '+h(lookup(rows,s.travel.destination))+' '+date(s.travel.end):'체류 중'} · ${s.gold.toLocaleString()} G</div>
-      <strong>구성원 · ${members.length}명</strong>
-      <div class="user-members">${members.map(([n,c])=>memberCard(n,c)).join('')||'구성원이 없습니다.'}</div>
+      <header><strong data-count></strong><button type="button" data-add>+ 구성원 추가</button></header>
+      <div class="user-members"></div>
       <div class="user-assets">장비: ${quantities(u.items,k=>items[k]||k)}
       <br>가방: ${quantities(s.bag,k=>lookup(rows,k))}<br>평판: ${quantities(s.rep,k=>lookup(rows,k))}
       <br>생성일: ${date(u.created)} · 최근 활동: ${date(u.last)}</div>`;
@@ -153,13 +187,34 @@ window.Accounts = (() => {
     dialog.onclose=()=>dialog.remove();
     dialog.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dialog.close());
     const form=dialog.querySelector('form');
+    const roster=new Set(Object.keys(u?.owned||{}));
+    const removed=()=>Object.keys(u.owned).filter(n=>!roster.has(n));
+    function refreshMembers() {
+      form.querySelector('[data-count]').textContent=`구성원 · ${roster.size}명`;
+      const grid=form.querySelector('.user-members');
+      grid.innerHTML=[...roster].map(name=>{
+        const own=Object.hasOwn(u.owned,name)?u.owned[name]:null;
+        const busy=u.state.jobs.some(j=>!j.claimed && j.party.includes(name)) ||
+          u.dungeonRuns?.some(r=>['ready','won'].includes(r.status) && r.party.includes(own?.instanceId));
+        return memberCard(name,own,busy);
+      }).join('')||'구성원이 없습니다.';
+      grid.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{
+        roster.delete(b.dataset.remove);
+        refreshMembers();
+      });
+      const changed=removed().length>0 || roster.size!==Object.keys(u.owned).length;
+      form.querySelector('[data-test]').disabled=changed || u.status!=='active';
+      if (changed) form.querySelector('[data-count]').textContent+=' · 저장 후 적용';
+    }
     async function submit(op) {
       if (form.inert) return;
+      if (op==='edit' && removed().length && !confirm(removed().join(', ')+' 구성원을 제외하면 성장·스킬·장비 설정이 사라집니다. 보유 장비는 유지됩니다. 저장할까요?')) return;
       if (op==='delete' && !confirm('“'+u.name+'” 유저와 모든 보유품·진행 기록을 삭제할까요? 복구할 수 없습니다.')) return;
       form.inert=true;
       dialog.oncancel=e=>e.preventDefault();
       try {
         const fields=['create','edit'].includes(op)?Object.fromEntries(new FormData(form)):{};
+        if (op==='edit') fields.members=[...roster];
         const result=await post('users',{op,id:u?.id,version:u?.state.version,...fields});
         if (op==='test') {
           sessionStorage.setItem('rpgPlayTab',result.tab);
@@ -174,6 +229,8 @@ window.Accounts = (() => {
     }
     form.onsubmit=e=>{ e.preventDefault(); submit(u?'edit':'create'); };
     if (u) {
+      refreshMembers();
+      form.querySelector('[data-add]').onclick=()=>chooseMembers(roster,refreshMembers);
       form.querySelector('[data-delete]').onclick=()=>submit('delete');
       form.querySelector('[data-test]').onclick=()=>submit('test');
     }

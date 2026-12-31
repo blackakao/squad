@@ -709,6 +709,7 @@
   {
     "id": "item_1797904513781",
     "name": "생존키트",
+    "icon": "assets/images/items/아이템_생존키트.png",
     "slot": "accessory",
     "weaponCategory": "",
     "handType": "",
@@ -730,6 +731,7 @@
   {
     "id": "item_1798260283185",
     "name": "마법벼린 검",
+    "icon": "assets/images/items/아이템_마법벼린_검.png",
     "slot": "mainWeapon",
     "weaponCategory": "oneHandSword",
     "handType": "oneHand",

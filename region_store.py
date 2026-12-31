@@ -185,6 +185,10 @@ def validate(rows, state, catalogs):
         ids.add(key)
         refs[row["type"]].add(key)
     refs["dungeon"] = {d["id"] for d in catalogs.get("dungeon", [])}
+    for dungeon in catalogs.get("dungeon", []):
+        require(all(item["id"] in refs["goods"] for item in dungeon.get("rewards", {}).get("goods", [])),
+                "던전 보상에서 사용하는 토산물입니다.")
+        require(not dungeon.get("region") or dungeon["region"] in refs["region"], "던전 소속 지역입니다.")
     for kind, field in (("character", "name"), ("monster", "label")):
         names = [c[field] for c in catalogs[kind]]
         refs[kind] = {n for n in names if names.count(n) == 1}
@@ -244,6 +248,34 @@ def validate(rows, state, catalogs):
         require(state["hub"] in refs["hub"], "현재 거점입니다.")
 
 
+def gather_success(job):
+    # The random job ID fixes one draw across previews and normal settlement.
+    return random.Random(job["id"]).randrange(100) < job["row"]["chance"]
+
+
+def cancellation_quote(state, job_id, now):
+    job = next((j for j in state["jobs"] if j["id"] == job_id), None)
+    require(job and not job["claimed"] and job["row"]["hub"] == state["hub"]
+            and not state["travel"], "현재 거점에서 진행 중인 활동이 아닙니다.")
+    row = job["row"]
+    kind = row["type"]
+    require(job["start"] <= now < job["end"], "이미 완료된 활동입니다. 보상을 수령하세요.")
+    steps = (now - job["start"]) * 5 // (job["end"] - job["start"])
+    rewards = {}
+    if kind in ("inn", "estate"):
+        recovery = row["fatigue"] * steps // 5
+        rewards["fatigue"] = {n: min(recovery, 100-state["members"][n]["fatigue"]) for n in job["party"]}
+    elif kind == "gather":
+        rewards["quantity"] = row["quantity"] * steps // 5 if gather_success(job) else 0
+    else:
+        require(kind in ("physical", "mental", "training", "commission", "patrol", "quest"),
+                "시간제 활동만 중도 취소할 수 있습니다.")
+        for field in ("gold", "xp", "rep"):
+            if field in row:
+                rewards[field] = row[field] * steps // 5
+    return dict(id=job_id, percent=steps*20, rewards=rewards)
+
+
 def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=None):
     op = cmd["op"]
     travel = s["travel"]
@@ -280,6 +312,22 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
             s["bag"][key] = count
         else:
             s["bag"].pop(key, None)
+
+    if op == "stopJob":
+        quote = cancellation_quote(s, cmd["id"], now)
+        require(cmd.get("quote") == quote, "정산 구간이 변경됐습니다. 취소 금액을 다시 확인하세요.")
+        job = next(j for j in jobs if j["id"] == cmd["id"])
+        rewards = quote["rewards"]
+        pay(-rewards.get("gold", 0))
+        if rewards.get("quantity"):
+            give(job["row"]["goods"], rewards["quantity"])
+        if rewards.get("rep"):
+            s["rep"][region] = rep + rewards["rep"]
+        for name in job["party"]:
+            members[name]["xp"] += rewards.get("xp", 0)
+            members[name]["fatigue"] += rewards.get("fatigue", {}).get(name, 0)
+        job.update(claimed=True, result="중도 취소", cancellation=quote, end=now)
+        return
 
     if op in ("claim", "resolve", "cancel"):
         job = next((j for j in jobs if j["id"] == cmd["id"]), None)
@@ -329,7 +377,7 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
                 members[name]["xp"] += row.get("xp", 0)
             s["rep"][region] = rep + row["rep"]
         elif kind == "gather":
-            if random.randrange(100) < row["chance"]:
+            if gather_success(job):
                 give(row["goods"], row["quantity"])
                 result = f'+{row["quantity"]}'
             else:
@@ -505,6 +553,8 @@ class RegionStore:
             rows = content["rows"]
             if cmd["op"] != "sync":
                 require(cmd["revision"] == [content["version"], s["version"]], "데이터가 변경되었습니다. 새로고침하세요.")
+            if cmd["op"] == "previewStop":
+                return cancellation_quote(s, cmd["id"], now)
             reservations = content.get("reservations", [])
             network = self.read("world-navigation", None)
             if network:

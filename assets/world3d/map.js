@@ -264,7 +264,7 @@ function detail(point){
   const info=panel.querySelector('p');
   info.style.whiteSpace='pre-wrap';
   info.style.overflowWrap='anywhere';
-  info.textContent=[point.category?.name,point.kind,point.description,point.features?.join(' · ')].filter(Boolean).join(' · ');
+  info.textContent=[point.category?.name||point.kind,point.description,point.features?.join(' · ')].filter(Boolean).join(' · ');
   if(!point.reserved)info.textContent+='\n특징 · '+(point.traits?.trim()||'미등록');
 }
 function refreshProfile(types){

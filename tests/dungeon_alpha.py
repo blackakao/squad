@@ -6,6 +6,7 @@ def check(call, dev, a, b, x, y):
     m = call(dev, "/api/monsters")
     waves = [dict(id=str(i), description="", packs=[dict(id=m[i]["id"], count=i+1)]) for i in range(2)]
     d = dict(id="sample", name="test", limit=1, days=1, active=True, waves=waves)
+    d["rewards"] = dict(xp=100, goods=[dict(id="goods", quantity=2, chance=100, kinds=["normal","boss"])])
     d, = admin("save", definition=d)
     d["waves"].reverse()
     d, = admin("save", definition=d)
@@ -24,6 +25,12 @@ def check(call, dev, a, b, x, y):
     play(a, y, "list", 400)
     for party in ([], [q], [p,p]):
         play(a, x, "enter", 400, party=party)
+    def balances(browser, account):
+        state = call(browser, "/api/play", dict(op="sync", userId=account["id"]))["state"]
+        return state["bag"].get("goods", 0), state["members"][account["characters"][0]["name"]]["xp"]
+
+    stock, xp = balances(a, x)
+    other_before = balances(b, y)
     first = play(a, x, "enter", party=[p])
     other = play(b, y, "enter", party=[q])
     assert first["id"] != other["id"]
@@ -42,6 +49,10 @@ def check(call, dev, a, b, x, y):
     result["enemies"].pop()
     end = play(a, x, "result", **step, **result)
     assert end["nextAt"]-end["clearedAt"] == 86400000 and end["cleared"] == [1,2]
+    assert end["reward"] == dict(xp=100, goods={"goods": 2})
+    play(a, x, "result", 400, **step, **result)
+    assert play(a, x, "list")["reward"] == end["reward"]
+    assert balances(a, x) == (stock+2, xp+100)
     play(a, x, "enter", 400, party=[p])
     step.update(attempt=other["id"], wave=1)
     result["enemies"].append(dict(name="two"))
@@ -49,6 +60,7 @@ def check(call, dev, a, b, x, y):
     assert play(b, y, "result", **step, **result)["status"] == "failed"
     play(b, y, "next", 400, **step)
     assert play(b, y, "enter", party=[q])["id"] != other["id"]
+    assert balances(b, y) == other_before
     assert admin("delete", definition=d) == []
     assert play(b, y, "list")["definition"] == d
     print("dungeon CRUD, references, isolation, transitions and cooldown OK")

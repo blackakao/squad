@@ -20671,6 +20671,7 @@
   {
     "id": "skill_entity_engineer_haetae_attack",
     "name": "해태 근접 공격",
+    "icon": "assets/images/skills/스킬_갑사_해태_근접_공격.png",
     "className": "갑사",
     "description": "",
     "internal": true,
@@ -20812,6 +20813,7 @@
   {
     "id": "skill_class_spirit_summon",
     "name": "치유 정령 소환 (기본형)",
+    "icon": "assets/images/skills/스킬_정령술사_치유_정령_소환_(기본형).png",
     "className": "정령술사",
     "description": "",
     "internal": true,
@@ -124802,5 +124804,1502 @@
       }
     ],
     "actions": []
+  },
+  {
+    "id": "skill_jushin_hanseong_boaster",
+    "name": "허세 가득한 고함",
+    "icon": "assets/images/skills/쥬신몬스터_허세 가득한 고함.png",
+    "className": "쥬신 몬스터",
+    "description": "고함으로 주변 불량배의 공격력을 소폭 강화한다.",
+    "slot": "active",
+    "cooldown": 9,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "percent",
+          "stat": "atk",
+          "value": 10,
+          "polarity": "beneficial",
+          "id": "skill_jushin_hanseong_boaster_0",
+          "name": "허세 가득한 고함"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_hanseong_enforcer",
+    "name": "내려치기와 연타",
+    "icon": "assets/images/skills/쥬신몬스터_내려치기와 연타.png",
+    "className": "쥬신 몬스터",
+    "description": "몽둥이 내려치기와 짧은 연속 공격을 사용한다.",
+    "slot": "active",
+    "cooldown": 7,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 140
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 55
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 55
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_hanseong_chief",
+    "name": "주먹과 돌려차기",
+    "icon": "assets/images/skills/쥬신몬스터_주먹과 돌려차기.png",
+    "className": "쥬신 몬스터",
+    "description": "주먹과 발차기를 섞어 공격하고 주기적으로 강한 일격을 사용한다.",
+    "slot": "active",
+    "cooldown": 6,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 85
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 175
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_bamboo_leaf",
+    "name": "잎새 연타",
+    "icon": "assets/images/skills/쥬신몬스터_잎새 연타.png",
+    "className": "쥬신 몬스터",
+    "description": "가벼운 연속 공격을 사용한다.",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_bamboo_broom",
+    "name": "빗자루 장난",
+    "icon": "assets/images/skills/쥬신몬스터_빗자루 장난.png",
+    "className": "쥬신 몬스터",
+    "description": "빗자루 공격으로 잠깐 공격 속도를 낮춘다.",
+    "slot": "active",
+    "cooldown": 7,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "duration": 2,
+        "area": 0,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "attack_rate_percent",
+          "stat": "attackSpeed",
+          "value": -12,
+          "polarity": "harmful",
+          "id": "skill_jushin_bamboo_broom_0",
+          "name": "빗자루 장난"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_bamboo_little_boss",
+    "name": "그림자 방망이와 도깨비불",
+    "icon": "assets/images/skills/쥬신몬스터_그림자 방망이와 도깨비불.png",
+    "className": "쥬신 몬스터",
+    "description": "거대한 그림자를 두르고 방망이와 도깨비불로 공격한다. 체력이 줄수록 그림자가 작아진다.",
+    "slot": "active",
+    "cooldown": 6,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 120
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 95
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_bandit_shield",
+    "name": "산채 엄호",
+    "icon": "assets/images/skills/쥬신몬스터_산채 엄호.png",
+    "className": "쥬신 몬스터",
+    "description": "공격력이 낮고 칼잡이와 궁수를 보호한다.",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "flat",
+          "stat": "defense",
+          "value": 12,
+          "polarity": "beneficial",
+          "id": "skill_jushin_bandit_shield_0",
+          "name": "산채 엄호"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_bandit_horn",
+    "name": "진격 나팔",
+    "icon": "assets/images/skills/쥬신몬스터_진격 나팔.png",
+    "className": "쥬신 몬스터",
+    "description": "짧은 시간 주변 산적들의 공격 속도를 강화한다.",
+    "slot": "active",
+    "cooldown": 9,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "attack_rate_percent",
+          "stat": "attackSpeed",
+          "value": 18,
+          "polarity": "beneficial",
+          "id": "skill_jushin_bandit_horn_0",
+          "name": "진격 나팔"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_bandit_deputy",
+    "name": "선봉의 외침",
+    "icon": "assets/images/skills/쥬신몬스터_선봉의 외침.png",
+    "className": "쥬신 몬스터",
+    "description": "창으로 전열을 압박하며 주변 산적을 강화한다.",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 155
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "percent",
+          "stat": "atk",
+          "value": 18,
+          "polarity": "beneficial",
+          "id": "skill_jushin_bandit_deputy_1",
+          "name": "선봉의 외침"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_bandit_chief",
+    "name": "대도끼 강타",
+    "icon": "assets/images/skills/쥬신몬스터_대도끼 강타.png",
+    "className": "쥬신 몬스터",
+    "description": "큰 도끼로 전열에 강한 공격을 가한다.",
+    "slot": "active",
+    "cooldown": 6,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 240
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_taebaek_cold_lantern",
+    "name": "한기 파동",
+    "icon": "assets/images/skills/쥬신몬스터_한기 파동.png",
+    "className": "쥬신 몬스터",
+    "description": "주기적으로 여러 대상에게 약한 냉기 피해를 가한다.",
+    "slot": "active",
+    "cooldown": 7,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 85
+          }
+        ],
+        "area": 4,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_taebaek_keeper",
+    "name": "혼불 치유",
+    "icon": "assets/images/skills/쥬신몬스터_혼불 치유.png",
+    "className": "쥬신 몬스터",
+    "description": "주변 원귀의 체력을 조금씩 회복한다.",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "heal",
+        "target": "ally",
+        "healResource": "HP",
+        "rangeMode": "custom",
+        "rangeValue": 10,
+        "area": 4,
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 240
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_taebaek_seal_guard",
+    "name": "봉인석 강타",
+    "icon": "assets/images/skills/쥬신몬스터_봉인석 강타.png",
+    "className": "쥬신 몬스터",
+    "description": "단단한 몸으로 버티며 무거운 일격을 사용한다.",
+    "slot": "active",
+    "cooldown": 7,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 230
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_taebaek_crying_wraith",
+    "name": "통곡",
+    "icon": "assets/images/skills/쥬신몬스터_통곡.png",
+    "className": "쥬신 몬스터",
+    "description": "울음소리로 짧은 시간 아군의 받는 회복량을 감소시킨다.",
+    "slot": "active",
+    "cooldown": 10,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "duration": 4,
+        "area": 7,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "received_healing_percent",
+          "stat": "atk",
+          "value": 65,
+          "polarity": "harmful",
+          "id": "skill_jushin_taebaek_crying_wraith_0",
+          "name": "통곡"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_taebaek_soul_devourer",
+    "name": "흡혼",
+    "icon": "assets/images/skills/쥬신몬스터_흡혼.png",
+    "className": "쥬신 몬스터",
+    "description": "공격으로 체력을 일부 회복하는 지속전형 보스다.",
+    "slot": "active",
+    "cooldown": 6,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 210
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7
+      },
+      {
+        "type": "heal",
+        "target": "self",
+        "healResource": "HP",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "previousActualDamage",
+            "calc": "percent",
+            "value": 80
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_taebaek_ancient_wraith",
+    "name": "천년 한기",
+    "icon": "assets/images/skills/쥬신몬스터_천년 한기.png",
+    "className": "쥬신 몬스터",
+    "description": "해당 전투 중 한기를 누적시키며 주기적인 광역 공격을 사용한다.",
+    "slot": "active",
+    "cooldown": 9,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 105
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": true,
+        "rangeMode": "custom",
+        "rangeValue": 100
+      },
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "duration": 25,
+        "area": 12,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "attack_rate_percent",
+          "stat": "attackSpeed",
+          "value": -4,
+          "polarity": "harmful",
+          "maxStacks": 5,
+          "stackMode": "stack",
+          "id": "skill_jushin_taebaek_ancient_wraith_1",
+          "name": "천년 한기"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_royal_tomb_shield",
+    "name": "왕릉 방패진",
+    "icon": "assets/images/skills/쥬신몬스터_왕릉 방패진.png",
+    "className": "쥬신 몬스터",
+    "description": "주변 병사를 보호하는 방패 진형을 형성한다.",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "flat",
+          "stat": "defense",
+          "value": 12,
+          "polarity": "beneficial",
+          "id": "skill_jushin_royal_tomb_shield_0",
+          "name": "왕릉 방패진"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_royal_tomb_priest",
+    "name": "수호 결계",
+    "icon": "assets/images/skills/쥬신몬스터_수호 결계.png",
+    "className": "쥬신 몬스터",
+    "description": "수호병에게 보호막을 부여한다.",
+    "slot": "active",
+    "cooldown": 9,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 0,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "barrier",
+          "stat": "atk",
+          "value": 380,
+          "polarity": "beneficial",
+          "barrierMode": "fixed",
+          "id": "skill_jushin_royal_tomb_priest_0",
+          "name": "수호 결계"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_royal_tomb_gatekeeper",
+    "name": "방패 반격",
+    "icon": "assets/images/skills/쥬신몬스터_방패 반격.png",
+    "className": "쥬신 몬스터",
+    "description": "방패로 버티며 강한 반격을 사용한다.",
+    "slot": "passive",
+    "cooldown": 4,
+    "castTime": 0,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 180
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ],
+    "passiveTrigger": {
+      "event": "damaged",
+      "chance": 100
+    }
+  },
+  {
+    "id": "skill_jushin_royal_tomb_archer_chief",
+    "name": "집중 화살비",
+    "icon": "assets/images/skills/쥬신몬스터_집중 화살비.png",
+    "className": "쥬신 몬스터",
+    "description": "집중 사격과 다중 화살 공격을 사용한다.",
+    "slot": "active",
+    "cooldown": 7,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 150
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 95
+          }
+        ],
+        "area": 5,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_royal_tomb_armored_warrior",
+    "name": "전열 휩쓸기",
+    "icon": "assets/images/skills/쥬신몬스터_전열 휩쓸기.png",
+    "className": "쥬신 몬스터",
+    "description": "높은 방어력과 전열을 휩쓰는 무기 공격을 가진다.",
+    "slot": "active",
+    "cooldown": 7,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 170
+          }
+        ],
+        "area": 3,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_royal_tomb_guardian",
+    "name": "수호 검진",
+    "icon": "assets/images/skills/쥬신몬스터_수호 검진.png",
+    "className": "쥬신 몬스터",
+    "description": "방패 진형을 전개하고 강한 검격으로 전열을 압박한다.",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 220
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "flat",
+          "stat": "defense",
+          "value": 12,
+          "polarity": "beneficial",
+          "id": "skill_jushin_royal_tomb_guardian_1",
+          "name": "수호 검진"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_cheonghaejin_lancer",
+    "name": "연속 찌르기",
+    "icon": "assets/images/skills/쥬신몬스터_연속 찌르기.png",
+    "className": "쥬신 몬스터",
+    "description": "전열에 집중적인 지속 피해를 가한다.",
+    "slot": "active",
+    "cooldown": 6,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 100
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_cheonghaejin_anchor_armor",
+    "name": "닻 내려찍기",
+    "icon": "assets/images/skills/쥬신몬스터_닻 내려찍기.png",
+    "className": "쥬신 몬스터",
+    "description": "높은 방어력으로 버티며 무거운 닻으로 공격한다.",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 185
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_cheonghaejin_drummer",
+    "name": "군고",
+    "icon": "assets/images/skills/쥬신몬스터_군고.png",
+    "className": "쥬신 몬스터",
+    "description": "북을 울려 수군들의 공격 능력을 강화한다.",
+    "slot": "active",
+    "cooldown": 9,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "percent",
+          "stat": "atk",
+          "value": 18,
+          "polarity": "beneficial",
+          "id": "skill_jushin_cheonghaejin_drummer_0",
+          "name": "군고"
+        }
+      },
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "attack_rate_percent",
+          "stat": "attackSpeed",
+          "value": 18,
+          "polarity": "beneficial",
+          "id": "skill_jushin_cheonghaejin_drummer_1",
+          "name": "군고"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_cheonghaejin_wave_spirit",
+    "name": "망령 파도",
+    "icon": "assets/images/skills/쥬신몬스터_망령 파도.png",
+    "className": "쥬신 몬스터",
+    "description": "파도 형태의 마법 공격으로 아군 전체 체력 소모를 유도한다.",
+    "slot": "active",
+    "cooldown": 10,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 75
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": true,
+        "rangeMode": "custom",
+        "rangeValue": 100
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_cheonghaejin_watch_chief",
+    "name": "집중 사격 명령",
+    "icon": "assets/images/skills/쥬신몬스터_집중 사격 명령.png",
+    "className": "쥬신 몬스터",
+    "description": "수군의 집중 공격과 화살 세례를 지휘한다.",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 5,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7
+      },
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "percent",
+          "stat": "atk",
+          "value": 18,
+          "polarity": "beneficial",
+          "id": "skill_jushin_cheonghaejin_watch_chief_1",
+          "name": "집중 사격 명령"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_cheonghaejin_anchor_guard",
+    "name": "거대 닻 충격",
+    "icon": "assets/images/skills/쥬신몬스터_거대 닻 충격.png",
+    "className": "쥬신 몬스터",
+    "description": "전열에 강한 단일 공격과 주변 범위 공격을 사용한다.",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 185
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 105
+          }
+        ],
+        "area": 3,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_cheonghaejin_deputy",
+    "name": "군고 연격",
+    "icon": "assets/images/skills/쥬신몬스터_군고 연격.png",
+    "className": "쥬신 몬스터",
+    "description": "군고와 병력의 연계 공격을 활용한다.",
+    "slot": "active",
+    "cooldown": 9,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 140
+          }
+        ],
+        "area": 5,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7
+      },
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "attack_rate_percent",
+          "stat": "attackSpeed",
+          "value": 18,
+          "polarity": "beneficial",
+          "id": "skill_jushin_cheonghaejin_deputy_1",
+          "name": "군고 연격"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_cheonghaejin_sea_king",
+    "name": "해상왕의 함대 일제사격",
+    "icon": "assets/images/skills/쥬신몬스터_해상왕의 함대 일제사격.png",
+    "className": "쥬신 몬스터",
+    "description": "강한 근접 공격에 군령과 망령 함대의 일제 공격을 결합한다.",
+    "slot": "active",
+    "cooldown": 10,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 190
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 115
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": true,
+        "rangeMode": "custom",
+        "rangeValue": 100
+      },
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "percent",
+          "stat": "atk",
+          "value": 18,
+          "polarity": "beneficial",
+          "id": "skill_jushin_cheonghaejin_sea_king_2",
+          "name": "해상왕의 함대 일제사격"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_sky_altar_cheonrin",
+    "name": "천린의 천벌",
+    "icon": "assets/images/skills/쥬신몬스터_천린의 천벌.png",
+    "className": "쥬신 몬스터",
+    "description": "전열에 강한 공격을 가하고 주기적으로 천벌 광역 공격을 사용한다.",
+    "slot": "active",
+    "cooldown": 9,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 190
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 3
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 115
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": true,
+        "rangeMode": "custom",
+        "rangeValue": 100
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_sky_altar_thunder_avatar",
+    "name": "뇌광 폭풍",
+    "icon": "assets/images/skills/쥬신몬스터_뇌광 폭풍.png",
+    "className": "쥬신 몬스터",
+    "description": "후열에도 피해를 주는 번개 공격으로 전체 편성의 생존력을 시험한다.",
+    "slot": "active",
+    "cooldown": 7,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 140
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": true,
+        "rangeMode": "custom",
+        "rangeValue": 100
+      }
+    ]
+  },
+  {
+    "id": "skill_jushin_sky_altar_mist_avatar",
+    "name": "운무의 가호",
+    "icon": "assets/images/skills/쥬신몬스터_운무의 가호.png",
+    "className": "쥬신 몬스터",
+    "description": "다른 보스에게 보호막을 부여해 파티의 공격 능력을 압박한다.",
+    "slot": "active",
+    "cooldown": 9,
+    "castTime": 0.35,
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ],
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 0,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "barrier",
+          "stat": "atk",
+          "value": 2800,
+          "polarity": "beneficial",
+          "barrierMode": "fixed",
+          "id": "skill_jushin_sky_altar_mist_avatar_0",
+          "name": "운무의 가호"
+        }
+      }
+    ]
   }
 ]

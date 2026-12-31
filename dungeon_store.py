@@ -1,4 +1,5 @@
 """Caller holds REGIONS.lock. Alpha outcomes come from the local battle engine."""
+import random
 import uuid
 import time
 from region_store import require
@@ -19,8 +20,48 @@ def validate(rows, monsters):
             w.update(order=i, dungeonId=d["id"])
             for pack in w["packs"]:
                 require(pack["id"] in ids, f'{d["name"]} {i}웨이브 몬스터 참조 확인')
+                require(pack.get("formation") in (None,"front","middle","back"), "배치 위치를 확인하세요.")
                 require(type(pack["count"]) is int and pack["count"] > 0)
             require(sum(p["count"] for p in w["packs"]) <= 10, "웨이브당 최대 10마리")
+
+
+def validate_rewards(d, rows):
+    rewards = d.get("rewards")
+    if rewards is None:
+        return
+    require(isinstance(rewards, dict) and isinstance(rewards.get("goods"), list) and rewards["goods"])
+    goods = {r["id"] for r in rows if r["type"] == "goods"}
+    require(type(rewards.get("xp")) is int and rewards["xp"] > 0)
+    for item in rewards["goods"]:
+        require(isinstance(item, dict) and item.get("id") in goods, "던전 보상 소재를 확인하세요.")
+        require(type(item["quantity"]) is int and item["quantity"] > 0
+                and type(item["chance"]) is int and 0 < item["chance"] <= 100)
+        require(isinstance(item.get("kinds"), list) and item["kinds"] and set(item["kinds"]) <= {"normal", "boss", "final_boss"})
+
+
+def grant_clear(user, attempt, free, rows):
+    definition = attempt["definition"]
+    rewards = definition.get("rewards")
+    if not rewards or definition.get("test") or "reward" in attempt:
+        return
+    validate_rewards(definition, rows)
+    bosses = {m["id"] for m in attempt["monsters"] if m.get("rank") in ("boss", "final")}
+    kinds = set()
+    for wave in definition["waves"]:
+        is_boss = any(p["id"] in bosses for p in wave["packs"])
+        kinds.add("boss" if is_boss else "normal")
+        if is_boss and wave["id"] == definition["waves"][-1]["id"]:
+            kinds.add("final_boss")
+    state = user["state"]
+    for pid in attempt["party"]:  # Same participation policy as a successful hunt.
+        state["members"][free[pid]]["xp"] += rewards["xp"]
+    received = {}
+    for item in rewards["goods"]:
+        if kinds.intersection(item["kinds"]) and random.randrange(100) < item["chance"]:
+            key = item["id"]
+            received[key] = received.get(key, 0) + item["quantity"]
+            state["bag"][key] = state["bag"].get(key, 0) + item["quantity"]
+    attempt["reward"] = dict(xp=rewards["xp"], goods=received)
 
 
 def manage(game, cmd):
@@ -34,6 +75,7 @@ def manage(game, cmd):
     if old:
         rows.remove(old)
     if cmd["op"] == "save":
+        validate_rewards(d, game.read("regions", {}).get("rows", []))
         now = time.time_ns() // 1000000
         d.update(created=old["created"] if old else now, updated=now)
         rows.append(d)
@@ -71,6 +113,7 @@ def play(store, user, cmd, now):
         if action == "enter":
             require(not a or a["status"] in ("failed", "clear") and now >= a["nextAt"], "입장 불가")
             d = rows[key]
+            validate_rewards(d, store.game.read("regions", {}).get("rows", []))
             party = cmd["party"]
             require(1 <= len(party) <= d["limit"] and len(set(party)) == len(party)
                     and set(party) <= free.keys(), "참가 인원 또는 활동 상태 확인")
@@ -108,13 +151,16 @@ def play(store, user, cmd, now):
                                     and all(isinstance(group, dict) for group in detail["groups"]))
                 events = cmd.get("events", [])
                 require(isinstance(events, list) and len(events) <= 1000)
-                a["results"].append(dict(wave=a["current"], at=now, result=outcome,
+                seconds = cmd.get("durationSeconds", 0)
+                require(type(seconds) in (int, float) and 0 <= seconds < float("inf"))
+                a["results"].append(dict(durationSeconds=seconds, wave=a["current"], at=now, result=outcome,
                                          allies=cmd["allies"], enemies=cmd["enemies"], events=events))
                 a["status"] = "failed"
                 if outcome == "승리":
                     a["cleared"].append(a["current"])
                     a["status"] = "won"
                     if len(a["cleared"]) == len(a["definition"]["waves"]):
+                        grant_clear(user, a, free, store.game.read("regions", {}).get("rows", []))
                         a.update(status="clear", clearedAt=now, nextAt=reset_at(a["definition"], now))
         store.save(user)
     for key, a in latest.items():

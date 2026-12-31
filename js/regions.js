@@ -24,7 +24,9 @@ const RegionPage = (() => {
   }
   async function request(op, args = {}) {
     if (window.Accounts?.player) {
-      model = await Accounts.request(op, args);
+      const response = await Accounts.request(op, args);
+      if (op==='previewStop') return response;
+      model = response;
       offset = model.now - Date.now();
       return;
     }
@@ -32,6 +34,7 @@ const RegionPage = (() => {
       body:JSON.stringify({op, revision:model?.revision, ...args})});
     const data = await response.json();
     if (!response.ok) throw Error(data.error);
+    if (op==='previewStop') return data;
     model = data;
     offset = data.now - Date.now();
   }
@@ -49,7 +52,12 @@ const RegionPage = (() => {
     } finally { pending = false; }
   }
   function open(name) {
-    root.querySelector('dialog[open]')?.close();
+    if (directory && name!=='region') {
+      directory.dispose();
+      directory=null;
+      detail=null;
+    }
+    root.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
     page = name;
     const visible = ['hub','region','resources','worldmap'].includes(name);
     root.classList.toggle('hidden', !visible);
@@ -60,8 +68,42 @@ const RegionPage = (() => {
   const transportNames = ['도보','말','마차','비행정','공간이동'];
   const actions = r => button('edit',r.id,'수정')+button('delete',r.id,'삭제');
   const choices = (rows, selected) => rows.map(r=>option(r.id,r.name,r.id===selected)).join('');
+  let directory, detail;
+  const placeableLodging=id=>![model.basicRest?.street,model.basicRest?.camp].includes(id);
   function admin() {
     if (page==='resources') return resources();
+    if (!directory) directory=createRegionTable(root,sites,showHubDetail);
+    directory.update(model,placeableLodging);
+    if (detail?.open) renderDetail();
+  }
+  function showHubDetail(base,editing=false) {
+    if (pending) return;
+    if (base) {
+      hubId=base.id;
+      districtId=base.district||'';
+      regionId=base.region;
+      landId=get(regionId)?.landmass||'';
+    }
+    if (!detail) {
+      detail=document.createElement('dialog');
+      detail.className='simulation-setting-dialog rg-detail';
+      detail.setAttribute('aria-labelledby','rg-detail-title');
+      detail.oncancel=e=>{if (pending) e.preventDefault();};
+      detail.onclose=({currentTarget})=>{
+        if (currentTarget.open) return;
+        currentTarget.remove();
+        if (detail===currentTarget) detail=null;
+      };
+      root.append(detail);
+    }
+    renderDetail(true,editing);
+    if (!detail.open) detail.showModal();
+    detail.scrollTop=0;
+  }
+  function renderDetail(reset=false,editing=false) {
+    const top=reset?0:detail.scrollTop;
+    const editingRegion=editing||(!reset&&detail.querySelector('.rg-edit-tools')?.open);
+    const previousTarget=!reset&&detail.querySelector('#rg-edit-target')?.value;
     const lands = list('landmass');
     const allRegions = list('region');
     const unassigned = {id:'',name:'미지정'};
@@ -84,14 +126,23 @@ const RegionPage = (() => {
       ['district',districts,district], ['hub',hubs,base]
     ];
     const editable = region ? filters : filters.slice(0,2);
-    root.innerHTML = `<h2>지역 관리</h2>
-      <div class="rg-panel rg-filters" role="group" aria-label="지역 필터">
+    const position=directory.position(hubId);
+    const prev=position>0?directory.at(position-1):null;
+    const next=position>=0?directory.at(position+1):null;
+    detail.innerHTML = `<header class="rg-line rg-detail-head">
+      <h2 id="rg-detail-title">${h(base?.name||'지역 편집')}</h2>
+      <span>${h([land,region,district].map(r=>r?.name).filter(Boolean).join(' / '))}</span>
+      <small>${position>=0?(position+1)+' / '+directory.length:'필터 결과 외'}</small>
+      <button data-step="-1" ${prev?'':'disabled'}>이전 거점</button>
+      <button data-step="1" ${next?'':'disabled'}>다음 거점</button>
+      <button id="rg-detail-close">닫기</button></header>
+      <details class="rg-edit-tools" ${editingRegion?'open':''}>
+        <summary>지역 편집 · 등록</summary>
+      <div class="rg-panel rg-filters" role="group" aria-label="지역 편집 대상">
         ${filters.map(([type,rows,current])=>`<label class="rg-picker">${h(model.schema[type][0])}
           <select data-picker="${type}" ${rows.length?'':'disabled'}>${choices(rows,current?.id)||'<option>등록된 항목 없음</option>'}</select>
         </label>`).join('')}
       </div>
-      <details class="rg-edit-tools">
-        <summary>지역 편집</summary>
         <div class="rg-line"><label>편집 대상 <select id="rg-edit-target">
           ${editable.map(([type,,current])=>option(type,model.schema[type][0]+' · '+(current?.name||'없음'),type===editable.at(-1)[0])).join('')}
         </select></label><span id="rg-edit-actions"></span></div>
@@ -101,18 +152,25 @@ const RegionPage = (() => {
       ${base?'<p>'+h([base.name,base.layer,base.kind,base.description,base.x==null?'좌표 미지정':base.x+', '+base.y].filter(Boolean).join(' · '))+'</p>':''}
       ${base?hubTraitsMarkup(base):''}
       <div id="rg-editor"></div><div id="rg-feedback" role="status"></div>${base?configuration(base):'<p>등록된 거점이 없습니다.</p>'}`;
-    const target=root.querySelector('#rg-edit-target');
+    detail.querySelector('#rg-detail-close').onclick=()=>{if(!pending)detail.close();};
+    for (const step of detail.querySelectorAll('[data-step]')) {
+      step.onclick=()=>showHubDetail(Number(step.dataset.step)<0?prev:next);
+    }
+    const target=detail.querySelector('#rg-edit-target');
+    if (editable.some(([type])=>type===previousTarget)) target.value=previousTarget;
     target.onchange=()=>{
       const [type,,current]=editable[target.selectedIndex];
       root.querySelector('#rg-edit-actions').innerHTML=button('new',type,'등록')+(current?.id?actions(current):'');
     };
     target.onchange();
-    root.querySelectorAll('[data-picker]').forEach(select=>select.onchange=()=>{
+    detail.scrollTop=top;
+    detail.querySelectorAll('[data-picker]').forEach(select=>select.onchange=()=>{
+      if (pending) return renderDetail();
       if (select.dataset.picker==='landmass') landId=select.value;
       else if (select.dataset.picker==='region') regionId=select.value;
       else if (select.dataset.picker==='district') districtId=select.value;
       else hubId=select.value;
-      admin();
+      renderDetail(true,true);
     });
   }
   function resourceIcon(row) {
@@ -126,9 +184,8 @@ const RegionPage = (() => {
     return {...get(link.lodging),type:'inn',lodging:link.lodging,id:link.id,hub:link.hub};
   }
   function lodgingCard(local, site, legacy) {
-    const placeable = id=>![model.basicRest?.street,model.basicRest?.camp].includes(id);
-    const links = local.filter(r=>r.type==='lodgingLink'&&placeable(r.lodging));
-    const available = list('lodging').filter(r=>placeable(r.id)&&!links.some(link=>link.lodging===r.id));
+    const links = local.filter(r=>r.type==='lodgingLink'&&placeableLodging(r.lodging));
+    const available = list('lodging').filter(r=>placeableLodging(r.id)&&!links.some(link=>link.lodging===r.id));
     const picker = available.length
       ? '<div class="rg-line"><select id="rg-lodging" aria-label="배치할 숙소">'+
         available.map(r=>option(r.id,r.name+' · '+r.grade+' · '+r.cost+' G')).join('')+
@@ -192,6 +249,7 @@ const RegionPage = (() => {
           if (siteId) row.site=siteId;
           await request('save',{row});
         }
+        directory.update(model,placeableLodging);
         status.textContent=name+(offer?' 해제됨':' 추가됨');
         draw();
         grid.querySelector(`[data-index="${target.dataset.index}"]`)?.focus({preventScroll:true});
@@ -379,6 +437,11 @@ const RegionPage = (() => {
     if(type==='office'||type==='training')root.querySelector('#rg-editor').insertAdjacentHTML('afterbegin','<p>'+
       (type==='office'?'관공서를 배치하면 해당 국가의 야외 활동은 길드 또는 용병 등록이, 토산물 판매·국외 반출은 상인 등록이 필요합니다. 고지번호·이동권 조건키·비서명을 비워 두면 해당 업무는 비활성화됩니다.':
       '비용과 경험치는 인당 기준입니다. 교관명을 입력하면 고급훈련이 열립니다. 교관비와 추가 경험치는 기본값에 더합니다.')+'</p>');
+    if (page==='region') {
+      const form=root.querySelector('#rg-editor form');
+      form.scrollIntoView({block:'center'});
+      form.querySelector('input,select,textarea')?.focus({preventScroll:true});
+    }
     root.querySelector('form').onsubmit = e=>{
       e.preventDefault();
       const data=new FormData(e.target), record={type};
@@ -627,6 +690,28 @@ const RegionPage = (() => {
       <div class="rg-meter rg-work" ${timer}><i></i><strong>${h(job?.row.name||'대기')}</strong>
         <span>${job && !timed?'전투 중':''}</span></div>${resources}</div>`;
   }
+  function stopSummary(job,quote) {
+    const rewards=quote.rewards, parts=[];
+    if ('quantity' in rewards) parts.push((get(job.row.goods)?.name||'자원')+' × '+rewards.quantity);
+    if ('gold' in rewards) parts.push('금화 +'+rewards.gold+' G');
+    if ('xp' in rewards) parts.push('인당 XP +'+rewards.xp);
+    if ('rep' in rewards) parts.push('지역 평판 +'+rewards.rep);
+    for (const [name,amount] of Object.entries(rewards.fatigue||{})) {
+      parts.push(name+' 피로도 +'+amount+'%p');
+    }
+    return '정산율 '+quote.percent+'% · '+parts.join(' · ');
+  }
+  async function stopJob(id) {
+    const job=model.state.jobs.find(j=>j.id===id);
+    const quote=await request('previewStop',{id});
+    if (page!=='hub') return;
+    const lines=[job.row.name+' · '+job.party.join(', '),'취소 시 '+stopSummary(job,quote),
+      '진행률은 20% 단위로 내림하며 남은 보상은 받지 못합니다.'];
+    if (job.row.cost || job.row.objective==='배달') lines.push('이미 지불한 비용과 제출한 물품은 반환되지 않습니다.');
+    if (job.row.type==='quest') lines.push('퀘스트는 미완료로 남습니다.');
+    lines.push('참여자 전원의 활동을 중도 취소할까요?');
+    if (confirm(lines.join('\n\n'))) await request('stopJob',{id,quote});
+  }
   function commandPanel(s) {
     const free=Object.keys(s.members);
     const people=free.map(name=>{
@@ -634,7 +719,8 @@ const RegionPage = (() => {
       const job=s.jobs.find(j=>!j.claimed && j.party.includes(name));
       return `<div class="rg-unit">${mercPortrait(name)}
         <small>피로도 ${m.fatigue}% · XP ${m.xp}</small>
-        ${memberMeters(m,job)}</div>`;
+        ${memberMeters(m,job)}
+        ${job && !combatJob(job.row)?button('stopJob',job.id,'중도 취소'):''}</div>`;
     }).join('');
     return `<div class="rg-panel"><strong>길드 구성원 · ${free.length}명</strong>
       <div id="rg-party" class="rg-line">${people || '소속 캐릭터가 없습니다. 용병클럽에서 고용 가능한 인원을 확인하세요.'}</div>
@@ -661,7 +747,7 @@ const RegionPage = (() => {
     const offers = model.rows.filter(r=>r.hub===base.id && !(r.type==='lodgingLink'&&rest.some(t=>t.id===r.lodging))).map(r=>r.type==='lodgingLink'?resolvedInn(r):r);
     const local = offers.filter(r=>!r.type.endsWith('Site') || !offers.some(o=>o.type+'Site'===r.type));
     const section = (title,types) => `<section><h3>${title}</h3>${local.filter(r=>types.includes(r.type)).map(facility).join('') || '없음'}</section>`;
-    root.innerHTML = `<div class="rg-line"><h2>${h(get(base.region).name)} / ${h(base.name)}</h2><span class="rg-kind">${h(base.kind||"종류 미지정")}</span>
+    root.innerHTML = `<div class="rg-line"><h2>${resourceIcon(get(base.region))}${h(get(base.region).name)} / ${h(base.name)}</h2><span class="rg-kind">${h(base.kind||"종류 미지정")}</span>
       <strong>${s.gold} G</strong> 평판 ${score} · ${h(tier?.name || '단계 없음')}
       ${s.travel ? '이동 중 → '+h(get(s.travel.destination).name)+' · '+time(s.travel.end)+' <b data-end="'+s.travel.end+'"></b>' : '체류 중'}
       ${button('sync','','새로고침')}</div>
@@ -672,8 +758,8 @@ const RegionPage = (() => {
       <div class="rg-grid"><section><h3>기본 활동</h3>
       ${rest.map(r=>`<article>${resourceIcon(r)}<strong>${h(r.name)}</strong>
         <p>${r.seconds}초 · 피로도 +${r.fatigue}% · 무료</p>
-        ${r.id===basic.camp&&!s.bag[basic.tent]?'<small>야영텐트 필요 · 가방에 없음</small>':button('pickParty',r.id,'휴식 인원 선택')}</article>`).join('')}
-      <article><details><summary><strong>거점 이동</strong> · 경로 보기</summary>${local.concat(model.departures||[]).filter(r=>r.type==='route' && r.enabled).flatMap(r=>
+        ${r.id===basic.camp&&!s.bag[basic.tent]?'<small>'+resourceIcon(get(basic.tent))+'야영텐트 필요 · 가방에 없음</small>':button('pickParty',r.id,'휴식 인원 선택')}</article>`).join('')}
+      <article><details><summary>${activityLabel('move')} · 경로 보기</summary>${local.concat(model.departures||[]).filter(r=>r.type==='route' && r.enabled).flatMap(r=>
         r.transports.map(key=>{
           const via=get(key)||model.departures?.find(t=>t.id===key);
           const road=model.routes?.find(t=>t.id===r.id && t.hub===r.hub);
@@ -685,9 +771,10 @@ const RegionPage = (() => {
       ${section('길드 마스터 전용',['innSite','inn','training','factory','estate','office','bank','auction','arena','shopSite','shop','marketSite','market','clubSite','club'])}</div>`}
       <h3>진행 및 최근 정산</h3><div class="rg-scroll">${s.jobs.filter(j=>j.row.hub===base.id).map(j =>
         `<article>${h(model.schema[j.row.type][0])} / ${h(j.row.name)} · ${h(j.party.join(', '))} · ${time(j.end)}
-        ${j.claimed ? (j.row.type==='gather' && j.result!=='수집 실패'?'':h(j.result)+' · ')+(combatJob(j.row) && j.result!=='승리'||j.result==='수집 실패'?'보상 없음':'정산 완료 '+rewardText(j.row)) :
+        ${j.cancellation ? '중도 취소 · '+h(stopSummary(j,j.cancellation)) :
+          j.claimed ? (j.row.type==='gather' && j.result!=='수집 실패'?'':h(j.result)+' · ')+(combatJob(j.row) && j.result!=='승리'||j.result==='수집 실패'?'보상 없음':'정산 완료 '+rewardText(j.row)) :
           combatJob(j.row) ? button('fight',j.id,'전투 재시도')+button('cancel',j.id,'중단') :
-          '<span data-end="'+j.end+'"></span>'+button('claim',j.id,'수령')}</article>`).join('') || '활동 없음'}</div>`;
+          '<span data-end="'+j.end+'"></span>'+button('claim',j.id,'수령')+button('stopJob',j.id,'중도 취소')}</article>`).join('') || '활동 없음'}</div>`;
     tick();
   }
   function tick() {
@@ -703,6 +790,10 @@ const RegionPage = (() => {
     }
     if (page!=='hub' || !model) return;
     const timestamp=now();
+    root.querySelectorAll('[data-op="stopJob"]').forEach(el=>{
+      const job=model.state.jobs.find(j=>j.id===el.dataset.id);
+      el.hidden=!job || job.claimed || job.end<=timestamp;
+    });
     root.querySelectorAll('[data-work-end]').forEach(el=>{
       const end=Number(el.dataset.workEnd);
       const remaining=Math.max(0,end-timestamp);
@@ -786,6 +877,7 @@ const RegionPage = (() => {
   root.onclick = e => {
     const {op,id} = e.target.closest('[data-op]')?.dataset || {};
     if (!op || pending) return;
+    if (op==='stopJob') return run(()=>stopJob(id),true);
     if (op==='arena') return openArena(root,model);
     if (op==='quests') return questMenu();
     if (op==='gatherMenu') return gatherMenu();

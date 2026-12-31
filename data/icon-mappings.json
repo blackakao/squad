@@ -1150,5 +1150,309 @@
     "icon": "assets/images/icons/하위활동_퀘스트_수행.png",
     "removeBackground": false,
     "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "move",
+    "label": "",
+    "icon": "assets/images/icons/거점활동_거점_이동.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "region",
+    "key": "TEO",
+    "label": "",
+    "icon": "assets/images/icons/지역_TEO.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "region",
+    "key": "RYUK",
+    "label": "",
+    "icon": "assets/images/icons/지역_RYUK.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "region",
+    "key": "HYUL",
+    "label": "",
+    "icon": "assets/images/icons/지역_HYUL.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "region",
+    "key": "NORTH",
+    "label": "",
+    "icon": "assets/images/icons/지역_NORTH.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "region",
+    "key": "UNION",
+    "label": "",
+    "icon": "assets/images/icons/지역_UNION.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "region",
+    "key": "MOUNT",
+    "label": "",
+    "icon": "assets/images/icons/지역_MOUNT.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "region",
+    "key": "SEAL",
+    "label": "",
+    "icon": "assets/images/icons/지역_SEAL.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "region",
+    "key": "RUIN",
+    "label": "",
+    "icon": "assets/images/icons/지역_RUIN.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_hanseong_iron_scrap",
+    "label": "",
+    "icon": "assets/images/icons/토산물_철 조각.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_hanseong_old_leather",
+    "label": "",
+    "icon": "assets/images/icons/토산물_낡은 가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_hanseong_rough_cloth",
+    "label": "",
+    "icon": "assets/images/icons/토산물_거친 옷감.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_bamboo_bamboo_piece",
+    "label": "",
+    "icon": "assets/images/icons/토산물_단단한 죽편.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_bamboo_goblin_ember",
+    "label": "",
+    "icon": "assets/images/icons/토산물_작은 도깨비불씨.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_bamboo_spirit_dust",
+    "label": "",
+    "icon": "assets/images/icons/토산물_대숲 정령가루.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_bandit_processed_wood",
+    "label": "",
+    "icon": "assets/images/icons/토산물_가공 목재.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_bandit_tough_leather",
+    "label": "",
+    "icon": "assets/images/icons/토산물_질긴 가죽.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_bandit_supply_iron",
+    "label": "",
+    "icon": "assets/images/icons/토산물_보급용 철괴.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_taebaek_echo_soulstone",
+    "label": "",
+    "icon": "assets/images/icons/토산물_잔향 혼석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_taebaek_seal_fragment",
+    "label": "",
+    "icon": "assets/images/icons/토산물_봉인석 파편.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_taebaek_spirit_herb",
+    "label": "",
+    "icon": "assets/images/icons/토산물_태백 영초.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_royal_tomb_tomb_iron",
+    "label": "",
+    "icon": "assets/images/icons/토산물_고분철.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_royal_tomb_guardian_jade",
+    "label": "",
+    "icon": "assets/images/icons/토산물_수호 혼옥.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_royal_tomb_royal_pattern",
+    "label": "",
+    "icon": "assets/images/icons/토산물_태왕 문양 파편.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_cheonghaejin_sea_soul_iron",
+    "label": "",
+    "icon": "assets/images/icons/토산물_해혼철.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_cheonghaejin_blue_soulstone",
+    "label": "",
+    "icon": "assets/images/icons/토산물_푸른 해혼석.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_cheonghaejin_sea_guardian_jade",
+    "label": "",
+    "icon": "assets/images/icons/토산물_청해 수호옥.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_sky_altar_reverse_scale",
+    "label": "",
+    "icon": "assets/images/icons/토산물_천린의 역린.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_sky_altar_condensed_energy",
+    "label": "",
+    "icon": "assets/images/icons/토산물_응축 천기.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "goods",
+    "key": "resource_jushin_sky_altar_celestial_core",
+    "label": "",
+    "icon": "assets/images/icons/토산물_천상의 결정핵.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "supply",
+    "key": "camp-tent",
+    "label": "",
+    "icon": "assets/images/icons/보급품_야영텐트.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "skill",
+    "key": "basic",
+    "label": "",
+    "icon": "assets/images/icons/스킬유형_베이직.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "skill",
+    "key": "active",
+    "label": "",
+    "icon": "assets/images/icons/스킬유형_액티브.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "skill",
+    "key": "ultimate",
+    "label": "",
+    "icon": "assets/images/icons/스킬유형_궁극기.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "skill",
+    "key": "passive",
+    "label": "",
+    "icon": "assets/images/icons/스킬유형_패시브.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "skill",
+    "key": "optional",
+    "label": "",
+    "icon": "assets/images/icons/스킬유형_선택_스킬.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "skill",
+    "key": "choice_team",
+    "label": "",
+    "icon": "assets/images/icons/스킬유형_팀편성_선택.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "skill",
+    "key": "choice_prebattle",
+    "label": "",
+    "icon": "assets/images/icons/스킬유형_전투_직전_선택.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
   }
 ]

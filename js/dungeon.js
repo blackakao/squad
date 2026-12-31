@@ -6,6 +6,7 @@ window.Dungeon = (() => {
   const wave=()=>({id:uid(),description:'',packs:[]});
   const rank=m=>({boss:'보스',final:'최종 보스'})[m?.rank]||'일반';
   const boss=(w,ms=monsterJson)=>w.packs.some(p=>rank(ms.find(m=>m.id===p.id))!=='일반');
+  const difficulty={easy:'쉬움',medium:'중간',hard:'어려움',highest:'최고 난도'};
   const label=d=>h(d.name)+(d.test?' [테스트]':'');
   const button=(text,action,i='',disabled=false)=>`<button data-act="${action}" data-i="${i}" ${disabled?'disabled':''}>${text}</button>`;
   let skip=true;
@@ -51,7 +52,7 @@ window.Dungeon = (() => {
     draw();
   }
   function warnings(){
-    if(d.limit===1)return '';
+    if(d.limit<=3)return '';
     const n=d.waves.length,k=Math.min(n,4),missing=[];
     for(let i=0;i<k;i++){
       const start=Math.ceil(n*i/k),end=Math.ceil(n*(i+1)/k);
@@ -69,14 +70,15 @@ window.Dungeon = (() => {
       초기화 <input type="number" min="0" data-field="days" value="${d.days}">일
       <label><input type="checkbox" data-field="active" ${d.active?'checked':''}>활성</label>
       <label><input type="checkbox" data-field="test" ${d.test?'checked':''}>테스트</label></p>
-      위치 <select data-field="placement">${['독립','거점 내부','거점 주변','월드맵'].map(v=>`<option ${v===d.placement?'selected':''}>${v}</option>`).join('')}</select>
+      ${d.region?'소속 지역 ID: '+h(d.region)+' · ':''}위치 <select data-field="placement">${['독립','거점 내부','거점 주변','월드맵'].map(v=>`<option ${v===d.placement?'selected':''}>${v}</option>`).join('')}</select>
       <input data-field="locationId" placeholder="지역 / 거점 ID (선택)" value="${h(d.locationId)}">
       웨이브 수 <input type="number" min="1" max="40" id="dgSize" value="${n}">${button('적용','size')}
       <p style="color:#ce8720">${warnings()} ${ws.some(x=>!x.packs.length)?'빈 웨이브는 입장 불가':''}</p>
       <div class="dg-grid"><aside>${ws.map((x,i)=>button((i===index?'▶ ':'')+(i+1)+' · '+x.packs.reduce((s,p)=>s+p.count,0)+'마리 '+(boss(x)?'보스':''),'select',i)).join('')}</aside>
       <div><h4>${index+1}웨이브 <input data-field="note" placeholder="웨이브 설명" value="${h(w.description)}"></h4>
       ${button('추가','add','',n>=40)+button('복제','clone','',n>=40)+button('삭제','remove','',n===1)+button('위로','up','',!index)+button('아래로','down','',index===n-1)}
-      ${w.packs.map((p,i)=>`<p>${monsterLabel(monsterJson.find(m=>m.id===p.id))} × <input type="number" min="1" max="10" data-pack="${i}" value="${p.count}">${button('제거','drop',i)}</p>`).join('')}
+      ${w.packs.map((p,i)=>`<p>${monsterLabel(monsterJson.find(m=>m.id===p.id))}
+        <select data-lane="${i}" aria-label="배치">${[['','기본'],['front','전열'],['middle','중열'],['back','후열']].map(([key,text])=>`<option value="${key}" ${p.formation===key?'selected':''}>${text}</option>`).join('')}</select> × <input type="number" min="1" max="10" data-pack="${i}" value="${p.count}">${button('제거','drop',i)}</p>`).join('')}
       <hr><input id="dgSearch" placeholder="몬스터명 검색"> 수량 <input type="number" id="dgQty" min="1" max="10" value="1"> (합계 최대 10마리)
       <div id="dgCatalog"></div></div></div>`;
     const aside=root.querySelector('aside');
@@ -103,6 +105,12 @@ window.Dungeon = (() => {
       });
       return;
     }
+    if(e.target.dataset.lane!==undefined){
+      const pack=d.waves[index].packs[e.target.dataset.lane];
+      if(e.target.value)pack.formation=e.target.value;
+      else delete pack.formation;
+      return;
+    }
     const i=e.target.dataset.pack;
     if(i!==undefined){
       const packs=d.waves[index].packs,v=+e.target.value;
@@ -115,13 +123,31 @@ window.Dungeon = (() => {
   function roster(){
     return Accounts.player?Accounts.data.characters:characterJson.map((c,i)=>({...c,instanceId:String(i)}));
   }
+  function rewardText(def){
+    if(!def.rewards||def.test)return '보상 없음';
+    const earned=run?.reward;
+    const names=new Map((Accounts.data?.rows??[]).map(row=>[row.id,row.name]));
+    const goods=def.rewards.goods.map(item=>{
+      const quantity=earned?earned.goods[item.id]:item.quantity;
+      if(!quantity)return '';
+      const name=names.get(item.id)??item.name??item.id;
+      const icon=iconMappings.some(row=>row.group==='goods' && row.key===item.id && row.icon)
+        ? renderCategoryIcon('goods',item.id,name)+' ' : '';
+      return icon+h(name)+' × '+h(quantity)+(earned?'':' ('+h(item.chance)+'%)');
+    }).filter(Boolean);
+    return (earned?'지급 완료':Accounts.player?'완주 보상':'완주 보상 미리보기 · 테스트 미지급')+
+      ' · 인당 경험치 '+h(earned?.xp??def.rewards.xp)+' · '+goods.join(', ');
+  }
   function detail(){
     const active=run&&['ready','won'].includes(run.status);
     const def=active?run.definition:d;
     const waiting=run?.nextAt>now;
-    root.innerHTML=`<h3>${label(def)} ${button('목록','refresh')}</h3><p>${h(def.description)}</p>
-      ${def.waves.length}웨이브 · 최대 ${def.limit}명 · 초기화 ${def.days}일 · ${status(run)}
-      <p>입장 시 ${!Accounts.player||def.test?"HP/MP/ST 100%":"길드원 현재 자원"} · 고정 멤버로 자원과 전투불능 상태 유지 · 궁극기는 보스전에서만 사용 · 일반 효과 미승계 · 보상 없음 · 패배 시 새 시도로 재시작${Accounts.player?'':' · 개발자 테스트는 기록 및 대기 없음'}</p>
+    root.innerHTML=`<h3>${label(def)} ${button('목록','refresh')}</h3>
+      ${def.intro?`<p>${h(def.intro)}</p>`:''}<p>${h(def.description)}</p>
+      ${difficulty[def.difficulty]?h(difficulty[def.difficulty])+' · ':''}${def.waves.length}웨이브 · 최대 ${def.limit}명 · 초기화 ${def.days}일 · ${status(run)}
+      <p>입장 시 ${!Accounts.player||def.test?"HP/MP/ST 100%":"길드원 현재 자원"} · 고정 멤버로 자원과 전투불능 상태 유지 · 궁극기는 보스전에서만 사용 · 일반 효과 미승계 · 패배 시 새 시도로 재시작${Accounts.player?'':' · 개발자 테스트는 기록 및 대기 없음'}</p>
+      <p>${rewardText(run?.reward?run.definition:def)}</p>
+      ${run?.status==='clear'?`<p>${h(run.definition.completion)}</p>`:''}
       ${run?progress():''}
       ${active||waiting?'':`<h4>참가자 선택 (1~${d.limit}명)</h4><div class="dg-party">${roster().map((c,i)=>`<label><input type="checkbox" value="${i}" ${Accounts.player&&!free.includes(c.instanceId)?'disabled':''}>${renderBattleCharacterButtonContent(c)}</label>`).join('')}</div>
       <p>이동 중, 활동 중, 팀 전용 또는 HP 0인 길드원은 참가할 수 없습니다.</p>${button(run?.status==='failed'?'테스트 재시작':'입장','enter')}`}`;
@@ -131,7 +157,7 @@ window.Dungeon = (() => {
     const result=run.results.at(-1);
     return `<div class="dg-track">${ws.map((x,i)=>`<span class="${run.cleared.includes(i+1)?'done':run.current===i+1?'current':''}">${i+1}${boss(x,ms)?' 보스':''}</span>`).join('')}</div>
       <h4>${run.current} / ${ws.length} 웨이브 · ${h(w.description)}</h4>
-      ${w.packs.map(p=>monsterLabel(ms.find(m=>m.id===p.id))+' × '+p.count).join(' · ')}
+      ${w.packs.map(p=>monsterLabel(ms.find(m=>m.id===p.id))+' × '+p.count+({front:' (전열)',middle:' (중열)',back:' (후열)'}[p.formation]??'')).join(' · ')}
       <p>참가자 · ${run.party.map(id=>h(roster().find(c=>c.instanceId===id)?.name)).join(', ')}</p>
       ${['ready','won'].includes(run.status)?'<label><input type="checkbox" data-skip '+(skip?'checked':'')+'> 전투 스킵</label>':''}
       ${run.status==='ready'?button('전투 시작','fight'):run.status==='won'?button('다음 웨이브','next'):''}
@@ -152,6 +178,7 @@ window.Dungeon = (() => {
   function waveResult(result){
     const hasDetail=[...result.allies,...result.enemies].some(m=>m.contribution);
     return `<small>${hasDetail?'초상화나 이름을 클릭하면 이 웨이브의 사용 스킬과 기여도를 볼 수 있습니다.':'이전 기록 · 캐릭터별 세부 기록 없음'}</small>
+      ${result.durationSeconds?`<strong> · ${Number(result.durationSeconds).toFixed(1)}초</strong>`:''}
       <div class="dg-results">
         <div><h5>아군</h5>${renderMemberTable(result.allies,memberVitals)}</div>
         <div><h5>적군</h5>${renderMemberTable(result.enemies,memberVitals)}</div>
@@ -166,6 +193,19 @@ window.Dungeon = (() => {
   });
 
   function initializeParty(units){
+    const packs=run.definition.waves[run.current-1].packs;
+    const positions=packs.flatMap(p=>Array(p.count??1).fill(p.formation));
+    const lanes={front:.7,middle:.81,back:.92};
+    enemySquad.forEach((u,i)=>{
+      const lane=positions[i];
+      if(!Object.hasOwn(lanes,lane))return;
+      const row=positions.slice(0,i).filter(v=>v===lane).length;
+      const count=positions.filter(v=>v===lane).length;
+      u.x=canvas.width*lanes[lane];
+      u.y=canvas.height*(row+1)/(count+1);
+      clampPosition(u);
+      u.battleStartX=u.x;u.battleStartY=u.y;
+    });
     const last=run.results.at(-1)?.allies;
     const isBoss=boss(run.definition.waves[run.current-1],run.monsters);
     for(const u of [...units,...enemySquad])u.dungeonBossWave=isBoss;
@@ -224,7 +264,7 @@ window.Dungeon = (() => {
               effects:(u.activeEffects||[]).map(({id,name,remaining})=>({id,name,remaining}))};
           });
         }
-        return {result,events:normalizeRecordEvents(getBattleEvents()),allies:snapshot(getOriginalBattleSquad('player')),enemies:snapshot(getOriginalBattleSquad('enemy'))};
+        return {result,durationSeconds:combatEventTick/60,events:normalizeRecordEvents(getBattleEvents()),allies:snapshot(getOriginalBattleSquad('player')),enemies:snapshot(getOriginalBattleSquad('enemy'))};
       }
       if(!prepareBattleSession({openScreen:watch,hunt:{ids,enemies,initialize:initializeParty}}))throw Error('전투 준비 실패');
       if(!watch){
@@ -269,6 +309,7 @@ window.Dungeon = (() => {
       if(Accounts.player){
         await request(action==='fight'?'result':action,args);
         run=runs.find(a=>a.dungeonId===d.id);
+        if(action==='fight'&&run.reward)await Accounts.request('sync');
       }else if(action==='enter'){
         run={...args,definition:d,monsters:structuredClone(monsterJson),current:1,status:'ready',cleared:[],results:[]};
       }else if(action==='next'){
@@ -332,5 +373,8 @@ window.Dungeon = (() => {
     catch(error){alert(error.message);}
     finally{pending=false;}
   };
+  if(typeof window.simState==='function'){
+    return {simulate(attempt){ run=attempt;return fight(); }};
+  }
   return {open,references};
 })();

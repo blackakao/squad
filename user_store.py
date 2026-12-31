@@ -6,7 +6,7 @@ import uuid
 from collections import Counter
 from datetime import datetime, timezone
 
-from region_store import RegionStore, apply_action, require, SCHEMA, check_storage, available_quests
+from region_store import RegionStore, apply_action, require, SCHEMA, check_storage, available_quests, cancellation_quote
 
 
 def stamp():
@@ -44,6 +44,9 @@ class UserStore:
             refs = {*s.get("civic", {}), s["hub"], *s["bag"], *s["rep"]}
             if s["travel"]:
                 refs.add(s["travel"]["destination"])
+            for attempt in user.get("dungeonRuns", []):
+                if attempt["status"] in ("ready", "won"):
+                    refs.update(item["id"] for item in attempt["definition"].get("rewards", {}).get("goods", []))
             for job in s["jobs"]:
                 if not job["claimed"] and job["row"]["type"] == "quest":
                     refs.add(job["row"]["id"])
@@ -134,6 +137,24 @@ class UserStore:
                             for o in (skill.get("choice") or {}).get("options", [])), "선택 유형을 확인하세요.")
         own.update(optionalSkillIds=ids, skillSelections=choices)
 
+    def edit_members(self, user, names):
+        require(isinstance(names, list) and all(isinstance(n, str) for n in names)
+                and len(names) == len(set(names)), "구성원 목록을 확인하세요.")
+        state, owned = user["state"], user["owned"]
+        removed = owned.keys() - set(names)
+        busy = {n for job in state["jobs"] if not job["claimed"] for n in job["party"]}
+        in_dungeon = {pid for run in user.get("dungeonRuns", []) if run["status"] in ("ready", "won")
+                      for pid in run["party"]}
+        for name in removed:
+            require(name not in busy and owned[name]["instanceId"] not in in_dungeon,
+                    name + ": 활동 정산 또는 던전 종료 후 제외하세요.")
+            del owned[name]
+            del state["members"][name]
+        for name in names:
+            if name not in owned:
+                state["members"][name] = dict(hp=10000, mp=10000, fatigue=100, xp=0)
+        self.attach(user)
+
     def manage(self, cmd):
         content = self.game.read("regions", {})
         rows = content["rows"]
@@ -192,6 +213,8 @@ class UserStore:
                 return dict(id=key)
         require(cmd["status"] in ("active", "disabled"))
         user["status"] = cmd["status"]
+        if op == "edit" and "members" in cmd:
+            self.edit_members(user, cmd["members"])
         self.guild(user, cmd["name"])
         self.save(user)
         return user
@@ -270,6 +293,8 @@ class UserStore:
         before = s["travel"]
         if op != "sync":
             require(cmd["revision"] == [content["version"], s["version"]], "변경 사항이 있습니다. 새로고침하세요.")
+        if op == "previewStop":
+            return cancellation_quote(s, cmd["id"], now)
         legacy = any("profile" not in c for c in user["owned"].values())
         if legacy:
             self.attach(user)
@@ -284,7 +309,7 @@ class UserStore:
         elif op == "customize":
             self.customize(user, cmd["changes"])
         else:
-            require(op in ("sync","travel","buy","sell","start","hire","claim","resolve","cancel","civic","deliver","purchaseEstate","deposit","withdrawVault"))
+            require(op in ("sync","travel","buy","sell","start","hire","claim","resolve","cancel","stopJob","civic","deliver","purchaseEstate","deposit","withdrawVault"))
             if op == "travel":
                 require(any(r["type"]=="route" and r["id"]==cmd["id"] for r in rows), "통행할 수 없는 경로입니다.")
             if op == "deposit" and cmd.get("asset") == "items":

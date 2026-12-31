@@ -2542,6 +2542,37 @@ function unit(e, side = 'player', x = 100) {
   (side === 'player' ? e.playerSquad : e.enemySquad).push(u);
   return u;
 }
+test('Jushin skills execute healing reduction, life drain, chill, backline damage and ally shields',()=>{
+  const e=engine(),boss=unit(e,'enemy'),ally=unit(e,'enemy',110),front=unit(e),back=unit(e,'player',350);
+  const raw=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/skills.json'),'utf8')).filter(s=>s.id.startsWith('skill_jushin_'));
+  assert.equal(raw.length,33);
+  e.skillsJson=e.normalizeSkillJson(raw);
+  for(const s of raw)assert.ok(e.isSkillExecutable(e.getSkillById(s.id)),s.id);
+  const cast=(id,target=front)=>e.applySkill(boss,target,e.getSkillById('skill_jushin_'+id));
+  const order=e.getSkillById('skill_jushin_cheonghaejin_watch_chief');
+  back.x=125;
+  e.publishBattleEvents([{type:'cast_complete',skill:order,source:boss,target:back}]);
+  const shot=e.getSkillById('skill_basic_weapon_attack');
+  assert.equal(e.resolveSkillTarget(ally,shot,[boss,ally],[front,back]),back);
+  vm.runInContext('combatEventTick+=300',e);
+  assert.equal(e.volleyTarget(ally),null);
+  assert.equal(e.resolveSkillTarget(ally,shot,[boss,ally],[front,back]),front);
+  back.x=350;
+  cast('taebaek_crying_wraith');
+  assert.equal(e.getUnitIncomingRulePercent(front,'receivedHealingPercent'),65);
+  boss.hp=25;
+  cast('taebaek_soul_devourer');
+  assert.ok(boss.hp>25 && front.hp<100);
+  cast('sky_altar_thunder_avatar');
+  assert.ok(back.hp<100);
+  front.hp=100;
+  cast('taebaek_ancient_wraith');
+  cast('taebaek_ancient_wraith');
+  assert.equal(front.activeEffects.find(a=>a.name==='천년 한기').stacks,2);
+  cast('sky_altar_mist_avatar',ally);
+  assert.ok(e.getTimedBarriers(ally).length && !e.getTimedBarriers(boss).length);
+});
+
 test('dungeon carries sorted vitals, preserves casualties and gates boss ultimates',()=>{
   const e=engine(),a=unit(e),b=unit(e),enemy=unit(e,'enemy');
   e.document={querySelector:()=>({addEventListener(){}})};

@@ -182,6 +182,29 @@ def run():
                                          name="renamed", status="active"))
     assert edited["name"] == edited["guild"] == "renamed" and edited["guildId"] == "old-id"
     assert edited["owned"] == random_user["owned"]
+    extra = next(c["name"] for c in heroes if c["name"] not in edited["owned"])
+    roster = list(edited["owned"])
+    change = dict(op="edit", id=edited["id"], name=edited["name"], status="active",
+                  version=edited["state"]["version"])
+    for invalid in ([extra, extra], ["unknown-class"]):
+        call(dev, "/api/users", dict(change, members=invalid), 400)
+    expanded = call(dev, "/api/users", dict(change, members=roster+[extra]))
+    assert expanded["state"]["gold"] == state["gold"] and expanded["items"] == edited["items"]
+    assert expanded["state"]["members"][extra] == dict(hp=10000, mp=10000, fatigue=100, xp=0)
+    assert expanded["owned"][extra]["profile"]["name"] == extra
+    call(dev, "/api/users", dict(change, members=[]), 400)
+    change["version"] = expanded["state"]["version"]
+    for lock in ("job", "dungeon"):
+        fixture = json.loads(json.dumps(expanded))
+        if lock == "job":
+            fixture["state"]["jobs"] = [dict(claimed=False, party=[extra])]
+        else:
+            fixture["dungeonRuns"] = [dict(status="ready", party=[expanded["owned"][extra]["instanceId"]])]
+        write("users/" + edited["id"], fixture)
+        call(dev, "/api/users", dict(change, members=roster), 400)
+    write("users/" + edited["id"], expanded)
+    edited = call(dev, "/api/users", dict(change, members=roster))
+    assert edited["owned"] == random_user["owned"] and edited["state"]["members"] == state["members"]
     call(b, "/api/users", dict(op="test", id=random_user["id"]))
     assert len(sync(b, random_user["id"])["characters"]) == len(state["members"])
     delete = dict(op="delete", id=edited["id"], version=edited["state"]["version"])

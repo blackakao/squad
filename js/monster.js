@@ -29,7 +29,7 @@ function renderMonsterTable() {
     <tr>
       <td><input type="checkbox" class="monster-check" value="${index}"></td>
       <td>${renderPortraitCell(monster.portrait, monster.label)}</td>
-      <td>${escapeHtml(monster.label)}${monster.test?' [테스트]':''}${monster.rank==='final'?' · 최종 보스':monster.rank==='boss'?' · 보스':''}</td>
+      <td title="${escapeHtml([monster.pattern,monster.appearanceHint].filter(Boolean).join(' · '))}">${escapeHtml(monster.label)}${monster.test?' [테스트]':''}${monster.rank==='final'?' · 최종 보스':monster.rank==='boss'?' · 보스':''}</td>
       <td>${monster.hp}</td>
       <td>${monster.mp}</td>
       <td>${monster.st}</td>

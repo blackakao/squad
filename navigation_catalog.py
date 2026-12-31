@@ -1,7 +1,7 @@
 """Map metadata stays in the versioned navigation document, not region rows."""
 import re
 from uuid import uuid4
-from region_store import SCHEMA
+from region_store import SCHEMA, is_capital
 
 KINDS=["일반도로","산길","국경 통로","해상항로","지하통로","국가 간선도로","소로","순례길","탐험로","지역도로","군사도로","고속도로","비밀통로","기타 특수 경로"]
 FEATURES={k:SCHEMA[k][0] for k in ("inn","shop","market","gather","hunt","patrol","club","auction","arena","localGoods")}
@@ -37,6 +37,8 @@ def defaults(data):
         roles=["종류 미확정","모든 기능","대부분의 기능","다수 생활 기능","성 특화","군사 특화","생활·보급","제한적 휴식","별도 정의"]
         sets=[[],list(FEATURES),list(FEATURES)[:-1],["inn","shop","market","gather","hunt","club"],["inn","shop","patrol","repair"],["patrol","repair","hunt"],["inn","shop"],["inn"],[]]
         data["hubTypes"]={k:dict(name=k,icon=i,description=r,features=f,active=True) for k,i,r,f in zip(names,icons,roles,sets)}
+    if not any(t["name"]=="탐험지역" for t in data["hubTypes"].values()):
+        data["hubTypes"].setdefault("탐험지역",dict(name="탐험지역",icon="◇",description="탐험지역",features=[],active=True))
     data.setdefault("hubProfiles",{})
     data.setdefault("excludedPairs",[])
 
@@ -46,10 +48,15 @@ def effective(data,e):
     keys=e.get("overrides",[k for k,v in {**BASE,**STYLE}.items() if k in e and e[k]!=v])
     return {**e,**{k:e[k] if k in keys and k in e else definition[k] for k in (*BASE,*STYLE)}}
 
-def profile(data,i):
-    p=data["hubProfiles"].get(i,dict(type="미지정",add=[],remove=[]))
+def profile(data,hub):
+    types=data["hubTypes"]
+    kind="수도" if is_capital(hub) else hub.get("kind")
+    base=kind if kind in types else next((k for k,t in types.items() if t["name"]==kind),"미지정")
+    p=data["hubProfiles"].get(hub["id"],dict(type="미지정",add=[],remove=[]))
+    if p["type"]=="미지정":
+        p=dict(p,type=base)
     features=set(data["hubTypes"][p["type"]]["features"])
-    return dict(p,features=sorted((features|set(p["add"]))-set(p["remove"])))
+    return dict(p,baseType=base,features=sorted((features|set(p["add"]))-set(p["remove"])))
 
 def validate_values(v):
     if not (0<v["speed"]<=1000 and 0<=v["risk"]<=100 and type(v["fee"]) is int and 0<=v["fee"]<=10**9
@@ -62,7 +69,7 @@ def manage(g,op,v):
     data=g.data
     if op=="profile":
         key=v["id"]
-        if key not in g.hubs or (not data["hubTypes"][v["type"]]["active"] and v["type"]!=profile(data,key)["type"]):
+        if key not in g.hubs or (not data["hubTypes"][v["type"]]["active"] and v["type"]!=profile(data,g.hubs[key])["type"]):
             raise ValueError("사용 가능한 거점 종류를 선택하세요")
         if not (set(v["add"])|set(v["remove"]))<=FEATURES.keys() or set(v["add"])&set(v["remove"]):
             raise ValueError("기능 추가와 제외는 중복할 수 없습니다")

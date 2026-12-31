@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as directory:
                     return
                 raise RuntimeError(exc.read().decode()) from exc
             assert not reject
-            revision = result['revision']
+            revision = result.get('revision', revision)
             return result
 
         def quest(kind, previous='', target=''):
@@ -64,6 +64,15 @@ with tempfile.TemporaryDirectory() as directory:
         call('save',True,id=first['id'],row=dict(first,previous=last['id']))
         call('delete',True,id=first['id'])
         call('start',True,id=second['id'],party=[hero])
+        call('save',id=first['id'],row=dict(first,seconds=60))
+        job = call('start',id=first['id'],party=[hero])['state']['jobs'][0]
+        quote = call('previewStop',id=job['id'])
+        assert quote['percent']==0 and not any(quote['rewards'].values())
+        call('stopJob',True,id=job['id'],quote=dict(quote,percent=80))
+        call('stopJob',id=job['id'],quote=quote)
+        assert call('sync')['quests']==[first['id']]
+        call('stopJob',True,id=job['id'],quote=quote)
+        call('save',id=first['id'],row=first)
         for q, following in [(first,second),(second,last)]:
             assert call('sync')['quests']==[q['id']]
             result = call('start',id=q['id'],party=[hero])

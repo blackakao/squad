@@ -79,7 +79,7 @@ export function hubPanel({state,field,button,request,fields,multiple,box,hubs}){
   const add=multiple('기능 추가','add',Object.entries(state.features));
   const remove=multiple('기능 제외','remove',Object.entries(state.features));
   function update(){
-    const t=types[type.value],features=new Set([...t.features,...values(add)]);
+    const t=types[type.value==='미지정'?state.profiles[fields.a.value].baseType:type.value],features=new Set([...t.features,...values(add)]);
     values(remove).forEach(k=>features.delete(k));
     summary.textContent=t.description+' · 적용: '+([...features].map(k=>state.features[k]).join(', ')||'없음');
   }
@@ -89,8 +89,10 @@ export function hubPanel({state,field,button,request,fields,multiple,box,hubs}){
     const p=state.profiles[fields.a.value];
     traits.textContent='특징 · '+(hubs.get(fields.a.value)?.traits?.trim()||'미등록');
     type.replaceChildren();
-    for(const [key,t] of Object.entries(types))if(t.active||p.type===key)type.add(new Option(t.name,key));
-    type.value=p.type;select(add,p.add);select(remove,p.remove);update();
+    for(const [key,t] of Object.entries(types))if(t.active||p.type===key)
+      type.add(new Option(key==='미지정'?'원본 사용 · '+types[p.baseType].name:t.name,key));
+    type.value=state.data.hubProfiles[fields.a.value]?.type||'미지정';
+    select(add,p.add);select(remove,p.remove);update();
   };
 }
 

@@ -3,7 +3,7 @@
   "name": "치유 정령",
   "role": "healer",
   "description": "",
-  "icon": "",
+  "icon": "assets/images/entities/소환체_치유_정령.png",
   "tags": [
     "summon"
   ],

@@ -1,5 +1,24 @@
 // Browser page navigation and form option initialization. Loaded after ui.js.
+// The player navigation replaces these developer-only disclosures.
+document.addEventListener("click", event => {
+  const open = document.querySelector(".dev-menu[open]");
+  if (open && !open.contains(event.target)) open.open = false;
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  const open = document.querySelector(".dev-menu[open]");
+  if (!open) return;
+  open.open = false;
+  open.querySelector("summary").focus();
+});
+document.querySelectorAll(".dev-menu").forEach(menu => {
+  menu.addEventListener("focusout", event => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+  });
+});
+
 async function showPage(pageName) {
+  document.querySelectorAll(".dev-menu[open]").forEach(menu => { menu.open = false; });
   if (!Accounts.allowed(pageName)) return;
   const custom = ["users","bag"].includes(pageName);
   document.getElementById("usersPage").classList.toggle("hidden", !custom);

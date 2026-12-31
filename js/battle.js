@@ -10,6 +10,7 @@ function resetUnitForBattle(unit) {
   unit.killChainWindows=new Map();unit.killChainMarks=new Map();
   unit.delayedSkillActions=[];
   unit.combatFocusTarget=null;unit.summonSynergySignature="";
+  unit.volleyOrder=null;
   unit.proximityPassiveActive = {};
   unit.passiveRepeatTimers = {};
   unit.undamagedTicks=0;
@@ -1065,6 +1066,22 @@ function getPlacementPlan(unit,skill) {
   return {target:best,range};
 }
 
+// The watch captain orders a five-second focus volley. Taunts, concealment,
+// range and loss of the target still take precedence over the order.
+subscribeBattleEvent('cast_complete',(event,{source,target})=>{
+  if(event.skillId!=='skill_jushin_cheonghaejin_watch_chief' || !target?.alive || source.side===target.side)return;
+  for(const ally of getOriginalBattleSquad(source.side)){
+    if(ally.alive && !ally.isSummon && ally.side===source.side)
+      ally.volleyOrder={target,until:combatEventTick+5*BASE_ATTACK_COOLDOWN};
+  }
+});
+
+function volleyTarget(unit){
+  const order=unit.volleyOrder;
+  if(!order || combatEventTick>=order.until || !order.target.alive || order.target.side===unit.side)return null;
+  return canDirectlyTarget(unit,order.target) ? order.target : null;
+}
+
 function moveUnit(unit, targets) {
   if(isRobotTransition(unit)){unit.vx=unit.vy=0;unit.isMoving=false;return;}
   if (unit.commandOnly || unit.suspendedTicks>0) {unit.vx=unit.vy=0;unit.isMoving=false;return;}
@@ -1087,6 +1104,10 @@ function moveUnit(unit, targets) {
   else targets=targets.filter(target=>canDirectlyTarget(unit,target));
   const taunt=getTauntTarget(unit);
   if (taunt && !charm) targets=[taunt];
+  else if(!charm && unit.volleyOrder){
+    const focus=volleyTarget(unit);
+    if(focus && targets.includes(focus))targets=[focus];
+  }
   if (hasBattleState(unit,"flee")) targets=getActiveBattleEntities(unit.side === "enemy" ? playerSquad : enemySquad).sort((a,b)=>distance(unit,a)-distance(unit,b));
   const supportForm=(transform?.movementTarget === "injured_ally" || unit.robotState?.mode === "support") && !(taunt && !taunt.alive);
   if (!charm && !hasBattleState(unit,"flee") && supportForm) {
@@ -1412,7 +1433,8 @@ function resolveSkillTarget(unit, skill, allies, enemies) {
   const independentActions=skill.actions.filter(action=>!skillActionUsesExecutionResults(action));
   const targetActions=independentActions.length ? independentActions : skill.actions.length ? skill.actions : normalizeSkillChannel(skill.channel).auraActions ?? [];
   for (const action of targetActions) {
-    const target = resolveSkillActionTarget(unit, action, null, skill);
+    const preferred=action.target==='enemy' && unit.volleyOrder ? volleyTarget(unit) : null;
+    const target = resolveSkillActionTarget(unit, action, preferred, skill);
     if (target) return target;
   }
   return null;
@@ -2464,6 +2486,13 @@ function drawUnit(unit, isEnemy) {
   const portraitImage = sheep ? null : getCachedPortraitImage(disguise ? disguise.disguisePortrait : unit.portrait);
   const portraitRadius = UNIT_RADIUS * 2.6 * scale * getUnitBodySize(unit);
 
+  if (isEnemy && monsterJson[unit.sourceMonsterIndex]?.id==='monster_jushin_bamboo_little_boss') {
+    ctx.save();
+    ctx.fillStyle='rgba(51,30,86,.55)';
+    const radius=portraitRadius*(1+1.6*unit.hp/unit.maxHp);
+    ctx.beginPath();ctx.arc(unit.x,unit.y-radius*.4,radius,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
   if (portraitImage?.complete && portraitImage.naturalWidth > 0) {
     ctx.save();
     ctx.beginPath();

@@ -449,5 +449,5 @@ def execute(store,cmd):
         elif op!="read":
             store.save("world-navigation",data)
         groups,isolated=components(graph)
-        return dict(diagnostics=diagnostics if op in ("shipping","detour","generate") else {},groups=groups,isolated=isolated,candidates=proposals(graph),portCandidates=ports(graph),data=data,info=graph.info,kinds=list(data["routeTypes"]),features=FEATURES,profiles={i:profile(data,i) for i in graph.xy},version=[content["version"],data["version"]],
+        return dict(diagnostics=diagnostics if op in ("shipping","detour","generate") else {},groups=groups,isolated=isolated,candidates=proposals(graph),portCandidates=ports(graph),data=data,info=graph.info,kinds=list(data["routeTypes"]),features=FEATURES,profiles={i:profile(data,graph.hubs[i]) for i in graph.xy},version=[content["version"],data["version"]],
                     issues={i:graph.issue(i) for i in graph.xy if graph.issue(i)})

@@ -1,5 +1,7 @@
 # 데이터 구조
 
+시간제 활동 중도 취소: previewStop(id)은 서버 기준 정산 견적(id·percent·rewards)을 반환합니다. stopJob(id·quote)은 견적 재검증 후 지급과 함께 jobs 항목에 cancellation(견적), claimed=true, result=중도 취소, end=중단 시각을 저장합니다. 기존 활동 정의 스냅샷은 보존합니다.
+
 regions.json의 dungeonLink는 hub(거점 ID)와 dungeon(던전 ID) 쌍으로 배치를 저장하며 같은 쌍은 중복할 수 없습니다.
 
 거점 기본 활동: regions.json의 basicRest.street와 camp는 숙소 ID, tent는 가방 소모품 ID입니다. 휴식 시작 시 현재 거점의 inn 작업으로 기록합니다. state.travel.path는 출발 방향으로 정렬한 월드 격자 중간점 [x,y] 배열입니다. 중간점이 없는 이전 기록은 양 끝점을 연결해 표시합니다.
@@ -21,10 +23,12 @@ regions.json의 dungeonLink는 hub(거점 ID)와 dungeon(던전 ID) 쌍으로 �
 ## 던전 알파
 
 - 개발자 POST /api/dungeon: list, save, delete. data/dungeons.json 배열. id, name, description, limit(1/3/5/10), days, active, test, created/updated(Unix ms), 선택 placement(거점 내부·거점 주변·월드맵), locationId. waves 배열 길이가 웨이브 수. id, dungeonId, order(1부터), description, packs[{id: 몬스터 ID, count}] 합계 최대 10. 빈 배치는 편집 전용.
-- monsters.json의 id는 이름·순서와 독립. rank(normal 기본/boss/final), test, level(선택 표시용). 보스 여부는 참조 등급으로 계산하며 3인 이상은 최대 4구간 및 최종 보스를 권장한다.
+- monsters.json의 id는 이름·순서와 독립. rank(normal 기본/boss/final), test, level(선택 표시용). 보스 여부는 참조 등급으로 계산하며 5인 이상은 최대 4구간 및 최종 보스를 권장한다. 쥬신 몬스터는 combatRole(원본 전투 역할), pattern, appearanceHint도 보존한다.
 - POST /api/play op=dungeon, action=list/enter/result/next. 세션 소유자 파일의 dungeonRuns에 시도별 id, userId, dungeonId, party(instanceId), 입장 당시 definition·monsters, current, cleared, results(양측 자원·생존·효과 요약), entered, clearedAt, nextAt 저장. 최신 시도만 응답하며 과거 기록은 유지한다.
 - ready → won → 수동 next → ready. 최종 승리 clear부터 서버 시각으로 days × 24시간. 패배·무승부 failed 후 테스트 재시작만 가능. 개발자 미리보기는 미저장. 신규 시도는 recovery=carry. entryVitals는 instanceId별 입장 HP/MP/ST 비율(10000=100%, 테스트·누락 자원은 최대)이며 지역 자원은 차감하지 않는다. 다음 웨이브는 직전 results.allies의 instanceId(구버전은 이름)로 소수점 포함 실제 hp/mp/st와 exhausted를 복원한다. 일반 효과는 초기화하고 직업 복귀 대기(revivalTicks)와 생명 주기 변신(lifeCycle)은 유지한다. 신규 results.allies와 results.enemies의 각 멤버는 전투 기록과 같은 contribution(직접·소환·합계·소환수별 행동 통계)을 저장한다. 이 필드가 없는 이전 기록은 요약만 제공한다. results.events에는 기존 전투 기록 형식으로 웨이브별 최근 1000건까지 저장한다. 기존 로그가 없으면 표시하지 않는다. 입장과 전투 시 활동 가능 여부 재확인, 웨이브 사이 장기 예약 없음.
-- 로컬 알파는 전투 결과 자체를 클라이언트에서 계산한다. 서버는 시도·순서·버전·인원·시간을 검사한다. 보상 없음. 운영 전 서버 전투 검증, 보상 원장 및 위치별 접근 검사 필요.
+- 로컬 알파는 전투 결과 자체를 클라이언트에서 계산한다. 서버는 시도·순서·버전·인원·시간을 검사한다. 운영 전 서버 전투 검증 및 위치별 접근 검사 필요.
+- 쥬신 던전의 region은 기존 지역 ID이며 거점 배치(dungeonLink)와 독립적이다. intro·description·completion은 도입·설명·결말, difficulty는 난도다. waves[].kind·goal은 설계 메타데이터이며 현재 전투의 보스 판정은 몬스터 등급을 사용한다. packs[].formation은 front/middle/back, 생략 시 기존 무작위 배치. results[].durationSeconds는 시뮬레이션 틱/60이다.
+- rewards는 xp(인당)와 goods[{id, name, kinds, chance, quantity}]를 가진다. chance는 %이며 kinds의 boss는 최종전도 포함한다. 완료한 웨이브 유형과 교집합이 있는 후보별로 최종 승리 시 한 번만 추첨한다. 비테스트 유저 시도의 clear 전환과 같은 저장에서 state.bag, state.members[name].xp 및 시도의 reward={xp,goods:{소재ID:수량}}를 갱신한다. 개발자 미리보기·테스트 정의·부분 승리·패배는 지급하지 않는다. [쥬신 초기 수치와 실측](jushin.md)
 
 [공방·은행·영지](regions.md): factory 하위 physical/mental은 seconds·step·wage, estate는 price·seconds·fatigue를 사용합니다. 진행 상태 vaults[시설 ID]는 hub·gold·bag·items와 영지 전용 address를 저장합니다. purchaseEstate, deposit, withdrawVault 명령은 현재 거점만 허용합니다.
 
