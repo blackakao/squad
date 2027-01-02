@@ -11,6 +11,8 @@ select,button,label{cursor:pointer}button:hover{background:#ffe6ad}input[type=se
 #places{max-width:190px}#country{max-width:170px}
 #labels{pointer-events:none}
 #labels button{pointer-events:auto;position:absolute;transform:translate(-50%,-100%);white-space:nowrap;color:white;font-weight:650;font-size:12px;background:#122e40c9;border:1px solid #fff4;padding:2px 6px}
+#labels button[data-departure]{z-index:2;background:#086550;color:white;border:2px solid #84ffdb;box-shadow:0 1px 5px #102735;font-size:13px;padding:3px 8px}
+#labels button[data-departure=origin]{z-index:3;background:#ffcc62;color:#30200a;border-color:white}
 #labels button.active,#labels button:hover{background:#ffe199;color:#342b18}
 #labels .region,#labels .feature{position:absolute;transform:translate(-50%,-50%);font-weight:750;color:#fff5cf;white-space:nowrap;text-shadow:0 1px 3px #14242c,0 0 5px #14242c,0 1px 1px #14242c}
 #labels .feature{font-size:12px;color:#ecfaff}

@@ -1454,5 +1454,125 @@
     "icon": "assets/images/icons/스킬유형_전투_직전_선택.png",
     "removeBackground": false,
     "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "dungeon",
+    "label": "",
+    "icon": "assets/images/icons/activity/dungeon.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "activity",
+    "key": "gearShop",
+    "label": "",
+    "icon": "assets/images/icons/activity/gearShop.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_hanseong",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_hanseong.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_bamboo",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_bamboo.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_bandit",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_bandit.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_taebaek",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_taebaek.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_royal_tomb",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_royal_tomb.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_cheonghaejin",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_cheonghaejin.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_sky_altar",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_sky_altar.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_circle_old_shrine",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_circle_old_shrine.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_circle_silent_blade_grove",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_circle_silent_blade_grove.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_circle_jiri_bear_cave",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_circle_jiri_bear_cave.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_circle_puppet_magic_lab",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_circle_puppet_magic_lab.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_circle_puppet_melee_lab",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_circle_puppet_melee_lab.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
+  },
+  {
+    "group": "dungeon",
+    "key": "dungeon_jushin_circle_byeoljubu_palace",
+    "label": "",
+    "icon": "assets/images/icons/dungeon_jushin_circle_byeoljubu_palace.png",
+    "removeBackground": false,
+    "backgroundTolerance": 48
   }
 ]

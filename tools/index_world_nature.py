@@ -7,7 +7,7 @@ import re
 from navigation import ROOT, ASSETS, load
 from tools.world_nature import curve
 
-TYPES='산 산맥 하천 호수 숲 사막 늪지 평야 고원 협곡 해협 바다 섬 화산 오아시스 기타'.split()
+TYPES='산 산맥 하천 호수 숲 사막 늪지 평야 고원 분지 협곡 해협 바다 섬 화산 오아시스 기타'.split()
 
 def build(c):
     rows=[]
@@ -100,7 +100,8 @@ def build(c):
                 if spans and spans[-1][0]==y and spans[-1][2]==x:spans[-1][2]+=1
                 else:spans.append([y,x,x+1])
             rows[-1]['proxy']['spans']=spans
-    return rows
+    from tools.teo_nature import features
+    return [r for r in rows if r['region']!='Tepetlan' or r['kind'] in ('하천','호수')] + list(features(grid))
 
 if __name__=='__main__':
     path=ROOT/'data/world-nature.json'

@@ -2759,6 +2759,9 @@ function getSkillActionTargets(source, target, action, skill = null) {
 }
 
 function applyActionDamage(source, target, action, skill = null, execution = null) {
+  const rules=source?.combatRules;
+  if(rules?.damage && action.damageType!==rules.damage)action={...action,damageType:rules.damage};
+  if(rules?.contact && distance(source,target)>getUnitCollisionDistance(source,target)+.01)return 0;
   if (!canInteractIsolatedUnits(source,target)) return 0;
   if (source!==target && (target.activeEffects ?? []).some(effect=>effect.blockExternalTargeting)) return 0;
   if (target?.fusedInto) target=target.fusedInto;

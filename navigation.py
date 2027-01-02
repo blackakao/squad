@@ -327,6 +327,101 @@ def player_rows(content,data,state):
                          enabled=True,seconds=max(1,math.ceil(info["seconds"])),transports=[key+":mode"]))
     return rows
 
+ENTRY_TYPES=("일반 진입","등산로","암벽 등반","지하 진입","해상 진입","수중 진입","마법 진입","비밀 진입")
+
+def dungeon_access(graph, catalog, value):
+    from navigation_planner import Planner
+    dungeon=next((d for d in catalog if d["id"]==value.get("dungeon")),None)
+    check(dungeon,"목록에 없는 던전입니다.")
+    def coordinate(p):
+        check(isinstance(p,list) and all(type(n) in (int,float) for n in p) and valid_point(p),"좌표 오류")
+        return p
+    point=coordinate(value.get("point"))
+    x,y=map(int,point)
+    terrain=graph.data["rules"][graph.cell(x,y)]["name"]
+    specs=value.get("entrances")
+    if specs is None:  # original direct-entry client
+        graph.build()
+        return approach(graph,Planner(graph),dungeon,point)
+    check(isinstance(specs,list) and len(specs)<=8,"입구는 최대 8곳입니다.")
+    site=dict(point=point,dungeon=dungeon["id"],terrain=terrain,entrances=[])
+    if not specs:return site
+    graph.build()
+    planner=Planner(graph)
+    for spec in specs:
+        kind=spec["kind"]
+        check(kind in ENTRY_TYPES,"진입 방식 오류")
+        risk,seconds,gear=spec["risk"],spec["seconds"],spec["gear"]
+        check(type(risk) is int and 0<=risk<=100 and type(seconds) in (int,float)
+              and math.isfinite(seconds) and 0<=seconds<=86400 and isinstance(gear,str)
+              and len(gear)<=120,"위험도 0~100, 시간 0~86400초, 필요 조건 120자 이내")
+        auto=spec.get("auto") is True
+        if kind=="일반 진입":
+            candidates=[point]
+        elif not auto:
+            candidates=[coordinate(spec.get("entry"))]
+        else:
+            cells=[[i+.5,j+.5] for i in range(x-10,x+11) for j in range(y-10,y+11)
+                   if valid_point((i,j)) and graph.cell(i,j) not in ("~","R","L")
+                   and graph.data["rules"][graph.cell(i,j)]["open"] and graph.land[j][i]!=" "]
+            candidates=sorted(cells,key=lambda p:math.dist(p,point))
+        best=None
+        failure="인근에 입구가 없습니다. 직접 지정하거나 미연결로 저장하세요."
+        tried=0
+        for entry in candidates:
+            gap=math.dist(entry,point)
+            if kind!="일반 진입" and gap<.1:continue
+            if any(math.dist(entry,r["entry"])<.1 for r in site["entrances"]):continue
+            if tried>=12 or best and gap>=best[0]:break
+            tried+=1
+            try:
+                route=approach(graph,planner,dungeon,entry)
+            except ValueError as exc:
+                failure=str(exc)
+                continue
+            score=route["distance"]+gap
+            if not best or score<best[0]:
+                best=(score,dict(route,entry=entry,kind=kind,auto=auto,seconds=seconds,
+                                 risk=risk,gear=gear.strip(),specialDistance=round(gap,4)))
+        check(best,failure)
+        route=best[1]
+        del route["point"],route["dungeon"]
+        site["entrances"].append(route)
+    return site
+
+def approach(graph,planner,dungeon,point):
+    x,y=map(int,point)
+    land=graph.land[y][x]
+    key=graph.cell(x,y)
+    check(land!=" " and key not in ("~","R","L") and graph.data["rules"][key]["open"],
+          "통행 가능한 지상에 입구를 지정하세요.")
+    nearby=sorted((math.dist(point,p),i) for i,p in graph.xy.items()
+                  if i!="@dungeon" and graph.hubs[i]["layer"]!="지하" and not graph.issue(i) and graph.continent(i)==land
+                  and (not dungeon.get("region") or graph.hubs[i]["region"]==dungeon["region"]))
+    check(nearby,"같은 육지에 연결할 수 있는 소속 거점이 없습니다.")
+    end="@dungeon"
+    graph.xy[end]=point
+    best=None
+    failure="연결할 수 있는 길이 없습니다."
+    for distance,i in nearby[:12]:
+        if best and distance>=best["distance"]:break
+        if distance<.01:continue
+        found=planner.find(graph.xy[i],point)
+        if not found:
+            failure=planner.failure
+            continue
+        graph.hubs[end]=dict(layer="지상",region=graph.hubs[i]["region"])
+        edge=dict(a=i,b=end,kind="탐험로",via=found[0],review=True,open=True)
+        info=graph.evaluate(edge)
+        if info["reason"]:
+            failure=info["reason"]
+            continue
+        if not best or info["distance"]<best["distance"]:
+            best=dict(dungeon=dungeon["id"],point=point,hub=i,via=found[0],distance=info["distance"],
+                      crossings=info["crossings"],conditions=info["conditions"])
+    check(best,"인근 거점 접근로 탐색 실패: "+failure)
+    return best
+
 def execute(store,cmd):
     with store.lock:
         content=store.read("regions",{})
@@ -336,6 +431,26 @@ def execute(store,cmd):
         data=store.read("world-navigation",{})
         graph=Graph(content,data)
         op=cmd["op"]
+        catalog=store.read("dungeons",[])
+        if op in ("dungeonPreview","dungeonPlace","dungeonRemove"):
+            check(cmd["version"]==[content["version"],data["version"]],"변경됨: 지도를 다시 여세요")
+            v=cmd["value"]
+            sites=data.setdefault("dungeonSites",[])
+            old=next((s for s in sites if s["id"]==v.get("id")),None)
+            if op=="dungeonRemove":
+                check(old,"배치 기록이 없습니다.")
+                sites.remove(old)
+            else:
+                check(not v.get("id") or old,"배치 기록이 없습니다.")
+                site=dungeon_access(graph,catalog,v)
+                check(not any(s is not old and math.dist(s["point"],site["point"])<.1 for s in sites),"이미 던전이 있는 위치입니다.")
+                if op=="dungeonPreview":return site
+                site["id"]=old["id"] if old else uuid.uuid4().hex
+                if old:sites.remove(old)
+                sites.append(site)
+            data["version"]+=1
+            store.save("world-navigation",data)
+            return dict(sites=sites,version=[content["version"],data["version"]])
         from navigation_planner import Planner, proposals, ports, components
         if op=="preview":
             from navigation_planner import preview
@@ -450,4 +565,5 @@ def execute(store,cmd):
             store.save("world-navigation",data)
         groups,isolated=components(graph)
         return dict(diagnostics=diagnostics if op in ("shipping","detour","generate") else {},groups=groups,isolated=isolated,candidates=proposals(graph),portCandidates=ports(graph),data=data,info=graph.info,kinds=list(data["routeTypes"]),features=FEATURES,profiles={i:profile(data,graph.hubs[i]) for i in graph.xy},version=[content["version"],data["version"]],
+                    entryTypes=ENTRY_TYPES,dungeons=[dict(id=d["id"],name=d["name"],active=d["active"],region=d.get("region")) for d in catalog],
                     issues={i:graph.issue(i) for i in graph.xy if graph.issue(i)})

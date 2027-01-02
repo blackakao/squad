@@ -33,6 +33,38 @@ function renderStatsPage() {
   renderStatAbilityPreview();
 }
 
+function growthLabel(character, showUnused=true) {
+  const g = character.growth;
+  const info=circleInfo(g);
+  if (!g) return '<small>Lv.50 · 5서클 · 100% · MAX</small>';
+  const next=info.nextCircle;
+  const preview=next?circleComparison(character.role,info.circlePercent,next.percent):'최대 서클';
+  return `<small title="${preview}">Lv.${g.level} · ${info.circle}서클 (${info.circlePercent}%)${next?' · 다음 Lv.'+next.level:''} · ${g.needed ? g.xp+'/'+g.needed : 'MAX'} XP${showUnused?" · 잔여 "+g.unused+"P":""}</small>
+    <progress style="width:100%" value="${g.needed?g.xp:1}" max="${g.needed||1}"></progress>`;
+}
+
+function statLimit(character) {
+  const g=character.growth;
+  return g ? getAttributeTotal(g.base)+g.points : getAttributeTotal(character.attributes);
+}
+
+async function editTestGrowth() {
+  const c=getSelectedStatCharacter();
+  if (Accounts.player || !c) return;
+  const rules=await (await fetch('/api/users',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"op":"growth"}'})).json();
+  const input=prompt('레벨, 현재 XP, 미사용 포인트', [c.growth?.level??rules.maxLevel,c.growth?.xp??0,c.growth?.unused??0]);
+  if(input===null)return;
+  const [level,xp,unused]=input.split(',').map(Number);
+  const needed=level===rules.maxLevel?0:rules.baseXp+(level-1)*rules.increment;
+  if(![level,xp,unused].every(Number.isSafeInteger)||level<1||level>rules.maxLevel||xp<0||xp>=Math.max(1,needed)||unused<0||unused>300)return alert('범위를 확인하세요.');
+  developerCircles=rules.circles;
+  c.growth={level,xp,unused,needed,base:{},points:getAttributeTotal(c.attributes)+unused,...circleInfo({level})};
+  characterJson[selectedStatCharacterIndex]=applyCharacterStatAbilities(c);
+  await saveCharacterJson();
+  refreshCharacterUI();
+  renderStatsPage();
+}
+
 function renderStatCharacterButtons() {
   statCharacterButtonsEl.innerHTML = characterEntriesByName().map(([index,character]) => `
     <button
@@ -40,7 +72,7 @@ function renderStatCharacterButtons() {
       class="stat-character-button ${Number(selectedStatCharacterIndex) === index ? "selected" : ""}"
       onclick="selectStatCharacter(${index})"
     >
-      ${renderBattleCharacterButtonContent(character)}
+      ${renderBattleCharacterButtonContent(character)}${growthLabel(character)}
     </button>
   `).join("");
 }
@@ -60,14 +92,20 @@ function renderStatEditor() {
   const usedPoints = getAttributeTotal(statDraftAttributes);
 
   statSelectedNameEl.innerHTML = renderBattleCharacterButtonContent(character);
-  statPointSummaryEl.innerText = `${usedPoints} / ${CHARACTER_STAT_TOTAL}` +
-    (globalThis.Accounts?.player ? ` · 남은 포인트 ${CHARACTER_STAT_TOTAL-usedPoints}` : "");
-  statPointSummaryEl.classList.toggle("over", usedPoints > CHARACTER_STAT_TOTAL);
+  const g=character.growth, limit=statLimit(character);
+  statPointSummaryEl.innerHTML = growthLabel(character,false)+
+    ` 사용 ${usedPoints-getAttributeTotal(g?.base??{})} · 미사용 ${limit-usedPoints}`+
+    (globalThis.Accounts?.player ? ' · 초기화 '+(g.nextReset>Date.now()?new Date(g.nextReset).toLocaleString():'가능') :
+    '<button onclick="editTestGrowth()">성장 설정</button>');
+  const info=circleInfo(g);
+  if(info.nextCircle) statPointSummaryEl.insertAdjacentHTML('beforeend',
+    '<div>다음 서클 기본값 · '+circleComparison(character.role,info.circlePercent,info.nextCircle.percent)+'</div>');
+  statPointSummaryEl.classList.toggle("over", usedPoints > statLimit(character));
   statRowsEl.innerHTML = CHARACTER_STAT_DEFS.map(stat => {
     const value = statDraftAttributes[stat.key] ?? 0;
-    const canDecrease = value >= CHARACTER_STAT_STEP;
+    const canDecrease = value > (g?.base?.[stat.key]??0) && (!globalThis.Accounts?.player || g.nextReset<=Date.now() || value>character.attributes[stat.key]);
     const canIncrease = value + CHARACTER_STAT_STEP <= CHARACTER_STAT_MAX
-      && usedPoints + CHARACTER_STAT_STEP <= CHARACTER_STAT_TOTAL;
+      && usedPoints + CHARACTER_STAT_STEP <= statLimit(character);
 
     return `
       <div class="stat-row">
@@ -317,7 +355,7 @@ function changeCharacterStat(statKey, delta) {
   const nextValue = Math.max(0, Math.min(CHARACTER_STAT_MAX, currentValue + delta));
   const nextTotal = getAttributeTotal(statDraftAttributes) - currentValue + nextValue;
 
-  if (nextTotal > CHARACTER_STAT_TOTAL) {
+  if (nextTotal > statLimit(character)) {
     return;
   }
 
@@ -332,7 +370,8 @@ function resetSelectedCharacterStats() {
     return;
   }
 
-  statDraftAttributes = createCharacterAttributes();
+  if(globalThis.Accounts?.player && character.growth.nextReset>Date.now()) return alert('초기화 대기 중입니다.');
+  statDraftAttributes = createCharacterAttributes(character.growth?.base);
   renderStatEditor();
   renderStatAbilityPreview();
 }
@@ -346,10 +385,14 @@ async function saveSelectedCharacterStats() {
 
   try {
     statDraftAttributes = createCharacterAttributes(statDraftAttributes);
+    if (!globalThis.Accounts?.player && !character.growth) {
+      character.growth={level:50,xp:0,needed:0,base:{},points:getAttributeTotal(character.attributes),unused:0};
+    }
     characterJson[Number(selectedStatCharacterIndex)] = applyCharacterStatAbilities({
       ...character,
       attributes: statDraftAttributes
     });
+    if (!globalThis.Accounts?.player && character.growth) character.growth.unused=statLimit(character)-getAttributeTotal(statDraftAttributes);
     await saveCharacterJson();
     playerSquad = [];
     refreshCharacterUI();

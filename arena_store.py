@@ -1,4 +1,5 @@
 ﻿"""Global asynchronous 1v1 arena. Like hunts, combat runs in the local client."""
+import fatigue
 import random
 import uuid
 
@@ -13,7 +14,7 @@ def standings(users, league):
         key = user["id"]
         stats = league["scores"].get(key, dict(rating=1000, wins=0, losses=0, draws=0))
         table.append(dict(id=key, name=user["name"], guild=user["guild"],
-                          eligible=bool(user["state"]["members"]), **stats))
+                          eligible=any(not fatigue.blocked(m) for m in user["state"]["members"].values()), **stats))
     return sorted(table, key=lambda r: (-r["rating"], -r["wins"], r["name"], r["id"]))
 
 
@@ -29,11 +30,16 @@ def board(store):
 
 def fighter(store, user, name):
     require(name in user["state"]["members"], "보유 용병을 선택하세요.")
+    member = user["state"]["members"][name]
+    require(not fatigue.blocked(member), "탈진: 휴식이 필요합니다.")
     base = store.attach(user)[name]
+    import growth, time
+    growth.initialize(user, growth.settings(store.game), time.time_ns()//1000000)
+    store.release_locked(user, {i["id"]:i for i in store.game.read("items", [])})
     own = user["owned"][name]
     sets = own["equipmentSets"]
     gear = sets[own["activeEquipmentSet"]]["equipment"] if sets else {}
-    return {**base, "attributes": own["attributes"], "equipment": gear,
+    return {**base, "growth": own["growth"], "fatigueRate": fatigue.band(member)[1], "attributes": own["attributes"], "equipment": gear,
             "equipmentSets": [], "activeEquipmentSet": 0}
 
 
@@ -57,7 +63,7 @@ def play(store, user, rows, cmd, now):
         rival = min(candidates, key=lambda r: abs(r["rating"]-me["rating"]))
         other = store.load(rival["id"])
         fighters = [fighter(store, user, cmd["member"]),
-                    fighter(store, other, random.choice(list(other["state"]["members"])))]
+                    fighter(store, other, random.choice([n for n,m in other["state"]["members"].items() if not fatigue.blocked(m)]))]
         gear = {item for f in fighters for item in f["equipment"].values() if isinstance(item, str)}
         token = uuid.uuid4().hex
         league["pending"][key] = dict(token=token, rival=rival["id"], hub=state["hub"],

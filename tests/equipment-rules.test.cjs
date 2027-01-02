@@ -123,3 +123,17 @@ test('robot equips four independent two handed mode weapons but counts only the 
  c.equipment.modeWeapon_support='two_b';c.robotState.mode='support';assert.equal(e.getCharacterEquipmentBonus(c).atk,12);
  const normalized=e.normalizeCharacterEquipmentSets(c);assert.equal(normalized.equipment.modeWeapon_knight,'two');assert.equal(normalized.equipment.modeWeapon_support,'two_b');
 });
+
+test('inventory reserves worn copies but counts a paired weapon only once', () => {
+  const e=equipmentEngine();
+  e.Accounts={player:true,data:{counts:{two:1}}};
+  const owner={equipment:{mainWeapon:'two',subWeapon:'two'}};
+  const next={equipment:{}};
+  e.characterJson=[owner,next];
+  assert.equal(e.hasEquipmentCopy(e.itemsJson[1],next,'mainWeapon'),false);
+  assert.equal(e.hasEquipmentCopy(e.itemsJson[1],owner,'mainWeapon'),true);
+  e.Accounts.data.counts.two=2;
+  assert.equal(e.hasEquipmentCopy(e.itemsJson[1],next,'mainWeapon'),true);
+  owner.equipmentRules={twoHandSingleSlot:true};
+  assert.equal(e.hasEquipmentCopy(e.itemsJson[1],next,'mainWeapon'),false);
+});

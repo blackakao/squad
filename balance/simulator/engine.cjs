@@ -46,7 +46,7 @@ function fingerprint(value) {
   return crypto.createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex');
 }
 
-function createEngine(data = loadData(), {width = 400, height = 300, dungeonMonsters, dungeonSeed = 12345} = {}) {
+function createEngine(data = loadData(), {width = 400, height = 300, dungeonMonsters, dungeonSeed = 12345, observeDungeon} = {}) {
   if (!vm.constants?.DONT_CONTEXTIFY) throw new Error('전투 테스트에는 Node.js 22.8 이상이 필요합니다.');
   let time = 1700000000000;
   let random = seededRandom(0);
@@ -227,6 +227,7 @@ function createEngine(data = loadData(), {width = 400, height = 300, dungeonMons
     }
     delete context.document;
     vm.runInContext('battleResultSink=null; monsterJson=dungeonMonsters;',context);
+    if (observeDungeon) observeDungeon(context);
     return {simulateDungeonWave:context.Dungeon.simulate};
   }
 

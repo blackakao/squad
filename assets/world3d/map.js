@@ -12,7 +12,7 @@ const read=async path=>{
   return res.json();
 };
 const descriptions={ok:'지형 위',sea:'바다 · 좌표 검토',steep:'급경사 · 좌표 검토',lake:'호수 · 좌표 검토'};
-const ink=screenMap(),vector=new T.Vector3();
+const ink=screenMap(invalidate),vector=new T.Vector3();
 let nature,dev=false,heights;
 const flags={};
 const layerNames={terrain:'지형',forest:'식생',pins:'거점 마커',names:'거점 명칭',roads:'경로',nature:'자연지형 명칭',countries:'국가·세력 명칭',borders:'국경'};
@@ -191,13 +191,13 @@ function draw(){
   }
   let count=0;
   visible.forEach((p,i)=>{
-    const important=p.endpoint||p===selected;
+    const important=p.departure||p.endpoint||p===selected;
     const type=p.profile?.type;
     const major=p.capital||type==='수도';
     const show=important||force||zoom>=2||major||zoom===1&&['대도시','소도시','성','요새'].includes(type);
     const label=labels[i];
     if(!dev){
-      const size=scale*(p===selected?1.75:p.capital?1.25:overview?.46:.8);
+      const size=scale*(p.departure?2:p===selected?1.75:p.capital?1.25:overview?.46:.8);
       pins.setMatrixAt(i,matrix.makeScale(size,size,size).setPosition(p.pos));
     }
     if(dev&&!show)return;
@@ -216,6 +216,7 @@ function draw(){
   });
   const key=[...view.matrixWorld.elements,...view.projectionMatrix.elements,innerWidth,innerHeight,forest.visible,flags.terrain].join(',');
   ink.nature(nature,zoom,natural,flags.nature&&!below,claim,key);
+  editor?.markers();
   // Batch DOM writes after canvas text measurement to avoid forcing style
   // resolution for every marker on densely populated maps.
   for(const el of [...landmarks.map(item=>item.el),...labels]){
@@ -276,24 +277,29 @@ function refreshProfile(types){
 }
 function filter(){
   const term=$('search').value.trim().toLowerCase();
-  visible=points.filter(p=>p.endpoint||(p.layer==='지하')===underground() && (!p.reserved || $('reserved').checked)
+  visible=points.filter(p=>p.departure||p.endpoint||(p.layer==='지하')===underground() && (!p.reserved || $('reserved').checked)
     && (!$('hubFilter').value||p.profile?.type===$('hubFilter').value)
     && (!$('country').value || p.region===$('country').value)
     && (!$('issues').checked || p.status!=='ok'||p.issue)
     && (p.title+' '+p.id).toLowerCase().includes(term));
   if(!visible.includes(selected)){selected=null;panel.hidden=true;}
-  const rank=p=>p.endpoint?0:p===selected?1:p.capital||p.profile?.type==='수도'?2:p.profile?.type==='대도시'?3:['소도시','성','요새'].includes(p.profile?.type)?4:5;
+  const rank=p=>p.departure==='origin'?-2:p.departure?-1:p.endpoint?0:p===selected?1:p.capital||p.profile?.type==='수도'?2:p.profile?.type==='대도시'?3:['소도시','성','요새'].includes(p.profile?.type)?4:5;
   visible.sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title,'ko'));
   pins.count=visible.length;
   const options=[new Option('거점 선택 ('+visible.length+')','')];
 
   labels=visible.map((p,i)=>{
-    pins.setColorAt(i,new T.Color(p.endpoint==='A'?0x34ffce:p.endpoint==='B'?0xff8844:p===selected?0xff763b:p.reserved?0xd598ff:(p.status!=='ok'||p.issue)?0xff7e73:p.capital?0xffcf42:0xfffada));
+    pins.setColorAt(i,new T.Color(p.departure==='origin'?0xffb02e:p.departure?0x28ffcb:p.endpoint==='A'?0x34ffce:p.endpoint==='B'?0xff8844:p===selected?0xff763b:p.reserved?0xd598ff:(p.status!=='ok'||p.issue)?0xff7e73:p.capital?0xffcf42:0xfffada));
     options.push(new Option(p.title,p.id,false,p===selected));
     const el=document.createElement('button');
     el.hidden=true;
     el.textContent=(p.endpoint?p.endpoint+' · ':'')+(p.category?.icon||'')+p.title;
     if(p.endpoint)el.dataset.endpoint=p.endpoint;
+    if(p.departure){
+      el.dataset.departure=p.departure;
+      el.textContent=(p.departure==='origin'?'현재 · ':'→ ')+p.title+
+        ((p.layer==='지하')!==underground()?' ('+p.layer+')':'');
+    }
     el.classList.toggle('active',p===selected);
     el.onclick=()=>pick(p);
 
@@ -320,6 +326,31 @@ function project(row,cache){
   const lake=ray.intersectObjects(lakes,false).length>0 || Object.values(cfg.lakes).some(([a,b,r,s])=>((row.x*w-cfg.offsets.Main[0]-a)/r)**2+((row.y*h-cfg.offsets.Main[1]-b)/s)**2<1);
   const state=!hit?'sea':lake?'lake':hit.face.normal.y<Math.cos(cfg.slopeLimit*Math.PI/180)?'steep':'ok';
   return {pos:new T.Vector3(x,(hit?.point.y||0)-(row.layer==='지하'?cfg.undergroundDepth:0),z),status:state};
+}
+function showDepartures(selection){
+  const origin=points.find(p=>p.id===selection.origin);
+  if(!origin){
+    status.textContent='현재 거점에 지도 좌표가 없습니다. 거점 활동의 경로 목록을 이용하세요.';
+    return;
+  }
+  origin.departure='origin';
+  const targets=points.filter(p=>selection.targets.includes(p.id));
+  for(const p of targets)p.departure='target';
+  function locate(id){
+    const target=targets.find(p=>p.id===id);
+    $('layer').value=origin.layer==='지하'?'지하':'지상';
+    $('country').value=$('search').value=$('hubFilter').value=$('focusArea').value='';
+    $('issues').checked=false;
+    const radius=Math.max(18,...targets.map(p=>p.pos.distanceTo(origin.pos)));
+    const distance=radius*(1+1.45/(Math.tan(T.MathUtils.degToRad(view.fov/2))*Math.min(view.aspect,1)));
+    controls.target.copy(origin.pos);
+    view.position.set(0,.925,.41).setLength(distance).add(origin.pos);
+    controls.update();
+    pick(target||null,false);
+    if(id&&!target)status.textContent='목적지 좌표가 없습니다. 거점 활동의 경로 목록을 이용하세요.';
+  }
+  locate();
+  selection.ready(locate);
 }
 function showJourney(journey){
   const a=points.find(p=>p.id===journey.from), b=points.find(p=>p.id===journey.destination);
@@ -442,6 +473,7 @@ async function init(){
   controls.addEventListener('change',clampPan);
   buildLayers();resize();reset();filter();
   if(source.journey)showJourney(source.journey);
+  else if(source.selection)showDepartures(source.selection);
   addEventListener('resize',resize);
   let down,hoverRequest,hoverPoint;
   const pointers=new Set();
@@ -512,7 +544,7 @@ async function init(){
   $('reset').onclick=()=>{$('country').value='';pick(null);reset();};
   $('close').onclick=()=>pick(null);
   if(dev)import('./editor.js').then(module=>{
-    editor=module.start({frame:cfg.frame,points,invalidate,filter,move:source.move,refreshProfile,nature,ink,project:screen,flags,setHeight:value=>{heights=value;},
+    editor=module.start({frame:cfg.frame,points,invalidate,filter,move:source.move,refreshProfile,nature,ink,focus,project:screen,flags,setHeight:value=>{heights=value;},
       clearSelection:()=>{selected=null;panel.hidden=true;filter();},
       follow:pos=>{view.position.sub(controls.target).add(pos);controls.target.copy(pos);controls.update();}});
     syncLayers();

@@ -187,7 +187,7 @@ function renderWeaponDpsTable() {
   if (weaponDpsSaving) return;
   const body = document.getElementById("weaponDpsTableBody");
   if (!body) return;
-  body.innerHTML = itemsJson.filter(isWeaponItem).map(item => {
+  body.innerHTML = itemsJson.filter(item=>!item.baseItemId && isWeaponItem(item)).map(item => {
     const category = getWeaponCategory(item.weaponCategory);
     const stat = category.attackType === "magic" ? "magic" : "atk";
     const numeric = (field, value, min, label) => `<input type="number" data-field="${field}" value="${value}" min="${min}" step="any" required aria-label="${escapeHtml(item.name)} ${label}">`;
@@ -271,12 +271,12 @@ async function saveWeaponDpsSettings(event) {
   try {
     await saveJsonFile("categories", nextCategories);
     categoriesSaved = true;
-    await saveJsonFile("items", nextItems);
+    const catalog = await saveJsonFile("items", nextItems.filter(i=>!i.baseItemId));
     itemsSaved = true;
     resetWeaponDpsChanges();
     categoriesJson = normalizeCategoryJson(nextCategories);
-    itemsJson = normalizeItemJson(nextItems);
-    try { localStorage.setItem(ITEM_STORAGE_KEY, JSON.stringify(nextItems)); }
+    itemsJson = normalizeItemJson(catalog);
+    try { localStorage.setItem(ITEM_STORAGE_KEY, JSON.stringify(catalog)); }
     catch (error) { logWarn("item", "서버 저장 완료. 브라우저 캐시를 갱신하지 못했습니다.", error); }
     playerSquad = [];
     refreshCharacterUI();

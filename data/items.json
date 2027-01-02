@@ -1,6 +1,7 @@
 [
   {
     "id": "item_basic_oneHandSword_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 한손검",
     "slot": "mainWeapon",
     "weaponCategory": "oneHandSword",
@@ -22,6 +23,7 @@
   },
   {
     "id": "item_basic_twoHandSword_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 양손검",
     "slot": "mainWeapon",
     "weaponCategory": "twoHandSword",
@@ -43,6 +45,7 @@
   },
   {
     "id": "item_basic_oneHandMace_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 한손둔기",
     "slot": "mainWeapon",
     "weaponCategory": "oneHandMace",
@@ -64,6 +67,7 @@
   },
   {
     "id": "item_basic_twoHandMace_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 양손둔기",
     "slot": "mainWeapon",
     "weaponCategory": "twoHandMace",
@@ -85,6 +89,7 @@
   },
   {
     "id": "item_basic_staff_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 지팡이",
     "slot": "mainWeapon",
     "weaponCategory": "staff",
@@ -106,6 +111,7 @@
   },
   {
     "id": "item_basic_bow_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 활",
     "slot": "mainWeapon",
     "weaponCategory": "bow",
@@ -127,6 +133,7 @@
   },
   {
     "id": "item_basic_gun_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 총",
     "slot": "mainWeapon",
     "weaponCategory": "gun",
@@ -148,6 +155,7 @@
   },
   {
     "id": "item_basic_방패_subWeapon",
+    "requiredCircle": 5,
     "name": "기본 방패",
     "slot": "subWeapon",
     "weaponCategory": "방패",
@@ -169,6 +177,7 @@
   },
   {
     "id": "item_basic_치유서_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 치유서",
     "slot": "mainWeapon",
     "weaponCategory": "치유서",
@@ -190,6 +199,7 @@
   },
   {
     "id": "item_basic_단검_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 단검",
     "slot": "mainWeapon",
     "weaponCategory": "단검",
@@ -211,6 +221,7 @@
   },
   {
     "id": "item_basic_plate_top",
+    "requiredCircle": 5,
     "name": "기본 판금 상의",
     "slot": "top",
     "weaponCategory": "",
@@ -235,6 +246,7 @@
   },
   {
     "id": "item_basic_plate_bottom",
+    "requiredCircle": 5,
     "name": "기본 판금 하의",
     "slot": "bottom",
     "weaponCategory": "",
@@ -259,6 +271,7 @@
   },
   {
     "id": "item_basic_chain_top",
+    "requiredCircle": 5,
     "name": "기본 사슬 상의",
     "slot": "top",
     "weaponCategory": "",
@@ -283,6 +296,7 @@
   },
   {
     "id": "item_basic_chain_bottom",
+    "requiredCircle": 5,
     "name": "기본 사슬 하의",
     "slot": "bottom",
     "weaponCategory": "",
@@ -307,6 +321,7 @@
   },
   {
     "id": "item_basic_leather_top",
+    "requiredCircle": 5,
     "name": "기본 가죽 상의",
     "slot": "top",
     "weaponCategory": "",
@@ -332,6 +347,7 @@
   },
   {
     "id": "item_basic_leather_bottom",
+    "requiredCircle": 5,
     "name": "기본 가죽 하의",
     "slot": "bottom",
     "weaponCategory": "",
@@ -357,6 +373,7 @@
   },
   {
     "id": "item_basic_cloth_top",
+    "requiredCircle": 5,
     "name": "기본 천 상의",
     "slot": "top",
     "weaponCategory": "",
@@ -381,6 +398,7 @@
   },
   {
     "id": "item_basic_cloth_bottom",
+    "requiredCircle": 5,
     "name": "기본 천 하의",
     "slot": "bottom",
     "weaponCategory": "",
@@ -405,6 +423,7 @@
   },
   {
     "id": "item_basic_glove_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 글러브",
     "slot": "mainWeapon",
     "weaponCategory": "glove",
@@ -426,6 +445,7 @@
   },
   {
     "id": "item_basic_crossbow_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 석궁",
     "slot": "mainWeapon",
     "weaponCategory": "crossbow",
@@ -447,6 +467,7 @@
   },
   {
     "id": "item_basic_whip_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 채찍",
     "slot": "mainWeapon",
     "weaponCategory": "whip",
@@ -468,6 +489,7 @@
   },
   {
     "id": "item_basic_oneHandAxe_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 한손도끼",
     "slot": "mainWeapon",
     "weaponCategory": "oneHandAxe",
@@ -489,6 +511,7 @@
   },
   {
     "id": "item_basic_twoHandAxe_mainWeapon",
+    "requiredCircle": 5,
     "name": "기본 양손도끼",
     "slot": "mainWeapon",
     "weaponCategory": "twoHandAxe",
@@ -511,6 +534,7 @@
   {
     "icon": "assets/images/items/아이템_룬검.png",
     "id": "item_1797775361799",
+    "requiredCircle": 5,
     "name": "룬검",
     "slot": "mainWeapon",
     "weaponCategory": "twoHandSword",
@@ -532,6 +556,7 @@
   },
   {
     "id": "item_1797775468720",
+    "requiredCircle": 5,
     "name": "요정활",
     "icon": "assets/images/items/아이템_요정활.png",
     "slot": "mainWeapon",
@@ -554,6 +579,7 @@
   },
   {
     "id": "item_1797775734335",
+    "requiredCircle": 5,
     "name": "달의 브로치",
     "icon": "assets/images/items/아이템_달의 브로치.png",
     "slot": "accessory",
@@ -576,6 +602,7 @@
   },
   {
     "id": "item_1797775849281",
+    "requiredCircle": 5,
     "name": "철망토",
     "icon": "assets/images/items/아이템_철망토.png",
     "slot": "accessory",
@@ -598,6 +625,7 @@
   },
   {
     "id": "item_1797775881007",
+    "requiredCircle": 5,
     "name": "칼날 브로치",
     "icon": "assets/images/items/아이템_칼날 브로치.png",
     "slot": "accessory",
@@ -620,6 +648,7 @@
   },
   {
     "id": "item_special_cheat_sheet",
+    "requiredCircle": 5,
     "name": "컨닝페이퍼",
     "icon": "assets/images/items/아이템_컨닝페이퍼.png",
     "slot": "special",
@@ -642,6 +671,7 @@
   },
   {
     "id": "item_special_energy_drink",
+    "requiredCircle": 5,
     "name": "에너지드링크",
     "icon": "assets/images/items/아이템_에너지드링크.png",
     "slot": "special",
@@ -664,6 +694,7 @@
   },
   {
     "id": "item_special_insoles",
+    "requiredCircle": 5,
     "name": "깔창",
     "icon": "assets/images/items/아이템_깔창.png",
     "slot": "special",
@@ -686,6 +717,7 @@
   },
   {
     "id": "item_special_elbow_guard",
+    "requiredCircle": 5,
     "name": "팔꿈치 보호대",
     "icon": "assets/images/items/아이템_팔꿈치 보호대.png",
     "slot": "special",
@@ -708,6 +740,7 @@
   },
   {
     "id": "item_1797904513781",
+    "requiredCircle": 5,
     "name": "생존키트",
     "icon": "assets/images/items/아이템_생존키트.png",
     "slot": "accessory",
@@ -730,6 +763,7 @@
   },
   {
     "id": "item_1798260283185",
+    "requiredCircle": 5,
     "name": "마법벼린 검",
     "icon": "assets/images/items/아이템_마법벼린_검.png",
     "slot": "mainWeapon",

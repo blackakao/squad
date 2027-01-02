@@ -32,7 +32,13 @@ def values(i):
 def inside(x,y,areas):
     return any(((x-a)/r)**2+((y-b)/s)**2<1 for a,b,r,s in areas)
 
+if __package__:
+    from . import teo_relief
+else:
+    import teo_relief
+
 def terrain(x,y,z,name):
+    if name=='Tepetlan':return teo_relief.biome(x+.5,y+.5,z)[1]
     if name in nature.lands:
         feature=nature.cover(name,x+.5,y+.5)
         if feature and feature["type"] not in WET:

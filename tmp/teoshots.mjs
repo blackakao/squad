@@ -1,0 +1,7 @@
+﻿import fs from 'node:fs';const page=(await(await fetch('http://127.0.0.1:19873/json')).json()).find(p=>p.url.endsWith('dev.html'));const ws=new WebSocket(page.webSocketDebuggerUrl);await new Promise(ok=>ws.onopen=ok);let n=0;const pending=new Map();ws.onmessage=({data})=>{let e=JSON.parse(data);if(e.id)pending.get(e.id)(e.result);if(e.method==='Runtime.exceptionThrown')console.log(e.params.exceptionDetails.exception?.description)};function send(method,params={}){return new Promise(ok=>{pending.set(++n,ok);ws.send(JSON.stringify({method,params,id:n}))})}await send('Runtime.enable');const delay=t=>new Promise(ok=>setTimeout(ok,t));async function run(code){const r=await send('Runtime.evaluate',{expression:"(()=>{const f=document.querySelector('iframe'),d=f?.contentDocument;"+code+"})()",returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value;}
+for(let i=0;i<80;i++){if(await run("return d?.querySelector('#hubFilter')?.hidden===false && !!d.querySelector('#tools input')"))break;await delay(400)}
+console.log(await run("return d.body.innerText.slice(-250)"))
+let i=0;
+for(let args of [[905,144,298,.2],[905,144,254,.18],[905,144,262,.1],[908,149,112,.51],[853,149,117,.68],[901,176,179,.28],[855,145,300,.15]]){
+await run("f.contentWindow.capture("+args+","+(++i)+")");await delay(2100);fs.writeFileSync('exports/world3d/teo/'+i+'.png',Buffer.from((await send('Page.captureScreenshot')).data,'base64'));console.log(i)}ws.close()
+

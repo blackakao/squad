@@ -23,30 +23,8 @@ const skillPageEl = document.getElementById("skillPage");
 const imagePageEl = document.getElementById("imagePage");
 const layoutPageEl = document.getElementById("layoutPage");
 const logPageEl = document.getElementById("logPage");
-const monsterTableBodyEl = document.getElementById("monsterTableBody");
 const recordTableBodyEl = document.getElementById("recordTableBody");
 const recordPaginationEl = document.getElementById("recordPagination");
-const monsterModalEl = document.getElementById("monsterModal");
-const monsterModalTitleEl = document.getElementById("monsterModalTitle");
-const monsterFormEl = document.getElementById("monsterForm");
-const monsterEditIndexEl = document.getElementById("monsterEditIndex");
-const monsterLabelEl = document.getElementById("monsterLabel");
-const monsterHpEl = document.getElementById("monsterHp");
-const monsterMpEl = document.getElementById("monsterMp");
-const monsterStEl = document.getElementById("monsterSt");
-const monsterAtkEl = document.getElementById("monsterAtk");
-const monsterMagicEl = document.getElementById("monsterMagic");
-const monsterSpeedEl = document.getElementById("monsterSpeed");
-const monsterAttackSpeedEl = document.getElementById("monsterAttackSpeed");
-const monsterCastSpeedEl = document.getElementById("monsterCastSpeed");
-const monsterDefenseEl = document.getElementById("monsterDefense");
-const monsterResistanceEl = document.getElementById("monsterResistance");
-const monsterAttackRangeEl = document.getElementById("monsterAttackRange");
-const monsterRoleEl = document.getElementById("monsterRole");
-const monsterSkillsEl = document.getElementById("monsterSkills");
-const monsterCustomResourcesEl = document.getElementById("monsterCustomResources");
-const monsterPortraitEl = document.getElementById("monsterPortrait");
-const monsterPortraitPreviewEl = document.getElementById("monsterPortraitPreview");
 const characterTableBodyEl = document.getElementById("characterTableBody");
 const characterRoleFilterEl = document.getElementById("characterRoleFilter");
 const factionPageEl = document.getElementById("factionPage");
@@ -239,7 +217,7 @@ const ABILITY_ROWS = [
 ];
 const CHARACTER_STAT_MAX = 50;
 const CHARACTER_STAT_TOTAL = 150;
-const CHARACTER_STAT_STEP = 10;
+const CHARACTER_STAT_STEP = 1;
 const DEFAULT_RESOURCE_VALUE = 100;
 const MP_ACTION_COST = 5;
 const MP_REGEN_PER_SECOND = 1;
@@ -330,7 +308,6 @@ let battleEventLogs = [];
 let battlePresentationEnabled = true;
 const portraitImageCache = new Map();
 const portraitDrafts = {
-  monster: { dataUrl: "", cleared: false },
   character: { dataUrl: "", cleared: false }
 };
 
@@ -513,12 +490,36 @@ function getWeaponCombatSettings(character) {
   };
 }
 
+const CIRCLE_STATS = {hp:'HP',mp:'MP',st:'ST',atk:'공격력',magic:'마력'};
+let developerCircles;
+
+function circleInfo(growth) {
+  if (!growth) return {circle:5,circlePercent:100,nextCircle:null};
+  if (!developerCircles) return growth.circlePercent!=null ? growth : {circle:5,circlePercent:100,nextCircle:null};
+  const circle=developerCircles.filter(row=>growth.level>=row.level).length;
+  return {circle,circlePercent:developerCircles[circle-1].percent,nextCircle:developerCircles[circle]};
+}
+
+function circleBase(role, percent=100) {
+  const base=getBaseCharacterAbilities(role);
+  if (percent!==100) {
+    for(const key of Object.keys(CIRCLE_STATS)) base[key]=Math.floor(base[key]*percent/100);
+  }
+  return base;
+}
+
+function circleComparison(role, from, to, delta=false) {
+  const before=circleBase(role,from), after=circleBase(role,to);
+  return Object.entries(CIRCLE_STATS).map(([key,label])=>
+    label+' '+(delta?'+'+(after[key]-before[key]):before[key]+' → '+after[key])).join(' · ');
+}
+
 function applyCharacterStatAbilities(character) {
   const attributes = createCharacterAttributes(character.attributes);
-  const base = getBaseCharacterAbilities(character.role);
-  const bonus = getStatAbilityBonus(getCharacterEffectiveAttributes(character));
+  const base = circleBase(character.role,circleInfo(character.growth).circlePercent);
   const equipmentRules = normalizeEquipmentRules(character.equipmentRules);
   const equipment = createEquipmentSlots(character.equipment, { ...character, equipmentRules });
+  const bonus = getStatAbilityBonus(getCharacterEffectiveAttributes({...character,equipment}));
   const equipmentBonus = getCharacterEquipmentBonus({ ...character, equipmentRules, equipment });
   const weaponCombat = getWeaponCombatSettings({ ...character, equipment });
 
@@ -553,6 +554,13 @@ function applyCharacterStatAbilities(character) {
   result.resistance = Math.max(0, result.resistance);
   result.speed = Math.max(0.1, result.speed); result.attackRange = Math.max(1, result.attackRange);
   result.attackSpeed = Math.max(0.1, result.attackSpeed); result.castSpeed = Math.max(0, result.castSpeed);
+  // Rebuild from base + investment + equipment on every loadout change.
+  if (character.fatigueRate != null && character.fatigueRate < 100) {
+    for (const key of ['atk','magic','defense','resistance','speed']) {
+      const minimum=key==='atk'?1:key==='speed'?0.1:0;
+      result[key]=Math.max(minimum,Math.floor(result[key]*character.fatigueRate/100));
+    }
+  }
   return result;
 }
 
@@ -574,6 +582,7 @@ function getRoleColor(role) {
 }
 
 function getUnitRange(unit) {
+  if(unit.combatRules?.contact)return COLLISION_DISTANCE;
   const replacement=getBasicAttackReplacement(unit),action=replacement?.actions.find(action=>action.type === "deal_damage");if (action?.rangeMode === "custom") return getActionRangePixels(unit,action);
   return Math.max(1, Number(unit.attackRange ?? getDefaultAbility(unit.role, "attackRange"))) * ATTACK_RANGE_UNIT;
 }
@@ -704,7 +713,7 @@ function normalizeCombatJson(items, defaults, nameKey) {
       const role = normalizeRole(item.role);
       const normalizedItem = {
         ...(nameKey==="label" ? {id:item.id,rank:item.rank,test:item.test,level:item.level,
-          combatRole:item.combatRole,appearanceHint:item.appearanceHint,pattern:item.pattern,customResources:item.customResources,attackSkillId:item.attackSkillId,attackType:item.attackType} : {}),
+          circle:item.circle,combatRules:item.combatRules,combatRole:item.combatRole,appearanceHint:item.appearanceHint,pattern:item.pattern,customResources:item.customResources,attackSkillId:item.attackSkillId,attackType:item.attackType} : {}),
         [nameKey]: String(item[nameKey] ?? item.label ?? item.name ?? "").trim(),
         ...(item.entityGrade != null ? {entityGrade:Math.max(1,Math.min(10,Math.floor(Number(item.entityGrade) || 2)))} : {}),
         hp: Number(item.hp),
@@ -728,6 +737,8 @@ function normalizeCombatJson(items, defaults, nameKey) {
       if (nameKey === "name") {
         const appearance = PortraitCatalog.normalize(item.appearance);
         if (appearance) normalizedItem.appearance = appearance;
+        if (item.fatigueRate != null) normalizedItem.fatigueRate=item.fatigueRate;
+        if (item.growth) normalizedItem.growth = item.growth;
         normalizedItem.attributes = createCharacterAttributes(item.attributes);
         normalizedItem.equipmentRules = normalizeEquipmentRules(item.equipmentRules);
         normalizedItem.battleRules = normalizeBattleRules(item.battleRules);

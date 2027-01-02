@@ -1,10 +1,11 @@
 // Use the launcher's tab-scoped session for same-origin editor requests.
 const mapFetch=window.frameElement?.worldData?.request ?? window.fetch.bind(window);
 import {legend} from './legend.js';
+import {dungeonPanel,entrances} from './dungeon-panel.js';
 import {catalogPanel,hubPanel,routePanel} from './route-panel.js';
 import * as T from 'three';
 
-export function start({frame:[width,depth],points,invalidate,filter,move,follow,clearSelection,refreshProfile,nature,ink,project,flags,setHeight}){
+export function start({frame:[width,depth],points,invalidate,filter,move,follow,clearSelection,refreshProfile,nature,ink,project,flags,setHeight,focus}){
   const hubs=new Map(points.filter(p=>!p.reserved).map(p=>[p.id,p]));
   const name=id=>hubs.get(id)?.title||id;
   const mode=document.createElement('select');
@@ -13,7 +14,9 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
   const $=id=>document.getElementById(id);
   const tools=$('tools'),properties=$('properties'),detail=document.querySelector('aside');
   tools.hidden=false;
-  const modes=[[0,'↖','일반 선택'],[1,'⌂','거점 편집'],[3,'⌁','경로 편집'],[9,'△','자연지형 편집'],[6,'▷','이동 테스트']];
+  mode.add(new Option('던전 배치'));
+  let dungeon,selectedSite,markers=[];
+  const modes=[[0,'↖','일반 선택'],[1,'⌂','거점 편집'],[3,'⌁','경로 편집'],[10,'◆','던전 배치'],[9,'△','자연지형 편집'],[6,'▷','이동 테스트']];
   for(const [i,icon,title] of modes){
     const el=document.createElement('button');el.dataset.mode=i;el.setAttribute('aria-label',title);
     const symbol=document.createElement('b');symbol.textContent=icon;el.append(symbol,title);
@@ -30,12 +33,13 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
   const keys=legend(()=>draw());
   let lines=[];
   const paths=new WeakMap();
-  let height;
+  let height,terrain;
   const layers=new Set();
   const gridReady=mapFetch('/data/world-grid.json',{cache:'no-store'}).then(async r=>{
     if(r.status===403)throw Error('지도 편집 권한이 없습니다. 개발자 모드로 복귀한 뒤 월드맵을 다시 열어 주세요.');
     if(!r.ok)throw Error('지도 높이 데이터 요청 실패 (HTTP '+r.status+')');
     const grid=await r.json();
+    terrain=grid.terrain;
     if(!Array.isArray(grid.height)||grid.height.length!==depth)
       throw Error('지도 높이 데이터와 지형 크기가 일치하지 않습니다.');
     height=grid.height.map(row=>Uint8Array.fromHex ? Uint8Array.fromHex(row) : Uint8Array.from(row.match(/../g),v=>parseInt(v,16)));
@@ -124,6 +128,25 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
         paths.set(extra.route,{path,bounds});
       }
       lines.push({points:path,bounds,style:{width:1.6,dashed:false,...style,color:typeof color==='number'?'#'+color.toString(16).padStart(6,'0'):color},minZoom:0,active:false,...extra});
+    }
+    markers=[];
+    if($('layer').value!=='지하'&&mode.selectedIndex!==6){
+      const draft=dungeon?.draft();
+      for(const s of [...(state.data.dungeonSites||[]),draft]){
+        if(!s||s!==draft&&s.id===fields.site?.value)continue;
+        const pathsToSite=entrances(s);
+        const def=state.dungeons.find(d=>d.id===s.dungeon);
+        const country=$('country').value;
+        if(s!==draft&&country&&def?.region!==country&&!pathsToSite.some(r=>hubs.get(r.hub)?.region===country))continue;
+        markers.push({site:s,text:'던전 · '+(def?.name||s.dungeon)+(pathsToSite.length?'':' · 미연결'),active:s===draft});
+        for(const r of pathsToSite){
+          const h=hubs.get(r.hub);
+          if(h&&shown)line([[h.x*width,h.y*depth],...r.via,r.entry],'#e19cff',{width:2.5,dashed:true},{active:s===draft});
+          if(r.kind==='일반 진입')continue;
+          markers.push({site:s,entry:r.entry,text:'입구 · '+r.kind,active:s===draft});
+          if(shown)line([r.entry,s.point],'#ffb438',{width:3,dashed:false},{active:s===draft});
+        }
+      }
     }
     if(mode.selectedIndex===2)for(const key of Object.keys(state.data.tiles)){
       const [x,y]=key.split(',').map(Number);
@@ -227,6 +250,7 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
     }else if(op!=='read')message.textContent='저장 완료 · 경로 '+state.data.routes.length+'개 '+Object.entries(state.diagnostics||{}).map(([k,v])=>k+' '+v).join(' · ');
   }
   function render(){
+    dungeon=null;
     player?.clear();player=null;
     const m=mode.selectedIndex;
     for(const el of tools.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(+el.dataset.mode===(m===4?3:m)));
@@ -273,7 +297,10 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
     }
     if(m!==9)box.append(toggles);
     const ui={box,state,fields,field,button,multiple,request,name,pair,options,hubs,draw,choose,locate,emphasize,placement,coords,message,matches,setPair};
-    if(m===9)nature.panel(ui);
+    if(m===10){
+      dungeon=dungeonPanel(ui,mapFetch,selectedSite,focus,terrain);
+      selectedSite=null;
+    }else if(m===9)nature.panel(ui);
     else if(m===7||m===8)catalogPanel(ui,m===7);
     else if(m===1){
       field('거점','a',options);
@@ -344,7 +371,9 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
   edit.onclick=()=>{mode.selectedIndex=1;render();};
   document.getElementById('country').addEventListener('change',()=>fields.country?.onchange?fields.country.onchange():draw());
   request('read').catch(error);
+  $('layer').addEventListener('change',draw);
   return {
+    markers:()=>{if(flags.pins)for(const item of markers)ink.dungeon(project(...(item.entry||item.site.point)),item);},
     show:value=>{shown=value;marker.visible=value&&!!marker.active;draw();},
     paint:(zoom,frustum)=>{
       ink.roads(lines,project,zoom,force.checked,highlight.length>0,frustum);
@@ -355,6 +384,10 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
     detail:()=>mode.selectedIndex===0,
     reset:()=>choose([]),
     select:item=>{
+      if(item.site){
+        if(!item.site.id)return;
+        selectedSite=item.site;mode.selectedIndex=10;mode.onchange();return;
+      }
       if(item.feature){nature.select(item.feature);properties.open=true;return;}
       if(!item.route)return;
       const e=item.route;
@@ -364,6 +397,7 @@ export function start({frame:[width,depth],points,invalidate,filter,move,follow,
     },
     placing:()=>fields.placing?.checked||nature.placing(),
     place:p=>{
+      if(dungeon){dungeon.place(p);return;}
       if(nature.placing()){nature.place(p);return;}
       try{
         fields.coords.value=JSON.stringify([1,2].includes(mode.selectedIndex)?[p]:[...coords(),p]);

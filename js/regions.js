@@ -1,5 +1,18 @@
+function hubTraitsText(hub) {
+  return (hub.traits||'').replace(/\[\s*보완\s*설정\s*\]\s*|권역\s*특성\s*[:：]\s*/g,'').trim();
+}
+
 function hubTraitsMarkup(hub) {
-  return `<p style="white-space:pre-wrap;overflow-wrap:anywhere"><strong>특징</strong> · ${escapeHtml(hub.traits?.trim() || '미등록')}</p>`;
+  return `<p style="white-space:pre-wrap;overflow-wrap:anywhere"><strong>특징</strong> · ${escapeHtml(hubTraitsText(hub) || '미등록')}</p>`;
+}
+
+function fatigueMeter(m,data) {
+  if(!data.fatigueBands)return '';
+  const [,,label,color]=data.fatigueBands.find(([min])=>m.fatigue>=min);
+  return `<small style="color:${color}">${label} · 피로도 ${m.fatigue}%</small><progress style="width:100%;accent-color:${color}" max="${data.fatigueMax}" value="${m.fatigue}"></progress>`;
+}
+function fatigueResult(changes){
+  return Object.entries(changes||{}).map(([name,d])=>' · '+escapeHtml(name)+' 피로도 '+(d>0?'+':'')+d+'%p').join('');
 }
 
 const RegionPage = (() => {
@@ -51,6 +64,7 @@ const RegionPage = (() => {
       if (!model) root.textContent = error.message;
     } finally { pending = false; }
   }
+  let pendingRest, choosingRoute=false;
   function open(name) {
     if (directory && name!=='region') {
       directory.dispose();
@@ -58,13 +72,17 @@ const RegionPage = (() => {
       detail=null;
     }
     root.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+    choosingRoute=false;
     page = name;
     const visible = ['hub','region','resources','worldmap'].includes(name);
     root.classList.toggle('hidden', !visible);
-    if (visible) run(() => request('sync'));
+    if (visible) run(() => request('sync')).then(()=>{
+      if(page==='hub' && pendingRest && model) partyMenu(...pendingRest);
+      pendingRest=null;
+    });
   }
   let landId, regionId, districtId, hubId, resource = 'transport';
-  const sites = ['innSite','shopSite','auction','arena','clubSite','marketSite','office','training','factory','bank','estate'];
+  const sites = ['innSite','shopSite','gearShop','auction','arena','clubSite','marketSite','office','training','factory','bank','estate'];
   const transportNames = ['도보','말','마차','비행정','공간이동'];
   const actions = r => button('edit',r.id,'수정')+button('delete',r.id,'삭제');
   const choices = (rows, selected) => rows.map(r=>option(r.id,r.name,r.id===selected)).join('');
@@ -147,7 +165,7 @@ const RegionPage = (() => {
           ${editable.map(([type,,current])=>option(type,model.schema[type][0]+' · '+(current?.name||'없음'),type===editable.at(-1)[0])).join('')}
         </select></label><span id="rg-edit-actions"></span></div>
       </details>
-      <p>${h(region?.classification||'')} · 지역 거점 ${local.length}개 / 권역 거점 ${hubs.length}개</p>
+      <p>권장 서클 ${region?.recommendedCircle??'미지정'} · ${h(region?.classification||'')} · 지역 거점 ${local.length}개 / 권역 거점 ${hubs.length}개</p>
       ${[land,region,district].filter(r=>r?.description).map(r=>'<p><b>'+h(r.name)+'</b> '+h(r.description)+'</p>').join('')}
       ${base?'<p>'+h([base.name,base.layer,base.kind,base.description,base.x==null?'좌표 미지정':base.x+', '+base.y].filter(Boolean).join(' · '))+'</p>':''}
       ${base?hubTraitsMarkup(base):''}
@@ -310,6 +328,9 @@ const RegionPage = (() => {
         return '<article class="rg-panel"><div class="rg-line"><b>'+h(label)+'</b>'+action+'</div><p>'+description+'</p>'+
           (site&&!simple?'<small>'+h(site.name)+' · '+details(site)+'</small>':'')+children+'</article>';
       }
+      if (type==='gearShop') return '<article class="rg-panel"><div class="rg-line"><b>장비상점</b>'+
+        (site?button('detach',site.id,'배치 해제'):button('place',type,'배치'))+
+        '</div><p>전 서클 장비 구매 · 구매가의 50%로 판매</p></article>';
       const offer = type.replace('Site','');
       const rows = type==='auction'?[]:local.filter(r=>r.type===offer);
       if (type==='innSite') return lodgingCard(local,site,rows);
@@ -384,6 +405,8 @@ const RegionPage = (() => {
         if (key==='target') return '<select name="target" required></select>';
         if (t==='int') return `<input required type="number" min="0" name="${key}" value="${h(v??(key==='seconds'?60:key==='amount'?1:0))}">`;
       }
+      if (t==='circle') return '<select name="'+key+'"><option value="">미지정</option>'+
+        [1,2,3,4,5].map(n=>option(n,n+'서클',n===v)).join('')+'</select>';
       if (t==='landmass'||t==='district') {
         const parents=list(t).filter(r=>t==='landmass'||r.region===regionId);
         const selected=row.id?v:(t==='landmass'?landId:districtId);
@@ -456,6 +479,7 @@ const RegionPage = (() => {
         const value=data.get(key);
         if (type==='quest' && value===null) {record[key]=t==='int'?0:'';continue;}
         if ((t==='landmass'||t==='district')&&!value) continue;
+        if (t==='circle') { if(value) record[key]=Number(value); continue; }
         if (t==='coordinate') { record[key]=value===''?null:Number(value); continue; }
         if (t==='transport[]') { record[key]=data.getAll(key); continue; }
         record[key]=t==='bool'?data.has(key):t==='factor'?1/Number(value):
@@ -486,7 +510,9 @@ const RegionPage = (() => {
   function rewardText(r, showIcon=true) {
     const parts=[];
     if (r.goods) parts.push((get(r.goods)?.name || '자원')+' × '+r.quantity);
-    if (r.xp) parts.push('인당 XP +'+r.xp);
+    if(model.growthRates?.[r.type]!=null) parts.push('시간당 '+model.growthRates[r.type]+' XP');
+    else if(model.pools?.[r.id]!=null) parts.push('파티 기본 보상 '+model.pools[r.id]+' XP');
+    else if (r.xp) parts.push('인당 XP +'+r.xp);
     if (r.rep) parts.push('지역 평판 +'+r.rep);
     if (r.gold) parts.push(r.gold+' G');
     return (showIcon && r.goods?resourceIcon(get(r.goods)):'')+h(parts.join(' · '));
@@ -565,7 +591,7 @@ const RegionPage = (() => {
   function vaultCard(r) {
     const s=model.state, vault=s.vaults?.[r.id], estate=r.type==='estate';
     const title=activityLabel(r.type)+(estate?' · '+h(r.name):'');
-    const rest=estate?'<p>휴식 '+r.seconds+'초 · 피로도 +'+r.fatigue+'%</p>':'';
+    const rest=estate?'<p>휴식 '+r.seconds+'초 · 피로도 -'+r.fatigue+'% · '+(model.estateCost||0)+' G</p>':'';
     if(estate&&!vault)return '<article>'+title+rest+'전용 주소와 금고 '+button('purchaseEstate',r.id,'영지 구입 · '+r.price+' G')+'</article>';
     const transfer=(deposit,bag,items,gold)=>{
       const opts=[option('gold','금화 · '+gold+' G')];
@@ -584,14 +610,59 @@ const RegionPage = (() => {
       ${transfer(true,s.bag,model.counts,s.gold)}${transfer(false,vault?.bag,vault?.items,vault?.gold||0)}</details></article>`;
   }
   function workUnits(row,name){
-    const stats=characterJson.find(c=>c.name===name)?.attributes||{};
+    const worker=characterJson.find(c=>c.name===name);
+    const stats=worker?getCharacterEffectiveAttributes(worker):{};
     const keys=row.type==='physical'?['str','vit','agi']:['int','wis','focus'];
-    return 1+Math.floor(keys.reduce((sum,k)=>sum+(stats[k]||0),0)/row.step);
+    return 1+Math.floor(keys.reduce((sum,k)=>sum+Math.floor((stats[k]||0)*(worker?.fatigueRate??100)/100),0)/row.step);
+  }
+  function gearMenu(id, filter={}) {
+    const dialog=document.createElement('dialog');
+    dialog.className='simulation-setting-dialog rg-roster';
+    dialog.setAttribute('aria-label','장비상점');
+    dialog.innerHTML=`<header><strong>장비상점 · ${model.state.gold} G</strong>${button('dismiss','','닫기')}</header>
+      <div class="rg-line"><input type="search" aria-label="장비명 검색" placeholder="장비명 검색">
+        <select aria-label="장비 서클"><option value="">전체 서클</option>${[1,2,3,4,5].map(c=>option(c,c+'서클')).join('')}</select>
+        <label><input type="checkbox"> 보유 장비만</label></div>
+      <p>전 서클 구매 가능 · 판매가는 구매가의 절반입니다. 장비 세트에 필요한 수량은 판매할 수 없습니다.</p>
+      <div class="rg-scroll"><table class="data-table"><thead><tr><th>서클</th><th style="width:36%">장비명</th><th>보유</th><th>판매 가능</th><th>구매</th><th>판매</th></tr></thead><tbody></tbody></table></div>`;
+    const search=dialog.querySelector('[type=search]'), circle=dialog.querySelector('select');
+    const owned=dialog.querySelector('[type=checkbox]'), scroll=dialog.querySelector('.rg-scroll');
+    search.value=filter.query||'';
+    circle.value=filter.circle||'';
+    owned.checked=!!filter.owned;
+    const offers=Object.entries(model.gearOffers||{}).sort(([,a],[,b])=>a.circle-b.circle||a.name.localeCompare(b.name,'ko'));
+    function draw(){
+      const term=search.value.trim().toLowerCase();
+      dialog.querySelector('tbody').innerHTML=offers.filter(([key,r])=>
+        (!circle.value||r.circle===Number(circle.value))&&(!owned.checked||model.counts[key])&&r.name.toLowerCase().includes(term)
+      ).map(([key,r])=>`<tr data-gear="${h(key)}"><td>${r.circle}</td><td>${h(r.name)}</td>
+        <td>${model.counts[key]||0}</td><td>${r.available}</td>
+        <td><button data-op="buyGear" ${model.state.gold<r.buy?'disabled':''}>구매 ${r.buy}G</button></td>
+        <td><button data-op="sellGear" ${!r.available?'disabled':''}>판매 ${r.sell}G</button></td></tr>`).join('')||
+        '<tr><td colspan="6">조건에 맞는 장비가 없습니다.</td></tr>';
+    }
+    dialog.oninput=draw;
+    dialog.onclick=async event=>{
+      const op=event.target.dataset.op;
+      if(!['buyGear','sellGear'].includes(op))return;
+      event.stopPropagation();
+      if(pending)return;
+      const item=event.target.closest('tr').dataset.gear;
+      const next={query:search.value,circle:circle.value,owned:owned.checked,top:scroll.scrollTop};
+      await run(()=>request(op,{id,item}));
+      if(!dialog.isConnected && page==='hub' && !model.state.travel)gearMenu(id,next);
+    };
+    dialog.onclose=()=>dialog.remove();
+    root.append(dialog);
+    draw();
+    dialog.showModal();
+    scroll.scrollTop=filter.top||0;
   }
   function facility(r) {
     const s = model.state;
     let controls = '', info = '';
     switch (r.type) {
+      case 'gearShop': return '<article>'+activityLabel(r.type)+' '+button('gearMenu',r.id,'장비 구매 · 판매')+'</article>';
       case 'office': return officeCard(r);
       case 'bank': case 'estate': return vaultCard(r);
       case 'factory': {
@@ -601,10 +672,14 @@ const RegionPage = (() => {
       }
       case 'training':
         return `<article>${activityLabel('training')} · ${h(r.name)}<p>${r.seconds}초 · HP/MP 소모 없음</p>
-          <p>일반 · 인당 ${r.cost} G · XP +${r.xp} ${button('pickParty',r.id,'일반훈련')}</p>
-          ${r.instructor.trim()?'<p>교관 '+h(r.instructor)+' · 인당 '+(r.cost+r.premium)+' G · XP +'+(r.xp+r.bonus)+' '+button('advanced',r.id,'고급훈련')+'</p>':''}</article>`;
+          <p>일반 · 인당 ${r.cost} G · ${model.growthRates?'시간당 '+model.growthRates.training+' XP':'XP +'+r.xp} ${button('pickParty',r.id,'일반훈련')}</p>
+          ${r.instructor.trim()?'<p>교관 '+h(r.instructor)+' · 인당 '+(r.cost+r.premium)+' G · '+(model.growthRates?'시간당 '+Math.floor(model.growthRates.training*(r.xp+r.bonus)/r.xp)+' XP':'XP +'+(r.xp+r.bonus))+' '+button('advanced',r.id,'고급훈련')+'</p>':''}</article>`;
       case 'arena': controls=button('arena',r.id,'매칭 · 랭킹'); break;
-      case 'auction': controls = '경매 거래 미구현'; break;
+      case 'auction': return `<article>구성원 정가 거래
+        ${model.market?`<p>다음 계정 변경 시 등록 종료 · 장비 해제 필요</p>
+        <select>${Object.keys(s.members).map(n=>option(n,n)).join('')}</select>
+        <input type="number" min="1" placeholder="가격 G">${button('listMember',r.id,'등록')}
+        ${model.market.map(m=>`<p>${h(m.name)} Lv.${m.level} · ${m.price} G ${button(m.mine?'unlist':'buyMember',m.token,m.mine?'취소':'구매')}</p>`).join('')}`:'유저 전용'}</article>`;
       case 'club': {
         const c = characterJson.find(c => c.name===r.character);
         controls = Object.hasOwn(s.members,r.character) ? '고용됨' : button('hire',r.id,'고용');
@@ -612,6 +687,7 @@ const RegionPage = (() => {
         return `<article class="rg-line"><div class="rg-merc">${mercPortrait(r.character)}</div>
           <div>${activityLabel('club')}${r.name===r.character?'':' / '+h(r.name)}
           <p>${r.cost} G · 필요 평판 ${r.minimum}</p>
+          ${model.starters ? `<p>Lv.1 · 1서클 · 지급 장비: ${h((model.starters[r.character] || []).join(", ") || "없음")}</p>` : ''}
           <details><summary>능력치·성장 정보</summary>${stats}<p>${h(r.growth)}</p></details></div>${controls}</article>`;
       }
       case 'market': controls = button('sell',r.id,'판매') + button('buy',r.id,'구매'); break;
@@ -622,7 +698,13 @@ const RegionPage = (() => {
     }
     return `<article>${r.type==='inn' && resourceIcon(r) ? resourceIcon(r)+'<strong>숙소</strong>' : activityLabel(r.type)}${r.name===model.schema[r.type][0]?'':' / '+h(r.name)}<p>${details(r)}</p>${info}<div>${controls}</div></article>`;
   }
-  function partyMenu(id,advanced=false) {
+  function forecast(m,row,seconds) {
+    const [fixed,rate]=model.fatigueRules?.[row.id]||[0,0];
+    const delta=['inn','estate'].includes(row.type)?-row.fatigue:fixed||(rate?Math.max(1,Math.floor(rate*seconds/3600)):0);
+    const after=Math.max(0,Math.min(model.fatigueMax??100,m.fatigue+delta));
+    return '피로도 '+m.fatigue+' → '+after+'% ('+(after>m.fatigue?'+':'')+(after-m.fatigue)+'%p)'+(after===model.fatigueMax?' 탈진':'');
+  }
+  function partyMenu(id,advanced=false,selected) {
     const s=model.state, source=get(id);
     const row=source.type==='lodgingLink'?resolvedInn(source):source.type==='lodging'?{...source,type:'inn'}:source;
     const required=row.required || 1;
@@ -633,15 +715,25 @@ const RegionPage = (() => {
     const training=row.type==='training',price=training?row.cost+(advanced?row.premium:0):0;
     dialog.setAttribute('aria-label',row.name+' 참여자 선택');
     dialog.innerHTML=`<header><strong>${h(row.name)} · 참여자 선택</strong><button data-op="dismiss">닫기</button></header>
-      ${row.type==='quest'?questCard(row,''):'<p>'+ (training?(advanced?'고급훈련 · '+h(row.instructor):'일반훈련')+' · '+row.seconds+'초 · 인당 '+price+' G · XP +'+(row.xp+(advanced?row.bonus:0)):work||['inn','estate'].includes(row.type)?details(row):rewardText(row))+'</p>'}
+      ${row.type==='quest'?questCard(row,''):'<p>'+ (training?(advanced?'고급훈련 · '+h(row.instructor):'일반훈련')+' · '+row.seconds+'초 · 인당 '+price+' G':work||['inn','estate'].includes(row.type)?details(row):rewardText(row))+'</p>'}
       <div class="rg-line">
+      ${model.growthRates && ['training','physical','mental','gather'].includes(row.type)?
+        `<label>연장 연습 (생산·비용 1회, 시간당 ${model.growthRates[row.type]} XP)
+        <select data-hours><option value="0">기본 시간</option>${[1,4,8,12,16,20,24].map(n=>option(n,n+'시간')).join('')}</select></label>`:''}
       <button type="button" class="rg-all">대기 인원 선택</button><button type="button" class="rg-none">선택 해제</button></div>
       <div class="rg-party-grid"></div><p role="status"></p>
       ${button('start',id,combatJob(row)?'자동전투 시작':row.type==='inn'?'숙박 시작':'활동 시작')}`;
     const free=Object.keys(s.members);
     const grid=dialog.querySelector('.rg-party-grid');
     const update=()=>{
-      const count=grid.querySelectorAll('input:checked').length;
+      const checked=[...grid.querySelectorAll('input:checked')];
+      const count=checked.length;
+      let seconds=Number(dialog.querySelector('[data-hours]')?.value||0)*3600;
+      const rate=model.fatigueRules?.[id]?.[1];
+      if(rate && count) seconds=Math.min(seconds,...checked.map(el=>Math.ceil((model.fatigueMax-s.members[el.value].fatigue)*3600/rate)));
+      grid.querySelectorAll('input:enabled').forEach(el=>{
+        el.parentElement.querySelector('[data-effort]').textContent=forecast(s.members[el.value],row,Math.max(seconds,row.seconds||0));
+      });
       dialog.querySelector('[role=status]').textContent=!grid.children.length?'먼저 용병을 고용하세요.':
         `선택 ${count}명 · 최소 ${required}명 / 최대 10명`;
       if(work){
@@ -655,11 +747,13 @@ const RegionPage = (() => {
         const job=s.jobs.find(j=>!j.claimed && j.party.includes(name));
         const m=s.members[name];
         const reason=job?job.row.name+' · '+(job.end<=now() && !combatJob(job.row)?'수령 대기':'활동 중'):
+          model.fatigueBlock && m.fatigue>=model.fatigueMax && !['inn','estate'].includes(row.type)?'탈진 · 휴식 필요':
           combatJob(row)&&!m.hp?'HP 부족':'';
         return `<label class="rg-unit"><input type="checkbox" value="${h(name)}" ${reason?'disabled':''}>
-          ${mercPortrait(name)}<small>${reason?h(reason):work?'작업량 '+workUnits(row,name)+' · '+workUnits(row,name)*row.wage+' G':'피로도 '+m.fatigue+'% · HP '+m.hp/100+'%'}</small></label>`;
+          ${mercPortrait(name)}${circleFit(name,s)}<small data-effort></small><small>${reason?h(reason):work?'작업량 '+workUnits(row,name)+' · '+workUnits(row,name)*row.wage+' G':'피로도 '+m.fatigue+'% · HP '+m.hp/100+'%'}</small></label>`;
       }).join('');
-    grid.onchange=update;
+    if(selected) grid.querySelectorAll('input:enabled').forEach(el=>el.checked=el.value===selected);
+    dialog.onchange=update;
     dialog.querySelector('.rg-all').onclick=()=>{
       grid.querySelectorAll('input:enabled').forEach((input,i)=>input.checked=i<10);
       update();
@@ -677,27 +771,41 @@ const RegionPage = (() => {
     const region=get(base.region);
     return [get(region.landmass)?.name,region.name,get(base.district)?.name,base.name].filter(Boolean).join(' / ');
   }
-  function memberMeters(m,job) {
+  function memberMeters(name,m,job) {
+    const character=characterJson.find(c=>c.name===name);
+    const stats=character && getCharacterStatPreview(character);
+    const growth=model.characters?.find(c=>c.name===name)?.growth;
     const timed=job && !combatJob(job.row);
     const timer=timed ? `data-work-start="${job.start}" data-work-end="${job.end}"` : '';
+    function meter(key,label,value,max,text) {
+      const percent=max>0?Math.max(0,Math.min(100,100*value/max)):0;
+      const color=key==='hp'?'background:'+getRoleColor(character?.role):'';
+      return `<div class="rg-meter rg-stat rg-${key}" role="meter" aria-label="${h(label)}"
+        aria-valuemin="0" aria-valuemax="${max||1}" aria-valuenow="${value}" aria-valuetext="${h(text)}">
+        <i class="${key}-fill" style="width:${percent}%;${color}"></i><span>${h(label)} ${h(text)}</span></div>`;
+    }
     const resources=['hp','mp','st'].map(key=>{
-      const percent=(m[key]??10000)/100;
-      const label=key.toUpperCase()+' '+percent+'%';
-      return `<span class="rg-meter rg-${key}" title="${label}" role="meter" aria-label="${key.toUpperCase()}"
-        aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></span>`;
+      const max=stats?.[key]??100;
+      const value=Math.min(max,Math.max(0,Math.ceil(max*(m[key]??10000)/10000)));
+      return meter(key,key.toUpperCase(),value,max,value+' / '+max);
     }).join('');
+    const level=model.fatigueBands?.find(([min])=>m.fatigue>=min)?.[2];
+    const fatigue=meter('fatigue','피로도',m.fatigue,model.fatigueMax||100,
+      m.fatigue+' / '+(model.fatigueMax||100)+(level?' · '+level:''));
+    const xp=growth?.needed?meter('xp','XP',growth.xp,growth.needed,growth.xp+' / '+growth.needed):
+      meter('xp','XP',growth?1:0,1,growth?'MAX':'누적 '+m.xp);
     return `<div class="rg-meters">
       <div class="rg-meter rg-work" ${timer}><i></i><strong>${h(job?.row.name||'대기')}</strong>
-        <span>${job && !timed?'전투 중':''}</span></div>${resources}</div>`;
+        <span>${job && !timed?'전투 중':''}</span></div>${resources}${fatigue}${xp}</div>`;
   }
   function stopSummary(job,quote) {
     const rewards=quote.rewards, parts=[];
     if ('quantity' in rewards) parts.push((get(job.row.goods)?.name||'자원')+' × '+rewards.quantity);
     if ('gold' in rewards) parts.push('금화 +'+rewards.gold+' G');
-    if ('xp' in rewards) parts.push('인당 XP +'+rewards.xp);
+    if (!model.growthRates && 'xp' in rewards) parts.push('인당 XP +'+rewards.xp);
     if ('rep' in rewards) parts.push('지역 평판 +'+rewards.rep);
     for (const [name,amount] of Object.entries(rewards.fatigue||{})) {
-      parts.push(name+' 피로도 +'+amount+'%p');
+      parts.push(name+' 피로도 '+amount+'%p');
     }
     return '정산율 '+quote.percent+'% · '+parts.join(' · ');
   }
@@ -712,14 +820,22 @@ const RegionPage = (() => {
     lines.push('참여자 전원의 활동을 중도 취소할까요?');
     if (confirm(lines.join('\n\n'))) await request('stopJob',{id,quote});
   }
+  function circleFit(name,s) {
+    const c=model.characters?.find(c=>c.name===name);
+    if(!c?.growth)return '';
+    const target=get(get(s.hub)?.region)?.recommendedCircle;
+    const n=c.growth.circle;
+    const fit=!target?'':n===target?' · 적정':n<target?' · 어려움':' · 쉬움';
+    return `<small>${n}서클${fit}${c.regionPercent<100?' · XP '+c.regionPercent+'%':''}</small>`;
+  }
   function commandPanel(s) {
     const free=Object.keys(s.members);
     const people=free.map(name=>{
       const m=s.members[name];
       const job=s.jobs.find(j=>!j.claimed && j.party.includes(name));
       return `<div class="rg-unit">${mercPortrait(name)}
-        <small>피로도 ${m.fatigue}% · XP ${m.xp}</small>
-        ${memberMeters(m,job)}
+         ${circleFit(name,s)}
+        ${memberMeters(name,m,job)}
         ${job && !combatJob(job.row)?button('stopJob',job.id,'중도 취소'):''}</div>`;
     }).join('');
     return `<div class="rg-panel"><strong>길드 구성원 · ${free.length}명</strong>
@@ -748,7 +864,7 @@ const RegionPage = (() => {
     const local = offers.filter(r=>!r.type.endsWith('Site') || !offers.some(o=>o.type+'Site'===r.type));
     const section = (title,types) => `<section><h3>${title}</h3>${local.filter(r=>types.includes(r.type)).map(facility).join('') || '없음'}</section>`;
     root.innerHTML = `<div class="rg-line"><h2>${resourceIcon(get(base.region))}${h(get(base.region).name)} / ${h(base.name)}</h2><span class="rg-kind">${h(base.kind||"종류 미지정")}</span>
-      <strong>${s.gold} G</strong> 평판 ${score} · ${h(tier?.name || '단계 없음')}
+      <span>권장 서클 ${get(base.region).recommendedCircle??"미지정"}</span> <strong>${s.gold} G</strong> 평판 ${score} · ${h(tier?.name || '단계 없음')}
       ${s.travel ? '이동 중 → '+h(get(s.travel.destination).name)+' · '+time(s.travel.end)+' <b data-end="'+s.travel.end+'"></b>' : '체류 중'}
       ${button('sync','','새로고침')}</div>
       <div class="rg-line rg-hub-info">${hubTraitsMarkup(base)}
@@ -757,24 +873,25 @@ const RegionPage = (() => {
       ${s.travel ? '' : `${commandPanel(s)}
       <div class="rg-grid"><section><h3>기본 활동</h3>
       ${rest.map(r=>`<article>${resourceIcon(r)}<strong>${h(r.name)}</strong>
-        <p>${r.seconds}초 · 피로도 +${r.fatigue}% · 무료</p>
+        <p>${r.seconds}초 · 피로도 -${r.fatigue}% · ${r.cost} G</p>
         ${r.id===basic.camp&&!s.bag[basic.tent]?'<small>'+resourceIcon(get(basic.tent))+'야영텐트 필요 · 가방에 없음</small>':button('pickParty',r.id,'휴식 인원 선택')}</article>`).join('')}
-      <article><details><summary>${activityLabel('move')} · 경로 보기</summary>${local.concat(model.departures||[]).filter(r=>r.type==='route' && r.enabled).flatMap(r=>
+      <article><button data-op="moveMap">${activityLabel('move')} · 월드맵 열기</button>
+      <details><summary>경로 목록</summary>${local.concat(model.departures||[]).filter(r=>r.type==='route' && r.enabled).flatMap(r=>
         r.transports.map(key=>{
           const via=get(key)||model.departures?.find(t=>t.id===key);
           const road=model.routes?.find(t=>t.id===r.id && t.hub===r.hub);
           return `<div class="rg-line rg-route"><strong>${h(get(r.destination).name)}</strong>${routeLabel(road,via.name)}
-            <button data-op="travel" data-id="${h(r.id)}" data-via="${h(key)}">이동 · ${via.cost} G · ${Math.ceil(r.seconds*via.factor)}초</button></div>`;
+            <button data-op="travel" data-id="${h(r.id)}" data-via="${h(key)}">이동 · ${via.cost} G · ${Math.ceil(r.seconds*via.factor)}초</button><small>${Object.entries(s.members).map(([n,m])=>h(n)+' '+(model.fatigueBlock&&m.fatigue>=model.fatigueMax?'탈진 · 이동 불가':forecast(m,via,r.seconds*via.factor))).join(' / ')}</small></div>`;
         })).join('') || '현재 출발 가능한 경로 없음'}${networkList(base.id)}</details></article></section>
       ${outdoors(local)}
       ${model.quests?.length?`<section><h3>퀘스트</h3><button data-op="quests">${activityLabel('quest')} · ${model.quests.length}건 ›</button></section>`:''}
-      ${section('길드 마스터 전용',['innSite','inn','training','factory','estate','office','bank','auction','arena','shopSite','shop','marketSite','market','clubSite','club'])}</div>`}
-      <h3>진행 및 최근 정산</h3><div class="rg-scroll">${s.jobs.filter(j=>j.row.hub===base.id).map(j =>
+      ${section('길드 마스터 전용',['innSite','inn','training','factory','estate','office','bank','auction','arena','gearShop','shopSite','shop','marketSite','market','clubSite','club'])}</div>`}
+      <h3>진행 및 최근 정산</h3>${s.arrivalFatigue?"최근 이동 "+fatigueResult(s.arrivalFatigue):""}<div class="rg-scroll">${s.jobs.filter(j=>j.row.hub===base.id).map(j =>
         `<article>${h(model.schema[j.row.type][0])} / ${h(j.row.name)} · ${h(j.party.join(', '))} · ${time(j.end)}
         ${j.cancellation ? '중도 취소 · '+h(stopSummary(j,j.cancellation)) :
-          j.claimed ? (j.row.type==='gather' && j.result!=='수집 실패'?'':h(j.result)+' · ')+(combatJob(j.row) && j.result!=='승리'||j.result==='수집 실패'?'보상 없음':'정산 완료 '+rewardText(j.row)) :
+          j.claimed ? (j.row.type==='gather' && j.result!=='수집 실패'?'':h(j.result)+' · ')+(combatJob(j.row) && j.result!=='승리'||j.result==='수집 실패'?'기본 보상 없음':'정산 완료 '+rewardText(j.row)) :
           combatJob(j.row) ? button('fight',j.id,'전투 재시도')+button('cancel',j.id,'중단') :
-          '<span data-end="'+j.end+'"></span>'+button('claim',j.id,'수령')+button('stopJob',j.id,'중도 취소')}</article>`).join('') || '활동 없음'}</div>`;
+          '<span data-end="'+j.end+'"></span>'+button('claim',j.id,'수령')+button('stopJob',j.id,'중도 취소')}${growthResults(j.growth)}${fatigueResult(j.fatigue)}</article>`).join('') || '활동 없음' }</div>`;
     tick();
   }
   function tick() {
@@ -825,7 +942,7 @@ const RegionPage = (() => {
           page='hub';
         }
       },true);
-    });
+    },choosingRoute);
     if (page==='region' || page==='resources') admin();
     if (page==='hub') hub();
   }
@@ -836,10 +953,14 @@ const RegionPage = (() => {
     const enemies = job.row.monsters.map(n=>monsterJson.findIndex(m=>m.label===n));
     if ([...ids,...enemies].includes(-1)) throw Error('전투 참조를 확인하세요.');
     const previous = [playerSquad,enemySquad];
-    let result, units;
+    let result, units, progress=0;
     const vitals = Object.create(null);
     try {
-      battleResultSink = value => { result = value; };
+      battleResultSink = value => {
+        result = value;
+        const foes=getOriginalBattleSquad('enemy');
+        progress=Math.floor(10000*foes.reduce((sum,u)=>sum+(u.alive?1-Math.min(1,Math.max(0,u.hp/u.maxHp)):1),0)/foes.length);
+      };
       playerSquad = [];
       enemySquad = [];
       const initialize = squad => {
@@ -847,8 +968,11 @@ const RegionPage = (() => {
         units.forEach((unit,i)=>{
           const roster = model.state.members;
           const m = roster[job.party[i]];
-          unit.hp = Math.ceil(unit.maxHp*m.hp/10000);
-          unit.mp = Math.ceil(unit.maxMp*m.mp/10000);
+          // Stored vitals are fractions, not a second copy of the previous circle's maxima.
+          for (const [key,max] of [['hp',unit.maxHp],['mp',unit.maxMp],['st',unit.maxSt]]) {
+            unit[key]=Math.min(max,Math.max(0,Math.ceil(max*(m[key]??10000)/10000)));
+          }
+          unit.exhausted=unit.st<=0;
         });
       };
       // The player never opens the developer battle modal. Use the same
@@ -872,11 +996,26 @@ const RegionPage = (() => {
       [playerSquad,enemySquad] = previous;
       updateBattleButton();
     }
-    await request('resolve',{id:job.id,result,vitals});
+    await request('resolve',{id:job.id,result,vitals,progress});
   }
   root.onclick = e => {
     const {op,id} = e.target.closest('[data-op]')?.dataset || {};
     if (!op || pending) return;
+    if(op==='moveMap')return run(async()=>{
+      await request('sync');
+      if(page!=='hub')return;
+      choosingRoute=true;
+      page='worldmap';
+      root.scrollIntoView({block:'start'});
+    });
+    if(op==='gearMenu')return gearMenu(id);
+    if(op==='listMember'){
+      const card=e.target.closest('article'),name=card.querySelector('select').value,price=card.querySelector('input').valueAsNumber;
+      if(name && price>0 && confirm(name+' 판매 등록: '+price+' G'))return run(()=>request(op,{name,price}));
+      return;
+    }
+    if(op==='unlist')return run(()=>request('listMember',{name:model.market.find(m=>m.token===id).name,price:0}));
+    if(op==='buyMember')return confirm('이 구성원을 구매하시겠습니까?') && run(()=>request(op,{token:id}));
     if (op==='stopJob') return run(()=>stopJob(id),true);
     if (op==='arena') return openArena(root,model);
     if (op==='quests') return questMenu();
@@ -924,6 +1063,7 @@ const RegionPage = (() => {
     if (op==='travel') args.via=e.target.closest('[data-via]').dataset.via;
     if (op==='start') {
       const dialog=e.target.closest('dialog');
+      args.hours=Number(dialog.querySelector('[data-hours]')?.value||0);
       if(dialog.dataset.advanced==='true')args.advanced=true;
       args.party=Array.from(dialog.querySelectorAll('input:checked'),input=>input.value);
       if (!args.party.length) return;
@@ -938,5 +1078,8 @@ const RegionPage = (() => {
     });
   };
   setInterval(tick,1000);
-  return {open};
+  return {open,forecast,rest(id,name){
+    pendingRest=[id,false,name];
+    showPage('hub');
+  }};
 })();

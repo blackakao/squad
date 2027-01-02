@@ -1,0 +1,5939 @@
+[
+  {
+    "id": "dungeon_jushin_hanseong",
+    "name": "한성 뒷골목",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "difficulty": "easy",
+    "intro": "한성의 한 어두운 뒷골목, 불량배들을 소탕하십시오.",
+    "description": "시장의 뒤편 골목에서 시작해 장물 창고와 두목의 은신처까지 들어가 불량배들을 소탕한다.",
+    "completion": "불량배들을 제압하고 뒷골목의 소동을 끝낸다.",
+    "limit": 1,
+    "days": 1,
+    "test": false,
+    "active": true,
+    "waves": [
+      {
+        "id": "dungeon_jushin_hanseong_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "시장 뒤 골목",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_brawler",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "시장 뒤 골목",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_brawler",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "시장 뒤 골목",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_club",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "시장 뒤 골목",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_brawler",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_hanseong_stone",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "시장 뒤 골목",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_club",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_hanseong_boaster",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "행동대장의 골목",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_enforcer",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "장물 창고",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_club",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_hanseong_stone",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "장물 창고",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_brawler",
+            "count": 2,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "장물 창고",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_club",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_hanseong_boaster",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "장물 창고",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_brawler",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_hanseong_stone",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_hanseong_boaster",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_011",
+        "order": 11,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "장물 창고",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_club",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_hanseong_stone",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_hanseong_wave_012",
+        "order": 12,
+        "dungeonId": "dungeon_jushin_hanseong",
+        "description": "두목의 은신처",
+        "packs": [
+          {
+            "id": "monster_jushin_hanseong_chief",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 10,
+      "goods": [
+        {
+          "id": "resource_jushin_hanseong_iron_scrap",
+          "name": "철 조각",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_hanseong_old_leather",
+          "name": "낡은 가죽",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_hanseong_rough_cloth",
+          "name": "거친 옷감",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    },
+    "created": 1798671600000,
+    "updated": 1798671600000
+  },
+  {
+    "id": "dungeon_jushin_bamboo",
+    "name": "경복궁 뒤 대나무 숲",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "difficulty": "easy",
+    "intro": "경복궁 뒤 대나무 숲에는 전설의 도깨비 정령이 숨어 있습니다.(사실은 귀여운 도깨비임)",
+    "description": "커다란 도깨비 그림자와 이상한 불빛을 따라 대숲을 탐색한다. 소문의 주인공은 장난을 좋아하는 작은 도깨비다.",
+    "completion": "거대한 그림자가 사라지고 작은 도깨비의 본모습이 드러난다. 패배한 도깨비들은 도망가거나 장난을 멈춘다.",
+    "limit": 1,
+    "days": 1,
+    "test": false,
+    "active": true,
+    "waves": [
+      {
+        "id": "dungeon_jushin_bamboo_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "대숲 입구",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_leaf",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bamboo_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "대숲 입구",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_stone",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bamboo_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "대숲 입구",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_leaf",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bamboo_fire",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bamboo_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "도깨비불이 이끄는 길",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_broom",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bamboo_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "도깨비불이 이끄는 길",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_leaf",
+            "count": 2,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bamboo_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "도깨비불이 이끄는 길",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_stone",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_bamboo_fire",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bamboo_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "그림자 대숲",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_broom",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bamboo_leaf",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bamboo_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "그림자 대숲",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_fire",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bamboo_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "그림자 대숲",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_stone",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_bamboo_broom",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bamboo_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_bamboo",
+        "description": "꼬마도깨비의 숨바꼭질터",
+        "packs": [
+          {
+            "id": "monster_jushin_bamboo_little_boss",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 10,
+      "goods": [
+        {
+          "id": "resource_jushin_bamboo_bamboo_piece",
+          "name": "단단한 죽편",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_bamboo_goblin_ember",
+          "name": "작은 도깨비불씨",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_bamboo_spirit_dust",
+          "name": "대숲 정령가루",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    },
+    "created": 1798671600000,
+    "updated": 1798671600000
+  },
+  {
+    "id": "dungeon_jushin_bandit",
+    "name": "대관령 산적소굴",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "difficulty": "easy",
+    "intro": "대관령에 거주하는 산적소굴입니다. 상인들을 약탈하고 있는 못된 산적들을 소탕해야합니다.",
+    "description": "약탈당한 상인들의 짐을 따라 산길의 매복 지점과 목책을 돌파하고 산채 내부의 두목을 제압한다.",
+    "completion": "산채두목을 제압하고 약탈을 끝낸다.",
+    "limit": 3,
+    "days": 3,
+    "test": false,
+    "active": true,
+    "waves": [
+      {
+        "id": "dungeon_jushin_bandit_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "대관령 산길",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 2,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "대관령 산길",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 1,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "대관령 산길",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "대관령 산길",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_horn",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "대관령 산길",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "대관령 산길",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "대관령 산길",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_bandit_horn",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "대관령 산길",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "산채 목책",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_deputy",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 2,
+            "formation": "front"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "산채 내부",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 2,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_011",
+        "order": 11,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "산채 내부",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_012",
+        "order": 12,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "산채 내부",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_horn",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_013",
+        "order": 13,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "산채 내부",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_014",
+        "order": 14,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "산채 내부",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_horn",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_015",
+        "order": 15,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "산채 내부",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_016",
+        "order": 16,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "산채 내부",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_bandit_horn",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_017",
+        "order": 17,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "산채 내부",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_swordsman",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_bandit_wave_018",
+        "order": 18,
+        "dungeonId": "dungeon_jushin_bandit",
+        "description": "두목의 막사",
+        "packs": [
+          {
+            "id": "monster_jushin_bandit_chief",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_bandit_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 100,
+      "goods": [
+        {
+          "id": "resource_jushin_bandit_processed_wood",
+          "name": "가공 목재",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_bandit_tough_leather",
+          "name": "질긴 가죽",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_bandit_supply_iron",
+          "name": "보급용 철괴",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        }
+      ]
+    },
+    "created": 1798671600000,
+    "updated": 1798671600000
+  },
+  {
+    "id": "dungeon_jushin_taebaek",
+    "name": "태백산 동굴",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "difficulty": "medium",
+    "intro": "태백산 중턱 동굴에 있는 고대 귀신의 존재를 발견했습니다. 동굴 끝에 어떤 것이 도사리고 있을까요.",
+    "description": "동굴 생물과 빙의된 돌들을 지나 깊숙이 들어갈수록 울음소리와 원귀가 늘어난다. 가장 깊은 곳에는 오래 봉인되어 있던 고대 귀신이 있다.",
+    "completion": "동굴 심부의 천년묵귀를 제압하고 봉인을 안정시킨다.",
+    "limit": 5,
+    "days": 7,
+    "test": false,
+    "active": true,
+    "waves": [
+      {
+        "id": "dungeon_jushin_taebaek_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "동굴 입구와 봉인석",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 3,
+            "formation": "middle"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "동굴 입구와 봉인석",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "동굴 입구와 봉인석",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "동굴 입구와 봉인석",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "동굴 입구와 봉인석",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "동굴 입구와 봉인석",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_seal_guard",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "한기의 굴",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "한기의 굴",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "한기의 굴",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "한기의 굴",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_011",
+        "order": 11,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "한기의 굴",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_012",
+        "order": 12,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "한기의 굴",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_crying_wraith",
+            "count": 1,
+            "formation": "middle"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_013",
+        "order": 13,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "혼불 지대",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_014",
+        "order": 14,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "혼불 지대",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_015",
+        "order": 15,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "혼불 지대",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 3,
+            "formation": "middle"
+          },
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_016",
+        "order": 16,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "혼불 지대",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_017",
+        "order": 17,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "혼불 지대",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 2,
+            "formation": "middle"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_018",
+        "order": 18,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "혼불 지대",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_soul_devourer",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_019",
+        "order": 19,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "봉인 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_020",
+        "order": 20,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "봉인 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_bat",
+            "count": 3,
+            "formation": "middle"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_021",
+        "order": 21,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "봉인 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_022",
+        "order": 22,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "봉인 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_023",
+        "order": 23,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "봉인 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_statue",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_taebaek_wall_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_taebaek_keeper",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_taebaek_wave_024",
+        "order": 24,
+        "dungeonId": "dungeon_jushin_taebaek",
+        "description": "봉인 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_taebaek_ancient_wraith",
+            "count": 1,
+            "formation": "middle"
+          },
+          {
+            "id": "monster_jushin_taebaek_cold_lantern",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 240,
+      "goods": [
+        {
+          "id": "resource_jushin_taebaek_echo_soulstone",
+          "name": "잔향 혼석",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_taebaek_seal_fragment",
+          "name": "봉인석 파편",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_taebaek_spirit_herb",
+          "name": "태백 영초",
+          "kinds": [
+            "final_boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    },
+    "created": 1798671600000,
+    "updated": 1798671600000
+  },
+  {
+    "id": "dungeon_jushin_royal_tomb",
+    "name": "고구려태왕릉",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "difficulty": "medium",
+    "intro": "고구려 태왕릉에는 외지인의 접근을 희망하지 않는 유령 병사가 있습니다.",
+    "description": "도굴꾼을 막던 유령 병사들이 외지인을 침입자로 판단한다. 외곽 경비병에서 왕릉 깊은 곳의 정예 수호병으로 나아간다.",
+    "completion": "태왕릉 수호장과 수호병들을 상대로 공략을 마친다.",
+    "limit": 5,
+    "days": 7,
+    "test": false,
+    "active": true,
+    "waves": [
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "외곽 석문",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 3,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "외곽 석문",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "외곽 석문",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "외곽 석문",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "외곽 석문",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_gatekeeper",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "경비 회랑",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 3,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "경비 회랑",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_stone_beast",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "경비 회랑",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "경비 회랑",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "경비 회랑",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_archer_chief",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 2,
+            "formation": "front"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_011",
+        "order": 11,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "무장 석실",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_stone_beast",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_012",
+        "order": 12,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "무장 석실",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_013",
+        "order": 13,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "무장 석실",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_stone_beast",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_014",
+        "order": 14,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "무장 석실",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_015",
+        "order": 15,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "무장 석실",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_armored_warrior",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_016",
+        "order": 16,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "왕릉 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_stone_beast",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_017",
+        "order": 17,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "왕릉 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_018",
+        "order": 18,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "왕릉 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_stone_beast",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_019",
+        "order": 19,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "왕릉 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_archer",
+            "count": 3,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_royal_tomb_wave_020",
+        "order": 20,
+        "dungeonId": "dungeon_jushin_royal_tomb",
+        "description": "왕릉 심부",
+        "packs": [
+          {
+            "id": "monster_jushin_royal_tomb_guardian",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_shield",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_royal_tomb_priest",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 200,
+      "goods": [
+        {
+          "id": "resource_jushin_royal_tomb_tomb_iron",
+          "name": "고분철",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_royal_tomb_guardian_jade",
+          "name": "수호 혼옥",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_royal_tomb_royal_pattern",
+          "name": "태왕 문양 파편",
+          "kinds": [
+            "final_boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    },
+    "created": 1798671600000,
+    "updated": 1798671600000
+  },
+  {
+    "id": "dungeon_jushin_cheonghaejin",
+    "name": "청해진",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "difficulty": "hard",
+    "intro": "옛 해상왕 장군의 해상 요새입니다. 해상왕의 망령이 아직도 바다를 지켜야한다고 생각합니다.",
+    "description": "해안 초소와 선착장, 병영, 내성을 거쳐 해상왕의 지휘소까지 나아간다. 수군 망령들은 지금도 바다를 지켜야 한다고 믿는다.",
+    "completion": "아직 바다를 지켜야 한다고 믿는 해상왕의 망령과 최후의 전투를 마친다.",
+    "limit": 10,
+    "days": 7,
+    "test": false,
+    "active": true,
+    "waves": [
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 4,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 2,
+            "formation": "front"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "해안 초소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_watch_chief",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": 90,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_011",
+        "order": 11,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_012",
+        "order": 12,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 3,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_013",
+        "order": 13,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_014",
+        "order": 14,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_015",
+        "order": 15,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_016",
+        "order": 16,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_017",
+        "order": 17,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_018",
+        "order": 18,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_019",
+        "order": 19,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_020",
+        "order": 20,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "선착장",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_guard",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": 90,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_021",
+        "order": 21,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_022",
+        "order": 22,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 3,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_023",
+        "order": 23,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_024",
+        "order": 24,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 3,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_025",
+        "order": 25,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_026",
+        "order": 26,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_027",
+        "order": 27,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 3,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_028",
+        "order": 28,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 3,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_029",
+        "order": 29,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_030",
+        "order": 30,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "수군 병영",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_deputy",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": 90,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_031",
+        "order": 31,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_032",
+        "order": 32,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 3,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_033",
+        "order": 33,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_034",
+        "order": 34,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 3,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_035",
+        "order": 35,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_036",
+        "order": 36,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 3,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 3,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_037",
+        "order": 37,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_038",
+        "order": 38,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_lancer",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_039",
+        "order": 39,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_anchor_armor",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_drummer",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_wave_spirit",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "normal",
+        "goal": {
+          "target": 30,
+          "minimum": null,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      },
+      {
+        "id": "dungeon_jushin_cheonghaejin_wave_040",
+        "order": 40,
+        "dungeonId": "dungeon_jushin_cheonghaejin",
+        "description": "내성과 지휘소",
+        "packs": [
+          {
+            "id": "monster_jushin_cheonghaejin_sea_king",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_marine",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_cheonghaejin_archer",
+            "count": 2,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": 90,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 400,
+      "goods": [
+        {
+          "id": "resource_jushin_cheonghaejin_sea_soul_iron",
+          "name": "해혼철",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_cheonghaejin_blue_soulstone",
+          "name": "푸른 해혼석",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_cheonghaejin_sea_guardian_jade",
+          "name": "청해 수호옥",
+          "kinds": [
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    },
+    "created": 1798671600000,
+    "updated": 1798671600000
+  },
+  {
+    "id": "dungeon_jushin_sky_altar",
+    "name": "하늘제단",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "difficulty": "highest",
+    "intro": "사람들의 욕심으로 소환되지 말아야할 신수가 소환되었습니다.",
+    "description": "신수의 힘을 차지하려는 금지된 소환 의식으로 천린이 불려 왔다. 속박에 저항하는 신수의 힘이 두 현신으로 갈라져 제단을 뒤덮는다.",
+    "completion": "신수와 현신의 힘을 소진시켜 속박을 풀고 소환을 끝낸다.",
+    "limit": 10,
+    "days": 7,
+    "test": false,
+    "active": true,
+    "waves": [
+      {
+        "id": "dungeon_jushin_sky_altar_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_sky_altar",
+        "description": "하늘제단",
+        "packs": [
+          {
+            "id": "monster_jushin_sky_altar_cheonrin",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_sky_altar_thunder_avatar",
+            "count": 1,
+            "formation": "middle"
+          },
+          {
+            "id": "monster_jushin_sky_altar_mist_avatar",
+            "count": 1,
+            "formation": "back"
+          }
+        ],
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": 90,
+          "measurement": "simulation_combat_time",
+          "is_forced_time_limit": false
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 15,
+      "goods": [
+        {
+          "id": "resource_jushin_sky_altar_reverse_scale",
+          "name": "천린의 역린",
+          "kinds": [
+            "final_boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_sky_altar_condensed_energy",
+          "name": "응축 천기",
+          "kinds": [
+            "final_boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_sky_altar_celestial_core",
+          "name": "천상의 결정핵",
+          "kinds": [
+            "final_boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    },
+    "created": 1798671600000,
+    "updated": 1798671600000
+  },
+  {
+    "id": "dungeon_jushin_circle_old_shrine",
+    "name": "오래된 성황당",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "circle": 3,
+    "limit": 1,
+    "days": 1,
+    "waves": [
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "무너진 돌무더기와 금줄",
+        "stage": "shrine_entrance",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_effigy",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "무너진 돌무더기와 금줄",
+        "stage": "shrine_entrance",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_paper",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "무너진 돌무더기와 금줄",
+        "stage": "shrine_entrance",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_effigy",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_old_shrine_paper",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "무너진 돌무더기와 금줄",
+        "stage": "shrine_entrance",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_bell",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "버려진 굿터",
+        "stage": "shrine_courtyard",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_effigy",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_old_shrine_flag",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "버려진 굿터",
+        "stage": "shrine_courtyard",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_paper",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_old_shrine_bell",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "버려진 굿터",
+        "stage": "shrine_courtyard",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_effigy",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "버려진 굿터",
+        "stage": "shrine_courtyard",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_effigy",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_old_shrine_paper",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_old_shrine_flag",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "버려진 굿터",
+        "stage": "shrine_courtyard",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_paper",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_old_shrine_bell",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_old_shrine_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_circle_old_shrine",
+        "description": "당집 안쪽",
+        "stage": "shrine_inner",
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_old_shrine_shaman_soul",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      }
+    ],
+    "difficulty": "easy",
+    "description": "국가에서도 저주를 이유로 방치한 성황당에 들어간다. 바리공주 계열의 망자천도 모티브에서 착안해, 저승길로 떠나지 못한 넋이 제웅과 지전, 방울과 오방기 조각에 깃든 창작 설정이다. 당집 깊은 곳에는 무당원혼이 남아 있다.",
+    "completion": "무당원혼의 원한을 풀어 주고 성황당의 소동을 잠재운다.",
+    "active": true,
+    "test": false,
+    "created": 1798848000000,
+    "updated": 1798848000000,
+    "rewards": {
+      "xp": 10,
+      "goods": [
+        {
+          "id": "resource_jushin_circle_old_shrine_cleansed_paper",
+          "name": "정화된 부적지",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_circle_old_shrine_bell_fragment",
+          "name": "잔향 방울조각",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_circle_old_shrine_five_color_thread",
+          "name": "오색 실타래",
+          "kinds": [
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "dungeon_jushin_circle_silent_blade_grove",
+    "name": "고요한 대나무숲",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "circle": 2,
+    "limit": 1,
+    "days": 1,
+    "waves": [
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "가느다란 칼날의 숲길",
+        "stage": "thin_blades",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_dagger",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "가느다란 칼날의 숲길",
+        "stage": "thin_blades",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_long_blade",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "가느다란 칼날의 숲길",
+        "stage": "thin_blades",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_dagger",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "가느다란 칼날의 숲길",
+        "stage": "thin_blades",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_twin_blades",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "검신이 부딪치는 대숲",
+        "stage": "heavy_blades",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_heavy_blade",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "검신이 부딪치는 대숲",
+        "stage": "heavy_blades",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_dagger",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_long_blade",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "검신이 부딪치는 대숲",
+        "stage": "heavy_blades",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_heavy_blade",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_dagger",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "검신이 부딪치는 대숲",
+        "stage": "heavy_blades",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_twin_blades",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_long_blade",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "검신이 부딪치는 대숲",
+        "stage": "heavy_blades",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_heavy_blade",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_twin_blades",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_silent_blade_grove_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_circle_silent_blade_grove",
+        "description": "백절검의 빈터",
+        "stage": "white_blade",
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_silent_blade_grove_white_blade",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      }
+    ],
+    "difficulty": "easy",
+    "description": "사람의 기척 없는 대나무숲에서 칼들만 떠돌며 서로 부딪친다. 움직이는 검신을 제압하고 무기 제작에 쓸 강재와 숫돌을 회수한다.",
+    "completion": "칼들의 움직임을 멈추고 무기 재료를 회수한다.",
+    "active": true,
+    "test": false,
+    "created": 1798848000000,
+    "updated": 1798848000000,
+    "rewards": {
+      "xp": 10,
+      "goods": [
+        {
+          "id": "resource_jushin_circle_silent_blade_grove_blade_steel",
+          "name": "칼날 강재",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_circle_silent_blade_grove_sword_shard",
+          "name": "검신 강편",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_circle_silent_blade_grove_whetstone",
+          "name": "숫돌 조각",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "dungeon_jushin_circle_jiri_bear_cave",
+    "name": "지리산 반달곰굴",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "circle": 1,
+    "limit": 1,
+    "days": 1,
+    "waves": [
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "식량 자루가 떨어진 산길",
+        "stage": "bear_trail",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_quick",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "식량 자루가 떨어진 산길",
+        "stage": "bear_trail",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_sturdy",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "식량 자루가 떨어진 산길",
+        "stage": "bear_trail",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_quick",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "식량 자루가 떨어진 산길",
+        "stage": "bear_trail",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_glutton",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "반달곰굴 안쪽",
+        "stage": "bear_cave",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_quick",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_sleepy",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "반달곰굴 안쪽",
+        "stage": "bear_cave",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_sturdy",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_quick",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "반달곰굴 안쪽",
+        "stage": "bear_cave",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_glutton",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_quick",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "반달곰굴 안쪽",
+        "stage": "bear_cave",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_sleepy",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "반달곰굴 안쪽",
+        "stage": "bear_cave",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_sturdy",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_glutton",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "반달곰굴 안쪽",
+        "stage": "bear_cave",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_quick",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_011",
+        "order": 11,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "반달곰굴 안쪽",
+        "stage": "bear_cave",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_sleepy",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_glutton",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_jiri_bear_cave_wave_012",
+        "order": 12,
+        "dungeonId": "dungeon_jushin_circle_jiri_bear_cave",
+        "description": "식량 더미",
+        "stage": "food_pile",
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_jiri_bear_cave_chief",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      }
+    ],
+    "difficulty": "easy",
+    "description": "여행객이 잃어버린 식량 자루를 따라 굴로 들어간다. 반달곰들을 물러나게 하며 안쪽 식량 더미에서 곡물과 산꿀을 되찾는다.",
+    "completion": "곰들을 물러나게 하고 여행객의 식량을 되찾는다.",
+    "active": true,
+    "test": false,
+    "created": 1798848000000,
+    "updated": 1798848000000,
+    "rewards": {
+      "xp": 10,
+      "goods": [
+        {
+          "id": "resource_jushin_circle_jiri_bear_cave_recovered_grain",
+          "name": "회수한 곡물",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_circle_jiri_bear_cave_mountain_honey",
+          "name": "산꿀",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        },
+        {
+          "id": "resource_jushin_circle_jiri_bear_cave_dried_fruit",
+          "name": "말린 산열매",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "dungeon_jushin_circle_puppet_magic_lab",
+    "name": "실패한 인형 실험실[마법]",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "circle": 3,
+    "limit": 3,
+    "days": 3,
+    "waves": [
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "속사 설치물 시험장",
+        "stage": "rapid_emplacements",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_mana_crossbow",
+            "count": 2,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "속사 설치물 시험장",
+        "stage": "rapid_emplacements",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_bell_array",
+            "count": 2,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "속사 설치물 시험장",
+        "stage": "rapid_emplacements",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_mana_crossbow",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_bell_array",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "속사 설치물 시험장",
+        "stage": "rapid_emplacements",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_mana_crossbow",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_bell_array",
+            "count": 2,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "속사 설치물 시험장",
+        "stage": "rapid_emplacements",
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_rapid_boss",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_mana_crossbow",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "집속 영력 시험장",
+        "stage": "heavy_emplacements",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_talisman_cannon",
+            "count": 2,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "집속 영력 시험장",
+        "stage": "heavy_emplacements",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_chant_cannon",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_talisman_cannon",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "집속 영력 시험장",
+        "stage": "heavy_emplacements",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_talisman_cannon",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_chant_cannon",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "집속 영력 시험장",
+        "stage": "heavy_emplacements",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_chant_cannon",
+            "count": 2,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_magic_lab_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_circle_puppet_magic_lab",
+        "description": "집속 영력 시험장",
+        "stage": "heavy_emplacements",
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_heavy_boss",
+            "count": 1,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_magic_lab_talisman_cannon",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      }
+    ],
+    "difficulty": "easy",
+    "description": "갑사의 소환물에 영력을 주입하던 실험실이다. 목제 프레임과 나무 톱니, 부적 회로가 남아 있는 고정 설치물들이 침입자를 향해 작동한다.",
+    "completion": "방치된 고정 설치물들의 작동을 멈추고 실험 재료를 회수한다.",
+    "active": true,
+    "test": false,
+    "created": 1798848000000,
+    "updated": 1798848000000,
+    "rewards": {
+      "xp": 100,
+      "goods": [
+        {
+          "id": "resource_jushin_circle_puppet_magic_lab_engraved_wood",
+          "name": "각인 목재",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_circle_puppet_magic_lab_mana_heartwood",
+          "name": "영력 심재",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_circle_puppet_magic_lab_talisman_circuit",
+          "name": "부적 회로편",
+          "kinds": [
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "dungeon_jushin_circle_puppet_melee_lab",
+    "name": "실패한 인형 실험실[근접]",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "circle": 2,
+    "limit": 3,
+    "days": 3,
+    "waves": [
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "소형 목인 시험장",
+        "stage": "small_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_small_soldier",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "소형 목인 시험장",
+        "stage": "small_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_small_fist",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "소형 목인 시험장",
+        "stage": "small_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_small_soldier",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_small_fist",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "소형 목인 시험장",
+        "stage": "small_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_small_soldier",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_small_fist",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "소형 목인 시험장",
+        "stage": "small_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_small_soldier",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_small_fist",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "대형 목인 시험장",
+        "stage": "large_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_large_guard",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_large_club",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "대형 목인 시험장",
+        "stage": "large_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_large_club",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "대형 목인 시험장",
+        "stage": "large_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_large_guard",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_large_club",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "대형 목인 시험장",
+        "stage": "large_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_large_guard",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_large_club",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "대형 목인 시험장",
+        "stage": "large_puppets",
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_large_boss",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_large_guard",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_011",
+        "order": 11,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "야수형 시험장",
+        "stage": "beast_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_wood_wolf",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_012",
+        "order": 12,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "야수형 시험장",
+        "stage": "beast_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_wood_boar",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_013",
+        "order": 13,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "야수형 시험장",
+        "stage": "beast_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_wood_wolf",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_wood_boar",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_014",
+        "order": 14,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "야수형 시험장",
+        "stage": "beast_puppets",
+        "kind": "normal",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_wood_wolf",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_wood_boar",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_puppet_melee_lab_wave_015",
+        "order": 15,
+        "dungeonId": "dungeon_jushin_circle_puppet_melee_lab",
+        "description": "야수형 시험장",
+        "stage": "beast_puppets",
+        "kind": "boss",
+        "goal": {
+          "target": null,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_puppet_melee_lab_haetae_alpha",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      }
+    ],
+    "difficulty": "easy",
+    "description": "갑사의 소환물에 자율 이동과 표적 탐색을 부여하던 실험실이다. 작은 목제 인형에서 대형 인형을 거쳐 야수형 시험체까지 점차 구조가 바뀐다.",
+    "completion": "야수형 최종 시험체인 해태 알파버전의 작동을 멈춘다.",
+    "active": true,
+    "test": false,
+    "created": 1798848000000,
+    "updated": 1798848000000,
+    "rewards": {
+      "xp": 100,
+      "goods": [
+        {
+          "id": "resource_jushin_circle_puppet_melee_lab_hard_wood",
+          "name": "단단한 목재",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_circle_puppet_melee_lab_wood_joint",
+          "name": "목각 관절",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_circle_puppet_melee_lab_motion_core",
+          "name": "기동 심재",
+          "kinds": [
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "dungeon_jushin_circle_byeoljubu_palace",
+    "name": "별주부궁",
+    "region": "c2101b95af9541eb840f7e1a2f4a185f",
+    "circle": 3,
+    "limit": 5,
+    "days": 7,
+    "waves": [
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_001",
+        "order": 1,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "별궁으로 가는 길",
+        "stage": "reach_palace",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_crab_soldier",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_002",
+        "order": 2,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "별궁으로 가는 길",
+        "stage": "reach_palace",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_crab_soldier",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_kelp_wraith",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_003",
+        "order": 3,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "별궁으로 가는 길",
+        "stage": "reach_palace",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_kelp_wraith",
+            "count": 2,
+            "formation": "back"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_crab_soldier",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_004",
+        "order": 4,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "별궁으로 가는 길",
+        "stage": "reach_palace",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_crab_soldier",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_kelp_wraith",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_005",
+        "order": 5,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "별궁으로 가는 길",
+        "stage": "reach_palace",
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_gate_crab",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_crab_soldier",
+            "count": 2,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_006",
+        "order": 6,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "간이 보관된 별궁",
+        "stage": "recover_liver",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_shrimp_spearman",
+            "count": 3,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_007",
+        "order": 7,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "간이 보관된 별궁",
+        "stage": "recover_liver",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_shrimp_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_pearl_attendant",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_008",
+        "order": 8,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "간이 보관된 별궁",
+        "stage": "recover_liver",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_shrimp_spearman",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_pearl_attendant",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_009",
+        "order": 9,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "간이 보관된 별궁",
+        "stage": "recover_liver",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_shrimp_spearman",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_pearl_attendant",
+            "count": 2,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_010",
+        "order": 10,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "간이 보관된 별궁",
+        "stage": "recover_liver",
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_liver_keeper",
+            "count": 1,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_pearl_attendant",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_011",
+        "order": 11,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "육지로 향하는 탈출로",
+        "stage": "escape_to_land",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_pursuit_snake",
+            "count": 3,
+            "formation": "front"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_012",
+        "order": 12,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "육지로 향하는 탈출로",
+        "stage": "escape_to_land",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_pursuit_snake",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_wave_yokai",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_013",
+        "order": 13,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "육지로 향하는 탈출로",
+        "stage": "escape_to_land",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_pursuit_snake",
+            "count": 3,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_wave_yokai",
+            "count": 1,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_014",
+        "order": 14,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "육지로 향하는 탈출로",
+        "stage": "escape_to_land",
+        "kind": "normal",
+        "goal": {
+          "target": 20,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_pursuit_snake",
+            "count": 2,
+            "formation": "front"
+          },
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_wave_yokai",
+            "count": 2,
+            "formation": "back"
+          }
+        ]
+      },
+      {
+        "id": "dungeon_jushin_circle_byeoljubu_palace_wave_015",
+        "order": 15,
+        "dungeonId": "dungeon_jushin_circle_byeoljubu_palace",
+        "description": "육지로 향하는 탈출로",
+        "stage": "escape_to_land",
+        "kind": "boss",
+        "goal": {
+          "target": 60,
+          "minimum": null,
+          "is_forced_time_limit": false
+        },
+        "packs": [
+          {
+            "id": "monster_jushin_circle_byeoljubu_palace_byeoljubu",
+            "count": 1,
+            "formation": "front"
+          }
+        ]
+      }
+    ],
+    "difficulty": "medium",
+    "description": "해변에서 토끼와 합류해 별궁으로 향한다. 간을 지키는 문어내관을 제압해 토끼의 간을 회수하고, 추격대와 별주부를 넘어 육지로 탈출한다.",
+    "completion": "별주부를 제압하고 간을 되찾은 토끼와 육지로 탈출한다.",
+    "active": true,
+    "test": false,
+    "created": 1798848000000,
+    "updated": 1798848000000,
+    "rewards": {
+      "xp": 240,
+      "goods": [
+        {
+          "id": "resource_jushin_circle_byeoljubu_palace_pearl_shell",
+          "name": "진주 껍질",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_circle_byeoljubu_palace_kelp_essence",
+          "name": "해초 정수",
+          "kinds": [
+            "normal",
+            "boss"
+          ],
+          "chance": 100,
+          "quantity": 2
+        },
+        {
+          "id": "resource_jushin_circle_byeoljubu_palace_palace_scale",
+          "name": "용궁 비늘",
+          "kinds": [
+            "final_boss"
+          ],
+          "chance": 100,
+          "quantity": 1
+        }
+      ]
+    },
+    "story": {
+      "motif": "별주부전의 인물·용궁 소재를 사용한 사용자 지정 변형 이야기",
+      "user_variant": "토끼가 실제로 간을 빼앗긴 뒤 일행과 함께 회수하고 육지로 탈출한다.",
+      "flags_at_entry": {
+        "liver_recovered": false,
+        "escaped_to_land": false
+      },
+      "events": [
+        {
+          "id": "recover_rabbit_liver",
+          "trigger": "wave_victory",
+          "wave_number": 10,
+          "requires_flags": {},
+          "set_flags": {
+            "liver_recovered": true
+          },
+          "quest_item_id": "quest_item_jushin_circle_rabbit_liver",
+          "quest_item_action": "recover_for_rabbit",
+          "effect_on_current_hp_mp_or_death_status": "none"
+        },
+        {
+          "id": "escape_to_land",
+          "trigger": "wave_victory",
+          "wave_number": 15,
+          "requires_flags": {
+            "liver_recovered": true
+          },
+          "set_flags": {
+            "escaped_to_land": true
+          },
+          "quest_item_id": "quest_item_jushin_circle_rabbit_liver",
+          "quest_item_action": "complete_rabbit_recovery_story",
+          "effect_on_current_hp_mp_or_death_status": "none"
+        }
+      ],
+      "event_policy": {
+        "once_per_run": true,
+        "persist_with_progress": true,
+        "reenter_result_does_not_repeat_event": true
+      },
+      "completion": "별주부를 제압하고 간을 되찾은 토끼와 육지로 탈출한다."
+    },
+    "questItem": {
+      "id": "quest_item_jushin_circle_rabbit_liver",
+      "name": "토끼의 간",
+      "kind": "quest_item",
+      "dungeon_id": "dungeon_jushin_circle_byeoljubu_palace",
+      "is_crafting_resource": false,
+      "tradeable": false,
+      "repeatable_drop": false,
+      "reward_pool_eligible": false,
+      "obtained_after_wave_victory": 10,
+      "purpose": "토끼의 간 회수와 탈출을 표현하는 던전 진행 전용 항목"
+    },
+    "ally": {
+      "id": "ally_npc_jushin_circle_byeoljubu_rabbit",
+      "label": "간을 되찾으려는 토끼",
+      "circle": 3,
+      "role": "ranged",
+      "hp": 600,
+      "mp": 150,
+      "st": 150,
+      "atk": 15,
+      "magic": 5,
+      "speed": 1,
+      "attackSpeed": 1.3,
+      "castSpeed": 0.45,
+      "defense": 4,
+      "resistance": 5,
+      "attackRange": 6,
+      "attackType": "physical",
+      "portrait": "",
+      "skillIds": [
+        "skill_ally_npc_jushin_circle_byeoljubu_rabbit"
+      ]
+    }
+  }
+]

@@ -22,7 +22,22 @@ function distance(x,y,[a,b],[c,d]){
   const u=c-a,v=d-b,t=Math.min(1,Math.max(0,((x-a)*u+(y-b)*v)/(u*u+v*v||1)));
   return Math.hypot(x-a-t*u,y-b-t*v);
 }
-export function screenMap(){
+export function screenMap(invalidate){
+  const dungeonIcons=new Map();
+  function dungeonImage(id){
+    const resolve=window.frameElement?.worldData?.dungeonIcon;
+    if(!id||!resolve)return null;
+    if(!dungeonIcons.has(id)){
+      dungeonIcons.set(id,null);
+      resolve(id).then(src=>{
+        if(!src)return;
+        const img=new Image();
+        img.onload=()=>{dungeonIcons.set(id,img);invalidate();};
+        img.src=src;
+      }).catch(()=>{/* Keep the text marker when the mapping is unavailable. */});
+    }
+    return dungeonIcons.get(id);
+  }
   const ctx=surface('mapInk'),hover=surface('mapHover'),token=surface('mapToken');
   const tip=$('mapTip'),menu=$('mapChoices');
   const index=new Map(),pins=[];
@@ -112,6 +127,31 @@ export function screenMap(){
     ctx.drawImage(sprites.get(key),Math.round(x-w/2),Math.round(y-w/2),w,w);
     return size;
   }
+  function dungeon(pos,item){
+    if(!pos)return;
+    const [x,y]=pos;
+    const icon=!item.entry&&dungeonImage(item.site.dungeon);
+    pins.push({p:item,x,y,r:icon?18:15});
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
+    if(item.entry){
+      ctx.fillStyle='#352207';ctx.strokeStyle='#ffca56';ctx.lineWidth=3;
+      ctx.fillRect(-6,-6,12,12);ctx.strokeRect(-6,-6,12,12);
+      ctx.restore();return;
+    }
+    ctx.fillStyle='#541b74';ctx.strokeStyle=item.active?'#ffe872':'#f7dcff';ctx.lineWidth=2.5;
+    if(icon){
+      ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }else{
+      ctx.fillRect(-10,-10,20,20);ctx.strokeRect(-10,-10,20,20);
+    }
+    ctx.rotate(-Math.PI/4);ctx.fillStyle='white';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+    if(icon){
+      const scale=28/Math.max(icon.naturalWidth,icon.naturalHeight);
+      const w=icon.naturalWidth*scale,h=icon.naturalHeight*scale;
+      ctx.save();ctx.clip();ctx.drawImage(icon,-w/2,-h/2,w,h);ctx.restore();
+    }else ctx.fillText('던',0,5);
+    ctx.strokeStyle='#341145';ctx.lineWidth=4;ctx.strokeText(item.text,0,30);ctx.fillText(item.text,0,30);ctx.restore();
+  }
   function hit(x,y,nature){
     if(activeNature)return nature.hit(ctx,x,y).map(feature=>({feature,text:(feature.name||feature.sourceLabel||feature.id)+' · '+feature.kind}));
     let nearest,dist=Infinity;
@@ -119,7 +159,7 @@ export function screenMap(){
       const d=Math.hypot(pin.x-x,pin.y-y);
       if(d<=pin.r&&d<dist){nearest=pin.p;dist=d;}
     }
-    if(nearest)return [{hub:nearest}];
+    if(nearest)return [nearest.site?nearest:{hub:nearest}];
     const found=new Map();
     for(const {item,a,b} of index.get(Math.floor(x/cell)+10000*Math.floor(y/cell))||[]){
       const d=distance(x,y,a,b);
@@ -159,7 +199,7 @@ export function screenMap(){
     if(!p)return;
     ctx.beginPath();ctx.arc(...p,7,0,Math.PI*2);ctx.fillStyle='#00ffd5';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#132639';ctx.stroke();
   }
-  return {begin,roads,pin,hit,over,select,clearHover,traveller,nature(layer,zoom,active,labels,claim,key){
+  return {begin,roads,pin,dungeon,hit,over,select,clearHover,traveller,nature(layer,zoom,active,labels,claim,key){
     activeNature=active;layer?.draw(ctx,zoom,active,labels,claim,key);
   },stats:()=>({paths:paths.length,pins:pins.length,cells:index.size})};
 }

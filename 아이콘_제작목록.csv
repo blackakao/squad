@@ -1,0 +1,92 @@
+﻿던전,분류,제작 대상,ID 또는 매핑 키
+공통,활동,던전,activity/dungeon
+공통,활동,장비상점,activity/gearShop
+한성 뒷골목,던전 관리 개별 아이콘,한성 뒷골목,dungeon_jushin_hanseong
+경복궁 뒤 대나무 숲,던전 관리 개별 아이콘,경복궁 뒤 대나무 숲,dungeon_jushin_bamboo
+대관령 산적소굴,던전 관리 개별 아이콘,대관령 산적소굴,dungeon_jushin_bandit
+태백산 동굴,던전 관리 개별 아이콘,태백산 동굴,dungeon_jushin_taebaek
+고구려태왕릉,던전 관리 개별 아이콘,고구려태왕릉,dungeon_jushin_royal_tomb
+청해진,던전 관리 개별 아이콘,청해진,dungeon_jushin_cheonghaejin
+하늘제단,던전 관리 개별 아이콘,하늘제단,dungeon_jushin_sky_altar
+오래된 성황당,던전 관리 개별 아이콘,오래된 성황당,dungeon_jushin_circle_old_shrine
+고요한 대나무숲,던전 관리 개별 아이콘,고요한 대나무숲,dungeon_jushin_circle_silent_blade_grove
+지리산 반달곰굴,던전 관리 개별 아이콘,지리산 반달곰굴,dungeon_jushin_circle_jiri_bear_cave
+실패한 인형 실험실[마법],던전 관리 개별 아이콘,실패한 인형 실험실[마법],dungeon_jushin_circle_puppet_magic_lab
+실패한 인형 실험실[근접],던전 관리 개별 아이콘,실패한 인형 실험실[근접],dungeon_jushin_circle_puppet_melee_lab
+별주부궁,던전 관리 개별 아이콘,별주부궁,dungeon_jushin_circle_byeoljubu_palace
+오래된 성황당,몬스터 초상화,액받이 제웅,monster_jushin_circle_old_shrine_effigy
+오래된 성황당,몬스터 스킬,액받이 제웅 특기,skill_monster_jushin_circle_old_shrine_effigy
+오래된 성황당,몬스터 초상화,울음 지전귀,monster_jushin_circle_old_shrine_paper
+오래된 성황당,몬스터 스킬,울음 지전귀 특기,skill_monster_jushin_circle_old_shrine_paper
+오래된 성황당,몬스터 초상화,울리는 방울귀,monster_jushin_circle_old_shrine_bell
+오래된 성황당,몬스터 스킬,울리는 방울귀 특기,skill_monster_jushin_circle_old_shrine_bell
+오래된 성황당,몬스터 초상화,찢긴 오방기령,monster_jushin_circle_old_shrine_flag
+오래된 성황당,몬스터 스킬,찢긴 오방기령 특기,skill_monster_jushin_circle_old_shrine_flag
+오래된 성황당,몬스터 초상화,무당원혼,monster_jushin_circle_old_shrine_shaman_soul
+오래된 성황당,몬스터 스킬,무당원혼 특기,skill_monster_jushin_circle_old_shrine_shaman_soul
+고요한 대나무숲,몬스터 초상화,떠도는 단검,monster_jushin_circle_silent_blade_grove_dagger
+고요한 대나무숲,몬스터 스킬,떠도는 단검 특기,skill_monster_jushin_circle_silent_blade_grove_dagger
+고요한 대나무숲,몬스터 초상화,유랑 장도,monster_jushin_circle_silent_blade_grove_long_blade
+고요한 대나무숲,몬스터 스킬,유랑 장도 특기,skill_monster_jushin_circle_silent_blade_grove_long_blade
+고요한 대나무숲,몬스터 초상화,회전 쌍검,monster_jushin_circle_silent_blade_grove_twin_blades
+고요한 대나무숲,몬스터 스킬,회전 쌍검 특기,skill_monster_jushin_circle_silent_blade_grove_twin_blades
+고요한 대나무숲,몬스터 초상화,무딘 철검,monster_jushin_circle_silent_blade_grove_heavy_blade
+고요한 대나무숲,몬스터 스킬,무딘 철검 특기,skill_monster_jushin_circle_silent_blade_grove_heavy_blade
+고요한 대나무숲,몬스터 초상화,대숲의 백절검,monster_jushin_circle_silent_blade_grove_white_blade
+고요한 대나무숲,몬스터 스킬,대숲의 백절검 특기,skill_monster_jushin_circle_silent_blade_grove_white_blade
+지리산 반달곰굴,몬스터 초상화,날쌘 반달곰,monster_jushin_circle_jiri_bear_cave_quick
+지리산 반달곰굴,몬스터 스킬,날쌘 반달곰 특기,skill_monster_jushin_circle_jiri_bear_cave_quick
+지리산 반달곰굴,몬스터 초상화,튼튼한 반달곰,monster_jushin_circle_jiri_bear_cave_sturdy
+지리산 반달곰굴,몬스터 스킬,튼튼한 반달곰 특기,skill_monster_jushin_circle_jiri_bear_cave_sturdy
+지리산 반달곰굴,몬스터 초상화,식탐 반달곰,monster_jushin_circle_jiri_bear_cave_glutton
+지리산 반달곰굴,몬스터 스킬,식탐 반달곰 특기,skill_monster_jushin_circle_jiri_bear_cave_glutton
+지리산 반달곰굴,몬스터 초상화,잠에서 깬 반달곰,monster_jushin_circle_jiri_bear_cave_sleepy
+지리산 반달곰굴,몬스터 스킬,잠에서 깬 반달곰 특기,skill_monster_jushin_circle_jiri_bear_cave_sleepy
+지리산 반달곰굴,몬스터 초상화,먹보대장 반달곰,monster_jushin_circle_jiri_bear_cave_chief
+지리산 반달곰굴,몬스터 스킬,먹보대장 반달곰 특기,skill_monster_jushin_circle_jiri_bear_cave_chief
+실패한 인형 실험실[마법],몬스터 초상화,목제 영력노,monster_jushin_circle_puppet_magic_lab_mana_crossbow
+실패한 인형 실험실[마법],몬스터 스킬,목제 영력노 특기,skill_monster_jushin_circle_puppet_magic_lab_mana_crossbow
+실패한 인형 실험실[마법],몬스터 초상화,회전 방울목인,monster_jushin_circle_puppet_magic_lab_bell_array
+실패한 인형 실험실[마법],몬스터 스킬,회전 방울목인 특기,skill_monster_jushin_circle_puppet_magic_lab_bell_array
+실패한 인형 실험실[마법],몬스터 초상화,집속 부적포,monster_jushin_circle_puppet_magic_lab_talisman_cannon
+실패한 인형 실험실[마법],몬스터 스킬,집속 부적포 특기,skill_monster_jushin_circle_puppet_magic_lab_talisman_cannon
+실패한 인형 실험실[마법],몬스터 초상화,대형 목제 진언포,monster_jushin_circle_puppet_magic_lab_chant_cannon
+실패한 인형 실험실[마법],몬스터 스킬,대형 목제 진언포 특기,skill_monster_jushin_circle_puppet_magic_lab_chant_cannon
+실패한 인형 실험실[마법],몬스터 초상화,속사형 목갑인형,monster_jushin_circle_puppet_magic_lab_rapid_boss
+실패한 인형 실험실[마법],몬스터 스킬,속사형 목갑인형 특기,skill_monster_jushin_circle_puppet_magic_lab_rapid_boss
+실패한 인형 실험실[마법],몬스터 초상화,과충전 영력거포,monster_jushin_circle_puppet_magic_lab_heavy_boss
+실패한 인형 실험실[마법],몬스터 스킬,과충전 영력거포 특기,skill_monster_jushin_circle_puppet_magic_lab_heavy_boss
+실패한 인형 실험실[근접],몬스터 초상화,꼬마 목각병,monster_jushin_circle_puppet_melee_lab_small_soldier
+실패한 인형 실험실[근접],몬스터 스킬,꼬마 목각병 특기,skill_monster_jushin_circle_puppet_melee_lab_small_soldier
+실패한 인형 실험실[근접],몬스터 초상화,톱니주먹 목인,monster_jushin_circle_puppet_melee_lab_small_fist
+실패한 인형 실험실[근접],몬스터 스킬,톱니주먹 목인 특기,skill_monster_jushin_circle_puppet_melee_lab_small_fist
+실패한 인형 실험실[근접],몬스터 초상화,덩치 목인,monster_jushin_circle_puppet_melee_lab_large_guard
+실패한 인형 실험실[근접],몬스터 스킬,덩치 목인 특기,skill_monster_jushin_circle_puppet_melee_lab_large_guard
+실패한 인형 실험실[근접],몬스터 초상화,대형 방망이목인,monster_jushin_circle_puppet_melee_lab_large_club
+실패한 인형 실험실[근접],몬스터 스킬,대형 방망이목인 특기,skill_monster_jushin_circle_puppet_melee_lab_large_club
+실패한 인형 실험실[근접],몬스터 초상화,목제 늑대,monster_jushin_circle_puppet_melee_lab_wood_wolf
+실패한 인형 실험실[근접],몬스터 스킬,목제 늑대 특기,skill_monster_jushin_circle_puppet_melee_lab_wood_wolf
+실패한 인형 실험실[근접],몬스터 초상화,목제 멧돼지,monster_jushin_circle_puppet_melee_lab_wood_boar
+실패한 인형 실험실[근접],몬스터 스킬,목제 멧돼지 특기,skill_monster_jushin_circle_puppet_melee_lab_wood_boar
+실패한 인형 실험실[근접],몬스터 초상화,대형 수문목인,monster_jushin_circle_puppet_melee_lab_large_boss
+실패한 인형 실험실[근접],몬스터 스킬,대형 수문목인 특기,skill_monster_jushin_circle_puppet_melee_lab_large_boss
+실패한 인형 실험실[근접],몬스터 초상화,해태 알파버전,monster_jushin_circle_puppet_melee_lab_haetae_alpha
+실패한 인형 실험실[근접],몬스터 스킬,뿔받기 · 앞발 · 몸통 충돌,skill_monster_jushin_circle_puppet_melee_lab_haetae_alpha
+별주부궁,몬스터 초상화,갯벌 집게졸병,monster_jushin_circle_byeoljubu_palace_crab_soldier
+별주부궁,몬스터 스킬,갯벌 집게졸병 특기,skill_monster_jushin_circle_byeoljubu_palace_crab_soldier
+별주부궁,몬스터 초상화,해초 물귀신,monster_jushin_circle_byeoljubu_palace_kelp_wraith
+별주부궁,몬스터 스킬,해초 물귀신 특기,skill_monster_jushin_circle_byeoljubu_palace_kelp_wraith
+별주부궁,몬스터 초상화,새우 창병,monster_jushin_circle_byeoljubu_palace_shrimp_spearman
+별주부궁,몬스터 스킬,새우 창병 특기,skill_monster_jushin_circle_byeoljubu_palace_shrimp_spearman
+별주부궁,몬스터 초상화,진주 궁녀,monster_jushin_circle_byeoljubu_palace_pearl_attendant
+별주부궁,몬스터 스킬,진주 궁녀 특기,skill_monster_jushin_circle_byeoljubu_palace_pearl_attendant
+별주부궁,몬스터 초상화,추격 바다뱀,monster_jushin_circle_byeoljubu_palace_pursuit_snake
+별주부궁,몬스터 스킬,추격 바다뱀 특기,skill_monster_jushin_circle_byeoljubu_palace_pursuit_snake
+별주부궁,몬스터 초상화,파도 요괴,monster_jushin_circle_byeoljubu_palace_wave_yokai
+별주부궁,몬스터 스킬,파도 요괴 특기,skill_monster_jushin_circle_byeoljubu_palace_wave_yokai
+별주부궁,몬스터 초상화,궁문 집게대장,monster_jushin_circle_byeoljubu_palace_gate_crab
+별주부궁,몬스터 스킬,궁문 집게대장 특기,skill_monster_jushin_circle_byeoljubu_palace_gate_crab
+별주부궁,몬스터 초상화,간지기 문어내관,monster_jushin_circle_byeoljubu_palace_liver_keeper
+별주부궁,몬스터 스킬,간지기 문어내관 특기,skill_monster_jushin_circle_byeoljubu_palace_liver_keeper
+별주부궁,몬스터 초상화,별주부,monster_jushin_circle_byeoljubu_palace_byeoljubu
+별주부궁,몬스터 스킬,등껍질 돌진과 물결,skill_monster_jushin_circle_byeoljubu_palace_byeoljubu

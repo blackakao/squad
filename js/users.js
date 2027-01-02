@@ -1,3 +1,9 @@
+function growthResults(events) {
+  return (events??[]).map(e=>`<div>${escapeHtml(e.name)} · ${e.failed?'보존 ':''}+${e.xp} XP · Lv.${e.level}${e.levels?' ↑'+e.levels+' · +'+e.points+'P':''}
+    ${e.previousCircle?`<strong> · ${e.previousCircle} → ${e.circle}서클 (${e.circlePercent}%)</strong>
+      <div>기본 능력치 · ${circleComparison(e.role,e.previousPercent,e.circlePercent,true)}</div>`:''}</div>`).join('');
+}
+
 window.Accounts = (() => {
   // A browser shares cookies across tabs. Only the server can read the
   // corresponding HttpOnly credential; this tab keeps just its selector.
@@ -77,6 +83,7 @@ window.Accounts = (() => {
     player=mode.player;
     id=mode.id;
     if (!player) {
+      developerCircles=(await post('users',{op:'growth'})).circles;
       title.append(' · 개발자 모드');
       document.body.style.visibility='';
       if (location.hash==='#users') showPage('users');
@@ -196,7 +203,7 @@ window.Accounts = (() => {
         const own=Object.hasOwn(u.owned,name)?u.owned[name]:null;
         const busy=u.state.jobs.some(j=>!j.claimed && j.party.includes(name)) ||
           u.dungeonRuns?.some(r=>['ready','won'].includes(r.status) && r.party.includes(own?.instanceId));
-        return memberCard(name,own,busy);
+        return memberCard(name,own,busy)+(own?`<label>피로도 % <input data-fatigue="${h(name)}" type="number" min="0" max="100" value="${u.state.members[name].fatigue}"></label>`:'');
       }).join('')||'구성원이 없습니다.';
       grid.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{
         roster.delete(b.dataset.remove);
@@ -214,7 +221,10 @@ window.Accounts = (() => {
       dialog.oncancel=e=>e.preventDefault();
       try {
         const fields=['create','edit'].includes(op)?Object.fromEntries(new FormData(form)):{};
-        if (op==='edit') fields.members=[...roster];
+        if (op==='edit') {
+          fields.members=[...roster];
+          fields.fatigue=Object.fromEntries([...form.querySelectorAll('[data-fatigue]')].filter(el=>el.value!==el.defaultValue).map(el=>[el.dataset.fatigue,Number(el.value)]));
+        }
         const result=await post('users',{op,id:u?.id,version:u?.state.version,...fields});
         if (op==='test') {
           sessionStorage.setItem('rpgPlayTab',result.tab);
@@ -274,10 +284,30 @@ window.Accounts = (() => {
         panel.innerHTML=`<div class="users-toolbar"><h4>유저 현황</h4>
           <input type="search" aria-label="유저 검색" placeholder="ID · 유저명(길드명) · 거점 검색">
           <button>+ 신규 유저</button><button data-random>무작위 유저 생성</button>
-          <button data-arena>투기장 통합 랭킹</button></div>
+          <button data-growth>성장 설정</button><button data-arena>투기장 통합 랭킹</button></div>
           <table class="data-table users-table"><thead><tr>${headings.map(t=>'<th><button>'+t+'</button></th>').join('')}</tr></thead><tbody></tbody></table>
           <p class="user-empty" hidden>표시할 유저가 없습니다.</p>`;
         panel.querySelector('button').onclick=()=>edit();
+        panel.querySelector('[data-growth]').onclick=async()=>{
+          const dialog=document.createElement('dialog');
+          dialog.innerHTML='<h3>구성원 성장 설정</h3><p>hourly: 시간당 XP · Keep: 실패 보존율(%) · resetDays: 초기화 일수</p><p>circles: 시작 레벨·목표 일수·기본 능력치 % · regionXpPercent: 권장보다 0~4서클 높을 때 XP %</p><textarea rows="22" cols="65" aria-label="성장 설정 JSON"></textarea><footer><button>저장</button><button>취소</button></footer>';
+          const field=dialog.querySelector('textarea');
+          field.value=JSON.stringify(await post('users',{op:'growth'}),null,2);
+          dialog.querySelector('button').onclick=async()=>{
+            try {
+              developerCircles=(await post('users',{op:'growth',settings:JSON.parse(field.value)})).circles;
+              await loadItemJson();
+              characterJson=characterJson.map(applyCharacterStatAbilities);
+              refreshCharacterUI();
+              dialog.close();
+            }
+            catch(error){alert(error.message);}
+          };
+          dialog.querySelector('button:last-child').onclick=()=>dialog.close();
+          dialog.onclose=()=>dialog.remove();
+          document.body.append(dialog);
+          dialog.showModal();
+        };
         panel.querySelector('[data-arena]').onclick=()=>openArena(panel);
         panel.querySelector('[data-random]').onclick=async e=>{
           const button=e.currentTarget;
@@ -318,6 +348,7 @@ window.Accounts = (() => {
     const response=await post('play',{...args,op:'dungeon',userId:id,revision:data.revision});
     if(response.userId!==id) throw Error('세션 변경');
     data.revision[1]=response.version;
+    if(args.action==='result') await request('sync');
     return response;
   }
   function arena(action,args={}) {

@@ -232,7 +232,7 @@ class BattleHandler(SimpleHTTPRequestHandler):
         if target.is_relative_to(USERS.files.root.resolve()) or target.is_relative_to(ROOT / ".git"):
             self.send_json_error(403, "Private data")
             return False
-        if path in ("/api/dungeon", "/api/users", "/api/play", "/api/leave", "/api/mode"):
+        if path in ("/api/ai-play", "/api/dungeon", "/api/users", "/api/play", "/api/leave", "/api/mode"):
             try:
                 with REGIONS.lock:
                     session = USERS.sessions.get(token)
@@ -244,7 +244,10 @@ class BattleHandler(SimpleHTTPRequestHandler):
                         if self.command != "POST" or self.headers.get("Content-Type") != "application/json":
                             raise PermissionError()
                         cmd = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                        if path == "/api/dungeon" and developer:
+                        if path == "/api/ai-play" and developer:
+                            import ai_play
+                            result = ai_play.manage(REGIONS.root, cmd)
+                        elif path == "/api/dungeon" and developer:
                             import dungeon_store
                             result = dungeon_store.manage(REGIONS, cmd)
                         elif path == "/api/users" and developer:
@@ -412,7 +415,7 @@ class BattleHandler(SimpleHTTPRequestHandler):
         api_file_path = get_api_file_path(path)
         if api_file_path:
             server_log(f"GET {path} -> {api_file_path.relative_to(ROOT)}")
-            self.send_json(self.read_json(api_file_path))
+            self.send_json(REGIONS.read("items", []) if api_file_path.stem == "items" else self.read_json(api_file_path))
             return
 
         if path == "/":
@@ -746,6 +749,11 @@ class BattleHandler(SimpleHTTPRequestHandler):
                         REGIONS.execute({}, {kind[:-1]: data})
                     if kind in ("characters", "items"):
                         keys = {r["name" if kind == "characters" else "id"] for r in data}
+                        if kind == "items":
+                            import growth
+                            catalog = growth.equipment_catalog(data, growth.settings(REGIONS))
+                            keys = {i["id"] for i in catalog}
+                            data = [i for i in catalog if not i.get("baseItemId")]
                         for user in USERS.users():
                             referenced = set(user["owned" if kind == "characters" else "items"])
                             if kind == "items":
@@ -757,7 +765,7 @@ class BattleHandler(SimpleHTTPRequestHandler):
             else:
                 self.write_json(api_file_path, data)
             server_log(f"{self.command} {path} saved {len(data)} records")
-            self.send_json({"ok": True})
+            self.send_json({"ok": True, "items": catalog} if api_file_path.stem == "items" else {"ok": True})
         except Exception as error:
             server_log(f"{self.command} {path} failed: {error}")
             self.send_response(400)

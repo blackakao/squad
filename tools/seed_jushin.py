@@ -20,6 +20,44 @@ TUNING = {
 }
 
 
+# Circle, normal HP, boss HP and attack adjustments after growth scaling.
+CIRCLE_TUNING = {
+    'hanseong': (1, 3, 6, 1.5),
+    'bamboo': (1, 3, 3, 1.5),
+    'bandit': (1, 1, 1, 1),
+    'taebaek': (3, 1, 1, .48),
+    'royal_tomb': (2, 1, 1, .55),
+    'cheonghaejin': (5, .88, .88, .8),
+    'sky_altar': (5, .9, .9, .85),
+}
+
+
+def assign_circles(additions, root=ROOT):
+    import growth
+    from region_store import RegionStore
+    stages = growth.settings(RegionStore(root))['circles']
+    monsters = {m['id']: m for m in additions['monsters']}
+    goods = {r['id']: r for r in additions['regions']}
+    for d in additions['dungeons']:
+        key = d['id'].removeprefix('dungeon_jushin_')
+        if key not in CIRCLE_TUNING or d.get('circle'):
+            continue
+        circle, normal, boss, power = CIRCLE_TUNING[key]
+        d['circle'] = circle
+        stage = stages[circle-1]
+        ratio = stage['percent']/100
+        for reward in d['rewards']['goods']:
+            goods[reward['id']]['circle'] = circle
+        for mid in {p['id'] for w in d['waves'] for p in w['packs']}:
+            m = monsters[mid]
+            m.update(circle=circle, level=stage['level'])
+            m['hp'] = max(1, round(m['hp']*ratio*(normal if m['rank']=='normal' else boss)))
+            for stat in ('atk','magic'):
+                m[stat] = max(1, round(m[stat]*ratio*power))
+            for stat in ('defense','resistance'):
+                m[stat] = round(m[stat]*ratio)
+
+
 def coef(field, value):
     return [dict(type='calculated', field=field, calc='percent', value=value)]
 
@@ -155,6 +193,11 @@ def seed(data, root=ROOT):
     regions = json.loads((root/'regions.json').read_text(encoding='utf8'))
     region, = [r['id'] for r in regions['rows'] if r['type']=='region' and r['name']=='쥬신']
     additions = build(data, region)
+    assign_circles(additions, root)
+    append_missing(additions, root, regions)
+
+
+def append_missing(additions, root, regions):
     writes = {}
     for table, rows in additions.items():
         path = root/(table+'.json')

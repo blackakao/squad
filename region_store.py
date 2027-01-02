@@ -2,20 +2,22 @@
 import json
 import random
 import threading
+import tempfile
+from pathlib import Path
 import time
 import uuid
 
 # field: label, type or foreign key. Shared by validator and editor.
 FIELDS = {
     "landmass": ("대륙권", "description:배치·지형:text"),
-    "region": ("국가·세력/지역", "landmass:대륙권:landmass classification:분류:text description:설명:text"),
+    "region": ("국가·세력/지역", "landmass:대륙권:landmass classification:분류:text recommendedCircle:권장서클:circle description:설명:text"),
     "district": ("권역", "region:지역:region description:설명:text"),
     "hub": ("거점", "region:지역:region district:권역:district layer:층:layer kind:구분:text traits:특징:text x:X:coordinate y:Y:coordinate description:설명:text"),
     "tier": ("평판 단계", "region:지역:region threshold:최소평판:int benefits:혜택계획:text"),
     "transport": ("교통수단", "factor:시간배율:factor cost:비용:int conditions:조건계획:text"),
     "route": ("이동 경로", "hub:출발:hub destination:도착:hub seconds:기본초:duration transports:교통수단:transport[] enabled:이용가능:bool"),
     "goodsCategory": ("상위 카테고리", "description:설명:text"),
-    "goods": ("토산물", "category:상위카테고리:goodsCategory description:설명:text"),
+    "goods": ("토산물", "category:상위카테고리:goodsCategory circle:서클:circle description:설명:text"),
     "localGoods": ("거점 토산물", "hub:거점:hub goods:토산물:goods"),
     "office": ("관공서", "hub:거점:hub bill:납세고지번호:text tax:세액(G):int benefits:길드복지:text passKey:이동권조건키:text passCost:이동권가격(G):int secretary:비서명:text salary:비서고용비(G):int"),
     "commission": ("군사 의뢰", "hub:거점:hub seconds:소요시간(초):duration gold:보상(G):int xp:인당경험치:int"),
@@ -27,6 +29,7 @@ FIELDS = {
     "mental": ("정신노동", "hub:거점:hub seconds:소요시간(초):duration step:추가작업당능력치:int wage:작업당품삯(G):int"),
     "factory": ("공장(공방)", "hub:거점:hub"),
     "innSite": ("숙소", "hub:거점:hub"),
+    "gearShop": ("장비상점", "hub:거점:hub"),
     "shopSite": ("소모품점", "hub:거점:hub"),
     "clubSite": ("용병클럽", "hub:거점:hub"),
     "marketSite": ("토산물 상점", "hub:거점:hub"),
@@ -156,13 +159,13 @@ def validate(rows, state, catalogs):
         if row["type"] == "training":
             require(row["cost"] > 0 and row["xp"] > 0, "훈련비와 경험치는 1 이상이어야 합니다.")
             require(not row["instructor"].strip() or row["bonus"] > 0, "교관 추가 경험치를 입력하세요.")
-        if row["type"] in ("arena", "bank", "estate", "office", "factory", "training", "innSite", "shopSite", "clubSite", "marketSite", "auction"):
+        if row["type"] in ("arena", "bank", "estate", "office", "factory", "training", "innSite", "shopSite", "gearShop", "clubSite", "marketSite", "auction"):
             site = (row["hub"], row["type"])
             require(site not in placed, "이미 배치된 설비입니다.")
             placed.add(site)
         allowed = {"id", "name", "type"} | {f[0] for f in SCHEMA[row["type"]][1]}
         if row["type"] == "region":
-            allowed -= {"landmass", "classification"} - row.keys()
+            allowed -= {"landmass", "classification", "recommendedCircle"} - row.keys()
         if row["type"] == "hub":
             allowed -= {"district", "layer", "kind", "traits", "x", "y"} - row.keys()
             if "district" in row:
@@ -177,6 +180,8 @@ def validate(rows, state, catalogs):
         if row["type"] in ("inn", "club", "market", "shop") and "site" in row:
             allowed.add("site")
             require(row["site"])
+        if row["type"] == "goods" and "circle" not in row:
+            allowed.remove("circle")
         if row["type"] == "goods" and "category" not in row:
             allowed.remove("category")  # Existing uncategorized goods keep their IDs.
         require(set(row) == allowed, "정의되지 않은 필드 또는 누락된 필드입니다.")
@@ -202,6 +207,8 @@ def validate(rows, state, catalogs):
                 high = {"percent": 100, "factor": 1000, "duration": 31536000}.get(kind, 10**9)
                 valid = type(v) is int or (kind == "factor" and type(v) is float)
                 require(valid and low <= v <= high, label + " 범위 오류")
+            elif kind == "circle":
+                require(v is None or type(v) is int and 1 <= v <= 5, "권장 서클은 1~5입니다.")
             elif kind == "coordinate":
                 require(v is None or normalized(v), "지도 좌표는 0~1 사이입니다.")
             elif kind == "layer":
@@ -248,6 +255,9 @@ def validate(rows, state, catalogs):
         require(state["hub"] in refs["hub"], "현재 거점입니다.")
 
 
+import fatigue
+
+
 def gather_success(job):
     # The random job ID fixes one draw across previews and normal settlement.
     return random.Random(job["id"]).randrange(100) < job["row"]["chance"]
@@ -264,7 +274,7 @@ def cancellation_quote(state, job_id, now):
     rewards = {}
     if kind in ("inn", "estate"):
         recovery = row["fatigue"] * steps // 5
-        rewards["fatigue"] = {n: min(recovery, 100-state["members"][n]["fatigue"]) for n in job["party"]}
+        rewards["fatigue"] = {n: -min(recovery, state["members"][n]["fatigue"]) for n in job["party"]}
     elif kind == "gather":
         rewards["quantity"] = row["quantity"] * steps // 5 if gather_success(job) else 0
     else:
@@ -273,13 +283,19 @@ def cancellation_quote(state, job_id, now):
         for field in ("gold", "xp", "rep"):
             if field in row:
                 rewards[field] = row[field] * steps // 5
+    if kind not in fatigue.REST:
+        effort = job.get("effort", fatigue.points(row))
+        elapsed = (now-job["start"])//1000
+        delta = fatigue.points(row, elapsed) if elapsed and fatigue.rule(row)[1] else effort*steps//5
+        rewards["fatigue"] = {n:min(delta, fatigue.MAX-state["members"][n]["fatigue"]) for n in job["party"]}
     return dict(id=job_id, percent=steps*20, rewards=rewards)
 
 
-def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=None):
+def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=None, legacy_xp=True):
     op = cmd["op"]
     travel = s["travel"]
     if travel and now >= travel["end"]:
+        s["arrivalFatigue"] = fatigue.apply(s["members"], s["members"], travel.get("fatigue", 0))
         s.update(hub=travel["destination"], travel=None)
     if op == "sync":
         return
@@ -324,8 +340,10 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
         if rewards.get("rep"):
             s["rep"][region] = rep + rewards["rep"]
         for name in job["party"]:
-            members[name]["xp"] += rewards.get("xp", 0)
+            if legacy_xp:
+                members[name]["xp"] += rewards.get("xp", 0)
             members[name]["fatigue"] += rewards.get("fatigue", {}).get(name, 0)
+        job["fatigue"] = rewards["fatigue"]
         job.update(claimed=True, result="중도 취소", cancellation=quote, end=now)
         return
 
@@ -353,7 +371,7 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
                         st = cmd["vitals"][name]["st"]
                         require(type(st) is int and 0 <= st <= 10000)
                         m["st"] = st
-                    if result == "승리":
+                    if legacy_xp and result == "승리":
                         m["xp"] += row["xp"]
                 if result == "승리":
                     pay(-row["gold"])
@@ -362,19 +380,17 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
         elif kind in ("physical", "mental"):
             pay(-row["gold"])
             result = f'작업량 {row["units"]}'
-        elif kind in ("inn", "estate"):
-            for name in job["party"]:
-                member = members[name]
-                member["fatigue"] = min(100, member["fatigue"] + row["fatigue"])
         elif kind in ("training", "commission"):
-            for name in job["party"]:
-                members[name]["xp"] += row["xp"]
+            if legacy_xp:
+                for name in job["party"]:
+                    members[name]["xp"] += row["xp"]
             if kind == "commission":
                 pay(-row["gold"])
         elif kind in ("patrol", "quest"):
             pay(-row["gold"])
-            for name in job["party"]:
-                members[name]["xp"] += row.get("xp", 0)
+            if legacy_xp:
+                for name in job["party"]:
+                    members[name]["xp"] += row.get("xp", 0)
             s["rep"][region] = rep + row["rep"]
         elif kind == "gather":
             if gather_success(job):
@@ -386,6 +402,7 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
             s.setdefault("completedQuests", []).append(row["id"])
             if combat:
                 s["rep"][region] = rep + row["rep"]
+        job["fatigue"] = fatigue.apply(members, job["party"], 0 if op=="cancel" else job.get("effort", fatigue.points(row)))
         job.update(claimed=True, result=result, end=now if combat else job["end"])
         return
 
@@ -393,9 +410,9 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
     basic_rest = basic_rest or {}
     lodging = row.get("lodging", row["id"])
     if row["type"] in ("lodging", "lodgingLink") and lodging in (basic_rest.get("street"), basic_rest.get("camp")):
-        if lodging == basic_rest["camp"]:
+        if lodging == basic_rest.get("camp"):
             require(s["bag"].get(basic_rest["tent"], 0) > 0, "야영텐트를 가방에 넣어 주세요.")
-        row = dict(index[lodging], type="inn", cost=0, hub=s["hub"])
+        row = dict(index[lodging], type="inn", hub=s["hub"])
     elif row["type"] == "lodgingLink":
         # Snapshot the current resource for the existing rest/claim workflow.
         row = dict(index[row["lodging"]], type="inn", id=row["id"], hub=row["hub"])
@@ -460,8 +477,9 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
                     "토산물 반출은 교역청 상인 등록이 필요합니다.")
         require(not active and cmd["via"] in row["transports"], "진행 중 활동을 먼저 정산하세요.")
         via = index[cmd["via"]]
+        require(not any(map(fatigue.blocked, members.values())), "탈진한 구성원을 먼저 쉬게 하세요.")
         pay(via["cost"])
-        s["travel"] = dict(start=now, end=now+round(row["seconds"]*via["factor"]*1000),
+        s["travel"] = dict(fatigue=fatigue.points(via, row["seconds"]*via["factor"]), start=now, end=now+round(row["seconds"]*via["factor"]*1000),
                            destination=row["destination"], via=via["id"], route=row["id"], path=row.get("path", []))
     elif op == "buy" and kind in ("market", "shop"):
         pay(row["cost"])
@@ -473,12 +491,13 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
         name = row["character"]
         require(name not in members and rep >= row["minimum"], "이미 고용했거나 평판이 부족합니다.")
         pay(row["cost"])
-        members[name] = dict(hp=10000, mp=10000, fatigue=100, xp=0)
+        members[name] = dict(hp=10000, mp=10000, fatigue=0, xp=0)
     elif op == "start" and kind in ("quest", "hunt", "inn", "patrol", "gather", "training", "commission", "physical", "mental", "estate"):
         party = cmd["party"]
         eligible = set(members)
         require(isinstance(party, list) and row.get("required", 1) <= len(party) <= 10
                 and len(set(party)) == len(party) and set(party) <= eligible-busy, "배정 인원을 확인하세요.")
+        require(kind in fatigue.REST or not any(fatigue.blocked(members[n]) for n in party), "탈진: 휴식이 필요합니다.")
         if kind == "quest":
             require(row["id"] in available_quests(rows, s), "현재 수행할 수 없는 퀘스트입니다.")
             if row["objective"] == "배달":
@@ -489,22 +508,33 @@ def apply_action(s, rows, cmd, now, characters=(), owned_items=None, basic_rest=
             require(all(members[n]["hp"] for n in party), "HP가 0인 구성원은 사냥할 수 없습니다.")
         if kind == "estate":
             require(row["id"] in s.get("vaults", {}), "먼저 영지를 구입하세요.")
+            row = dict(row, cost=fatigue.ESTATE_COST)
         if kind in ("physical", "mental"):
             stats = ("str", "vit", "agi") if kind == "physical" else ("int", "wis", "focus")
             attributes = {c["name"]: c["attributes"] for c in characters if c["name"] in party}
             require(set(party) <= attributes.keys(), "작업자의 능력치를 확인하세요.")
-            units = sum(1 + sum(attributes[n].get(k, 0) for k in stats) // row["step"] for n in party)
+            units = sum(1 + sum(attributes[n].get(k, 0)*fatigue.band(members[n])[1]//100 for k in stats) // row["step"] for n in party)
             row = dict(row, units=units, gold=units * row["wage"])
         if kind == "training":
             advanced = cmd.get("advanced") is True
             require(not advanced or row["instructor"].strip(), "교관이 없습니다.")
             cost = row["cost"] + (row["premium"] if advanced else 0)
             pay(cost * len(party))
-            row = dict(row, xp=row["xp"] + (row["bonus"] if advanced else 0),
+            row = dict(row, normalXp=row["xp"], xp=row["xp"] + (row["bonus"] if advanced else 0),
                        name=row["name"] + (" · 고급훈련" if advanced else " · 일반훈련"))
         else:
             pay(row.get("cost", 0))
-        s["jobs"] = [dict(id=uuid.uuid4().hex, row=row, party=party, start=now,
+        if kind in ("physical","mental","training","gather") and cmd.get("hours"):
+            hours = cmd["hours"]
+            require(type(hours) is int and 1 <= hours <= 24)
+            # One normal production cycle followed by XP-only practice.
+            rate = fatigue.rule(row)[1]
+            limit = hours*3600
+            if rate:
+                remaining = min(fatigue.MAX-members[n]["fatigue"] for n in party)
+                limit = min(limit, (remaining*3600+rate-1)//rate)
+            row = dict(row, seconds=max(row["seconds"], limit))
+        s["jobs"] = [dict(id=uuid.uuid4().hex, row=row, effort=fatigue.points(row), party=party, start=now,
                           end=now+row.get("seconds", 0)*1000, claimed=False)] + active + [j for j in jobs if j["claimed"]][:9]
     else:
         raise ValueError("허용되지 않는 활동입니다.")
@@ -517,13 +547,33 @@ class RegionStore:
 
     def read(self, name, default):
         path = self.root / (name + ".json")
-        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+        value = json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+        if name == "items":
+            import growth
+            return growth.equipment_catalog(value, growth.settings(self))
+        return value
 
     def save(self, name, value):
         path = self.root / (name + ".json")
-        temp = path.with_suffix(".tmp")
-        temp.write_text(json.dumps(value, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-        temp.replace(path)
+        body = json.dumps(value, ensure_ascii=False, indent=2)+"\n"
+        with self.lock:
+            stream = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.root,
+                                                 prefix=name+".", suffix=".tmp", delete=False)
+            temp = Path(stream.name)
+            try:
+                with stream:
+                    stream.write(body)
+                # Retry only the atomic replace, never the activity or its rewards.
+                for delay in (0.02, 0.05, 0.1, 0.2, 0.4, None):
+                    try:
+                        temp.replace(path)
+                        return
+                    except OSError as exc:
+                        if delay is None or getattr(exc, "winerror", None) not in (5, 32, 33):
+                            raise
+                        time.sleep(delay)
+            finally:
+                temp.unlink(missing_ok=True)
 
     def execute(self, cmd, replacement=None, check_users=None):
         with self.lock:
@@ -536,6 +586,7 @@ class RegionStore:
             s["jobs"] = [j for j in s["jobs"] if not j.get("team")]
             for member in s["members"].values():
                 member.setdefault("fatigue", 100)
+            fatigue.migrate(s)
             # Older definitions and in-progress stays used HP/MP percentages.
             for row in content["rows"] + [job["row"] for job in s["jobs"]]:
                 if row["type"] in ("inn", "lodging") and "hp" in row:
@@ -598,8 +649,8 @@ class RegionStore:
                     index = {r["id"]: r for r in rows}
                     require(all(k in index for k in basic.values()), "기본 휴식 자원은 삭제할 수 없습니다.")
                     street, camp = index[basic["street"]], index[basic["camp"]]
-                    require(street["cost"] == camp["cost"] == 0 and 0 < street["fatigue"] < camp["fatigue"],
-                            "기본 휴식은 무료이며 야영 회복량이 노숙보다 커야 합니다.")
+                    require(street["cost"] == 0 and 0 < street["fatigue"]*camp["seconds"] < camp["fatigue"]*street["seconds"],
+                            "노숙은 무료이며 야영의 시간당 회복량이 더 커야 합니다.")
                 validate(rows, s, catalogs)
                 if check_users:
                     check_users(rows)

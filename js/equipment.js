@@ -30,8 +30,10 @@ function getCharacterEquipmentSlots(character = {}) {
 }
 
 function createEquipmentSlots(source = {}, character = {}) {
+  const circle = character.growth ? circleInfo(character.growth).circle : 5;
   return getCharacterEquipmentSlots(character).reduce((equipment, slot) => {
-    equipment[slot.key] = typeof source?.[slot.key] === "string" ? source[slot.key] : "";
+    const id = typeof source?.[slot.key] === "string" ? source[slot.key] : "";
+    equipment[slot.key] = circle < 5 && id && getItemById(id)?.requiredCircle > circle ? "" : id;
     return equipment;
   }, {});
 }
@@ -177,6 +179,8 @@ function normalizeItemJson(items) {
 
     if (item.slot === "accessory") stats.attackRange = 0;
     return {
+      requiredCircle: item.requiredCircle ?? 5,
+      ...(item.baseItemId ? {baseItemId:item.baseItemId} : {}),
       id: String(item.id ?? `item_${Date.now()}_${index}`),
       name: String(item.name ?? "").trim(),
       ...(item.icon ? { icon: item.icon } : {}),
@@ -256,7 +260,7 @@ async function loadItemJson() {
 
 async function saveItemJson() {
   try {
-    await saveJsonFile("items", itemsJson);
+    itemsJson = normalizeItemJson(await saveJsonFile("items", itemsJson.filter(i=>!i.baseItemId)));
     localStorage.setItem(ITEM_STORAGE_KEY, JSON.stringify(itemsJson));
     log("아이템 데이터가 API와 브라우저 저장소에 저장되었습니다.", "item");
   } catch (error) {
@@ -436,6 +440,7 @@ function canEquipItemToSlot(item, slotKey, character = null) {
   if (!item) {
     return false;
   }
+  if (character?.growth && circleInfo(character.growth).circle < (item.requiredCircle ?? 5)) return false;
   if (slotKey.startsWith("modeWeapon_") && getEffectiveEquipmentRules(character ?? {}).robotModeWeapons) return isWeaponItem(item) && !["shield","방패"].includes(item.weaponCategory);
   if (slotKey === "backShield") return getEffectiveEquipmentRules(character ?? {}).backShieldSlot && ["shield","방패"].includes(item.weaponCategory);
 
@@ -445,7 +450,7 @@ function canEquipItemToSlot(item, slotKey, character = null) {
       return false;
     }
 
-    const rules = getEffectiveEquipmentRules(character);
+    const rules = getEffectiveEquipmentRules(character ?? {});
     if (rules.allowedWeaponCategories?.length && !rules.allowedWeaponCategories.includes(item.weaponCategory)) return false;
     if (slotKey.startsWith("extraWeapon")) return category.handType === "oneHand" || rules.twoHandSingleSlot;
     if (category.handType === "twoHand" && rules.twoHandSingleSlot) return true;
@@ -481,6 +486,7 @@ function clearTwoHandWeaponIfNeeded(equipment, slotKey, character = null) {
 }
 
 function equipItemToSlot(equipment, item, slotKey, character = null) {
+  if (character && !canEquipItemToSlot(item,slotKey,character)) return;
   if (slotKey === "backShield" || slotKey.startsWith("modeWeapon_")) {equipment[slotKey]=item.id;return;}
   if (isWeaponItem(item)) {
     const rules = getEffectiveEquipmentRules(character);
@@ -499,6 +505,19 @@ function equipItemToSlot(equipment, item, slotKey, character = null) {
   equipment[slotKey] = item.id;
 }
 
+// Ownership includes worn copies. A standard paired weapon consumes one copy.
+function hasEquipmentCopy(item, character, slot) {
+  if (!globalThis.Accounts?.player || character.equipment[slot] === item.id) return true;
+  let free = Accounts.data.counts[item.id] ?? 0;
+  for (const owner of characterJson) {
+    const gear = owner.equipment;
+    free -= Object.values(gear).filter(id=>id===item.id).length;
+    if (item.handType==="twoHand" && !getEffectiveEquipmentRules(owner).twoHandSingleSlot &&
+        gear.mainWeapon===item.id && gear.subWeapon===item.id) free++;
+  }
+  return free>0;
+}
+
 function equipSelectedInventoryItem(slotKey) {
   if (!selectedInventoryItemId) return;
   return dropEquipmentItem({preventDefault() {}, dataTransfer: {getData: () => selectedInventoryItemId}}, slotKey);
@@ -510,10 +529,16 @@ async function dropEquipmentItem(event, slotKey) {
   const item = getItemById(event.dataTransfer.getData("text/plain"));
   endEquipmentDrag();
   if (!character || !canEquipItemToSlot(item, slotKey, character)) {
-    alert("해당 슬롯에 착용할 수 없는 장비입니다.");
+    alert(character && item && circleInfo(character.growth).circle < item.requiredCircle
+      ? `요구 ${item.requiredCircle}서클 · 현재 ${circleInfo(character.growth).circle}서클입니다.`
+      : "해당 슬롯에 착용할 수 없는 장비입니다.");
     return;
   }
 
+  if (!hasEquipmentCopy(item,character,slotKey)) {
+    alert("보유 수량을 모두 착용 중입니다.");
+    return;
+  }
   character.equipment = createEquipmentSlots(character.equipment, character);
   equipItemToSlot(character.equipment, item, slotKey, character);
   syncActiveEquipmentSet(character);
@@ -577,6 +602,7 @@ async function saveItemFromForm(event) {
   const isWeapon = isWeaponSlot(itemSlotEl.value);
   const weaponCategory = isWeapon ? getWeaponCategory(itemWeaponCategoryEl.value) : null;
   const item = {
+    requiredCircle: Number(document.getElementById("itemCircle").value),
     ...modifiers,
     ...(editIndex !== "" && itemsJson[Number(editIndex)].icon ? { icon: itemsJson[Number(editIndex)].icon } : {}),
     id: editIndex !== "" ? itemsJson[Number(editIndex)].id : `item_${Date.now()}`,
@@ -637,7 +663,7 @@ async function saveItemFromForm(event) {
 async function deleteItemFromModal() {
   if (itemMutationPending || itemEditIndexEl.value==='') return;
   const index=Number(itemEditIndexEl.value), item=itemsJson[index];
-  if(!item) return;
+  if(!item || item.baseItemId) return;
   itemMutationPending=true;
   let rawCharacters;
   try {
@@ -650,12 +676,14 @@ async function deleteItemFromModal() {
     logError('item','장착 참조 조회 실패',error);
     alert('장착 참조를 확인하지 못했습니다. 다시 시도하세요.');return;
   } finally { itemMutationPending=false; }
-  const references=rawCharacters.filter(c=>Object.values(c.equipment ?? {}).includes(item.id) || (c.equipmentSets ?? []).some(set=>Object.values(set.equipment ?? {}).includes(item.id))).map(c=>c.name);
-  if (!window.confirm(`"${item.name}" 아이템을 삭제하시겠습니까?`+(references.length ? `\n장착 중: ${references.join(', ')}\n모든 장비 세트에서 해제됩니다.` : ''))) return;
+  const family = new Set(itemsJson.filter(i=>i.id===item.id || i.baseItemId===item.id).map(i=>i.id));
+  const references=rawCharacters.filter(c=>[c.equipment,...(c.equipmentSets ?? []).map(s=>s.equipment)]
+    .some(gear=>Object.values(gear ?? {}).some(id=>family.has(id)))).map(c=>c.name);
+  if (!window.confirm(`"${item.name}"${family.size>1 ? " 및 연결된 하위 서클 장비" : ""} 아이템을 삭제하시겠습니까?`+(references.length ? `\n장착 중: ${references.join(', ')}\n모든 장비 세트에서 해제됩니다.` : ''))) return;
   const cleaned=structuredClone(rawCharacters);
   for (const character of cleaned) {
     for (const equipment of [character.equipment,...(character.equipmentSets ?? []).map(set=>set.equipment)]) {
-      if(equipment) for (const key of Object.keys(equipment)) if(equipment[key]===item.id) equipment[key]='';
+      if(equipment) for (const key of Object.keys(equipment)) if(family.has(equipment[key])) equipment[key]='';
     }
   }
   itemMutationPending=true;

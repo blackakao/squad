@@ -45,6 +45,10 @@ function changeItemSlotFilter(slotKey) {
 function openItemModal(index = "") {
   if (itemMutationPending) return;
   const item = itemsJson[index];
+  if (item?.baseItemId) return openItemModal(itemsJson.findIndex(i=>i.id===item.baseItemId));
+  const circle = document.getElementById("itemCircle");
+  circle.value = item?.requiredCircle ?? 5;
+  circle.disabled = !!item?.id.startsWith("item_basic_");
   itemModalTitleEl.innerText = item ? "아이템 수정" : "아이템 추가";
   itemEditIndexEl.value = item ? index : "";
   itemNameEl.value = item?.name ?? "";
@@ -136,7 +140,7 @@ function renderEquipmentSlots() {
 
   const equipment = createEquipmentSlots(character.equipment, character);
   const rules = getEffectiveEquipmentRules(character);
-  equipmentSlotGridEl.innerHTML = (isDualWielding(character) ? `<div class="equipment-rule-summary">${dualWieldSummary()}</div>` : "") + (rules.robotModeWeapons ? `<div class="equipment-rule-summary">모드별 주무기 4칸 · 현재 모드의 무기만 적용 · 방어구 공용</div>` : `<div class="equipment-rule-summary">추가 무기 ${rules.extraWeaponSlots}칸 · 양손 무기 ${rules.twoHandSingleSlot ? "단일 슬롯" : "두 슬롯 점유"} · 집중 감산 ${rules.sameTargetWeaponPenaltyPercent}%</div>`) + getCharacterEquipmentSlots(character).map(slot => {
+  equipmentSlotGridEl.innerHTML = `<div class="equipment-rule-summary">현재 ${circleInfo(character.growth).circle}서클</div>` + (isDualWielding(character) ? `<div class="equipment-rule-summary">${dualWieldSummary()}</div>` : "") + (rules.robotModeWeapons ? `<div class="equipment-rule-summary">모드별 주무기 4칸 · 현재 모드의 무기만 적용 · 방어구 공용</div>` : `<div class="equipment-rule-summary">추가 무기 ${rules.extraWeaponSlots}칸 · 양손 무기 ${rules.twoHandSingleSlot ? "단일 슬롯" : "두 슬롯 점유"} · 집중 감산 ${rules.sameTargetWeaponPenaltyPercent}%</div>`) + getCharacterEquipmentSlots(character).map(slot => {
     const item = getItemById(equipment[slot.key]);
     return `
       <div class="equipment-slot ${item ? "occupied" : ""}" data-slot="${slot.key}" ondragover="allowEquipmentDrop(event)" ondragleave="this.classList.remove('drop-hover')" ondrop="dropEquipmentItem(event, '${slot.key}')">
@@ -175,7 +179,7 @@ function renderEquipmentItemTable() {
     <button type="button" class="inventory-item ${selectedInventoryItemId === item.id ? 'selected' : ''}" draggable="true" data-item-id="${escapeHtml(item.id)}"
       aria-pressed="${selectedInventoryItemId === item.id}" title="${escapeHtml(item.name + '\n' + getSlotLabel(item.slot) + '\n' + getItemStatSummary(item))}"
       onclick="selectInventoryItem(this.dataset.itemId)" ondragstart="dragEquipmentItem(event, this.dataset.itemId)" ondragend="endEquipmentDrag()">
-      ${equipmentItemIcon(item)}<span class="inventory-item-name">${escapeHtml(item.name)}</span>
+      ${equipmentItemIcon(item)}<span class="inventory-item-name">${item.requiredCircle}서클 · ${escapeHtml(item.name)}</span>
     </button>
   `).join("") || `<p class="empty-text">조건에 맞는 아이템이 없습니다.</p>`;
   renderInventoryItemDetail();
@@ -193,7 +197,7 @@ function selectEquipmentSlot(key) {
 function selectInventoryItem(itemId) {
   const character = characterJson[selectedEquipmentCharacterIndex];
   const item = getItemById(itemId);
-  const slots = character ? getCharacterEquipmentSlots(character).filter(s=>canEquipItemToSlot(item,s.key,character)) : [];
+  const slots = character ? getCharacterEquipmentSlots(character).filter(s=>canEquipItemToSlot(item,s.key,character) && hasEquipmentCopy(item,character,s.key)) : [];
   inspectedSlot = (slots.find(s=>s.key===inspectedSlot) || slots.find(s=>!character.equipment[s.key]) || slots[0])?.key || "";
   selectedInventoryItemId = itemId;
   renderInventoryItemDetail();
@@ -205,7 +209,8 @@ function renderInventoryItemDetail() {
   const slot = slots.find(s=>s.key===inspectedSlot);
   const candidate = getItemById(selectedInventoryItemId);
   const item = candidate || getItemById(character?.equipment?.[inspectedSlot]);
-  const available = slots.filter(s=>canEquipItemToSlot(item,s.key,character));
+  const compatible = slots.filter(s=>canEquipItemToSlot(item,s.key,character));
+  const available = compatible.filter(s=>hasEquipmentCopy(item,character,s.key));
   const detail = document.getElementById("equipmentItemDetail");
   equipmentItemTableBodyEl.querySelectorAll("[data-item-id]").forEach(el=>{
     const selected = el.dataset.itemId===selectedInventoryItemId;
@@ -229,11 +234,17 @@ function renderInventoryItemDetail() {
   const extras = getItemExtraDetails({...item,...Object.fromEntries(ITEM_SECONDARY_STATS.map(([,key])=>[key,0]))});
   const skill = getSkillById(item.attackSkillId);
   const type = [getItemCategoryLabel(item), ...(isWeaponItem(item) ? [getHandTypeLabel(item.handType),getWeaponAttackTypeLabel(getWeaponCategory(item.weaponCategory)?.attackType)] : [])].join(" · ");
+  if (candidate && available.length && !available.includes(slot)) {
+    inspectedSlot = available[0].key;
+    return renderInventoryItemDetail();
+  }
   const same = slot && character.equipment[slot.key]===item.id;
   detail.innerHTML = `<div class="gear-info">
     <div class="gear-heading">${equipmentItemIcon(item)}<div><strong>${escapeHtml(item.name)}</strong><div>${escapeHtml(type)}</div></div></div>
     <div class="gear-values">${stats || "기본 능력치 없음"}</div>
-    <div>장착 가능 · ${escapeHtml(available.map(s=>s.label).join(", ") || (character ? "해당 슬롯 없음" : "캐릭터를 선택하세요"))}</div>
+    <div>요구 ${item.requiredCircle}서클 · 현재 ${character ? circleInfo(character.growth).circle+"서클" : "선택 없음"}</div>
+    <div>${available.length ? "착용 가능 · "+escapeHtml(available.map(s=>s.label).join(", ")) :
+      !character ? "캐릭터를 선택하세요" : circleInfo(character.growth).circle < item.requiredCircle ? "착용 불가 · 서클 부족" : compatible.length ? "착용 불가 · 보유 수량 모두 착용 중" : "착용 불가 · 직업 또는 부위 제한"}</div>
     ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ""}
     ${skill || extras.length ? `<div class="gear-effects"><b>특수 효과</b> ${[skill?.name,skill?.description,...extras].filter(Boolean).map(escapeHtml).join("<br>")}</div>` : ""}
     ${renderWeaponDpsPreview(character,item)}
@@ -360,13 +371,14 @@ function renderItemPage() {
   if (!itemTableBodyEl) return;
   initEquipmentFilters();
   const header=document.getElementById('itemTableHeader');
-  if (!header.children.length) header.innerHTML=ITEM_TABLE_COLUMNS.map(([key,label])=>`<th scope="col" data-sort-key="${key}" onclick="sortItemTable('${key}')"><button type="button" class="item-sort-button">${label}<span aria-hidden="true"></span></button></th>`).join('')+'<th scope="col">수정</th>';
+  if (!header.children.length) header.innerHTML=ITEM_TABLE_COLUMNS.map(([key,label])=>`<th scope="col" data-sort-key="${key}" onclick="sortItemTable('${key}')"><button type="button" class="item-sort-button">${label}<span aria-hidden="true"></span></button></th>`).join('')+'<th scope="col">요구 서클 · 구분</th><th scope="col">수정</th>';
   header.querySelectorAll('[data-sort-key]').forEach(th=>{
     const active=th.dataset.sortKey===itemTableSort.key;
     th.setAttribute('aria-sort',active ? itemTableSort.direction===1 ? 'ascending' : 'descending' : 'none');
     th.querySelector('span').textContent=active ? itemTableSort.direction===1 ? ' ↑' : ' ↓' : '';
   });
-  const items=getFilteredItems(selectedItemSlotFilter);
+  const circle=Number(document.getElementById("itemCircleFilter").value);
+  const items=getFilteredItems(selectedItemSlotFilter).filter(({item})=>!circle || item.requiredCircle===circle);
   if (itemTableSort.key) items.sort((a,b)=>{
     const x=getItemSortValue(a.item,itemTableSort.key), y=getItemSortValue(b.item,itemTableSort.key);
     return (typeof x==='number' ? x-y : x.localeCompare(y,'ko',{numeric:true}))*itemTableSort.direction || a.index-b.index;
@@ -383,8 +395,9 @@ function renderItemPage() {
       ${['atk','magic','defense','resistance','attackRange'].map(key=>`<td class="item-number ${Number(item[key]) ? '' : 'item-zero'}">${Number(item[key])||'-'}</td>`).join('')}
       <td>${escapeHtml(getItemSortValue(item,'skill')||'-')}</td>
       <td>${details.length ? `<details class="item-extra"><summary>${escapeHtml(summary)}</summary><ul>${details.map(text=>`<li>${escapeHtml(text)}</li>`).join('')}</ul></details>` : '<span class="item-zero">-</span>'}</td>
-      <td><button type="button" onclick="openItemModal(${index})">수정</button></td></tr>`;
-  }).join('') || '<tr><td colspan="11">표시할 아이템이 없습니다.</td></tr>';
+      <td title="${escapeHtml(item.baseItemId || item.id)}">${item.requiredCircle}서클 · ${item.baseItemId ? "기본 자동 계산" : item.id.startsWith("item_basic_") ? "기본 원본" : "일반"}</td>
+      <td><button type="button" onclick="openItemModal(${index})">${item.baseItemId ? "원본 수정" : "수정"}</button></td></tr>`;
+  }).join('') || '<tr><td colspan="12">표시할 아이템이 없습니다.</td></tr>';
 }
 
 
@@ -491,7 +504,6 @@ function getItemStatSummary(item) {
 }
 
 function getFilteredItems(slotFilter) {
-  const equipmentCharacter = characterJson?.[selectedEquipmentCharacterIndex] ?? null;
   return itemsJson
     .map((item, index) => ({ item, index }))
     .filter(({ item }) => {
@@ -500,7 +512,7 @@ function getFilteredItems(slotFilter) {
       }
 
       if (isWeaponSlot(slotFilter)) {
-        return isWeaponItem(item) && canEquipItemToSlot(item, slotFilter, equipmentCharacter);
+        return isWeaponItem(item) && canEquipItemToSlot(item, slotFilter);
       }
 
       return item.slot === slotFilter;

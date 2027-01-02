@@ -1,5 +1,11 @@
 # 데이터 구조
 
+거점 설비 gearShop은 id·type·name·hub를 저장합니다. 유저 조회의 gearOffers는 현 거점 장비상점의 장비 ID별 가격과 판매 가능 수량입니다. buyGear/sellGear는 시설 id와 item으로 한 개씩 거래하고 서버에서 가격과 소유량을 판정합니다.
+
+개발자 [던전 배치](world3d.md#던전-배치): world-navigation.json의 선택적 dungeonSites 배열은 id, dungeon(원본 ID), point(던전 위치), terrain, entrances(입구 배열, 빈 배열은 미연결)를 저장합니다. 입구별 entry(지상 위치), kind, auto, hub, via, distance, crossings, conditions, specialDistance(평면거리), seconds, risk, gear를 관리합니다. 기존 단일 hub·via 레코드는 직접 진입 한 곳으로 읽고 수정 시 배열로 저장합니다. POST /api/world-navigation의 dungeonPreview·dungeonPlace·dungeonRemove는 기존 버전 검사를 사용합니다. 거점 시설 dungeonLink 및 실제 routes와 별개이며 지도 배치가 남아 있는 원본은 삭제할 수 없습니다.
+
+구성원별 owned[name].growth에 level, circle, circlePercent, nextCircle, promotions(승급 일시·레벨·전후 서클·적용률), xp, needed, total, points, used, unused, base, lastReset, nextReset(밀리초), reached, investments, history, byActivity와 활성·비활성 합계를 저장합니다. state.members[name].xp는 누적 호환값입니다. [성장 계약](growth.md)
+
 시간제 활동 중도 취소: previewStop(id)은 서버 기준 정산 견적(id·percent·rewards)을 반환합니다. stopJob(id·quote)은 견적 재검증 후 지급과 함께 jobs 항목에 cancellation(견적), claimed=true, result=중도 취소, end=중단 시각을 저장합니다. 기존 활동 정의 스냅샷은 보존합니다.
 
 regions.json의 dungeonLink는 hub(거점 ID)와 dungeon(던전 ID) 쌍으로 배치를 저장하며 같은 쌍은 중복할 수 없습니다.
@@ -21,6 +27,8 @@ regions.json의 dungeonLink는 hub(거점 ID)와 dungeon(던전 ID) 쌍으로 �
 [world-nature.json](../data/world-nature.json)은 독립 version, types, rows를 저장합니다. 각 행은 고정 id, kind, region(제작 지형), ref, center, proxy(선·타원·다각형·격자 구간), sourceLabel(기존 설명명)과 편집 가능한 name(빈 값은 미지정), description, countries(지역 ID 배열), district, label, visible, minZoom(0~3), priority(0~100)를 가집니다. center와 label은 이동 격자 좌표입니다. 개발자 POST /api/world-navigation의 op=nature, version, value로 표시 메타데이터만 변경합니다. 충돌 시 새로고침합니다. python -m tools.index_world_nature는 새 ID만 추가합니다. 경로의 선택적 name이 없으면 양 끝점으로 표시하며 종류별 width는 1~8px 실수입니다.
 
 ## 던전 알파
+
+- 쥬신 13종의 `circle`은 입장 제한이 아닌 성장 단계다. 몬스터의 `circle`·`level`은 해당 단계와 시작 레벨이며, 수치는 이미 보정된 값이라 전투 중 다시 곱하지 않는다. 보상 토산물의 `circle`과 희귀도 카테고리는 독립이다. [기존 7종](jushin.md) · [추가 6종](jushin_circle.md)
 
 - 개발자 POST /api/dungeon: list, save, delete. data/dungeons.json 배열. id, name, description, limit(1/3/5/10), days, active, test, created/updated(Unix ms), 선택 placement(거점 내부·거점 주변·월드맵), locationId. waves 배열 길이가 웨이브 수. id, dungeonId, order(1부터), description, packs[{id: 몬스터 ID, count}] 합계 최대 10. 빈 배치는 편집 전용.
 - monsters.json의 id는 이름·순서와 독립. rank(normal 기본/boss/final), test, level(선택 표시용). 보스 여부는 참조 등급으로 계산하며 5인 이상은 최대 4구간 및 최종 보스를 권장한다. 쥬신 몬스터는 combatRole(원본 전투 역할), pattern, appearanceHint도 보존한다.
@@ -68,10 +76,11 @@ regions.json의 dungeonLink는 hub(거점 ID)와 dungeon(던전 ID) 쌍으로 �
 
 토산물(goods)의 category는 상위 분류(goodsCategory)의 ID입니다. 분류를 변경해도 거점 배치·거래·가방은 기존 토산물 ID를 유지합니다. [분류와 크래프팅 계획](regions.md#토산물-분류와-크래프팅-계획)
 
-숙소(lodging)의 fatigue는 회복량(%p), notes는 비고입니다. 거점 진행의 members[이름].fatigue는 현재 피로도(0~100)입니다. [숙소 규칙](regions.md)
+숙소(lodging)의 fatigue는 회복량(%p), notes는 비고입니다. 거점 진행의 members[이름].fatigue는 현재 피로도(초기 0~최대 100)입니다. fatigueVersion 없는 상태는 기존 잔여 활력을 100−기존값으로 변환하며 저장 시 버전 1을 기록합니다. 작업 effort는 예정치, 정산 fatigue와 이동 arrivalFatigue는 이름별 실제 증감(%p)입니다. [숙소 규칙](regions.md)
 
 [지역 정의와 진행 상태](regions.md): 버전별 객체인 `regions.json`, `region-progress.json`은 일반 배열 API 대상이 아닙니다.
 
+- `items.json`은 원본만 저장한다. `requiredCircle`은 정수 1~5(누락 시 5). `item_basic_` 접두사는 5서클 기본 원본 전용이다. 조회 시 `baseItemId`가 원본 ID이고 ID가 `원본ID:c1`~`:c4`인 파생 행을 합친다. 파생 행은 저장 시 제외하며 인벤토리·금고·장비 세트는 해당 ID를 그대로 참조한다.
 - `items.json`의 선택 필드 `icon`은 전용 이미지 경로(`assets/images/items/파일명.png`)입니다. 미지정 시 카테고리 또는 슬롯 매핑을 사용합니다.
 
 ### 어정쩡 로봇 (2026-12-07)
@@ -607,7 +616,7 @@ Entity의 선택 불리언 `mainSummon`은 전투 상태창의 주인 아래 표
 
 ## 아이콘 매핑 추가 (2026-10-05)
 
-`data/icon-mappings.json`은 `{ group, key, label, icon, removeBackground, backgroundTolerance }` 객체 배열입니다. `group`은 `role`, `slot`, `weapon`, `armor`, `armorBottom`, `skill`, `faction` 중 하나이며 `key`는 해당 분류의 내부 키(진영은 이름)입니다. `label`은 대체 표시명, `icon`은 원본 로컬 이미지 경로이며 두 필드는 빈 문자열을 허용합니다. `(group, key)`당 하나의 설정을 관리합니다. 초기값은 `[]`이며 게임 데이터의 이름·능력치는 변경하지 않습니다. `armor`는 상의, `armorBottom`은 하의 아이콘이며 같은 방어구 카테고리 키를 사용합니다. [아이콘 관리](ICONS.md)를 참고합니다.
+`data/icon-mappings.json`은 `{ group, key, label, icon, removeBackground, backgroundTolerance }` 객체 배열입니다. `group`은 `role`, `slot`, `weapon`, `armor`, `armorBottom`, `skill`, `faction` 및 활동(activity)·던전(dungeon)·자원 분류 중 하나이며 `key`는 해당 분류의 내부 키(진영은 이름)입니다. `label`은 대체 표시명, `icon`은 원본 로컬 이미지 경로이며 두 필드는 빈 문자열을 허용합니다. `(group, key)`당 하나의 설정을 관리합니다. 초기값은 `[]`이며 게임 데이터의 이름·능력치는 변경하지 않습니다. `armor`는 상의, `armorBottom`은 하의 아이콘이며 같은 방어구 카테고리 키를 사용합니다. [아이콘 관리](ICONS.md)를 참고합니다.
 
 2026-10-09 추가된 `removeBackground`는 배경 자동 제거 여부이며 생략 시 `true`입니다. `backgroundTolerance`는 제거 강도(8~100 정수, 기본 48)입니다. 기존 행은 조회 시 기본값을 사용하며 저장 시 옵션을 포함합니다. 원본 이미지와 `icon` 경로를 유지하고 표시용 투명 PNG는 브라우저 메모리에서만 생성합니다.
 # CharacterViewer GLB 조합 저장 (2026-10-16)

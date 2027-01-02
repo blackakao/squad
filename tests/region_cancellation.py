@@ -38,8 +38,8 @@ class CancellationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply_action(state,self.rows,dict(op="stopJob",id="job",quote=quote),4000)
         self.assertFalse(state["jobs"][0]["claimed"])
-        self.assertEqual(self.stop(state,4000)["rewards"]["fatigue"], {"A":8,"B":1})
-        self.assertEqual([m["fatigue"] for m in state["members"].values()], [58,100])
+        self.assertEqual(self.stop(state,4000)["rewards"]["fatigue"], {"A":-8,"B":-8})
+        self.assertEqual([m["fatigue"] for m in state["members"].values()], [42,91])
 
     def test_gather(self):
         for chance in (0,42,100):

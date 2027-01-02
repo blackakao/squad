@@ -85,7 +85,7 @@ for action in (patrol, gather, inn, link):
         assert state["jobs"][0]["row"]["name"] == "Updated"
         assert state["jobs"][0]["row"]["type"] == "inn"
         assert state["jobs"][0]["row"]["notes"] == "TEST"
-        assert state["members"][hero]["fatigue"] == 100
+        assert state["members"][hero]["fatigue"] == 0
     call("claim", True, id=job)
 assert state["rep"][a] == 2 and state["bag"][goods] == 2
 assert state["members"][hero]["xp"] == 1

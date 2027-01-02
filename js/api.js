@@ -1,4 +1,4 @@
-async function loadJsonFile(kind, defaults = []) {
+async function loadJsonFile(kind, defaults = [], {strict = false} = {}) {
   try {
     const response = await fetch(API_URLS[kind], { cache: "no-store" });
     if (!response.ok) {
@@ -9,6 +9,7 @@ async function loadJsonFile(kind, defaults = []) {
     log(`${kind} 데이터를 불러왔습니다.`, "api");
     return data;
   } catch (error) {
+    if (strict) throw error;
     logError("api", `${kind} 데이터를 읽지 못해 기본 데이터를 사용합니다.`, error);
     return defaults.map(item => ({ ...item }));
   }
@@ -40,6 +41,7 @@ async function saveJsonFile(kind, data) {
     }
 
     log(`${kind} 데이터가 저장되었습니다.`, "api");
+    if (kind === "items") return JSON.parse(responseText).items;
   } catch (error) {
     logError("api", `${kind} 저장 요청이 실패했습니다.`, error);
     throw error;

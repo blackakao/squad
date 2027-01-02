@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Squad Auto Battle Prototype</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261231-directory">
+<link rel="stylesheet" href="css/style.css?v=20270103-monster">
+<link rel="stylesheet" href="css/design.css?v=20270102-review1">
 </head>
 <body style="visibility:hidden">
 
@@ -58,6 +59,7 @@
     <summary class="btn btn-sm btn-outline-secondary">유저</summary>
     <div class="dev-submenu">
       <button onclick="showPage('users')">유저 현황/유저모드</button>
+      <button onclick="openAiPlay()">AI 플레이 테스트</button>
     </div>
   </details>
   <button onclick="showPage('log')">로그</button>
@@ -65,10 +67,12 @@
     <summary class="btn btn-sm btn-outline-secondary">기타</summary>
     <div class="dev-submenu">
       <button onclick="window.location.href='character-viewer.html'">3D 캐릭터 제작</button>
+      <button onclick="showPage('catalog')">UI 카탈로그</button>
     </div>
   </details>
 </div>
 
+<main id="catalogPage" class="page hidden"></main>
 <div id="dungeonPage" class="page hidden"><section class="panel" style="overflow:auto"></section></div>
 <div id="usersPage" class="page hidden"><section class="panel" style="overflow:auto"></section></div>
 <div id="simulationPage" class="page hidden">
@@ -198,39 +202,7 @@
   </div>
 </div>
 <div id="regionPage" class="page hidden"></div>
-<div id="monsterPage" class="page hidden">
-  <div class="panel">
-    <h4>몬스터 관리</h4>
-    <div class="data-toolbar">
-      <button onclick="openMonsterModal()">추가</button>
-      <button onclick="deleteSelectedMonsters()">선택 삭제</button>
-    </div>
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>선택</th>
-          <th>초상화</th>
-          <th>이름</th>
-          <th>HP</th>
-          <th>MP</th>
-          <th>ST</th>
-          <th>공격력</th>
-          <th>마력</th>
-          <th>이동속도</th>
-          <th>공격속도</th>
-          <th>시전속도</th>
-          <th>방어력</th>
-          <th>저항력</th>
-          <th>사정거리</th>
-          <th>계열</th>
-          <th>사용 스킬</th>
-          <th>수정</th>
-        </tr>
-      </thead>
-      <tbody id="monsterTableBody"></tbody>
-    </table>
-  </div>
-</div>
+<div id="monsterPage" class="page hidden"></div>
 
 <div id="characterPage" class="page hidden">
   <div class="panel">
@@ -425,6 +397,9 @@
     <h4>아이템 관리</h4>
     <div class="data-toolbar">
       <button type="button" onclick="openItemModal()">+ 아이템 추가</button>
+      <select id="itemCircleFilter" aria-label="요구 서클 필터" onchange="renderItemPage()">
+        <option value="">전체 서클</option><option value="1">1서클</option><option value="2">2서클</option><option value="3">3서클</option><option value="4">4서클</option><option value="5">5서클</option>
+      </select>
       <select id="itemSlotFilter" aria-label="아이템 슬롯 필터" onchange="changeItemSlotFilter(this.value)"></select>
     </div>
     <div class="table-responsive item-table-scroll" tabindex="0" role="region" aria-label="아이템 목록, 가로 스크롤 가능">
@@ -671,92 +646,6 @@
   </div>
 </div>
 
-<div id="monsterModal" class="modal hidden">
-  <div class="modal-content">
-    <h4 id="monsterModalTitle">몬스터 추가</h4>
-    <div id="monsterRefs"></div>
-    <label>표시 레벨 <input type="number" id="monsterLevel" min="1" placeholder="미지정"></label>
-    <label>분류 <select id="monsterRank"><option value="normal">일반</option><option value="boss">보스</option><option value="final">최종 보스</option></select></label>
-    <label><input type="checkbox" id="monsterTest"> 테스트용</label>
-    <form id="monsterForm" onsubmit="saveMonsterFromForm(event)">
-      <input type="hidden" id="monsterEditIndex">
-      <div class="form-row">
-        <label for="monsterLabel">이름</label>
-        <input id="monsterLabel" required placeholder="슬라임">
-      </div>
-      <div class="form-row">
-        <label for="monsterPortrait">초상화</label>
-        <input id="monsterPortrait" type="file" accept="image/*" onchange="previewPortraitFile('monster')">
-        <div class="portrait-editor">
-          <img id="monsterPortraitPreview" class="portrait-preview hidden" alt="몬스터 초상화 미리보기">
-          <button type="button" onclick="clearPortrait('monster')">초상화 제거</button>
-        </div>
-      </div>
-      <div class="form-row">
-        <label for="monsterHp">HP</label>
-        <input id="monsterHp" type="number" min="1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterMp">MP</label>
-        <input id="monsterMp" type="number" min="0" step="0.1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterSt">ST</label>
-        <input id="monsterSt" type="number" min="0" step="0.1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterAtk">공격력</label>
-        <input id="monsterAtk" type="number" min="1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterMagic">마력</label>
-        <input id="monsterMagic" type="number" min="0" step="0.1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterSpeed">이동속도</label>
-        <input id="monsterSpeed" type="number" min="0.1" step="0.1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterAttackSpeed">공격속도</label>
-        <input id="monsterAttackSpeed" type="number" min="0.1" step="0.1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterCastSpeed">시전속도</label>
-        <input id="monsterCastSpeed" type="number" min="0" step="0.1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterDefense">방어력</label>
-        <input id="monsterDefense" type="number" min="0" max="100" step="0.1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterResistance">저항력</label>
-        <input id="monsterResistance" type="number" min="0" max="100" step="0.1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterAttackRange">사정거리</label>
-        <input id="monsterAttackRange" type="number" min="1" step="0.1" required>
-      </div>
-      <div class="form-row">
-        <label for="monsterRole">계열</label>
-        <select id="monsterRole" required></select>
-        <label>개체 등급 (기본 2)<input id="monsterEntityGrade" type="number" min="1" max="10" step="1" value="2"></label>
-      </div>
-      <div class="form-row">
-        <label for="monsterSkills">사용 스킬</label>
-        <select id="monsterSkills" multiple size="6"></select>
-        <small>Ctrl/Command를 누른 채 여러 스킬을 선택할 수 있습니다.</small>
-      </div>
-      <div class="form-row">
-        <label>커스텀 자원</label>
-        <div id="monsterCustomResources" class="custom-resource-list"></div>
-        <button type="button" onclick="addCustomResourceRow(monsterCustomResourcesEl)">자원 추가</button>
-        <small>ID는 영문 소문자, 숫자, _, -만 사용합니다.</small>
-      </div>
-      <button type="submit">저장</button>
-      <button type="button" onclick="closeMonsterModal()">취소</button>
-    </form>
-  </div>
-</div>
 
 <div id="characterModal" class="modal hidden" onclick="if(event.target === this) requestCloseCharacterModal()">
   <div class="modal-content">
@@ -853,6 +742,8 @@
       <input type="hidden" id="itemEditIndex">
       <div class="item-editor-body">
 <section class="item-editor-section"><h5>기본 정보</h5><div class="item-form-grid"><div class="form-row">
+        <label for="itemCircle">요구 서클</label>
+        <input id="itemCircle" type="number" min="1" max="5" step="1" required value="5">
         <label for="itemName">이름</label>
         <input id="itemName" required placeholder="장비 이름">
       </div><div class="form-row">
@@ -1134,19 +1025,21 @@
 <script src="js/portrait/hair-colors.js?v=20261007-parts1"></script>
 <script src="js/portrait/imported-catalog.js?v=20261009-equipment1"></script>
 <script src="js/portrait/catalog.js?v=20261007-parts1"></script>
-<script src="js/ui.js?v=20261224-base"></script>
-<script src="js/ui-portrait-editor.js?v=20261104-refactor1"></script>
+<script src="js/ui.js?v=20270103-monster"></script>
+<script src="js/ui-portrait-editor.js?v=20270103-monster"></script>
 <script src="js/ui-battle-view.js?v=20261223-ultimate-spent"></script>
-<script src="js/ui-page-navigation.js?v=20261231-menu"></script>
+<script src="js/design.js?v=20270102-review2"></script>
+<script src="js/ui-catalog.js?v=20270102-review1"></script>
+<script src="js/ui-page-navigation.js?v=20270103-monster"></script>
 <script src="js/portrait/bridge.js?v=20260929-bald1"></script>
-<script src="js/api.js?v=20260914-image-assets"></script>
+<script src="js/api.js?v=20270103-monster"></script>
 <script src="js/record-images.js?v=20261221-action-labels"></script>
-<script src="js/category.js?v=20261005-icons"></script>
+<script src="js/category.js?v=20270102-gear"></script>
 <script src="js/battle-events.js?v=20261223-blocked"></script>
 <script src="js/skill-channel.js?v=20261217-contributions"></script>
 <script src="js/skill-passives.js?v=20261223-blocked"></script>
 <script src="js/skill-effects.js?v=20261222-skill-tuning"></script>
-  <script src="js/skill.js?v=20261223-blocked"></script>
+  <script src="js/skill.js?v=20270102-circle-dungeons"></script>
 <script src="js/rune.js?v=20261107-rune-mount-ui"></script>
 <script src="js/skill-number-editor.js?v=20261222-skill-tuning"></script>
 <script src="js/skill-editor-view.js?v=20261222-skill-tuning"></script>
@@ -1154,9 +1047,10 @@
 <script src="js/layout.js?v=20260817-layout"></script>
 <script src="js/combat-power.js?v=20261014-v1"></script>
 <script src="js/combat-power-ui.js?v=20261014-v1"></script>
-<script src="js/equipment.js?v=20261226-gear"></script>
-<script src="js/equipment-editor-view.js?v=20261226-gear"></script>
-<script src="js/monster.js?v=20261018-duel"></script>
+<script src="js/equipment.js?v=20270102-gear"></script>
+<script src="js/equipment-editor-view.js?v=20270102-gear"></script>
+<script src="js/monster.js?v=20270103-monster"></script>
+<script src="js/monster-manager.js?v=20270103-monster"></script>
 <script src="js/faction.js?v=20261224-base"></script>
 <script src="js/character.js?v=20261227-filter"></script>
 <script src="js/synergy.js?v=20261011-v1"></script>
@@ -1164,19 +1058,43 @@
 <script src="js/team.js?v=20261227-team"></script>
 <script src="js/stats.js?v=20261224-base"></script>
 <script src="js/record.js?v=20261223-basic-label"></script>
-<script src="js/battle.js?v=20261223-duel-filter"></script>
+<script src="js/battle.js?v=20270102-circle-dungeons"></script>
 <script src="https://js.puter.com/v2/"></script>
 <script src="js/image-generator.js?v=20261005-image-actions"></script>
 <script src="js/icon-background.js?v=20261009"></script>
-<script src="js/icons.js?v=20261231-art"></script>
+<script src="js/icons.js?v=20270101-dungeon-list"></script>
 <script src="js/expected-dps.js?20261118-dancer"></script>
 <script src="js/robot.js?v=20261222-skill-tuning"></script>
-<script src="js/worldmap.js"></script>
+<script src="js/worldmap.js?v=20270102-departures"></script>
 <script src="js/arena.js"></script>
-<script src="js/region-table.js?v=20261231-directory"></script>
-<script src="js/regions.js?v=20261231-art"></script>
-<script src="js/users.js?v=20261231-user-nav"></script>
-<script src="js/dungeon.js?v=20261231-art"></script>
+<script src="js/region-table.js?v=20270101-hub-list"></script>
+<script src="js/regions.js?v=20270102-departures"></script>
+<dialog id="aiPlay" aria-label="AI 플레이 테스트">
+  <button style="float:right" onclick="this.closest('dialog').close()">닫기</button>
+  <h3>AI 플레이 테스트</h3>
+  <details class="panel" data-settings><summary>새 테스트 설정 · 시작 / 중단</summary>
+  <p>격리된 무작위 길드 · 활동이 많은 거점 출발 · 1일 = 24시간 · 봇당 최대 명령 수 = 설정 시간 × 96</p>
+  <form class="d-flex flex-wrap gap-2 align-items-end">
+    <label>유저 수<br><input name="count" type="number" min="1" max="10" value="5" required></label>
+    <label>성향<br><select name="style"><option>혼합</option><option>전투형</option><option>경제형</option><option>균형형</option></select></label>
+    <label>기간(시간)<br><input name="hours" type="number" min="1" max="72" value="24" required></label>
+    <label>난수 시드<br><input name="seed" type="number" min="0" max="4294967295" value="42" required></label>
+    <button class="btn btn-primary">시작</button>
+    <button type="button" data-stop>중단</button>
+  </form>
+  </details>
+  <span role="status"></span>
+  <label>실행 기록 <select data-history></select></label>
+  <button data-json>JSON 저장</button> <button data-md>Markdown 저장</button>
+  <button type="button" data-remove disabled>선택 기록 삭제</button>
+  <button type="button" class="btn btn-outline-danger" data-clear disabled>기록 비우기</button>
+  <div data-report></div>
+</dialog>
+<script src="js/users.js?v=20270102-gear"></script>
+<script src="js/ai-report.js?v=20270102-stats"></script>
+<script src="js/ai-dashboard.js"></script>
+<script src="js/ai-play.js?v=report2"></script>
+<script src="js/dungeon.js?v=20270102-dungeon-sort"></script>
 <script src="js/main.js?v=20261224-base"></script>
 <script src="js/simulation-analysis.js?v=20261223-blocked"></script>
 <script src="js/simulation-focus.js?v=20261218"></script>

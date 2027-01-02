@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 월드맵</title>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<main>
+  <canvas tabindex="0" aria-label="3D 월드맵"></canvas>
+  <div id="labels"></div>
+  <div id="mapTip" hidden></div><div id="mapChoices" hidden></div>
+  <header>
+    <strong>3D 월드맵</strong>
+    <select id="focusArea" aria-label="지형 확대">
+      <option value="">전체 지형</option>
+      <option value="main">중앙 대륙</option>
+      <option value="holy">신성교단</option>
+      <option value="north">북방한계령 이북</option>
+      <option value="neutral">중립지대</option>
+      <option value="seal">봉인의 섬</option>
+      <option value="lilm">릴마리온</option>
+      <option value="shu">슈련</option>
+      <option value="south">남부대륙</option>
+      <option value="nurea">누레아 대륙</option>
+      <option value="kingdom">누레아 왕국</option>
+      <option value="teo">테오카틀 왕국</option>
+      <option value="tree">숲의 요정 신목</option>
+    </select>
+    <select id="layer" aria-label="지도 레이어"><option>지상</option><option>지하</option></select>
+    <select id="country" aria-label="국가별 필터"><option value="">모든 국가·세력</option></select>
+    <input id="search" type="search" placeholder="거점명 · ID" aria-label="거점 검색">
+    <select id="places" aria-label="거점 선택"></select>
+    <label hidden id="dev"><input type="checkbox" id="reserved">예약</label>
+    <label><input type="checkbox" id="issues">검토 대상만</label>
+    <select id="viewMode" aria-label="보기 모드"><option>일반 보기</option><option>거점만 보기</option><option>경로만 보기</option><option>거점 및 경로 보기</option><option>자연지형만 보기</option><option>지형만 보기</option></select>
+    <select hidden id="hubFilter" aria-label="거점 종류 필터"><option value="">모든 거점 종류</option></select>
+    <details id="layers"><summary>레이어</summary><div id="layerList"></div></details>
+    <button id="reset">전체 보기</button><button id="fullscreen">전체 화면</button>
+  </header>
+  <section id="tools" hidden aria-label="편집 도구"></section>
+  <section id="inspector">
+    <details id="legend" hidden open>
+      <summary>경로 범례</summary>
+      <div class="legendBar"><button id="allRoutes">전체 표시</button><button id="noRoutes">전체 숨김</button></div>
+      <div class="legendBar">
+        <select id="legendSource" aria-label="범례 생성 방식"><option value="">모든 출처</option><option>자동</option><option>수동</option></select>
+        <select id="legendStatus" aria-label="범례 상태"><option value="">모든 상태</option><option>검토</option><option>확정</option><option>차단</option></select>
+      </div>
+      <div id="legendRows"></div>
+    </details>
+    <details id="properties" hidden open><summary>선택 속성</summary></details>
+  </section>
+  <div id="status" role="status">지형을 불러오는 중…</div>
+  <aside hidden><button id="close" aria-label="선택 해제">×</button><small></small><h2></h2><p></p><output></output><div id="hubActions"></div></aside>
+  <nav><button id="north" title="북쪽 정렬">N ↑</button><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button></nav>
+  <footer>왼쪽 선택 · 오른쪽 이동 · 휠 버튼 회전 · ESC 취소 · 휠 확대/축소 · 두 손가락 이동/확대</footer>
+</main>
+<script type="module" src="map.js"></script>
+</body></html>

@@ -52,7 +52,8 @@ def check(call, dev, a, b, x, y):
     assert end["reward"] == dict(xp=100, goods={"goods": 2})
     play(a, x, "result", 400, **step, **result)
     assert play(a, x, "list")["reward"] == end["reward"]
-    assert balances(a, x) == (stock+2, xp+100)
+    assert balances(a, x) == (stock+2, xp+152)
+    assert end["growth"][0]["levels"] == 1 and end["progressXp"] == 52
     play(a, x, "enter", 400, party=[p])
     step.update(attempt=other["id"], wave=1)
     result["enemies"].append(dict(name="two"))

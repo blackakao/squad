@@ -126301,5 +126301,1687 @@
         }
       }
     ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_old_shrine_effigy",
+    "name": "액받이 제웅 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_old_shrine_effigy.png",
+    "description": "액받이 제웅 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_old_shrine_paper",
+    "name": "울음 지전귀 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_old_shrine_paper.png",
+    "description": "울음 지전귀 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_old_shrine_bell",
+    "name": "울리는 방울귀 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_old_shrine_bell.png",
+    "description": "울리는 방울귀 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7,
+        "contactRange": false
+      },
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "duration": 2,
+        "area": 0,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "attack_rate_percent",
+          "stat": "attackSpeed",
+          "value": -8,
+          "polarity": "harmful",
+          "id": "skill_monster_jushin_circle_old_shrine_bell_1",
+          "name": "울리는 방울귀 특기"
+        }
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_old_shrine_flag",
+    "name": "찢긴 오방기령 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_old_shrine_flag.png",
+    "description": "찢긴 오방기령 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "percent",
+          "stat": "magic",
+          "value": 10,
+          "polarity": "beneficial",
+          "id": "skill_monster_jushin_circle_old_shrine_flag_0",
+          "name": "찢긴 오방기령 특기"
+        }
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_old_shrine_shaman_soul",
+    "name": "무당원혼 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_old_shrine_shaman_soul.png",
+    "description": "무당원혼 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 155
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7,
+        "contactRange": false
+      },
+      {
+        "type": "add_buff",
+        "target": "enemy",
+        "duration": 2,
+        "area": 0,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "attack_rate_percent",
+          "stat": "attackSpeed",
+          "value": -8,
+          "polarity": "harmful",
+          "id": "skill_monster_jushin_circle_old_shrine_shaman_soul_1",
+          "name": "무당원혼 특기"
+        }
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_silent_blade_grove_dagger",
+    "name": "떠도는 단검 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_silent_blade_grove_dagger.png",
+    "description": "떠도는 단검 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_silent_blade_grove_long_blade",
+    "name": "유랑 장도 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_silent_blade_grove_long_blade.png",
+    "description": "유랑 장도 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_silent_blade_grove_twin_blades",
+    "name": "회전 쌍검 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_silent_blade_grove_twin_blades.png",
+    "description": "회전 쌍검 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_silent_blade_grove_heavy_blade",
+    "name": "무딘 철검 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_silent_blade_grove_heavy_blade.png",
+    "description": "무딘 철검 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_silent_blade_grove_white_blade",
+    "name": "대숲의 백절검 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_silent_blade_grove_white_blade.png",
+    "description": "대숲의 백절검 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 120
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_jiri_bear_cave_quick",
+    "name": "날쌘 반달곰 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_jiri_bear_cave_quick.png",
+    "description": "날쌘 반달곰 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_jiri_bear_cave_sturdy",
+    "name": "튼튼한 반달곰 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_jiri_bear_cave_sturdy.png",
+    "description": "튼튼한 반달곰 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_jiri_bear_cave_glutton",
+    "name": "식탐 반달곰 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_jiri_bear_cave_glutton.png",
+    "description": "식탐 반달곰 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      },
+      {
+        "type": "heal",
+        "target": "self",
+        "healResource": "HP",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 80
+          }
+        ]
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_jiri_bear_cave_sleepy",
+    "name": "잠에서 깬 반달곰 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_jiri_bear_cave_sleepy.png",
+    "description": "잠에서 깬 반달곰 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_jiri_bear_cave_chief",
+    "name": "먹보대장 반달곰 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_jiri_bear_cave_chief.png",
+    "description": "먹보대장 반달곰 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 155
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      },
+      {
+        "type": "move",
+        "target": "enemy",
+        "moveType": "Knockback",
+        "moveDistance": 1,
+        "contactRange": false,
+        "rangeMode": "custom",
+        "rangeValue": 1
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_magic_lab_mana_crossbow",
+    "name": "목제 영력노 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_magic_lab_mana_crossbow.png",
+    "description": "목제 영력노 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 16,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_magic_lab_bell_array",
+    "name": "회전 방울목인 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_magic_lab_bell_array.png",
+    "description": "회전 방울목인 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 16,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_magic_lab_talisman_cannon",
+    "name": "집속 부적포 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_magic_lab_talisman_cannon.png",
+    "description": "집속 부적포 특기",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 1,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 16,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_magic_lab_chant_cannon",
+    "name": "대형 목제 진언포 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_magic_lab_chant_cannon.png",
+    "description": "대형 목제 진언포 특기",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 1,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 3,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 16,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_magic_lab_rapid_boss",
+    "name": "속사형 목갑인형 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_magic_lab_rapid_boss.png",
+    "description": "속사형 목갑인형 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 155
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 16,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_magic_lab_heavy_boss",
+    "name": "과충전 영력거포 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_magic_lab_heavy_boss.png",
+    "description": "과충전 영력거포 특기",
+    "slot": "active",
+    "cooldown": 8,
+    "castTime": 1,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 155
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 16,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_melee_lab_small_soldier",
+    "name": "꼬마 목각병 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_melee_lab_small_soldier.png",
+    "description": "꼬마 목각병 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_melee_lab_small_fist",
+    "name": "톱니주먹 목인 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_melee_lab_small_fist.png",
+    "description": "톱니주먹 목인 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_melee_lab_large_guard",
+    "name": "덩치 목인 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_melee_lab_large_guard.png",
+    "description": "덩치 목인 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_melee_lab_large_club",
+    "name": "대형 방망이목인 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_melee_lab_large_club.png",
+    "description": "대형 방망이목인 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_melee_lab_wood_wolf",
+    "name": "목제 늑대 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_melee_lab_wood_wolf.png",
+    "description": "목제 늑대 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_melee_lab_wood_boar",
+    "name": "목제 멧돼지 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_melee_lab_wood_boar.png",
+    "description": "목제 멧돼지 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_melee_lab_large_boss",
+    "name": "대형 수문목인 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_melee_lab_large_boss.png",
+    "description": "대형 수문목인 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 155
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      },
+      {
+        "type": "move",
+        "target": "enemy",
+        "moveType": "Knockback",
+        "moveDistance": 1,
+        "contactRange": true,
+        "rangeMode": "custom",
+        "rangeValue": 1
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_puppet_melee_lab_haetae_alpha",
+    "name": "뿔받기 · 앞발 · 몸통 충돌",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_puppet_melee_lab_haetae_alpha.png",
+    "description": "뿔받기 · 앞발 · 몸통 충돌",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 120
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": true
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_ally_npc_jushin_circle_byeoljubu_rabbit",
+    "name": "탈출 독려",
+    "className": "쥬신 몬스터",
+    "description": "탈출 독려",
+    "slot": "active",
+    "cooldown": 10,
+    "castTime": 0.25,
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 3,
+        "area": 5,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "attack_rate_percent",
+          "stat": "attackSpeed",
+          "value": 8,
+          "polarity": "beneficial",
+          "id": "skill_ally_npc_jushin_circle_byeoljubu_rabbit_0",
+          "name": "탈출 독려"
+        }
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_byeoljubu_palace_crab_soldier",
+    "name": "갯벌 집게졸병 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_byeoljubu_palace_crab_soldier.png",
+    "description": "갯벌 집게졸병 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_byeoljubu_palace_kelp_wraith",
+    "name": "해초 물귀신 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_byeoljubu_palace_kelp_wraith.png",
+    "description": "해초 물귀신 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_byeoljubu_palace_shrimp_spearman",
+    "name": "새우 창병 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_byeoljubu_palace_shrimp_spearman.png",
+    "description": "새우 창병 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_byeoljubu_palace_pearl_attendant",
+    "name": "진주 궁녀 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_byeoljubu_palace_pearl_attendant.png",
+    "description": "진주 궁녀 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "add_buff",
+        "target": "ally",
+        "duration": 5,
+        "area": 0,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "barrier",
+          "stat": "atk",
+          "value": 228,
+          "polarity": "beneficial",
+          "barrierMode": "fixed",
+          "id": "skill_monster_jushin_circle_byeoljubu_palace_pearl_attendant_0",
+          "name": "진주 궁녀 특기"
+        }
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_byeoljubu_palace_pursuit_snake",
+    "name": "추격 바다뱀 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_byeoljubu_palace_pursuit_snake.png",
+    "description": "추격 바다뱀 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_byeoljubu_palace_wave_yokai",
+    "name": "파도 요괴 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_byeoljubu_palace_wave_yokai.png",
+    "description": "파도 요괴 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 125
+          }
+        ],
+        "area": 3,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 7,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_byeoljubu_palace_gate_crab",
+    "name": "궁문 집게대장 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_byeoljubu_palace_gate_crab.png",
+    "description": "궁문 집게대장 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 155
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      },
+      {
+        "type": "add_buff",
+        "target": "self",
+        "duration": 3,
+        "area": 0,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "flat",
+          "stat": "defense",
+          "value": 10,
+          "polarity": "beneficial",
+          "id": "skill_monster_jushin_circle_byeoljubu_palace_gate_crab_1",
+          "name": "궁문 집게대장 특기"
+        }
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_byeoljubu_palace_liver_keeper",
+    "name": "간지기 문어내관 특기",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_byeoljubu_palace_liver_keeper.png",
+    "description": "간지기 문어내관 특기",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 155
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      },
+      {
+        "type": "add_buff",
+        "target": "self",
+        "duration": 3,
+        "area": 0,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "flat",
+          "stat": "defense",
+          "value": 10,
+          "polarity": "beneficial",
+          "id": "skill_monster_jushin_circle_byeoljubu_palace_liver_keeper_1",
+          "name": "간지기 문어내관 특기"
+        }
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 3,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "skill_monster_jushin_circle_byeoljubu_palace_byeoljubu",
+    "name": "등껍질 돌진과 물결",
+    "className": "쥬신 몬스터",
+    "icon": "assets/images/skills/skill_monster_jushin_circle_byeoljubu_palace_byeoljubu.png",
+    "description": "등껍질 돌진과 물결",
+    "slot": "active",
+    "cooldown": 5,
+    "castTime": 0.2,
+    "actions": [
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "physical",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "atk",
+            "calc": "percent",
+            "value": 155
+          }
+        ],
+        "area": 0,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      },
+      {
+        "type": "add_buff",
+        "target": "self",
+        "duration": 3,
+        "area": 0,
+        "rangeMode": "custom",
+        "rangeValue": 12,
+        "allowSelfTarget": false,
+        "effect": {
+          "mode": "flat",
+          "stat": "defense",
+          "value": 10,
+          "polarity": "beneficial",
+          "id": "skill_monster_jushin_circle_byeoljubu_palace_byeoljubu_1",
+          "name": "등껍질 돌진과 물결"
+        }
+      },
+      {
+        "type": "deal_damage",
+        "target": "enemy",
+        "damageType": "magic",
+        "coefficients": [
+          {
+            "type": "calculated",
+            "field": "magic",
+            "calc": "percent",
+            "value": 70
+          }
+        ],
+        "area": 3,
+        "battlefieldArea": false,
+        "rangeMode": "custom",
+        "rangeValue": 1,
+        "contactRange": false
+      }
+    ],
+    "resourceCosts": [
+      {
+        "resource": "MP",
+        "mode": "fixed",
+        "value": 4
+      }
+    ]
   }
 ]

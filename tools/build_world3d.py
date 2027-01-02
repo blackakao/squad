@@ -11,11 +11,17 @@ ROOT = Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0,str(ROOT/"tools"))
 from world_nature import Nature
+import teo_relief
 OUT = ROOT / "assets/world3d"
 SOURCE = ROOT / "exports/world3d"
 SOURCE.mkdir(exist_ok=True, parents=True)
 cfg = json.loads((OUT / "terrain.json").read_text(encoding="utf8"))
 data = json.loads((ROOT / "data/regions.json").read_text(encoding="utf8"))
+# Legacy terrain grading and seeded vegetation must not follow relocated markers.
+live = data
+seeds = json.loads((ROOT / "tools/world3d_relief_sites.json").read_text(encoding="utf8"))
+data = {**live, "rows": [dict(r, x=seeds[r["id"]][0], y=seeds[r["id"]][1])
+                         if r["type"]=="hub" and r["id"] in seeds else r for r in live["rows"]]}
 nature=Nature(cfg)
 W,H = cfg["sourceFrame"]
 WORLD_W,WORLD_H = cfg["frame"]
@@ -177,6 +183,7 @@ def pigment(name,x,y,z):
     return "field" if x<642 and y>202 and sin(x*.46)+cos(y*.44)>-.3 else "plain"
 
 original_trees=[]
+legacy_teo=[]
 water_meshes={}
 
 def flood(triangle,levels):
@@ -251,14 +258,25 @@ def land(name,poly,regional=False):
             active=[face for face in faces if any(
                 v!=originals[v] or (61<v[0]<111 and 53<v[1]<92) for v in face[0])]
         graded=nature.grade(active,originals,levels,sites)
+        if name=='Tepetlan':
+            # Preserve every triangle intersecting the original water surface.
+            fixed={p for tri,_,_ in faces if any(levels[q] and graded[q][2]<levels[q][1] for q in tri) for p in tri}
+            for tri,_,_ in faces:flood(tuple(graded[p] for p in tri),{graded[p]:levels[p] for p in tri})
+            # Wetland scatter consumes a global seeded stream. Preserve its original
+            # slope decisions but place each accepted tree on the new surface.
+            verts=[xyz(*graded[p]) for tri,_,_ in faces for p in tri]
+            faces3=[(i,i+1,i+2) for i in range(0,len(verts),3)]
+            legacy_teo.append((name,BVHTree.FromPolygons(verts,faces3,all_triangles=True)))
+            graded=teo_relief.relax(faces,graded,fixed,nature)
         levels={graded[p]:v for p,v in levels.items()}
     for triangle,color,shade in faces:
         if natural:
             original_points.extend(xyz(*originals[p]) for p in triangle)
             triangle=tuple(graded[p] for p in triangle)
             x,y,z=[sum(axis)/3 for axis in zip(*triangle)]
-            flood(triangle,levels)
+            if name!="Tepetlan":flood(triangle,levels)
             color=nature.pigment(name,x,y,z,color)
+            if name=='Tepetlan':color=teo_relief.biome(x,y,z)[0]
         surface.face([xyz(*p) for p in triangle],color,shade)
         for u,v in zip(triangle,triangle[1:]+triangle[:1]):
             if (v,u) in edge:del edge[v,u]
@@ -317,6 +335,7 @@ for u,v,a,b in cfg["forest"]:
         elif site in nature.lands:
             z=sample(x,y)[0]
             skip=not details.clear(site,x,y,r*.65)
+            if site=='Tepetlan':skip=skip or teo_relief.biome(x,y,z)[1]!='F'
         # Consume the same draws even for culled trees to preserve the rest of the world.
         spire(Batch() if skip else forest,x,y,z-.55,r,r*2.7,rng.choice(["pine","leaf","leaf","lime"]),5,site)
 del legacy
@@ -378,7 +397,15 @@ for _ in range(620):
     r=local.uniform(.85,1.65)
     spire(forest,x,y,z-.4,r,r*2.4,local.choice(["pine","leaf","lime"]),5)
 state=rng.getstate()
+def scatter_sample(x,y):
+    z,site,slope=sample(x,y)
+    if site=='Tepetlan':
+        slope=sample(x,y,legacy_teo)[2]
+    return z,site,slope
+
+details.sample=scatter_sample
 details.populate(forest,spire)
+details.sample=sample
 # Palm trunk shading consumes the detail stream; isolate it from the sacred tree.
 detail_state=details.rng.getstate()
 details.sources(forest,spire)
@@ -432,6 +459,7 @@ def save_points(rows,path):
     print(path.name,Counter(p["status"] for p in points),flush=True)
     return points
 
+data=live
 points=save_points([r for r in data["rows"] if r["type"]=="hub"],OUT/"settlements.json")
 reserved=save_points(data["reservations"],SOURCE/"reservations.json")
 report=["# 지형 판정 목록","", "경사 단위: 도. 좌표는 원본을 유지합니다.",""]

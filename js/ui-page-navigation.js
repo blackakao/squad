@@ -20,6 +20,9 @@ document.querySelectorAll(".dev-menu").forEach(menu => {
 async function showPage(pageName) {
   document.querySelectorAll(".dev-menu[open]").forEach(menu => { menu.open = false; });
   if (!Accounts.allowed(pageName)) return;
+  const catalog = document.getElementById("catalogPage");
+  catalog.classList.toggle("hidden", pageName !== "catalog");
+  if (pageName === "catalog" && !catalog.childElementCount) renderUiCatalog(catalog);
   const custom = ["users","bag"].includes(pageName);
   document.getElementById("usersPage").classList.toggle("hidden", !custom);
   RegionPage.open(pageName);
@@ -59,7 +62,7 @@ async function showPage(pageName) {
   } else if (pageName === "icon") {
     await renderIconPage();
   } else if (pageName === "monster") {
-    await loadMonsterJson();
+    if (!await MonsterManager.load()) return;
     enemySquad = [];
     refreshMonsterUI();
     updateStatusUI();
@@ -118,7 +121,6 @@ async function showPage(pageName) {
 
 function initRoleOptions() {
   const roleOptions = ROLES.map(role => `<option value="${role}">${getRoleLabel(role)}</option>`).join("");
-  monsterRoleEl.innerHTML = roleOptions;
   characterRoleEl.innerHTML = roleOptions;
   itemSlotEl.innerHTML = EQUIPMENT_SLOTS.map(slot => `<option value="${slot.key}">${slot.label}</option>`).join("");
   renderCategoryOptions();

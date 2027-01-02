@@ -87,7 +87,7 @@ function renderCharacterTable() {
   characterTableBodyEl.innerHTML = visibleCharacters.map(({ character, index }) => `
     <tr data-character-index="${index}" tabindex="0" aria-label="${escapeHtml(character.name)} 상세 열기" onclick="openCharacterModal(${index})" onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCharacterModal(${index}); }">
       <td>${renderCategoryIcon("faction", character.faction ?? getDefaultFactionName(), character.faction ?? getDefaultFactionName())}</td>
-      <td><div class="character-identity">${renderBattleCharacterButtonContent(character)}</div></td>
+      <td><div class="character-identity">${renderBattleCharacterButtonContent(character)}</div>${growthLabel(character)}${globalThis.Accounts?.player?fatigueMeter(Accounts.data.state.members[character.name],Accounts.data)+escapeHtml(Accounts.data.state.travel?'이동 중':Accounts.data.state.jobs.find(j=>!j.claimed&&j.party.includes(character.name))?.row.name||'대기'):''}</td>
       <td data-cp="total" title="${COMBAT_POWER_TOOLTIP}">${formatCombatPower(getCharacterCombatPower(character).total)}</td>
       <td>${character.hp}</td>
       <td>${character.mp}</td>
@@ -116,6 +116,7 @@ function openCharacterModal(index = "") {
   if (player && !character) return;
 
   characterModalTitleEl.innerText = character ? "캐릭터 상세" : "캐릭터 추가";
+  if(character && !player) characterModalTitleEl.insertAdjacentHTML('beforeend',growthLabel(character));
   characterEditIndexEl.value = character ? index : "";
   document.getElementById('characterDeleteButton').classList.toggle('hidden', !character || player);
   if (player) {
@@ -124,7 +125,33 @@ function openCharacterModal(index = "") {
     characterRoleEl.disabled = characterFactionEl.disabled = true;
     document.getElementById('characterCardPortrait').disabled = true;
     const m = Accounts.data.state.members[character.name];
-    characterModalTitleEl.innerText = `캐릭터 상세 · 경험치 ${m.xp} · HP ${m.hp/100}% · MP ${m.mp/100}% · 피로도 ${m.fatigue}%`;
+    const details=document.createElement('div');
+    details.innerHTML=growthLabel(character)+` · 사용 ${character.growth.used}P · 초기화 ${character.growth.nextReset>Date.now()?new Date(character.growth.nextReset).toLocaleString():'가능'} <button type="button">스탯 관리</button>`;
+    const g=character.growth;
+    if(g.nextCircle) details.insertAdjacentHTML('beforeend',
+      '<div>다음 서클 기본값 · '+circleComparison(character.role,g.circlePercent,g.nextCircle.percent)+'</div>');
+    details.querySelector('button').onclick=()=>{
+      closeCharacterModal();
+      selectStatCharacter(Number(index));
+      showPage('stats');
+    };
+    characterModalTitleEl.innerText = `캐릭터 상세 · 누적 ${m.xp} · HP ${m.hp/100}% · MP ${m.mp/100}% · 피로도 ${m.fatigue}%`;
+    const data=Accounts.data, s=data.state;
+    const job=s.jobs.find(j=>!j.claimed && j.party.includes(character.name));
+    const normal=applyCharacterStatAbilities({...character,fatigueRate:100});
+    const actual=applyCharacterStatAbilities(character);
+    details.insertAdjacentHTML('beforeend',fatigueMeter(m,data)+
+      '<div>'+escapeHtml(s.travel?'이동 중':job?.row.name||'대기')+' · 능력치 감소 '+(100-character.fatigueRate)+'% · 정상 → 실질</div>'+
+      ABILITY_ROWS.filter(([,k])=>['atk','magic','defense','resistance','speed'].includes(k)).map(([label,k])=>label+' '+normal[k]+' → '+actual[k]).join(' / '));
+    if(!job&&!s.travel) for(const r of data.rows.filter(r=>[data.basicRest.street,data.basicRest.camp].includes(r.id)||
+        (r.hub===s.hub && (['inn','lodgingLink'].includes(r.type)||r.type==='estate'&&s.vaults?.[r.id])))){
+      const b=document.createElement('button');
+      b.type='button';
+      b.textContent=(data.rows.find(t=>t.id===r.lodging)||r).name+' 휴식';
+      b.onclick=()=>{closeCharacterModal();RegionPage.rest(r.id,character.name);};
+      details.append(b);
+    }
+    characterModalTitleEl.append(details);
   }
   characterNameEl.value = character?.name ?? "";
   resetPortraitDraft("character", character?.portrait ?? "");
@@ -221,6 +248,7 @@ async function saveCharacterFromForm(event) {
     equipmentRules: structuredClone(previousCharacter?.equipmentRules ?? normalizeEquipmentRules()),
     battleRules: structuredClone(previousCharacter?.battleRules ?? normalizeBattleRules()),
     customResources: structuredClone(previousCharacter?.customResources ?? []),
+    growth: previousCharacter?.growth,
     attributes: createCharacterAttributes(previousAttributes),
     equipment: previousCharacter?.equipment,
     equipmentSets: previousCharacter?.equipmentSets,

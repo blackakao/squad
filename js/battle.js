@@ -833,6 +833,11 @@ function prepareBattleSession({ openScreen = true, hunt = null } = {}) {
   if (hunt) {
     playerSquad = createSquadFromCharacterIds(hunt.ids);
     enemySquad = hunt.opponents ? createSquadFromCharacterIds(hunt.opponents, "enemy") : [];
+    if(hunt.allyIndex!=null){
+      const ally=createEnemy(hunt.allyIndex);
+      playerSquad.push({...ally,side:'player',id:hunt.allyId,name:monsterJson[hunt.allyIndex].label,
+        faction:playerSquad[0]?.faction,isDungeonAlly:true});
+    }
     for (const index of hunt.enemies) enemySquad.push(createEnemy(index));
   } else rebuildPlayerSquadFromSelection();
   if (!hunt && battleMode === 'duel') {
@@ -1083,6 +1088,7 @@ function volleyTarget(unit){
 }
 
 function moveUnit(unit, targets) {
+  if(unit.combatRules?.locked){unit.vx=unit.vy=0;unit.isMoving=false;return;}
   if(isRobotTransition(unit)){unit.vx=unit.vy=0;unit.isMoving=false;return;}
   if (unit.commandOnly || unit.suspendedTicks>0) {unit.vx=unit.vy=0;unit.isMoving=false;return;}
   if (!unit.alive) {
@@ -1171,7 +1177,8 @@ function moveUnit(unit, targets) {
     unit.vx = -(dx / dist) * speed;
     unit.vy = -(dy / dist) * speed;
   } else if (dist > desiredRange) {
-    const step=placement ? Math.min(speed,dist-desiredRange+0.001) : speed;
+    const charging=unit.combatRules?.charge && dist<=3*ATTACK_RANGE_UNIT;
+    const step=charging ? Math.min(speed*4,dist-desiredRange+.001) : placement ? Math.min(speed,dist-desiredRange+0.001) : speed;
     unit.vx = (dx / dist) * step;
     unit.vy = (dy / dist) * step;
   } else if (!placement && !charm && dist < desiredRange - 5 && ["ranged", "healer"].includes(unit.ai ?? unit.role)) {

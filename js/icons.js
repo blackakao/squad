@@ -2,11 +2,13 @@
 const ICON_GROUPS = { role: "잡 클래스", slot: "장비 슬롯", weapon: "무기 카테고리", armor: "방어구 상의", armorBottom: "방어구 하의", skill: "스킬 유형", faction: "진영" };
 let iconMappings = [];
 ICON_GROUPS.activity = '거점 활동';
+ICON_GROUPS.dungeon = '던전';
+let dungeonIconRows = [];
 const RESOURCE_ICON_GROUPS = {transport:'교통수단', goods:'토산물', lodging:'숙소', region:'지역', supply:'보급품'};
 Object.assign(ICON_GROUPS, RESOURCE_ICON_GROUPS);
 let resourceIconRows = [];
 const HUB_ACTIVITY_LABELS = {
-  move:'거점 이동', quest:'퀘스트 수행',
+  move:'거점 이동', quest:'퀘스트 수행', dungeon:'던전', gearShop:'장비상점',
   office:'관공서', training:'훈련소', factory:'공장(공방)', bank:'은행', estate:'길드영지', physical:'육체노동', mental:'정신노동', commission:'군사 의뢰', delivery:'군수물자 납품',
   gather:'채집', fish:'낚시', herb:'약초채집', mine:'채광', mana:'마력수집',
   hunt:'사냥', patrol:'치안활동', inn:'숙소', shop:'소모품점', auction:'경매장', arena:'투기장', club:'용병클럽', market:'토산물 상점'
@@ -21,6 +23,7 @@ function safeCategoryIcon(path) {
 }
 
 function iconTargets(group) {
+  if (group === 'dungeon') return dungeonIconRows.map(r => ({key:r.id, label:r.name}));
   if (Object.hasOwn(RESOURCE_ICON_GROUPS, group)) {
     return resourceIconRows.filter(r => r.type === group).map(r => ({key:r.id, label:r.name}));
   }
@@ -50,7 +53,11 @@ async function loadIconMappings() {
 }
 
 function categoryIconContent(group, key, original) {
-  const mapping = iconMappings.find(row => row.group === group && row.key === key);
+  let mapping = iconMappings.find(row => row.group === group && row.key === key);
+  if (group === 'dungeon' && !mapping?.icon) {
+    mapping = iconMappings.find(row => row.group === 'activity' && row.key === 'dungeon');
+    if (!mapping?.icon) return '던';
+  }
   const label = mapping?.label || original;
   const path = safeCategoryIcon(mapping?.icon);
   const background = mapping?.removeBackground !== false ? ` data-icon-background="${normalizeIconTolerance(mapping?.backgroundTolerance)}"` : "";
@@ -158,6 +165,15 @@ async function previewIconMapping() {
 }
 
 async function renderIconPage() {
+  try {
+    const response = await fetch('/api/dungeon', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({op:'catalog'})
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    dungeonIconRows = (await response.json()).rows;
+  } catch (error) {
+    logWarn('icons', '던전 아이콘 대상 목록을 불러오지 못했습니다.', error);
+  }
   try {
     const response = await fetch('data/regions.json', {cache:'no-store'});
     if (!response.ok) throw new Error('HTTP ' + response.status);

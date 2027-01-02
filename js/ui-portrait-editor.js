@@ -1,8 +1,6 @@
 // Browser-only portrait editor functions. Loaded after ui.js.
 function getPortraitElements(type) {
-  if (type === "monster") {
-    return { input: monsterPortraitEl, preview: monsterPortraitPreviewEl };
-  }
+  if (typeof type === 'object') return type;
 
   return { input: characterPortraitEl, preview: characterPortraitPreviewEl };
 }
@@ -25,7 +23,8 @@ function resetPortraitDraft(type, dataUrl = "") {
     input.value = "";
   }
 
-  portraitDrafts[type] = { dataUrl: normalizePortrait(dataUrl), cleared: false };
+  if (typeof type === 'object') type.draft = {dataUrl:normalizePortrait(dataUrl),cleared:false};
+  else portraitDrafts[type] = { dataUrl: normalizePortrait(dataUrl), cleared: false };
   setPortraitPreview(type, dataUrl);
 }
 
@@ -36,7 +35,8 @@ function clearPortrait(type) {
     input.value = "";
   }
 
-  portraitDrafts[type] = { dataUrl: "", cleared: true };
+  if (typeof type === 'object') type.draft = {dataUrl:'',cleared:true};
+  else portraitDrafts[type] = { dataUrl: "", cleared: true };
   setPortraitPreview(type, "");
 }
 
@@ -95,7 +95,9 @@ async function previewPortraitFile(type) {
   try {
     const dataUrl = await resizePortraitDataUrl(await readFileAsDataUrl(file));
     if (type === "character") resetPortraitAppearance();
-    portraitDrafts[type] = { dataUrl, cleared: false };
+    if (typeof type === 'object' && input.files[0] !== file) return;
+    if (typeof type === 'object') type.draft = {dataUrl,cleared:false};
+    else portraitDrafts[type] = { dataUrl, cleared: false };
     setPortraitPreview(type, dataUrl);
   } catch (error) {
     logError("portrait", "초상화 파일을 읽는 중 실패했습니다.", error);
@@ -105,7 +107,7 @@ async function previewPortraitFile(type) {
 }
 
 async function getPortraitForSave(type, previousPortrait = "", assetName = "") {
-  const draft = portraitDrafts[type] ?? { dataUrl: "", cleared: false };
+  const draft = type.draft ?? portraitDrafts[type] ?? { dataUrl: "", cleared: false };
   const { input } = getPortraitElements(type);
 
   if (draft.cleared) {

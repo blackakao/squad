@@ -1,5 +1,11 @@
 # 아키텍처
 
+[몬스터 관리](../js/monster-manager.js)는 공통 UI 1.0을 사용해 창별 초안과 선택 상태를 관리하고 기존 API를 통해 저장한다. [몬스터 모듈](../js/monster.js)은 공용 로드·저장, 전투 선택 및 유닛 생성을 유지한다.
+
+개발자 전용 UI 카탈로그는 기존 페이지 라우터에서 최초 진입 시 [예제](../js/ui-catalog.js)를 구성한다. [DesignUI](../js/design.js)는 아이콘 표시 매핑을 호출 시 재사용하며 [전용 CSS](../css/design.css)와 함께 선택적으로 사용한다. [사용 계약](frontend/README.md)
+
+[성장](growth.md): user_store.py가 활동 정산·스탯·소유권을 관리하며 dungeon_store.py와 함께 growth.py의 공통 지급 로직을 사용합니다. 정가 거래는 계정 잠금 아래 두 계정 스냅샷을 trade.pending으로 기록해 중단 시 재적용합니다.
+
 거점 이동은 navigation.py의 route_directory로 방향별 목록을, player_rows로 출발 가능한 실제 이동 행을 구성합니다. 투기장은 js/arena.js → js/users.js → user_store.py → arena_store.py로 매칭·정산하며 기존 전투 세션에 양쪽 용병을 전달합니다.
 
 3D 지도는 [map.js](../assets/world3d/map.js)의 투영을 [screen-map.js](../assets/world3d/screen-map.js)의 화면 좌표 그리기·공간 인덱스, [nature.js](../assets/world3d/nature.js)의 선택 영역과 공유합니다. [legend.js](../assets/world3d/legend.js)는 경로 종류 설정을 읽습니다. 지형 명칭 변경은 기존 이동망 잠금 안에서 [별도 문서](data_structure.md#자연지형-편집)만 저장합니다.
@@ -303,3 +309,5 @@
 금기술사는 기존 스킬/지속 효과/전투 모듈에서 전투 시작 시 선택 규칙을 수집해 적용한다. 캐릭터 UI는 금기술 선택을 담당하고 팀 선택 UI는 제외한다. 공통 치유 이벤트 direct 정보로 직접 치유 답례를 판정한다.
 
 [상세 계약·검증](SKILL_ENGINE.md#금기술사-1차-구현--2026-12-09).
+
+`RegionStore.read("items")`와 장비 API는 `growth.equipment_catalog`로 파생 정의를 계산한다. 고용·착용·AI는 `user_store.EquipmentPolicy`를 공유한다.

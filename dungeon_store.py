@@ -53,8 +53,6 @@ def grant_clear(user, attempt, free, rows):
         if is_boss and wave["id"] == definition["waves"][-1]["id"]:
             kinds.add("final_boss")
     state = user["state"]
-    for pid in attempt["party"]:  # Same participation policy as a successful hunt.
-        state["members"][free[pid]]["xp"] += rewards["xp"]
     received = {}
     for item in rewards["goods"]:
         if kinds.intersection(item["kinds"]) and random.randrange(100) < item["chance"]:
@@ -64,8 +62,36 @@ def grant_clear(user, attempt, free, rows):
     attempt["reward"] = dict(xp=rewards["xp"], goods=received)
 
 
+def catalog_locations(game, rows):
+    regions = game.read("regions", {}).get("rows", [])
+    names = {r["id"]: r.get("name") for r in regions}
+    hubs = {r["id"]: r for r in regions if r["type"] == "hub"}
+    owners = {d["id"]: d.get("region") for d in rows}
+    locations = {}
+
+    def add(key, value):
+        labels = locations.setdefault(key, [])
+        if value not in labels:
+            labels.append(value)
+
+    for link in regions:
+        if link["type"] == "dungeonLink":
+            add(link["dungeon"], names.get(link["hub"]) or "거점 미확인")
+    # Field sites have coordinates, not district IDs. Use their approach hubs.
+    for site in game.read("world-navigation", {}).get("dungeonSites", []):
+        key = site["dungeon"]
+        for entry in site.get("entrances") or [site]:
+            hub = hubs.get(entry.get("hub"), {})
+            region = names.get(owners.get(key)) or names.get(hub.get("region"))
+            district = names.get(hub.get("district"))
+            add(key, " / ".join(filter(None, (region, district))) or "필드")
+    return locations
+
+
 def manage(game, cmd):
     rows = game.read("dungeons", [])
+    if cmd["op"] == "catalog":
+        return dict(rows=rows, locations=catalog_locations(game, rows))
     if cmd["op"] == "list":
         return rows
     d = cmd["definition"]
@@ -81,6 +107,8 @@ def manage(game, cmd):
         rows.append(d)
     else:
         require(old and cmd["op"] == "delete")
+        require(not any(s["dungeon"] == old["id"] for s in game.read("world-navigation", {}).get("dungeonSites", [])),
+                "월드맵에서 던전 배치를 먼저 해제하세요.")
         require(not any(r["type"] == "dungeonLink" and r["dungeon"] == old["id"]
                         for r in game.read("regions", {}).get("rows", [])),
                 "지역 관리에서 거점의 던전 배치를 먼저 해제하세요.")
@@ -89,12 +117,15 @@ def manage(game, cmd):
     return rows
 
 
+import fatigue
+
+
 def available(user):
     state = user["state"]
     busy = {n for j in state["jobs"] if not j["claimed"] and not j.get("team") for n in j["party"]}
     return {v["instanceId"]: n for n, v in user["owned"].items()
             if not state["travel"] and n not in busy and state["members"][n]["hp"]
-            and not state["members"][n].get("teamOnly")}
+            and not fatigue.blocked(state["members"][n]) and not state["members"][n].get("teamOnly")}
 
 
 def reset_at(d, now):
@@ -127,19 +158,22 @@ def play(store, user, cmd, now):
                      entryVitals={pid: {key: 10000 if d.get("test") else
                                         user["state"]["members"][free[pid]].get(key, 10000)
                                         for key in ("hp", "mp", "st")} for pid in party})
+            if d.get("ally"):
+                a.update(allyId=a["id"]+":"+d["ally"]["id"], flags=dict(d["story"]["flags_at_entry"]), storyEvents=[])
             history.append(a)
             latest[key] = a
         else:
             require(a and a["id"] == cmd["attempt"] and a["current"] == cmd["wave"], "이미 변경된 공략입니다.")
             if action == "next":
                 require(a["status"] == "won")
+                require(set(a["party"]) <= free.keys(), "탈진 또는 활동 중: 휴식·정산 후 재개하세요.")
                 a.update(current=a["current"]+1, status="ready")
             else:
                 require(action == "result" and a["status"] == "ready" and set(a["party"]) <= free.keys())
                 outcome = cmd["result"]
                 require(outcome in ("승리", "패배", "무승부"))
                 packs = a["definition"]["waves"][a["current"]-1]["packs"]
-                for side, count in (("allies", len(a["party"])), ("enemies", sum(p["count"] for p in packs))):
+                for side, count in (("allies", len(a["party"])+int("allyId" in a)), ("enemies", sum(p["count"] for p in packs))):
                     members = cmd[side]
                     require(isinstance(members, list) and len(members) == count)
                     for member in members:
@@ -149,12 +183,26 @@ def play(store, user, cmd, now):
                             require(isinstance(detail, dict) and isinstance(detail.get("groups"), list)
                                     and all(isinstance(detail.get(k), dict) for k in ("direct", "summon", "total"))
                                     and all(isinstance(group, dict) for group in detail["groups"]))
+                if "allyId" in a:
+                    require({m.get("instanceId") for m in cmd["allies"]} == {*a["party"], a["allyId"]})
+                    if outcome == "승리":
+                        for event in a["definition"]["story"]["events"]:
+                            if event["wave_number"] != a["current"] or event["id"] in a["storyEvents"]:
+                                continue
+                            require(all(a["flags"].get(k)==v for k,v in event["requires_flags"].items()))
+                            a["flags"].update(event["set_flags"])
+                            a["storyEvents"].append(event["id"])
                 events = cmd.get("events", [])
                 require(isinstance(events, list) and len(events) <= 1000)
                 seconds = cmd.get("durationSeconds", 0)
                 require(type(seconds) in (int, float) and 0 <= seconds < float("inf"))
                 a["results"].append(dict(durationSeconds=seconds, wave=a["current"], at=now, result=outcome,
                                          allies=cmd["allies"], enemies=cmd["enemies"], events=events))
+                if not a["definition"].get("test"):
+                    prior = a["results"][-2]["allies"] if len(a["results"]) > 1 else []
+                    dead = {m["name"] for m in prior if m.get("alive") is False}
+                    a["results"][-1]["fatigue"] = fatigue.apply(user["state"]["members"],
+                        [free[i] for i in a["party"] if free[i] not in dead], fatigue.FIXED["dungeon"])
                 a["status"] = "failed"
                 if outcome == "승리":
                     a["cleared"].append(a["current"])
@@ -162,9 +210,26 @@ def play(store, user, cmd, now):
                     if len(a["cleared"]) == len(a["definition"]["waves"]):
                         grant_clear(user, a, free, store.game.read("regions", {}).get("rows", []))
                         a.update(status="clear", clearedAt=now, nextAt=reset_at(a["definition"], now))
+                if not a["definition"].get("test"):
+                    import growth
+                    config = growth.settings(store.game)
+                    fraction = 0
+                    if outcome != "승리":
+                        for enemy in cmd["enemies"]:
+                            hp, maximum = enemy.get("hp", 1), enemy.get("maxHp", 1)
+                            require(type(hp) in (float,int) and type(maximum) in (float,int) and maximum > 0)
+                            fraction += 1 if enemy.get("alive") is False else 1-min(1,max(0,hp/maximum))
+                        fraction /= len(cmd["enemies"])
+                    a["progressXp"] = int(config["waveXp"]*(len(a["cleared"])+fraction))
+                    if a["status"] in ("clear", "failed"):
+                        a["clearXp"] = a.get("reward", {}).get("xp",0)*config["clearPercent"]//100
+                        a["growth"] = growth.award(user, [free[i] for i in a["party"]],
+                            a["progressXp"]+a["clearXp"], "dungeon", now, config, outcome != "승리",
+                            recommended=growth.recommendation(store.game.read("regions",{})["rows"],
+                                user["state"]["hub"],a["definition"].get("region")))
         store.save(user)
     for key, a in latest.items():
         if a["status"] in ("ready", "won"):
             rows.setdefault(key, a["definition"])
-    return dict(rows=list(rows.values()), runs=list(latest.values()), now=now, free=list(free),
+    return dict(waveFatigue=fatigue.FIXED["dungeon"], rows=list(rows.values()), runs=list(latest.values()), now=now, free=list(free),
                 userId=user["id"], version=user["state"]["version"])
